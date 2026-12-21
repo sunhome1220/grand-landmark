@@ -118,6 +118,22 @@ body.deco #v-style,body.deco #v-yb,body.deco #v-night{display:none!important}   
 #luxleg .lx-b.mid{border:1px solid rgba(132,204,22,.65);color:#ccf28e}
 #luxleg .lx-b.low{border:1px solid rgba(20,184,166,.65);color:#8be9de}
 #luxleg .lx-b.dark{border:1px solid rgba(96,130,255,.7);color:#aec2ff}
+#airleg{position:absolute;left:12px;bottom:112px;z-index:8;max-width:min(380px,calc(100vw - 24px));padding:8px 10px;border-radius:11px;background:rgba(16,20,26,.86);backdrop-filter:blur(8px);color:#fff;font:12px/1.4 "Noto Sans TC",sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.35);pointer-events:none;border:1px solid rgba(70,184,255,.35)}
+#airleg[hidden]{display:none}
+#luxleg:not([hidden]) ~ #airleg{bottom:214px}
+#airleg .af-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:5px}
+#airleg .af-hd b{font-size:13px;color:#8ed8ff}
+#airleg .af-hd span{font-size:10.5px;color:#b8c0ca;white-space:nowrap}
+#airleg .af-bar{height:8px;border-radius:4px;background:linear-gradient(90deg,#2298ff 0%,#26ceb2 28%,#94da48 54%,#fab02a 78%,#ee483a 100%);border:1px solid rgba(255,255,255,.22)}
+#airleg .af-tk{display:flex;justify-content:space-between;font-size:10px;color:#b8bec7;margin:2px 0 6px}
+#airleg .af-rm{display:flex;flex-wrap:wrap;gap:4px}
+#airleg .af-b{padding:2px 6px;border-radius:8px;font-size:11px;background:rgba(255,255,255,.1);color:#fff}
+#airleg .af-b b{font-weight:700;margin-left:2px}
+#airleg .af-b.ok{border:1px solid rgba(38,206,178,.7);color:#8df0df}
+#airleg .af-b.mid{border:1px solid rgba(148,218,72,.7);color:#cff39b}
+#airleg .af-b.low{border:1px solid rgba(250,176,42,.75);color:#ffd88a}
+#airleg .af-b.bad{border:1px solid rgba(238,72,58,.8);color:#ffaaa2}
+#airleg .af-note{margin-top:4px;font-size:10px;color:#9ea7b4}
 #hqprog[hidden],#hqm[hidden],#hqpano[hidden],#hqm-multi[hidden]{display:none!important}
 #hqprog{position:absolute;inset:0;z-index:30;display:grid;place-items:end center;padding:0 16px 96px;background:rgba(10,14,22,.12)}
 .hq-box{background:rgba(16,20,26,.88);backdrop-filter:blur(10px);border:1px solid rgba(184,149,90,.55);border-radius:14px;padding:12px 14px;min-width:min(280px,84vw);color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:8px}

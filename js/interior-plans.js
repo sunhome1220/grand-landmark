@@ -291,12 +291,13 @@ Object.entries({A2:[705,955,805,955],A1:[1204,748,1204,812],A9:[1185,240,1185,30
 // A2/A3/A7/A8 全熱新風／導氣／外排／RC 暗管施工細節（A8 為原圖，A2/A3/A7 經 PT(u,v) 自動鏡像／旋轉）
 function buildA2Mep(H){
  if(!H.MEP||H.MEP==='off')return;
- const{PT,FY,s,IG,M,mm,setMep,MEP,MEPC,MEPB,lab}=H;
+ const{PT,FY,s,IG,M,mm,setMep,MEP,MEPC,MEPB,MEPD,lab}=H;
  const g=new T.Group(),gDuct=new T.Group(),gVis=new T.Group();
  g.add(gDuct,gVis);gDuct.visible=(MEP==='xray');IG.add(g);if(setMep)setMep(g);
  const tag=(o,raw=true)=>{o.userData.noShadow=1;if(raw)o.userData.mepRaw=1;else o.userData.mepVis=1;return o};
  const mBlue=mm('mMepBlue',0x1e78d6,{roughness:.35,metalness:.2});
  const mSky=mm('mMepSky',0x2d96f0,{roughness:.35,metalness:.2});
+ const mTeal=mm('mMepTeal',0x14a8b8,{roughness:.35,metalness:.2});
  const mRed=mm('mMepRed',0xd93b3b,{roughness:.35,metalness:.2});
  const mBlk=mm('mMepBlk',0x262a30,{roughness:.45,metalness:.25});
  const mSlv=mm('mMepSlv',0xd4a93a,{roughness:.3,metalness:.55});
@@ -407,6 +408,13 @@ function buildA2Mep(H){
   arrow(568,804,550,804,2.63,mSky);arrow(490,772,455,772,2.63,mSky);arrow(446,772,422,772,2.63,mSky);
   grille(446,772,2.52,10,32,'u')}
 
+ // 4b. 💠 次臥選配導氣支管 D（由客廳 250 CMH 主管分接）
+ if(MEPD==='on'){
+  sleeve(812,595,2.54,'u');
+  pipe([[790,595,2.54],[848,595,2.54]],.042,mTeal);
+  arrow(800,595,826,595,2.63,mTeal);arrow(832,595,856,595,2.63,mTeal);
+  grille(850,595,2.57,14,34,'ceil')}
+
  // 5. 🔴 室內外排系統 C（250 CMH 外排，可切換獨立穿樑／共管＋逆止閥）
  addMesh(new T.CylinderGeometry(.105,.105,.02,20),mVent,p3(665,315,2.57),gVis,false);
  addMesh(new T.CylinderGeometry(.082,.082,.024,20),mVentIn,p3(665,315,2.565),gVis,false);
@@ -459,6 +467,7 @@ function buildA2Mep(H){
   lab('🔵 進氣 250 CMH',790,535,2.70);
   lab('🔵 A 130 CMH\n穿樑 4"',520,688,2.70);
   if(MEPB==='on')lab('🔵 B 130 CMH\n穿樑 4"',520,772,2.70);
+  if(MEPD==='on')lab('💠 D 次臥支管\n（選配）',852,595,2.70);
   if(MEPC==='beam')lab('🔴 C 外排 250 CMH\n穿樑 4"',758,175,2.70);
   else lab('🔴 C 共管＋逆止閥\n250 CMH',730,215,2.70);
   lab('⚫ 浴室 RC 暗管',918,540,2.76)}
