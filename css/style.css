@@ -133,6 +133,10 @@ body.deco #v-style,body.deco #v-yb,body.deco #v-night{display:none!important}   
 #airleg .af-b.mid{border:1px solid rgba(148,218,72,.7);color:#cff39b}
 #airleg .af-b.low{border:1px solid rgba(250,176,42,.75);color:#ffd88a}
 #airleg .af-b.bad{border:1px solid rgba(238,72,58,.8);color:#ffaaa2}
+#airleg .af-cook{margin-top:6px;padding-top:5px;border-top:1px solid rgba(255,255,255,.16);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 6px}
+#airleg .af-cook b{font-size:11.5px;color:#ffd08a}
+#airleg .af-cook .af-mode{font-size:10px;padding:1px 6px;border-radius:7px;background:rgba(255,210,76,.14);color:#ffe494;border:1px solid rgba(255,210,76,.35)}
+#airleg .af-cook .af-cm{display:flex;gap:4px;width:100%}
 #airleg .af-note{margin-top:4px;font-size:10px;color:#9ea7b4}
 #hqprog[hidden],#hqm[hidden],#hqpano[hidden],#hqm-multi[hidden]{display:none!important}
 #hqprog{position:absolute;inset:0;z-index:30;display:grid;place-items:end center;padding:0 16px 96px;background:rgba(10,14,22,.12)}

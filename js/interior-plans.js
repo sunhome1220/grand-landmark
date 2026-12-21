@@ -291,7 +291,8 @@ Object.entries({A2:[705,955,805,955],A1:[1204,748,1204,812],A9:[1185,240,1185,30
 // A2/A3/A7/A8 全熱新風／導氣／外排／RC 暗管施工細節（A8 為原圖，A2/A3/A7 經 PT(u,v) 自動鏡像／旋轉）
 function buildA2Mep(H){
  if(!H.MEP||H.MEP==='off')return;
- const{PT,FY,s,IG,M,mm,setMep,MEP,MEPC,MEPB,MEPD,lab}=H;
+ const{PT,FY,s,IG,M,mm,setMep,MEP,MEPC,MEPB,MEPD,MEPK,lab}=H;
+ const isGuide=MEPK==='guide';
  const g=new T.Group(),gDuct=new T.Group(),gVis=new T.Group();
  g.add(gDuct,gVis);gDuct.visible=(MEP==='xray');IG.add(g);if(setMep)setMep(g);
  const tag=(o,raw=true)=>{o.userData.noShadow=1;if(raw)o.userData.mepRaw=1;else o.userData.mepVis=1;return o};
@@ -384,11 +385,23 @@ function buildA2Mep(H){
  beam(804,150,820,400,2.40,2.80);   // 廚房／工作陽台牆樑（陽台進氣過牆 4"）
 
  // 2. 🔵 陽台進氣新風（250 CMH）
- hood(824,355,2.54,mBlue);
- sleeve(812,355,2.54,'u');
- pipe([[822,355,2.54],[790,355,2.54],[790,535,2.54],[790,775,2.54],[770,775,2.54]],.052,mBlue);
+ if(!isGuide){
+  hood(824,355,2.54,mBlue);
+  sleeve(812,355,2.54,'u');
+  pipe([[822,355,2.54],[790,355,2.54],[790,535,2.54],[790,775,2.54],[770,775,2.54]],.052,mBlue);
+  arrow(828,355,812,355,2.63,mBlue);
+ }else{
+  sleeve(812,355,2.54,'u');
+  pipe([[812,355,2.54],[975,355,2.54],[975,320,2.54],[975,320,1.60]],.050,mBlue,gVis,false);
+  hood(975,320,1.56,mBlue);
+  pipe([[812,355,2.54],[790,355,2.54],[790,535,2.54],[790,775,2.54],[770,775,2.54]],.052,mBlue);
+  const ic=addMesh(new T.ConeGeometry(.038,.12,10),mBlue,p3(975,320,1.76),gVis,false);
+  ic.rotation.x=0;
+  const ha=dirUV(920,355,875,355),hCone=addMesh(new T.ConeGeometry(.034,.105,10),mBlue,p3(898,355,2.63),gVis,false);
+  hCone.quaternion.setFromUnitVectors(UP,ha);
+ }
  fanBox(790,535,2.55,26,42,.20,mBlue,'mMepLF1','250 CMH 進氣','#124e91');
- arrow(828,355,812,355,2.63,mBlue);arrow(790,420,790,465,2.63,mBlue);arrow(790,625,790,670,2.63,mBlue);arrow(765,775,735,775,2.63,mBlue);
+ arrow(790,420,790,465,2.63,mBlue);arrow(790,625,790,670,2.63,mBlue);arrow(765,775,735,775,2.63,mBlue);
  grille(768,765,2.57,14,52,'ceil');
 
  // 3. 🔵 客廳→主臥導氣 A（130 CMH）
@@ -435,7 +448,25 @@ function buildA2Mep(H){
 
  // 6. ⚫ 既有排氣管線（抽油煙機黑管＋浴室 RC 暗管）
  pipe([[565,255,2.35],[565,255,2.56],[708,255,2.56],[708,122,2.56]],.066,mBlk);
- hood(708,118,2.56,mHoodD);
+ if(!isGuide){
+  hood(708,118,2.56,mHoodD);
+ }else{
+  // 45° 加壓窄口斜噴導流噴嘴（遠離陽台＋抬高仰角）
+  pipe([[708,122,2.56],[686,94,2.68]],.056,mHoodD,gVis,false);
+  const jA=p3(686,94,2.68),jB=p3(668,72,2.78),jDir=new T.Vector3().subVectors(jB,jA).normalize();
+  const nzl=addMesh(new T.CylinderGeometry(.032,.056,.14,14),mSlv,p3(682,89,2.70),gVis,false);
+  nzl.quaternion.setFromUnitVectors(UP,jDir);
+  const jArr=addMesh(new T.ConeGeometry(.042,.14,10),mYel,p3(671,76,2.76),gVis,false);
+  jArr.quaternion.setFromUnitVectors(UP,jDir);
+  // 45cm 實體垂直分流隔板（物理切斷油煙貼牆繞進陽台）
+  const mBaf=M.mMepBaf||(M.mMepBaf=Object.assign(new T.MeshStandardMaterial({color:0xd8e0ea,roughness:.28,metalness:.55,transparent:true,opacity:.68,side:T.DoubleSide}),{__lin:1}));
+  const[bx0,bz0]=PT(810,82),[bx1,bz1]=PT(814,136),bw=Math.max(.032,Math.abs(bx1-bx0)),bd=Math.max(.032,Math.abs(bz1-bz0));
+  const bCx=(bx0+bx1)/2,bCz=(bz0+bz1)/2,bGeo=new T.BoxGeometry(bw,1.40,bd);
+  addMesh(bGeo,mBaf,new T.Vector3(bCx,FY+2.10,bCz),gVis,false);
+  const bEdge=new T.LineSegments(new T.EdgesGeometry(bGeo),mBeamE);bEdge.position.set(bCx,FY+2.10,bCz);tag(bEdge,false);gVis.add(bEdge);
+  addMesh(new T.BoxGeometry(bw+.018,.045,bd+.018),mSlv,new T.Vector3(bCx,FY+2.80,bCz),gVis,false);
+  addMesh(new T.BoxGeometry(bw+.018,.045,bd+.018),mSlv,new T.Vector3(bCx,FY+1.40,bCz),gVis,false);
+ }
  grille(918,765,2.76,26,26,'ceil');
  pipe([[918,765,2.68],[918,146,2.68]],.052,mBlk);
  {const cd=dirUV(918,765,918,146);for(const vv of[650,540,430,290]){const cl=addMesh(new T.CylinderGeometry(.064,.064,.04,12),mClamp,p3(918,vv,2.68),gDuct,true);cl.quaternion.setFromUnitVectors(UP,cd)}}
@@ -470,5 +501,6 @@ function buildA2Mep(H){
   if(MEPD==='on')lab('💠 D 次臥支管\n（選配）',852,595,2.70);
   if(MEPC==='beam')lab('🔴 C 外排 250 CMH\n穿樑 4"',758,175,2.70);
   else lab('🔴 C 共管＋逆止閥\n250 CMH',730,215,2.70);
+  if(isGuide){lab('🛡 45cm 分流隔板\n＋45° 斜噴導流',748,90,2.76);lab('🔵 遠角低位進氣\n(1.6m)',975,320,1.92)}
   lab('⚫ 浴室 RC 暗管',918,540,2.76)}
 }
