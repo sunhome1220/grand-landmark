@@ -1,4 +1,5 @@
 // HUD 標籤、指北針、視角(V)、裝潢面板(STY/門櫃/燈光/FOV)、HQ 高畫質累積渲染、街景移動、小地圖(MM)與主迴圈
+const MM={on:false,x:12,y:76,w:128,h:128,cam:new T.OrthographicCamera(-5,5,5,-5,.05,3),rt:null,dirty:true,key:''};MM.cam.layers.enable(1);
 /* ---------- 標籤 ---------- */
 const L=[
  ['僑蓮雄鋒','main',[SITE.x,CORE_TOP+20,SITE.z]],
@@ -239,6 +240,7 @@ document.getElementById('stylep').addEventListener('click',e=>{const b=e.target.
  if(b.id==='v-heat'&&typeof DAYLIGHT!=='undefined')DAYLIGHT.setHeat(!DAYLIGHT.getState().heat)});
 applyLit();
 if(typeof DAYLIGHT!=='undefined')DAYLIGHT.onRebuild();
+if(typeof AIRFLOW!=='undefined')AIRFLOW.onRebuild();
 // 高畫質渲染：智慧混合模式——室內／大廳烘焙 6 面 360° 環景（可任意轉頭縮放＋隨時拍下）；外觀／俯視自動連拍 5 個微轉角度（預覽可滑動切角＋縮放裁切存相簿）
 const HQ={on:false,pano:false,mode:'multi',n:0,N:24,idx:0,total:1,rt:null,acc:[null,null]};
 {const PANO_SAMPLES=24,MULTI_SAMPLES=24,MULTI_DEGS=[-14,-7,0,7,14],MULTI_LABELS=['-14°','-7°','正中','+7°','+14°'];
@@ -512,7 +514,6 @@ const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
 function walk(d){if(!WALK(curK))return;anim=null;const n=cam.position.clone().add(d);const c=IG.visible&&isI(curK)?clampIn(n):n;const dd=c.sub(cam.position);cam.position.add(dd);ctl.target.add(dd)}
 // 街景式移動：室內（第一人稱）單指拖曳只轉頭；「點一下地板」才走過去，地上先出現落點圈；外觀仍是雙擊移過去
 // 小地圖：左上角俯視該戶平面，藍點＋扇形＝人站的位置與面向；點小地圖也能直接走到那裡
-const MM={on:false,x:12,y:76,w:128,h:128,cam:new T.OrthographicCamera(-5,5,5,-5,.05,3),rt:null,dirty:true,key:''};MM.cam.layers.enable(1);
 const PEG=new T.Group();PEG.layers.set(1);const PEGScene=new T.Scene();PEGScene.add(PEG);
 const mmS=new T.Scene(),mmC=new T.OrthographicCamera(-1,1,1,-1,0,1),mmShow=new T.ShaderMaterial({uniforms:{a:{value:null}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D a;varying vec2 vU;void main(){gl_FragColor=texture2D(a,vU);}',depthTest:false,depthWrite:false}),mmQuad=new T.Mesh(new T.PlaneGeometry(2,2),mmShow);mmQuad.frustumCulled=false;mmS.add(mmQuad);
 {const dot=new T.Mesh(new T.CircleGeometry(.32,24),new T.MeshBasicMaterial({color:0x1a73e8,depthTest:false,transparent:true}));

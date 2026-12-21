@@ -15,7 +15,7 @@
     content="板橋江子翠新建住宅大樓的 3D 完工示意模型，可旋轉縮放，並顯示周邊街道、河岸、橋樑與捷運站位置。可切換外觀、鳥瞰、河岸與夜景視角，下方附建案基本資料與周邊說明。類似建案 3D 樣品屋或互動式區位圖。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-21.1648">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-21.1703">
 </head>
 
 <body>
@@ -289,21 +289,6 @@
     </details>
   </main>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="data/terrain.js?v=2026-12-21.1648"></script>
-  <script src="data/geo.js?v=2026-12-21.1648"></script>
-  <script src="js/core.js?v=2026-12-21.1648"></script>
-  <script src="js/tower.js?v=2026-12-21.1648"></script>
-  <script src="js/surroundings.js?v=2026-12-21.1648"></script>
-  <script src="js/interior-plans.js?v=2026-12-21.1648"></script>
-  <script src="js/interior-core.js?v=2026-12-21.1648"></script>
-  <script src="js/daylight.js?v=2026-12-21.1648"></script>
-  <script src="js/airflow.js?v=2026-12-21.1648"></script>
-  <script src="js/app.js?v=2026-12-21.1648"></script>
-
   <div id="hqm" hidden role="dialog" aria-modal="true" aria-labelledby="hqm-t">
     <div class="hqm-card">
       <div class="hqm-hd">
@@ -337,13 +322,28 @@
       </div>
     </div>
   </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+  <script src="data/terrain.js?v=2026-12-21.1703"></script>
+  <script src="data/geo.js?v=2026-12-21.1703"></script>
+  <script src="js/core.js?v=2026-12-21.1703"></script>
+  <script src="js/tower.js?v=2026-12-21.1703"></script>
+  <script src="js/surroundings.js?v=2026-12-21.1703"></script>
+  <script src="js/interior-plans.js?v=2026-12-21.1703"></script>
+  <script src="js/interior-core.js?v=2026-12-21.1703"></script>
+  <script src="js/daylight.js?v=2026-12-21.1703"></script>
+  <script src="js/airflow.js?v=2026-12-21.1703"></script>
+  <script src="js/app.js?v=2026-12-21.1703"></script>
   <div id="newver" hidden
     style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#b8955a;color:#1a1408;border-radius:16px;padding:9px 16px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;text-align:center">
   </div>
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版就顯示更新說明（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-21.1648', NOTE = "新增 3D 潔淨新風／廢氣動態氣流粒子、換氣死角熱力圖（與房門開關連動）與次臥選配導氣支管 D", box = document.getElementById('newver');
+      const VERSION = '2026-12-21.1703', NOTE = "修正無法載入問題：解決 MM 的 TDZ 錯誤、將 #hqm 移至腳本之前並補上初始氣流載入", box = document.getElementById('newver');
       const show = (html, click) => { box.innerHTML = html; box.hidden = false; box.onclick = click; };
       const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       try {
