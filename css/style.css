@@ -63,8 +63,38 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC"
 #hud:not(.dh) .lbl.room{display:none!important}
 #hud.dh .lbl:not(.room){display:none!important}
 .lbl.room{background:rgba(184,149,90,.95);color:#1a1408;font-size:12px;font-weight:700}.lbl.room::after{border-color:rgba(184,149,90,.95)}
-#tog{position:absolute;right:10px;top:64px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#tog{position:absolute;right:10px;top:64px;display:flex;flex-direction:column;align-items:flex-end;gap:5px;z-index:11}
 #tog button{min-height:30px;padding:0 10px;font-size:12.5px}
+#togm{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:7px;border-radius:14px;background:rgba(16,20,26,.92);border:1px solid rgba(184,149,90,.45);backdrop-filter:blur(10px);box-shadow:0 8px 26px rgba(0,0,0,.45);min-width:132px}
+#togm[hidden]{display:none!important}
+#togm button{display:flex;align-items:center;justify-content:flex-start;text-align:left;border-radius:10px;border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.06);min-height:32px;padding:0 10px;font-size:12.5px}
+#togm button.on{background:#b8955a;border-color:#b8955a;color:#1a1408}
+#airbar[hidden]{display:none!important}
+#airbar{position:absolute;left:10px;top:10px;right:64px;z-index:12;display:flex;flex-wrap:wrap;align-items:center;gap:5px;pointer-events:auto}
+#airbar .ab-tag{padding:4px 10px;border-radius:14px;background:rgba(24,132,224,.30);border:1px solid rgba(70,184,255,.65);color:#bfe6ff;font:700 12px "Noto Sans TC",sans-serif;backdrop-filter:blur(8px);white-space:nowrap}
+#airbar button{height:30px;padding:0 10px;border-radius:15px;border:1px solid rgba(255,255,255,.32);background:rgba(16,20,26,.76);backdrop-filter:blur(8px);color:#fff;font:600 12px "Noto Sans TC",sans-serif;cursor:pointer;white-space:nowrap}
+#airbar button.on{background:#2a9df4;border-color:#2a9df4;color:#071522}
+#airbar button.exit{margin-left:auto;border-color:rgba(255,140,120,.55);color:#ffd2c8}
+body.deco #top{padding:8px 66px 10px 12px;background:linear-gradient(rgba(10,20,35,.42),transparent)}
+body.deco #top h1{font-size:15px;opacity:.88}
+body.deco #top p{display:none}
+body.deco #mmap{top:42px}
+body.airfocus #top{display:none!important}
+body.airfocus #v-hq,body.airfocus #v-more,body.airfocus #togm{display:none!important}
+body.airfocus #tabs,body.airfocus #views{display:none!important}
+body.airfocus #bar{background:none;padding:6px 10px 10px}
+body.airfocus.deco #view{height:min(68svh,780px);min-height:380px}
+body.airfocus #airleg{bottom:54px}
+body.airfocus #mmap{top:52px}
+body.airfocus #luxleg{display:none!important}
+#decotabs{display:flex;gap:4px;padding:3px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);margin-bottom:4px}
+#decotabs button{flex:1;justify-content:center;height:32px;padding:0 8px;border:0;border-radius:9px;background:none;color:#c9cfd8;font:600 12.5px "Noto Sans TC",sans-serif;white-space:nowrap;cursor:pointer}
+#decotabs button.on{background:#b8955a;color:#1a1408}
+#decotabs button[data-cat="air"].on{background:#2a9df4;color:#081624}
+#stylep[data-cat="decor"] .row:not([data-cats~="decor"]),
+#stylep[data-cat="light"] .row:not([data-cats~="light"]),
+#stylep[data-cat="air"] .row:not([data-cats~="air"]),
+#stylep[data-cat="doors"] .row:not([data-cats~="doors"]){display:none!important}
 #compass{position:absolute;right:10px;top:10px;width:46px;height:46px;border-radius:50%;background:rgba(20,24,30,.6);display:grid;place-items:center}
 #compass svg{width:40px;height:40px}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:16px;background:#6f9cc4}
@@ -78,22 +108,26 @@ h2{font-size:20px;line-height:1.2;margin:0 0 4px}
 .sec[open]>summary::after{content:'▴'}
 .sec>div{padding:0 16px 14px}
 .addr{margin:12px 0 0;font-size:14px;color:var(--mute)}
-#deco{background:#14181e;color:#fff;padding:14px 10px 28px}
+#deco{background:#14181e;color:#fff;padding:10px 10px 22px}
 #deco[hidden]{display:none}
-#deco h2{padding:0 4px;color:#fff;display:flex;align-items:center;cursor:pointer}
-#deco h2 i{margin-left:auto;font:500 13px "Noto Sans TC",sans-serif;font-style:normal;color:#cbb58a;border:1px solid #5a4f3c;border-radius:14px;padding:4px 10px}
-#deco.col .dsub,#deco.col #decoslot{display:none}
+#deco h2{padding:0 4px;margin:0 0 6px;font-size:16px;color:#fff;display:flex;align-items:center;cursor:pointer}
+#deco h2 i{margin-left:auto;font:500 12.5px "Noto Sans TC",sans-serif;font-style:normal;color:#cbb58a;border:1px solid #5a4f3c;border-radius:14px;padding:3px 10px}
+#deco.col #decoslot{display:none}
 body.deco.dcol #view{height:min(82svh,900px)}
 body.fs #view{position:fixed;inset:0;height:100dvh!important;min-height:0;z-index:50}
 body.fs main,body.fs #deco{display:none!important}
-#deco .dsub{margin:0 4px 10px;font-size:12.5px;color:#a9a397}
 body.deco main{display:none}
 body.deco #view{height:min(64svh,760px);min-height:380px}
 body.deco #v-style,body.deco #v-yb,body.deco #v-night{display:none!important}   /* 室內：YouBike 不顯示；夜景併入下方「時段」 */
-#deco #stylep{margin:0;padding:4px 0;background:none;backdrop-filter:none;gap:2px}
-#deco #stylep .row{padding:8px 4px;border-bottom:1px solid #262b33}
-#deco #stylep .row>span{width:52px;font-size:13px}
-#deco #stylep button{height:38px;font-size:14px}
+#deco #stylep{margin:0;padding:2px 0;background:none;backdrop-filter:none;gap:2px}
+#deco #stylep .row{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
+#deco #stylep .row>span{width:48px;font-size:12.5px}
+#deco #stylep button{height:34px;padding:0 11px;font-size:13px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2)}
+#deco #stylep button.on{background:#b8955a;border-color:#b8955a;color:#1a1408}
+#deco #stylep #decotabs button{background:none;border:0}
+#deco #stylep #decotabs button.on{background:#b8955a;color:#1a1408}
+#deco #stylep #decotabs button[data-cat="air"].on{background:#2a9df4;color:#081624}
+#deco #stylep button[data-s]{padding-left:6px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .facts div{background:var(--panel);padding:12px 14px}
 .facts b{display:block;font-size:18px;line-height:1.2;color:var(--ink)}
@@ -118,8 +152,12 @@ body.deco #v-style,body.deco #v-yb,body.deco #v-night{display:none!important}   
 #luxleg .lx-b.mid{border:1px solid rgba(132,204,22,.65);color:#ccf28e}
 #luxleg .lx-b.low{border:1px solid rgba(20,184,166,.65);color:#8be9de}
 #luxleg .lx-b.dark{border:1px solid rgba(96,130,255,.7);color:#aec2ff}
-#airleg{position:absolute;left:12px;bottom:112px;z-index:8;max-width:min(380px,calc(100vw - 24px));padding:8px 10px;border-radius:11px;background:rgba(16,20,26,.86);backdrop-filter:blur(8px);color:#fff;font:12px/1.4 "Noto Sans TC",sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.35);pointer-events:none;border:1px solid rgba(70,184,255,.35)}
+#airleg{position:absolute;left:12px;bottom:112px;z-index:8;max-width:min(380px,calc(100vw - 24px));padding:8px 10px;border-radius:11px;background:rgba(16,20,26,.86);backdrop-filter:blur(8px);color:#fff;font:12px/1.4 "Noto Sans TC",sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.35);pointer-events:auto;cursor:pointer;border:1px solid rgba(70,184,255,.35)}
 #airleg[hidden]{display:none}
+#airleg.min{padding:5px 10px;border-radius:16px}
+#airleg.min .af-bar,#airleg.min .af-tk,#airleg.min .af-rm,#airleg.min .af-cook,#airleg.min .af-note{display:none}
+#airleg.min .af-hd{margin:0}
+#airleg .af-tgl{color:#8ed8ff;font-size:11px;margin-left:2px}
 #luxleg:not([hidden]) ~ #airleg{bottom:214px}
 #airleg .af-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:5px}
 #airleg .af-hd b{font-size:13px;color:#8ed8ff}

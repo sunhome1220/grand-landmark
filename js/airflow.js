@@ -7,17 +7,18 @@ const AIRFLOW = (() => {
     SHOW_HEAT = localStorage.getItem('qiaolian-airh') === '1';
     const ck = localStorage.getItem('qiaolian-cook'); if (ck != null) SHOW_COOK = ck === '1';
     const wd = localStorage.getItem('qiaolian-wind'); if (wd && /^(calm|ne|sw|se|nw)$/.test(wd)) WIND = wd;
-  } catch (_) {}
+  } catch (_) { }
 
   const WINDS = {
-    calm: { label: '靜風',       wu: 0,   wv: 0,    spd: 0 },
-    ne:   { label: '東北季風(冬)', wu: 2.4, wv: 0.4,  ne: true, spd: 2.4 },
-    sw:   { label: '西南風(夏)',  wu: -2.0, wv: 0.3, sw: true, spd: 2.0 },
-    se:   { label: '東南正面風',  wu: 0,   wv: 2.2,  spd: 2.2 },
-    nw:   { label: '西北背風',    wu: 0,   wv: -1.6, spd: 1.6 }
+    calm: { label: '靜風', wu: 0, wv: 0, spd: 0 },
+    ne: { label: '東北季風(冬)', wu: 2.4, wv: 0.4, ne: true, spd: 2.4 },
+    sw: { label: '西南風(夏)', wu: -2.0, wv: 0.3, sw: true, spd: 2.0 },
+    se: { label: '東南正面風', wu: 0, wv: 2.2, spd: 2.2 },
+    nw: { label: '西北背風', wu: 0, wv: -1.6, spd: 1.6 }
   };
 
   let airGroup = null, airPts = null, airHeatMesh = null, cookPts = null, solveTimer = null, hqHidden = false;
+  let legExpanded = false, legBound = false;
   let indoor = null, vu = null, vv = null, co2Grid = null, lastRooms = [], ductPaths = [], roomParticles = [], ductParticles = [];
   let spriteTex = null, posArr = null, colArr = null;
   let cookParticles = [], windParticles = [], cookPosArr = null, cookColArr = null, cookCfg = null, cookMetrics = null;
@@ -43,11 +44,11 @@ const AIRFLOW = (() => {
   // 估算 CO₂ (450~1500 ppm) → [r, g, b] (0..255)
   function co2Color(ppm) {
     const stops = [
-      [450,  34, 152, 255], // 潔淨藍
-      [680,  38, 206, 178], // 流通青綠
-      [900, 148, 218,  72], // 尚可黃綠
-      [1150,250, 176,  42], // 偏悶橘黃
-      [1450,238,  72,  58]  // 死角橘紅
+      [450, 34, 152, 255], // 潔淨藍
+      [680, 38, 206, 178], // 流通青綠
+      [900, 148, 218, 72], // 尚可黃綠
+      [1150, 250, 176, 42], // 偏悶橘黃
+      [1450, 238, 72, 58]  // 死角橘紅
     ];
     if (ppm <= stops[0][0]) return stops[0].slice(1);
     for (let i = 0; i < stops.length - 1; i++) {
@@ -832,10 +833,26 @@ const AIRFLOW = (() => {
   function updateLegend() {
     const el = document.getElementById('airleg');
     if (!el) return;
+    if (!legBound) {
+      legBound = true;
+      el.addEventListener('click', () => {
+        legExpanded = !legExpanded;
+        updateLegend();
+      });
+    }
     const active = !!(airGroup && IN && IN.P && IN.P.r3 && typeof MEP !== 'undefined' && MEP !== 'off');
     const show = active && (SHOW_HEAT || SHOW_PTS || SHOW_COOK) && isCookVisible() && !hqHidden;
     el.hidden = !show;
     if (!show) return;
+    const isMin = !legExpanded;
+    el.classList.toggle('min', isMin);
+    if (isMin) {
+      const mini = SHOW_COOK && cookMetrics
+        ? `🔥 吸回 ${cookMetrics.intake.toFixed(1)}%`
+        : 'CO₂ 估算';
+      el.innerHTML = `<div class="af-hd"><b>💨 氣流估算</b><span>${mini}<i class="af-tgl"> ▴</i></span></div>`;
+      return;
+    }
     const hasB = typeof MEPB !== 'undefined' && MEPB === 'on';
     const hasD = typeof MEPD !== 'undefined' && MEPD === 'on';
     const isGuide = typeof MEPK !== 'undefined' && MEPK === 'guide';
@@ -847,14 +864,14 @@ const AIRFLOW = (() => {
     const rCls = v => v <= 2 ? 'ok' : v <= 6 ? 'low' : 'bad';
     const cookHtml = SHOW_COOK && cookMetrics
       ? `<div class="af-cook"><b>🔥 開伙油煙（${IN.U}・${wInfo.label}）</b>` +
-        `<span class="af-mode">${isGuide ? '🛡 隔板+斜噴導流' : '原圖配置'}</span>` +
-        `<div class="af-cm">` +
-        `<span class="af-b ${rCls(cookMetrics.intake)}">進氣吸回 <b>${cookMetrics.intake.toFixed(1)}%</b></span>` +
-        `<span class="af-b ${rCls(cookMetrics.stag)}">陽台滯留 <b>${cookMetrics.stag.toFixed(1)}%</b></span>` +
-        `</div></div>`
+      `<span class="af-mode">${isGuide ? '🛡 隔板+斜噴導流' : '原圖配置'}</span>` +
+      `<div class="af-cm">` +
+      `<span class="af-b ${rCls(cookMetrics.intake)}">進氣吸回 <b>${cookMetrics.intake.toFixed(1)}%</b></span>` +
+      `<span class="af-b ${rCls(cookMetrics.stag)}">陽台滯留 <b>${cookMetrics.stag.toFixed(1)}%</b></span>` +
+      `</div></div>`
       : '';
     el.innerHTML =
-      `<div class="af-hd"><b>💨 新風氣流估算 (CO₂ ppm)</b><span>示意模擬・非專業 CFD</span></div>` +
+      `<div class="af-hd"><b>💨 新風氣流估算 (CO₂ ppm)</b><span>示意模擬<i class="af-tgl"> ▾</i></span></div>` +
       `<div class="af-bar"></div>` +
       `<div class="af-tk"><span>450 潔淨</span><span>700 良好</span><span>950 尚可</span><span>1200 偏悶</span><span>1500+</span></div>` +
       `<div class="af-rm">${lastRooms.map(badge).join('')}</div>` +
@@ -897,21 +914,21 @@ const AIRFLOW = (() => {
 
   function setPts(on) {
     SHOW_PTS = !!on;
-    try { localStorage.setItem('qiaolian-air', SHOW_PTS ? '1' : '0'); } catch (_) {}
+    try { localStorage.setItem('qiaolian-air', SHOW_PTS ? '1' : '0'); } catch (_) { }
     if (airPts) airPts.visible = SHOW_PTS && isRoomVisible() && !hqHidden;
     updateLegend();
   }
 
   function setHeat(on) {
     SHOW_HEAT = !!on;
-    try { localStorage.setItem('qiaolian-airh', SHOW_HEAT ? '1' : '0'); } catch (_) {}
+    try { localStorage.setItem('qiaolian-airh', SHOW_HEAT ? '1' : '0'); } catch (_) { }
     if (airHeatMesh) airHeatMesh.visible = SHOW_HEAT && isRoomVisible() && !hqHidden;
     updateLegend();
   }
 
   function setCook(on) {
     SHOW_COOK = !!on;
-    try { localStorage.setItem('qiaolian-cook', SHOW_COOK ? '1' : '0'); } catch (_) {}
+    try { localStorage.setItem('qiaolian-cook', SHOW_COOK ? '1' : '0'); } catch (_) { }
     if (cookPts) cookPts.visible = SHOW_COOK && isCookVisible() && !hqHidden;
     updateLegend();
   }
@@ -919,7 +936,7 @@ const AIRFLOW = (() => {
   function setWind(w) {
     if (!WINDS[w]) return;
     WIND = w;
-    try { localStorage.setItem('qiaolian-wind', WIND); } catch (_) {}
+    try { localStorage.setItem('qiaolian-wind', WIND); } catch (_) { }
     if (airGroup) {
       if (cookPts) {
         cookPts.geometry.dispose();
@@ -938,6 +955,11 @@ const AIRFLOW = (() => {
     updateLegend();
   }
 
+  function setLegendExpanded(on) {
+    legExpanded = !!on;
+    updateLegend();
+  }
+
   function scheduleSolve() {
     clearTimeout(solveTimer);
     solveTimer = setTimeout(() => solve(), 50);
@@ -953,6 +975,7 @@ const AIRFLOW = (() => {
     setCook,
     setWind,
     setHqHidden,
+    setLegendExpanded,
     getState: () => ({ pts: SHOW_PTS, heat: SHOW_HEAT, cook: SHOW_COOK, wind: WIND }),
     getGroup: () => airGroup
   };

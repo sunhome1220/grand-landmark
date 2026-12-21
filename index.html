@@ -23,7 +23,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-21.1717">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-21.1734">
 </head>
 
 <body>
@@ -35,6 +35,14 @@
       <p>板橋江子翠・文化路二段・華江橋頭</p>
       <p id="hint">拖曳旋轉・雙指縮放；室內像 Google 街景：拖曳轉頭、點地板走過去、左上小地圖看位置</p>
     </div>
+    <div id="airbar" hidden role="toolbar" aria-label="氣流模擬快捷列">
+      <span class="ab-tag">💨 氣流模式</span>
+      <button type="button" data-av="iplan">俯視全戶</button>
+      <button type="button" data-av="icook">🔥 陽台油煙</button>
+      <button type="button" data-av="i5">工作陽台</button>
+      <button type="button" data-av="i0">客廳</button>
+      <button type="button" id="v-airexit" class="exit">✕ 退出</button>
+    </div>
     <div id="compass" aria-label="指北針"><svg viewBox="-20 -20 40 40">
         <g id="needle">
           <path d="M0-16 6 2H-6Z" fill="#e8463a" />
@@ -42,9 +50,18 @@
             font-weight="700" dy="-11">N</text>
         </g>
       </svg></div>
-    <div id="tog"><button id="v-night">夜景</button><button id="v-fw">煙火</button><button id="v-yb"
-        class="on">YouBike</button><button id="v-lbl">標籤：全部</button><button id="v-hq">📷 高畫質</button><button id="v-fs"
-        aria-label="全螢幕">⛶ 全螢幕</button><button id="v-app" hidden aria-label="加到主畫面">📲 加到主畫面</button></div>
+    <div id="tog">
+      <button id="v-hq">📷 高畫質</button>
+      <button id="v-fs" aria-label="全螢幕">⛶ 全螢幕</button>
+      <button id="v-more" aria-expanded="false" aria-label="更多工具">⋯ 工具</button>
+      <div id="togm" hidden role="menu">
+        <button id="v-night">🌙 夜景</button>
+        <button id="v-fw">🎆 煙火</button>
+        <button id="v-yb" class="on">🚲 YouBike</button>
+        <button id="v-lbl">🏷 標籤：全部</button>
+        <button id="v-app" hidden aria-label="加到主畫面">📲 加到主畫面</button>
+      </div>
+    </div>
     <div id="luxleg" hidden></div>
     <div id="airleg" hidden></div>
     <div id="hqprog" hidden role="status" aria-live="polite">
@@ -110,81 +127,93 @@
         </div>
         <p id="ufc"></p>
       </div>
-      <div id="stylep" hidden role="group" aria-label="裝潢選項">
-        <div class="row" id="famrow"><span>配置</span>
+      <div id="stylep" hidden data-cat="decor" role="group" aria-label="裝潢選項">
+        <div id="decotabs" role="tablist" aria-label="設定分類">
+          <button type="button" data-cat="decor" class="on">🛋 裝潢</button>
+          <button type="button" data-cat="light">☀️ 採光</button>
+          <button type="button" data-cat="air" id="tab-air">💨 氣流模擬</button>
+          <button type="button" data-cat="doors">🚪 門櫃</button>
+        </div>
+        <div class="row" id="famrow" data-cats="decor"><span>配置</span>
           <div class="chips"><button data-p="fam">我家（兩大一小）</button><button data-p="show">樣品屋</button></div>
         </div>
-        <div class="row"><span>風格</span>
+        <div class="row" data-cats="decor"><span>風格</span>
           <div class="chips" id="stylec"></div>
         </div>
-        <div class="row"><span>餐廳</span>
+        <div class="row" data-cats="decor"><span>餐廳</span>
           <div class="chips"><button data-d="table">四人餐桌</button><button data-d="bar">中島吧台</button></div>
         </div>
-        <div class="row"><span>視角</span>
+        <div class="row" data-cats="doors"><span>視角</span>
           <div class="chips"><button data-fv="std">標準</button><button data-fv="wide">廣角</button><button
               data-fv="ultra">超廣角</button></div>
         </div>
-        <div class="row"><span>時段</span>
-          <div class="chips"><button data-tm="morn">🌅 上午 9:00</button><button data-tm="noon">☀️ 正午 12:00</button><button
-              data-tm="aft">🌇 下午 15:30</button><button data-tm="overcast">☁️ 陰天</button><button data-tm="night">🌙 晚上</button></div>
+        <div class="row" data-cats="light"><span>時段</span>
+          <div class="chips"><button data-tm="morn">🌅 上午 9:00</button><button data-tm="noon">☀️ 正午
+              12:00</button><button data-tm="aft">🌇 下午 15:30</button><button data-tm="overcast">☁️ 陰天</button><button
+              data-tm="night">🌙 晚上</button></div>
         </div>
-        <div class="row" id="seasrow"><span>季節</span>
+        <div class="row" id="seasrow" data-cats="light"><span>季節</span>
           <div class="chips"><button data-se="eq">春秋分</button><button data-se="sum">夏至</button><button
               data-se="win">冬至</button></div>
         </div>
-        <div class="row" id="heatrow"><span>採光</span>
+        <div class="row" id="heatrow" data-cats="light"><span>採光</span>
           <div class="chips"><button id="v-heat">☀️ 採光熱力圖 (Lux)</button></div>
         </div>
-        <div class="row" id="meprow"><span>管線</span>
-          <div class="chips"><button data-mep="xray">🌀 新風管線（透視）</button><button data-mep="cover">包天花（看出風口）</button><button data-mep="off">關閉</button></div>
+        <div class="row" id="meprow" data-cats="air"><span>管線</span>
+          <div class="chips"><button data-mep="xray">🌀 新風管線（透視）</button><button
+              data-mep="cover">包天花（看出風口）</button><button data-mep="off">關閉</button></div>
         </div>
-        <div class="row sub" id="mepsub"><span>施工</span>
-          <div class="chips"><button data-mepc="beam">C 獨立穿樑 4"</button><button data-mepc="shared">C 共管＋逆止閥</button><button data-mepb="toggle">B +1導氣（開）</button><button data-mepd="toggle">D 次臥支管（選配）</button><button data-mepk="toggle">🛡 防油煙隔開導流</button></div>
+        <div class="row sub" id="mepsub" data-cats="air"><span>施工</span>
+          <div class="chips"><button data-mepc="beam">C 獨立穿樑 4"</button><button data-mepc="shared">C
+              共管＋逆止閥</button><button data-mepb="toggle">B +1導氣（開）</button><button data-mepd="toggle">D
+              次臥支管（選配）</button><button data-mepk="toggle">🛡 防油煙隔開導流</button></div>
         </div>
-        <div class="row sub" id="airrow"><span>氣流</span>
-          <div class="chips"><button id="v-air">💨 動態氣流粒子</button><button id="v-airh">🌡 換氣死角熱力圖</button><button id="v-cook">🔥 開伙油煙模擬</button></div>
+        <div class="row sub" id="airrow" data-cats="air"><span>氣流</span>
+          <div class="chips"><button id="v-air">💨 動態氣流粒子</button><button id="v-airh">🌡 換氣死角熱力圖</button><button
+              id="v-cook">🔥 開伙油煙模擬</button></div>
         </div>
-        <div class="row sub" id="windrow"><span>風向</span>
-          <div class="chips"><button data-wind="ne">東北季風</button><button data-wind="sw">西南風</button><button data-wind="se">東南正面</button><button data-wind="nw">西北背風</button><button data-wind="calm">靜風</button></div>
+        <div class="row sub" id="windrow" data-cats="air"><span>風向</span>
+          <div class="chips"><button data-wind="ne">東北季風</button><button data-wind="sw">西南風</button><button
+              data-wind="se">東南正面</button><button data-wind="nw">西北背風</button><button data-wind="calm">靜風</button></div>
         </div>
-        <div class="row"><span>室內燈</span>
+        <div class="row" data-cats="light"><span>室內燈</span>
           <div class="chips"><button data-lt="on">全開</button><button data-lt="amb">氛圍燈</button><button
               data-lt="off">關燈</button></div>
         </div>
-        <div class="row" id="barrow"><span>吧台</span>
+        <div class="row" id="barrow" data-cats="decor"><span>吧台</span>
           <div class="chips"><button data-bh="flat">平檯 97cm</button><button data-bh="step">高低檯 105cm</button></div>
         </div>
-        <div class="row" id="frdrow"><span>冰箱櫃</span>
+        <div class="row" id="frdrow" data-cats="decor"><span>冰箱櫃</span>
           <div class="chips"><button data-fr="std">標準深度</button><button data-fr="deep">加深 10cm</button></div>
         </div>
-        <div class="row" id="strow"><span>加強收納</span>
+        <div class="row" id="strow" data-cats="decor"><span>加強收納</span>
           <div class="chips"><button data-st="lift">掀床（兩張床）</button><button data-st="tvc">電視旁高櫃</button></div>
         </div>
-        <div class="row" id="dustrow"><span>落塵區</span>
+        <div class="row" id="dustrow" data-cats="decor"><span>落塵區</span>
           <div class="chips"><button data-du="line">延伸到高櫃一條線</button><button data-du="small">只在大門前</button><button
               data-du="strip">大理石＋金屬條</button></div>
         </div>
-        <div class="row" id="r3row"><span>第三房</span>
+        <div class="row" id="r3row" data-cats="decor"><span>第三房</span>
           <div class="chips"><button data-r="bed">臥室</button><button data-r="music">琴房</button><button
               data-r="study">書房</button><button data-r="guest">客房</button></div>
         </div>
-        <div class="row" id="insrow"><span>樂器</span>
+        <div class="row" id="insrow" data-cats="decor"><span>樂器</span>
           <div class="chips"><button data-i="piano">鋼琴</button><button data-i="yq">揚琴</button><button
               data-i="ep">電子琴</button></div>
         </div>
-        <div class="row"><span>大門</span>
+        <div class="row" data-cats="doors"><span>大門</span>
           <div class="chips"><button id="v-udoor">開大門</button></div>
         </div>
-        <div class="row" id="drrow"><span>房門</span>
+        <div class="row" id="drrow" data-cats="doors air"><span>房門</span>
           <div class="chips" id="drc"></div>
         </div>
-        <div class="row sub" id="drsub"><span></span>
+        <div class="row sub" id="drsub" data-cats="doors air"><span></span>
           <div class="chips" id="drs"></div>
         </div>
-        <div class="row" id="cbrow"><span>櫃門</span>
+        <div class="row" id="cbrow" data-cats="doors"><span>櫃門</span>
           <div class="chips" id="cbc"></div>
         </div>
-        <div class="row sub" id="cbsub"><span></span>
+        <div class="row sub" id="cbsub" data-cats="doors"><span></span>
           <div class="chips" id="cbs"></div>
         </div>
       </div>
@@ -209,6 +238,7 @@
         <button id="v-drive" data-g="fac">車道出入口</button>
         <button id="v-rooftop" data-g="fac">頂樓配置</button>
         <button id="v-iplan" data-g="a7">格局俯視</button>
+        <button id="v-airmode" data-g="a7">💨 氣流模式</button>
         <button id="v-style" data-g="a7">裝潢 ▴</button>
         <button id="v-i0" data-g="a7"></button>
         <button id="v-i1" data-g="a7"></button>
@@ -231,9 +261,8 @@
       </div>
     </div>
   </section>
-  <section id="deco" hidden aria-label="裝潢設計">
-    <h2 id="decoh" role="button" tabindex="0" aria-expanded="true">裝潢設計<i>▾ 收合</i></h2>
-    <p class="dsub">選項會立即套用到上方 3D，換樓層戶號也會保留</p>
+  <section id="deco" hidden aria-label="空間設定">
+    <h2 id="decoh" role="button" tabindex="0" aria-expanded="true"><span id="decot">空間設定</span><i>▾ 收合</i></h2>
     <div id="decoslot"></div>
   </section>
   <main>
@@ -363,23 +392,23 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="data/terrain.js?v=2026-12-21.1717"></script>
-  <script src="data/geo.js?v=2026-12-21.1717"></script>
-  <script src="js/core.js?v=2026-12-21.1717"></script>
-  <script src="js/tower.js?v=2026-12-21.1717"></script>
-  <script src="js/surroundings.js?v=2026-12-21.1717"></script>
-  <script src="js/interior-plans.js?v=2026-12-21.1717"></script>
-  <script src="js/interior-core.js?v=2026-12-21.1717"></script>
-  <script src="js/daylight.js?v=2026-12-21.1717"></script>
-  <script src="js/airflow.js?v=2026-12-21.1717"></script>
-  <script src="js/app.js?v=2026-12-21.1717"></script>
+  <script src="data/terrain.js?v=2026-12-21.1734"></script>
+  <script src="data/geo.js?v=2026-12-21.1734"></script>
+  <script src="js/core.js?v=2026-12-21.1734"></script>
+  <script src="js/tower.js?v=2026-12-21.1734"></script>
+  <script src="js/surroundings.js?v=2026-12-21.1734"></script>
+  <script src="js/interior-plans.js?v=2026-12-21.1734"></script>
+  <script src="js/interior-core.js?v=2026-12-21.1734"></script>
+  <script src="js/daylight.js?v=2026-12-21.1734"></script>
+  <script src="js/airflow.js?v=2026-12-21.1734"></script>
+  <script src="js/app.js?v=2026-12-21.1734"></script>
   <div id="newver" hidden
     style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#b8955a;color:#1a1408;border-radius:16px;padding:9px 16px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;text-align:center">
   </div>
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版就顯示更新說明（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-21.1717', NOTE = "新增首次使用「加到主畫面」提醒與安裝按鈕，支援 iOS／Android 獨立 App 模式與桌面圖示", box = document.getElementById('newver');
+      const VERSION = '2026-12-21.1734', NOTE = "優化整體介面與新增「氣流模擬專注模式」：裝潢面板分為 4 大分頁、右側工具列收合為精簡選單、新增一鍵看陽台油煙視角與可收合氣流圖例", box = document.getElementById('newver');
       const show = (html, click) => { box.innerHTML = html; box.hidden = false; box.onclick = click; };
       const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       try {
