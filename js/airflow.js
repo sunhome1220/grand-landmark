@@ -1,7 +1,7 @@
 // A2/A3/A7/A8 潔淨新風／廢氣 3D 氣流模擬（2D 位勢流場＋平流擴散示意，非專業 CFD）、換氣死角熱力圖與圖例
 const AIRFLOW = (() => {
   const U0 = 260, V0 = 126, DH = 20, NX = 38, NZ = 42;
-  let SHOW_PTS = true, SHOW_HEAT = false, COOK_MODE = 'stir', HOOD_SPD = 'high', MAKEUP = 'closed', WIND = 'ne';
+  let SHOW_PTS = true, SHOW_HEAT = false, COOK_MODE = 'stir', HOOD_SPD = 'high', MAKEUP = 'closed', WIND = 'ne', NEIGHBOR = 'off';
   try {
     const p = localStorage.getItem('qiaolian-air'); if (p != null) SHOW_PTS = p === '1';
     SHOW_HEAT = localStorage.getItem('qiaolian-airh') === '1';
@@ -11,7 +11,9 @@ const AIRFLOW = (() => {
     const hs = localStorage.getItem('qiaolian-hood'); if (hs && /^(off|low|mid|high)$/.test(hs)) HOOD_SPD = hs;
     const mk = localStorage.getItem('qiaolian-makeup'); if (mk && /^(closed|crack)$/.test(mk)) MAKEUP = mk;
     const wd = localStorage.getItem('qiaolian-wind'); if (wd && /^(calm|ne|sw|se|nw)$/.test(wd)) WIND = wd;
+    const nb = localStorage.getItem('qiaolian-nbr'); if (nb && /^(off|down|side|both)$/.test(nb)) NEIGHBOR = nb;
   } catch (_) { }
+  const hasAnyCook = () => COOK_MODE !== 'off' || NEIGHBOR !== 'off';
 
   // 烹調 PM2.5 排放率（mg/min）：依 Chen, Zhao & Zhao (ES&T)、Buonanno et al.、He et al. 整理
   const COOK_MODES = {
@@ -49,7 +51,7 @@ const AIRFLOW = (() => {
   let legExpanded = false, legBound = false;
   let indoor = null, vu = null, vv = null, co2Grid = null, lastRooms = [], ductPaths = [], roomParticles = [], ductParticles = [];
   let spriteTex = null, posArr = null, colArr = null;
-  let cookParticles = [], windParticles = [], spillParticles = [], cookPosArr = null, cookColArr = null, cookCfg = null, cookMetrics = null;
+  let cookParticles = [], windParticles = [], spillParticles = [], downParticles = [], sideParticles = [], cookPosArr = null, cookColArr = null, cookCfg = null, cookMetrics = null, nbrMetrics = null;
   let cookField = null;
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -93,6 +95,19 @@ const AIRFLOW = (() => {
     return stops[stops.length - 1].slice(1);
   }
 
+  function disposeEnvGhost() {
+    if (!envGhost) return;
+    envGhost.traverse(o => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) {
+        if (o.material.map) o.material.map.dispose();
+        o.material.dispose();
+      }
+    });
+    if (envGhost.parent) envGhost.parent.remove(envGhost);
+    envGhost = null;
+  }
+
   function clearMeshes() {
     if (airHeatMesh) {
       if (airHeatMesh.material.map) airHeatMesh.material.map.dispose();
@@ -110,20 +125,11 @@ const AIRFLOW = (() => {
       cookPts.material.dispose();
       cookPts = null;
     }
-    if (envGhost) {
-      envGhost.traverse(o => {
-        if (o.geometry) o.geometry.dispose();
-        if (o.material) {
-          if (o.material.map) o.material.map.dispose();
-          o.material.dispose();
-        }
-      });
-      envGhost = null;
-    }
+    disposeEnvGhost();
     if (airGroup && airGroup.parent) airGroup.parent.remove(airGroup);
     airGroup = null;
     roomParticles = []; ductParticles = []; posArr = null; colArr = null;
-    cookParticles = []; windParticles = []; spillParticles = []; cookPosArr = null; cookColArr = null; cookField = null; cookCfg = null; cookMetrics = null;
+    cookParticles = []; windParticles = []; spillParticles = []; downParticles = []; sideParticles = []; cookPosArr = null; cookColArr = null; cookField = null; cookCfg = null; cookMetrics = null; nbrMetrics = null;
   }
 
   function buildFlowField() {
@@ -652,11 +658,12 @@ const AIRFLOW = (() => {
   }
 
   // 室外開伙油煙與陽台進氣 2D 流場（位勢流場＋射流＋陽台凹腔渦流＋上風平流擴散）
-  // 疊加 LBNL 捕集效率 CE、氣密宅負壓實排衰減與 PM2.5 質量守恆估算
+  // 疊加 LBNL 捕集效率 CE、氣密宅負壓實排衰減、PM2.5 質量守恆與跨戶鄰居影響估算
   function solveCooking() {
-    if (COOK_MODE === 'off') {
+    if (!hasAnyCook()) {
       cookCfg = null;
       cookMetrics = null;
+      nbrMetrics = null;
       cookField = null;
       return;
     }
@@ -664,11 +671,12 @@ const AIRFLOW = (() => {
     const isGuide = typeof MEPK !== 'undefined' && MEPK === 'guide';
     const fp = floorWindProfile();
     const [Uw, Vw] = windVecUV();
+    const selfOn = COOK_MODE !== 'off';
     const cm = COOK_MODES[COOK_MODE] || COOK_MODES.stir;
     const hs = HOOD_SPDS[HOOD_SPD] || HOOD_SPDS.high;
-    const qNom = hs.qNom, ceBase = hs.ce;
+    const qNom = selfOn ? hs.qNom : 0, ceBase = selfOn ? hs.ce : 0;
     let qEff = qNom, dP = qNom > 0 ? -2 : 0, ceEff = ceBase;
-    if (MAKEUP === 'closed' && qNom > 250) {
+    if (selfOn && MAKEUP === 'closed' && qNom > 250) {
       const pen = 0.24 * clamp((qNom - 250) / 600, 0, 1);
       qEff = Math.round(qNom * (1 - pen));
       dP = -Math.round((qNom - 250) * 0.047);
@@ -690,65 +698,65 @@ const AIRFLOW = (() => {
     const vVel = new Float32Array(N);
     const conc = new Float32Array(N);
 
-    if (qEff > 0) {
-      for (let z = 0; z < CNZ; z++) {
-        const v = CV0 + (z + 0.5) * CDH;
-        for (let x = 0; x < CNX; x++) {
-          const u = CU0 + (x + 0.5) * CDH;
-          const isWall =
-            (u < 262 && v >= 128) ||
-            (u >= 405 && u <= 812 && v >= 128) ||
-            (u >= 812 && u <= 1012 && v >= 400) ||
-            (u >= 1012 && v >= 128) ||
-            (u >= 262 && u <= 405 && v >= 345) ||
-            (cfg.baffle && u >= 806 && u <= 818 && v >= 78 && v <= 150);
-          if (isWall) solid[idx(x, z)] = 1;
-        }
+    for (let z = 0; z < CNZ; z++) {
+      const v = CV0 + (z + 0.5) * CDH;
+      for (let x = 0; x < CNX; x++) {
+        const u = CU0 + (x + 0.5) * CDH;
+        const isWall =
+          (u < 262 && v >= 128) ||
+          (u >= 405 && u <= 812 && v >= 128) ||
+          (u >= 812 && u <= 1012 && v >= 400) ||
+          (u >= 1012 && v >= 128) ||
+          (u >= 262 && u <= 405 && v >= 345) ||
+          (cfg.baffle && u >= 806 && u <= 818 && v >= 78 && v <= 150);
+        if (isWall) solid[idx(x, z)] = 1;
       }
+    }
 
-      const phi = new Float32Array(N);
-      const Q = new Float32Array(N);
-      const sq = (u, v, val) => {
-        const x = clamp(Math.floor((u - CU0) / CDH), 1, CNX - 2);
-        const z = clamp(Math.floor((v - CV0) / CDH), 1, CNZ - 2);
-        if (!solid[idx(x, z)]) Q[idx(x, z)] += val;
-      };
-      sq(cfg.hU, cfg.hV, 9 * flowRatio);
-      sq(cfg.iU, cfg.iV, -2.5);
-      sq(918, 142, 1);
+    const phi = new Float32Array(N);
+    const Q = new Float32Array(N);
+    const sq = (u, v, val) => {
+      const x = clamp(Math.floor((u - CU0) / CDH), 1, CNX - 2);
+      const z = clamp(Math.floor((v - CV0) / CDH), 1, CNZ - 2);
+      if (!solid[idx(x, z)]) Q[idx(x, z)] += val;
+    };
+    if (qEff > 0) sq(cfg.hU, cfg.hV, 9 * flowRatio);
+    sq(cfg.iU, cfg.iV, -2.5);
+    sq(918, 142, 1);
 
-      for (let z = 0; z < CNZ; z++) for (let x = 0; x < CNX; x++) phi[idx(x, z)] = Uw * x + Vw * z;
-      for (let it = 0; it < 220; it++) {
-        for (let z = 1; z < CNZ - 1; z++) {
-          for (let x = 1; x < CNX - 1; x++) {
-            const i = idx(x, z);
-            if (solid[i]) continue;
-            let sm = -Q[i] * 0.28, c = 0;
-            if (!solid[i - 1]) { sm += phi[i - 1]; c++; }
-            if (!solid[i + 1]) { sm += phi[i + 1]; c++; }
-            if (!solid[i - CNX]) { sm += phi[i - CNX]; c++; }
-            if (!solid[i + CNX]) { sm += phi[i + CNX]; c++; }
-            if (c) phi[i] += 1.55 * (sm / c - phi[i]);
-          }
-        }
-        for (let x = 0; x < CNX; x++) {
-          phi[idx(x, 0)] = phi[idx(x, 1)] - Vw;
-          phi[idx(x, CNZ - 1)] = phi[idx(x, CNZ - 2)] + Vw;
-        }
-        for (let z = 0; z < CNZ; z++) {
-          phi[idx(0, z)] = phi[idx(1, z)] - Uw;
-          phi[idx(CNX - 1, z)] = phi[idx(CNX - 2, z)] + Uw;
-        }
-      }
-
+    for (let z = 0; z < CNZ; z++) for (let x = 0; x < CNX; x++) phi[idx(x, z)] = Uw * x + Vw * z;
+    for (let it = 0; it < 220; it++) {
       for (let z = 1; z < CNZ - 1; z++) {
-        const v = CV0 + (z + 0.5) * CDH;
         for (let x = 1; x < CNX - 1; x++) {
           const i = idx(x, z);
           if (solid[i]) continue;
-          const u = CU0 + (x + 0.5) * CDH;
-          let gx = ((solid[i + 1] ? phi[i] : phi[i + 1]) - (solid[i - 1] ? phi[i] : phi[i - 1])) * 0.5;
-          let gz = ((solid[i + CNX] ? phi[i] : phi[i + CNX]) - (solid[i - CNX] ? phi[i] : phi[i - CNX])) * 0.5;
+          let sm = -Q[i] * 0.28, c = 0;
+          if (!solid[i - 1]) { sm += phi[i - 1]; c++; }
+          if (!solid[i + 1]) { sm += phi[i + 1]; c++; }
+          if (!solid[i - CNX]) { sm += phi[i - CNX]; c++; }
+          if (!solid[i + CNX]) { sm += phi[i + CNX]; c++; }
+          if (c) phi[i] += 1.55 * (sm / c - phi[i]);
+        }
+      }
+      for (let x = 0; x < CNX; x++) {
+        phi[idx(x, 0)] = phi[idx(x, 1)] - Vw;
+        phi[idx(x, CNZ - 1)] = phi[idx(x, CNZ - 2)] + Vw;
+      }
+      for (let z = 0; z < CNZ; z++) {
+        phi[idx(0, z)] = phi[idx(1, z)] - Uw;
+        phi[idx(CNX - 1, z)] = phi[idx(CNX - 2, z)] + Uw;
+      }
+    }
+
+    for (let z = 1; z < CNZ - 1; z++) {
+      const v = CV0 + (z + 0.5) * CDH;
+      for (let x = 1; x < CNX - 1; x++) {
+        const i = idx(x, z);
+        if (solid[i]) continue;
+        const u = CU0 + (x + 0.5) * CDH;
+        let gx = ((solid[i + 1] ? phi[i] : phi[i + 1]) - (solid[i - 1] ? phi[i] : phi[i - 1])) * 0.5;
+        let gz = ((solid[i + CNX] ? phi[i] : phi[i + CNX]) - (solid[i - CNX] ? phi[i] : phi[i - CNX])) * 0.5;
+        if (qEff > 0) {
           const du = (u - cfg.hU) * S, dv = (v - cfg.hV) * S;
           const al = du * cfg.jU + dv * cfg.jV;
           const pp = Math.abs(-du * cfg.jV + dv * cfg.jU);
@@ -758,19 +766,21 @@ const AIRFLOW = (() => {
             gx += cfg.jU * jSEff * ev;
             gz += cfg.jV * jSEff * ev;
           }
-          if (u > 812 && u < 1010 && v > 150 && v < 395) {
-            const cx = (u - 910) / 95, cz = (v - 270) / 115, r2 = cx * cx + cz * cz;
-            if (r2 < 1.1) {
-              const sw = Uw * 0.32 * (1 - r2);
-              gx += -cz * sw;
-              gz += cx * sw;
-            }
-          }
-          uVel[i] = gx;
-          vVel[i] = gz;
         }
+        if (u > 812 && u < 1010 && v > 150 && v < 395) {
+          const cx = (u - 910) / 95, cz = (v - 270) / 115, r2 = cx * cx + cz * cz;
+          if (r2 < 1.1) {
+            const sw = Uw * 0.32 * (1 - r2);
+            gx += -cz * sw;
+            gz += cx * sw;
+          }
+        }
+        uVel[i] = gx;
+        vVel[i] = gz;
       }
+    }
 
+    if (selfOn && qEff > 0) {
       const hx = clamp(Math.floor((cfg.hU - CU0) / CDH), 1, CNX - 2);
       const hz = clamp(Math.floor((cfg.hV - CV0) / CDH), 1, CNZ - 2);
       const ix = clamp(Math.floor((cfg.iU - CU0) / CDH), 1, CNX - 2);
@@ -810,34 +820,78 @@ const AIRFLOW = (() => {
       stagPct = bc ? (bs / bc) * effVf * fp.stagMult : 0;
     }
 
-    const E = cm.E;
-    const eCap = E * ceEff;
-    const eSpill = E * (1 - ceEff);
-    const cMouth = qEff > 0 ? (eCap * 1000) / (qEff / 60) : 0;
-    const pmIntake = 15 + cMouth * (intakePct / 100);
-    const pmIndoor = 12 + (eSpill * 1000) / 8.6 + 0.25 * Math.max(0, pmIntake - 15);
+    if (selfOn) {
+      const E = cm.E;
+      const eCap = E * ceEff;
+      const eSpill = E * (1 - ceEff);
+      const cMouth = qEff > 0 ? (eCap * 1000) / (qEff / 60) : 0;
+      const pmIntake = 15 + cMouth * (intakePct / 100);
+      const pmIndoor = 12 + (eSpill * 1000) / 8.6 + 0.25 * Math.max(0, pmIntake - 15);
+      cookMetrics = {
+        intake: intakePct,
+        stag: stagPct,
+        pmIntake,
+        pmIndoor,
+        ceEff,
+        qEff,
+        qNom,
+        dP,
+        eSpill,
+        isGuide,
+        mode: COOK_MODE,
+        hood: HOOD_SPD,
+        makeup: MAKEUP,
+        floor: fp.F,
+        zM: Math.round(fp.zM),
+        vMs: fp.vMs,
+        rel5: fp.rel5,
+        zone: fp.zone,
+        vyWash: fp.vyWash
+      };
+    } else {
+      cookMetrics = null;
+    }
 
-    cookMetrics = {
-      intake: intakePct,
-      stag: stagPct,
-      pmIntake,
-      pmIndoor,
-      ceEff,
-      qEff,
-      qNom,
-      dP,
-      eSpill,
-      isGuide,
-      mode: COOK_MODE,
-      hood: HOOD_SPD,
-      makeup: MAKEUP,
-      floor: fp.F,
-      zM: Math.round(fp.zM),
-      vMs: fp.vMs,
-      rel5: fp.rel5,
-      zone: fp.zone,
-      vyWash: fp.vyWash
-    };
+    // 鄰居跨戶影響估算（假設鄰居快炒 3.0 mg/min、一般 600 CMH 水平排風、CE 75% → 出口 225 μg/m³）
+    if (NEIGHBOR !== 'off') {
+      const downActive = (NEIGHBOR === 'down' || NEIGHBOR === 'both') && fp.F > 5;
+      const sideActive = NEIGHBOR === 'side' || NEIGHBOR === 'both';
+      let downPct = 0, sidePct = 0;
+      if (downActive) {
+        const upF = WIND === 'calm' ? 1.0 : fp.F >= 26 ? 1.35 : fp.F >= 22 ? 1.05 : Math.max(0.28, 1 - 0.65 * (22 - fp.F) / 17);
+        let base = 0.4;
+        if (WIND === 'calm') base = isGuide ? 1.6 : 3.8;
+        else if (WIND === 'se') base = isGuide ? 1.9 : 5.4;
+        else if (Uw > 0.3) base = isGuide ? 2.4 : 6.2;
+        else base = isGuide ? 0.2 : 0.4;
+        downPct = +(base * upF).toFixed(1);
+      }
+      if (sideActive) {
+        let sideBase = 0;
+        if (Uw < -0.3) sideBase = (isGuide ? 1.8 : 1.2) * Math.min(1.25, fp.vMult);
+        else if (WIND === 'calm') sideBase = 0.1;
+        sidePct = +sideBase.toFixed(1);
+      }
+      const downPm = 225 * (downPct / 100);
+      const sidePm = 225 * (sidePct / 100);
+      nbrMetrics = {
+        mode: NEIGHBOR,
+        floor: fp.F,
+        vMs: fp.vMs,
+        rel5: fp.rel5,
+        zone: fp.zone,
+        downActive,
+        sideActive,
+        downPct,
+        sidePct,
+        totalPct: +(downPct + sidePct).toFixed(1),
+        addPm: downPm + sidePm,
+        pmIntake: 15 + downPm + sidePm
+      };
+    } else {
+      nbrMetrics = null;
+    }
+
     cookField = { uVel, vVel, solid, conc, U0: CU0, V0: CV0, DH: CDH, NX: CNX, NZ: CNZ };
   }
 
@@ -914,12 +968,58 @@ const AIRFLOW = (() => {
     }
   }
 
+  function respawnDown(p, randomStart = false) {
+    p.u = 708 + (Math.random() - 0.5) * 14;
+    p.v = 118 + (Math.random() - 0.5) * 8;
+    p.y = -0.74 + (Math.random() - 0.5) * 0.08;
+    p.age = randomStart ? Math.random() * 4.2 : 0;
+    p.life = 4.2 + Math.random() * 2.4;
+    if (randomStart && cookCfg) {
+      const steps = Math.floor(p.age * 12);
+      const [wx, wz] = windVecUV();
+      for (let s = 0; s < steps; s++) {
+        const jet = Math.max(0, 1 - Math.abs(p.v - 118) / 140) * 2.4;
+        const nu = p.u + (wx * 1.1) * 22 * 0.083;
+        const nv = p.v + (wz * 0.8 - jet) * 22 * 0.083;
+        if (!isSolid3D(nu, nv, p.y, cookCfg.baffle)) { p.u = nu; p.v = nv; }
+        else { const outV = p.v - 2.0; if (!isSolid3D(p.u, outV, p.y, cookCfg.baffle)) p.v = outV; }
+        const ny = clamp(p.y + (0.42 + (cookCfg.vyWash || 0)) * 0.083, -1.8, 5.4);
+        if (!isSolid3D(p.u, p.v, ny, cookCfg.baffle)) p.y = ny;
+        else { const outV = p.v - 2.0; if (!isSolid3D(p.u, outV, p.y, cookCfg.baffle)) p.v = outV; }
+      }
+    }
+  }
+
+  function respawnSide(p, randomStart = false) {
+    p.u = 1510 + (Math.random() - 0.5) * 14;
+    p.v = 118 + (Math.random() - 0.5) * 8;
+    p.y = 2.56 + (Math.random() - 0.5) * 0.08;
+    p.age = randomStart ? Math.random() * 5.0 : 0;
+    p.life = 5.4 + Math.random() * 2.8;
+    if (randomStart && cookCfg) {
+      const steps = Math.floor(p.age * 12);
+      const [wx, wz] = windVecUV();
+      for (let s = 0; s < steps; s++) {
+        const jet = Math.max(0, 1 - Math.abs(p.v - 118) / 140) * 2.2;
+        const [fu, fv] = p.u > 1150 ? [wx, wz - jet] : cookVelAt(p.u, p.v);
+        const nu = p.u + fu * 22 * 0.083;
+        const nv = p.v + fv * 22 * 0.083;
+        if (!isSolid3D(nu, nv, p.y, cookCfg.baffle)) { p.u = nu; p.v = nv; }
+        else { const outV = p.v - 2.0; if (!isSolid3D(p.u, outV, p.y, cookCfg.baffle)) p.v = outV; }
+        const ny = clamp(p.y + (0.30 + (cookCfg.vyWash || 0)) * 0.083, -1.5, 5.4);
+        if (!isSolid3D(p.u, p.v, ny, cookCfg.baffle)) p.y = ny;
+      }
+    }
+  }
+
   function buildCookParticles() {
     solveCooking();
     cookParticles = [];
     windParticles = [];
     spillParticles = [];
-    if (COOK_MODE === 'off' || !cookCfg) return;
+    downParticles = [];
+    sideParticles = [];
+    if (!hasAnyCook() || !cookCfg) return;
     for (let i = 0; i < 180; i++) {
       const p = { u: 0, v: 0, y: 2.5, age: 0, life: 4 };
       respawnCook(p, true);
@@ -935,7 +1035,17 @@ const AIRFLOW = (() => {
       respawnSpill(p, true);
       spillParticles.push(p);
     }
-    const total = cookParticles.length + windParticles.length + spillParticles.length;
+    for (let i = 0; i < 120; i++) {
+      const p = { u: 708, v: 118, y: -0.74, age: 0, life: 4.5 };
+      respawnDown(p, true);
+      downParticles.push(p);
+    }
+    for (let i = 0; i < 120; i++) {
+      const p = { u: 1510, v: 118, y: 2.56, age: 0, life: 5.5 };
+      respawnSide(p, true);
+      sideParticles.push(p);
+    }
+    const total = cookParticles.length + windParticles.length + spillParticles.length + downParticles.length + sideParticles.length;
     cookPosArr = new Float32Array(total * 3);
     cookColArr = new Float32Array(total * 3);
     const geo = new T.BufferGeometry();
@@ -955,19 +1065,21 @@ const AIRFLOW = (() => {
     cookPts.frustumCulled = false;
     cookPts.renderOrder = 9;
     cookPts.userData.noShadow = 1;
-    cookPts.visible = COOK_MODE !== 'off' && isCookVisible();
+    cookPts.visible = hasAnyCook() && isCookVisible();
     airGroup.add(cookPts);
     syncCookBuffers(0.016);
   }
 
   function syncCookBuffers(dt) {
     if (!cookPts || !cookPosArr || !cookColArr || !cookCfg || !cookField || !IN || !IN.PT) return;
-    const { U0: CU0, V0: CV0, DH: CDH, NX: CNX, NZ: CNZ, solid } = cookField;
+    const { U0: CU0, V0: CV0, DH: CDH, NX: CNX, NZ: CNZ } = cookField;
     const cm = COOK_MODES[COOK_MODE] || COOK_MODES.stir;
-    const hasExhaust = cookCfg.qEff > 0;
-    let k = 0;
-    // 1. 室外熱油煙／蒸氣粒子（嚴格受 3D 實體邊界阻擋，陽台頂底板前會繞出外牆再升降）
+    const hasExhaust = COOK_MODE !== 'off' && cookCfg.qEff > 0;
     const hasBaf = !!cookCfg.baffle;
+    const downOn = !!(nbrMetrics && nbrMetrics.downActive);
+    const sideOn = !!(nbrMetrics && nbrMetrics.sideActive);
+    let k = 0;
+    // 1. 自家室外熱油煙／蒸氣粒子
     for (let i = 0; i < cookParticles.length; i++) {
       const p = cookParticles[i];
       if (!hasExhaust) {
@@ -1008,7 +1120,7 @@ const AIRFLOW = (() => {
       }
       k++;
     }
-    // 2. 室外環境風流指示粒子（淡青色，嚴格在建築外側空氣中流動）
+    // 2. 室外環境風流指示粒子（淡青色）
     const [wx, wz] = windVecUV();
     for (let i = 0; i < windParticles.length; i++) {
       const p = windParticles[i];
@@ -1037,9 +1149,9 @@ const AIRFLOW = (() => {
       cookColArr[k * 3 + 2] = 0.98;
       k++;
     }
-    // 3. 室內逸散油煙粒子（依 LBNL 捕集效率 1 - CE 比例擴散進客餐廳）
+    // 3. 自家室內逸散油煙粒子
     const eSpill = cookMetrics ? cookMetrics.eSpill : 0;
-    const activeSpill = cm.E > 0 ? Math.round(spillParticles.length * clamp(eSpill / 3.5, 0.08, 1)) : 0;
+    const activeSpill = COOK_MODE !== 'off' && cm.E > 0 ? Math.round(spillParticles.length * clamp(eSpill / 3.5, 0.08, 1)) : 0;
     for (let i = 0; i < spillParticles.length; i++) {
       const p = spillParticles[i];
       if (i >= activeSpill) {
@@ -1063,6 +1175,63 @@ const AIRFLOW = (() => {
       }
       k++;
     }
+    // 4. 樓下 (F-1) 開伙跨戶煙流（紫紅）
+    for (let i = 0; i < downParticles.length; i++) {
+      const p = downParticles[i];
+      if (!downOn) {
+        cookPosArr[k * 3] = 0; cookPosArr[k * 3 + 1] = -999; cookPosArr[k * 3 + 2] = 0;
+      } else {
+        p.age += dt;
+        const jet = Math.max(0, 1 - Math.abs(p.v - 118) / 140) * 2.4;
+        const nu = p.u + wx * 28 * dt + (Math.random() - 0.5) * 16 * dt;
+        const nv = p.v + (wz * 0.85 - jet) * 24 * dt + (Math.random() - 0.5) * 14 * dt;
+        if (!isSolid3D(nu, nv, p.y, hasBaf)) { p.u = nu; p.v = nv; }
+        else if (!isSolid3D(nu, p.v, p.y, hasBaf)) p.u = nu;
+        else { const outV = p.v - 24 * dt; if (!isSolid3D(p.u, outV, p.y, hasBaf)) p.v = outV; }
+        const ny = clamp(p.y + (0.42 + (cookCfg.vyWash || 0)) * dt, -1.8, 5.4);
+        if (!isSolid3D(p.u, p.v, ny, hasBaf)) p.y = ny;
+        else { const outV = p.v - 24 * dt; if (!isSolid3D(p.u, outV, p.y, hasBaf)) p.v = outV; }
+        if (p.age > p.life || p.u < CU0 - 40 || p.u > CU0 + CNX * CDH + 40 || p.v < CV0 - 50 || p.v > 410) respawnDown(p, false);
+        const f = clamp(p.age / p.life, 0, 1);
+        const [x, z] = IN.PT(p.u, p.v);
+        cookPosArr[k * 3] = x;
+        cookPosArr[k * 3 + 1] = IN.FY + p.y;
+        cookPosArr[k * 3 + 2] = z;
+        cookColArr[k * 3] = 0.92 - f * 0.16;
+        cookColArr[k * 3 + 1] = 0.34 + f * 0.12;
+        cookColArr[k * 3 + 2] = 0.88 - f * 0.10;
+      }
+      k++;
+    }
+    // 5. 隔壁 (A8/A7) 開伙跨戶煙流（靛藍紫）
+    for (let i = 0; i < sideParticles.length; i++) {
+      const p = sideParticles[i];
+      if (!sideOn) {
+        cookPosArr[k * 3] = 0; cookPosArr[k * 3 + 1] = -999; cookPosArr[k * 3 + 2] = 0;
+      } else {
+        p.age += dt;
+        const jet = Math.max(0, 1 - Math.abs(p.v - 118) / 140) * 2.2;
+        const [fu, fv] = p.u > 1150 ? [wx, wz - jet] : cookVelAt(p.u, p.v);
+        const nu = p.u + fu * 28 * dt + (Math.random() - 0.5) * 16 * dt;
+        const nv = p.v + fv * 26 * dt + (Math.random() - 0.5) * 14 * dt;
+        if (!isSolid3D(nu, nv, p.y, hasBaf)) { p.u = nu; p.v = nv; }
+        else if (!isSolid3D(nu, p.v, p.y, hasBaf)) p.u = nu;
+        else { const outV = p.v - 22 * dt; if (!isSolid3D(p.u, outV, p.y, hasBaf)) p.v = outV; }
+        const ny = clamp(p.y + (0.30 + (cookCfg.vyWash || 0)) * dt, -1.5, 5.4);
+        if (!isSolid3D(p.u, p.v, ny, hasBaf)) p.y = ny;
+        else { const outV = p.v - 22 * dt; if (!isSolid3D(p.u, outV, p.y, hasBaf)) p.v = outV; }
+        if (p.age > p.life || p.u < 200 || p.u > 1650 || p.v < -140 || p.v > 410) respawnSide(p, false);
+        const f = clamp(p.age / p.life, 0, 1);
+        const [x, z] = IN.PT(p.u, p.v);
+        cookPosArr[k * 3] = x;
+        cookPosArr[k * 3 + 1] = IN.FY + p.y;
+        cookPosArr[k * 3 + 2] = z;
+        cookColArr[k * 3] = 0.58 - f * 0.08;
+        cookColArr[k * 3 + 1] = 0.48 + f * 0.14;
+        cookColArr[k * 3 + 2] = 1.0 - f * 0.08;
+      }
+      k++;
+    }
     cookPts.geometry.attributes.position.needsUpdate = true;
     cookPts.geometry.attributes.color.needsUpdate = true;
   }
@@ -1077,17 +1246,21 @@ const AIRFLOW = (() => {
         updateLegend();
       });
     }
+    const anyCook = hasAnyCook();
     const showCook = COOK_MODE !== 'off';
     const active = !!(airGroup && IN && IN.P && IN.P.r3 && typeof MEP !== 'undefined' && MEP !== 'off');
-    const show = active && (SHOW_HEAT || SHOW_PTS || showCook) && isCookVisible() && !hqHidden;
+    const show = active && (SHOW_HEAT || SHOW_PTS || anyCook) && isCookVisible() && !hqHidden;
     el.hidden = !show;
     if (!show) return;
     const isMin = !legExpanded;
     el.classList.toggle('min', isMin);
     if (isMin) {
-      const mini = showCook && cookMetrics
-        ? `🔥 ${cookMetrics.floor}F 室內 ${Math.round(cookMetrics.pmIndoor)} / 進氣 ${Math.round(cookMetrics.pmIntake)} μg/m³`
-        : 'CO₂ 估算';
+      let mini = 'CO₂ 估算';
+      if (showCook && cookMetrics) {
+        mini = `🔥 ${cookMetrics.floor}F 室內 ${Math.round(cookMetrics.pmIndoor)} / 進氣 ${Math.round(cookMetrics.pmIntake)} μg/m³` + (nbrMetrics ? ' +鄰' : '');
+      } else if (nbrMetrics) {
+        mini = `🏘 ${nbrMetrics.floor}F 鄰居進氣 +${Math.round(nbrMetrics.addPm)} μg/m³`;
+      }
       el.innerHTML = `<div class="af-hd"><b>💨 氣流估算</b><span>${mini}<i class="af-tgl"> ▴</i></span></div>`;
       return;
     }
@@ -1119,12 +1292,28 @@ const AIRFLOW = (() => {
         `<span class="af-b ${pCls}">負壓 <b>${cookMetrics.dP} Pa</b>（實排 ${cookMetrics.qEff} CMH）</span>` +
         `</div></div>`;
     }
+    let nbrHtml = '';
+    if (nbrMetrics) {
+      const nLbl = nbrMetrics.mode === 'down'
+        ? (nbrMetrics.downActive ? `樓下 ${nbrMetrics.floor - 1}F` : `${nbrMetrics.floor}F 無樓下住戶`)
+        : nbrMetrics.mode === 'side' ? '隔壁戶' : `樓下${nbrMetrics.downActive ? '＋隔壁' : '無・隔壁'}`;
+      const totPm = (cookMetrics ? cookMetrics.pmIntake : 15) + nbrMetrics.addPm;
+      const windTag = !cookMetrics
+        ? `<span class="af-b mid">🌬 ${nbrMetrics.floor}F ${nbrMetrics.vMs.toFixed(1)} m/s（${nbrMetrics.zone}）</span>`
+        : '';
+      nbrHtml =
+        `<div class="af-nbr"><b>🏘 鄰居跨戶影響（${nLbl}・${wInfo.label}）</b>` +
+        `<div class="af-cm">${windTag}` +
+        `<span class="af-b nbr">進氣影響 <b>+${nbrMetrics.totalPct.toFixed(1)}%</b>（+${Math.round(nbrMetrics.addPm)} μg/m³・共 ${Math.round(totPm)} μg/m³）</span>` +
+        `</div></div>`;
+    }
     el.innerHTML =
       `<div class="af-hd"><b>💨 新風氣流估算 (CO₂ ppm)</b><span>示意模擬<i class="af-tgl"> ▾</i></span></div>` +
       `<div class="af-bar"></div>` +
       `<div class="af-tk"><span>450 潔淨</span><span>700 良好</span><span>950 尚可</span><span>1200 偏悶</span><span>1500+</span></div>` +
       `<div class="af-rm">${lastRooms.map(badge).join('')}</div>` +
       cookHtml +
+      nbrHtml +
       `<div class="af-note">B導氣:${hasB ? '開' : '略'}・D次臥:${hasD ? '開' : '關'}（開關房門會即時重算）</div>`;
   }
 
@@ -1190,10 +1379,27 @@ const AIRFLOW = (() => {
     // 左右鄰戶實牆
     const yLo = F > 5 ? -3.30 : 0.00;
     const yHi = F < 35 ? 6.10 : 2.80;
+    const showSide = NEIGHBOR === 'side' || NEIGHBOR === 'both';
     addBox(110, 128, 262, 400, yLo, yHi);
-    addBox(1012, 128, 1165, 400, yLo, yHi);
+    addBox(1012, 128, showSide ? 1560 : 1165, showSide ? 175 : 400, yLo, yHi);
     addTag('鄰戶實牆', 1088, 120, 1.55);
     addTag('鄰戶實牆', 186, 120, 1.55);
+    // 鄰居排煙口標記
+    const addMarker = (u, v, y, col, txt) => {
+      const [x, z] = IN.PT(u, v);
+      const mk = new T.Mesh(new T.SphereGeometry(0.14, 14, 10), Object.assign(new T.MeshBasicMaterial({ color: col }), { __lin: 1 }));
+      mk.position.set(x, IN.FY + y, z);
+      mk.userData.noShadow = 1;
+      mk.renderOrder = 10;
+      envGhost.add(mk);
+      addTag(txt, u, v - 10, y + 0.34);
+    };
+    if ((NEIGHBOR === 'down' || NEIGHBOR === 'both') && F > 5) {
+      addMarker(708, 118, -0.74, 0xeb56e0, `🟣 樓下 ${F - 1}F 排煙口`);
+    }
+    if (showSide) {
+      addMarker(1510, 118, 2.56, 0x947aff, '🟣 隔壁排煙口 (7.9m)');
+    }
 
     airGroup.add(envGhost);
   }
@@ -1219,7 +1425,7 @@ const AIRFLOW = (() => {
     if (!airGroup || !airGroup.visible || hqHidden) return;
     const sdt = Math.min(0.05, dt);
     if (airPts && airPts.visible && SHOW_PTS) syncBuffers(sdt);
-    if (cookPts && cookPts.visible && COOK_MODE !== 'off') syncCookBuffers(sdt);
+    if (cookPts && cookPts.visible && hasAnyCook()) syncCookBuffers(sdt);
   }
 
   function updateVisibility(inInterior) {
@@ -1227,7 +1433,7 @@ const AIRFLOW = (() => {
     const showRoom = showUnit && isRoomVisible();
     if (airPts) airPts.visible = SHOW_PTS && showRoom;
     if (airHeatMesh) airHeatMesh.visible = SHOW_HEAT && showRoom;
-    if (cookPts) cookPts.visible = COOK_MODE !== 'off' && showUnit;
+    if (cookPts) cookPts.visible = hasAnyCook() && showUnit;
     if (envGhost) envGhost.visible = showUnit && typeof curK !== 'undefined' && curK === 'icook';
     if (airGroup) airGroup.visible = showUnit;
     updateLegend();
@@ -1247,7 +1453,7 @@ const AIRFLOW = (() => {
     updateLegend();
   }
 
-  function rebuildCook() {
+  function rebuildCook(withGhost = false) {
     if (airGroup) {
       if (cookPts) {
         cookPts.geometry.dispose();
@@ -1256,8 +1462,19 @@ const AIRFLOW = (() => {
         cookPts = null;
       }
       buildCookParticles();
+      if (withGhost) {
+        disposeEnvGhost();
+        buildEnvGhost();
+      }
     }
     updateLegend();
+  }
+
+  function setNeighbor(n) {
+    if (!/^(off|down|side|both)$/.test(n)) return;
+    NEIGHBOR = n;
+    try { localStorage.setItem('qiaolian-nbr', NEIGHBOR); } catch (_) { }
+    rebuildCook(true);
   }
 
   function setCookMode(m) {
@@ -1321,10 +1538,11 @@ const AIRFLOW = (() => {
     setCookMode,
     setHoodSpd,
     setMakeup,
+    setNeighbor,
     setWind,
     setHqHidden,
     setLegendExpanded,
-    getState: () => ({ pts: SHOW_PTS, heat: SHOW_HEAT, cook: COOK_MODE !== 'off', cookMode: COOK_MODE, hoodSpd: HOOD_SPD, makeup: MAKEUP, wind: WIND }),
+    getState: () => ({ pts: SHOW_PTS, heat: SHOW_HEAT, cook: COOK_MODE !== 'off', cookMode: COOK_MODE, hoodSpd: HOOD_SPD, makeup: MAKEUP, neighbor: NEIGHBOR, wind: WIND }),
     getGroup: () => airGroup
   };
 })();
