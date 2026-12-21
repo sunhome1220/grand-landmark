@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>僑蓮雄鋒 3D 完工及周邊圖</title>
   <meta property="og:type" content="website">
   <meta property="og:title" content="僑蓮雄鋒 3D 完工及周邊圖">
@@ -15,7 +15,15 @@
     content="板橋江子翠新建住宅大樓的 3D 完工示意模型，可旋轉縮放，並顯示周邊街道、河岸、橋樑與捷運站位置。可切換外觀、鳥瞰、河岸與夜景視角，下方附建案基本資料與周邊說明。類似建案 3D 樣品屋或互動式區位圖。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-21.1712">
+  <meta name="theme-color" content="#14181e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="僑蓮雄鋒3D">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-21.1717">
 </head>
 
 <body>
@@ -36,7 +44,7 @@
       </svg></div>
     <div id="tog"><button id="v-night">夜景</button><button id="v-fw">煙火</button><button id="v-yb"
         class="on">YouBike</button><button id="v-lbl">標籤：全部</button><button id="v-hq">📷 高畫質</button><button id="v-fs"
-        aria-label="全螢幕">⛶ 全螢幕</button></div>
+        aria-label="全螢幕">⛶ 全螢幕</button><button id="v-app" hidden aria-label="加到主畫面">📲 加到主畫面</button></div>
     <div id="luxleg" hidden></div>
     <div id="airleg" hidden></div>
     <div id="hqprog" hidden role="status" aria-live="polite">
@@ -326,27 +334,52 @@
     </div>
   </div>
 
+  <div id="a2hs" hidden role="region" aria-label="加到主畫面提醒">
+    <img src="icons/icon-192.png" alt="僑蓮雄鋒 3D" width="44" height="44">
+    <div class="a2-txt">
+      <b>加到主畫面當 App 用</b>
+      <span id="a2hs-sub">全螢幕操作更順手、免每次找網址</span>
+    </div>
+    <div class="a2-btn">
+      <button id="a2hs-go" type="button" class="pri">📲 加到主畫面</button>
+      <button id="a2hs-no" type="button" aria-label="稍後再說">稍後</button>
+    </div>
+  </div>
+
+  <div id="a2hs-m" hidden role="dialog" aria-modal="true" aria-labelledby="a2hsm-t">
+    <div class="a2m-card">
+      <div class="a2m-hd">
+        <b id="a2hsm-t">📲 加到主畫面（像 App 一樣開啟）</b>
+        <button id="a2hsm-x" type="button" aria-label="關閉教學">✕</button>
+      </div>
+      <div id="a2hsm-body" class="a2m-body"></div>
+      <div class="a2m-act">
+        <button id="a2hsm-ok" type="button" class="pri">我知道了</button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="data/terrain.js?v=2026-12-21.1712"></script>
-  <script src="data/geo.js?v=2026-12-21.1712"></script>
-  <script src="js/core.js?v=2026-12-21.1712"></script>
-  <script src="js/tower.js?v=2026-12-21.1712"></script>
-  <script src="js/surroundings.js?v=2026-12-21.1712"></script>
-  <script src="js/interior-plans.js?v=2026-12-21.1712"></script>
-  <script src="js/interior-core.js?v=2026-12-21.1712"></script>
-  <script src="js/daylight.js?v=2026-12-21.1712"></script>
-  <script src="js/airflow.js?v=2026-12-21.1712"></script>
-  <script src="js/app.js?v=2026-12-21.1712"></script>
+  <script src="data/terrain.js?v=2026-12-21.1717"></script>
+  <script src="data/geo.js?v=2026-12-21.1717"></script>
+  <script src="js/core.js?v=2026-12-21.1717"></script>
+  <script src="js/tower.js?v=2026-12-21.1717"></script>
+  <script src="js/surroundings.js?v=2026-12-21.1717"></script>
+  <script src="js/interior-plans.js?v=2026-12-21.1717"></script>
+  <script src="js/interior-core.js?v=2026-12-21.1717"></script>
+  <script src="js/daylight.js?v=2026-12-21.1717"></script>
+  <script src="js/airflow.js?v=2026-12-21.1717"></script>
+  <script src="js/app.js?v=2026-12-21.1717"></script>
   <div id="newver" hidden
     style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#b8955a;color:#1a1408;border-radius:16px;padding:9px 16px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;text-align:center">
   </div>
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版就顯示更新說明（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-21.1712', NOTE = "新增開伙油煙與室外風向 3D 流體模擬（東北/西南/東南/西北/靜風）與防油煙物理隔開導流方案（45°斜噴噴嘴、45cm分流隔板、遠角低位進氣）", box = document.getElementById('newver');
+      const VERSION = '2026-12-21.1717', NOTE = "新增首次使用「加到主畫面」提醒與安裝按鈕，支援 iOS／Android 獨立 App 模式與桌面圖示", box = document.getElementById('newver');
       const show = (html, click) => { box.innerHTML = html; box.hidden = false; box.onclick = click; };
       const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       try {
