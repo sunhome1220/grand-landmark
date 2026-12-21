@@ -15,7 +15,7 @@
     content="板橋江子翠新建住宅大樓的 3D 完工示意模型，可旋轉縮放，並顯示周邊街道、河岸、橋樑與捷運站位置。可切換外觀、鳥瞰、河岸與夜景視角，下方附建案基本資料與周邊說明。類似建案 3D 樣品屋或互動式區位圖。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-21.1618">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-21.1625">
 </head>
 
 <body>
@@ -40,9 +40,21 @@
     <div id="luxleg" hidden></div>
     <div id="hqprog" hidden role="status" aria-live="polite">
       <div class="hq-box">
-        <div class="hq-top"><span>📷 高畫質渲染中</span><b id="hqp-pct">0%</b></div>
+        <div class="hq-top"><span id="hqp-lbl">📷 高畫質渲染中</span><b id="hqp-pct">0%</b></div>
         <div class="hq-bar"><i id="hqp-fill"></i></div>
         <button id="hqp-cancel" type="button">取消</button>
+      </div>
+    </div>
+    <div id="hqpano" hidden>
+      <div class="hqp-tip">✨ 高畫質 360° 環景・拖曳轉頭・雙指縮放</div>
+      <div class="hqp-bar">
+        <div class="hqp-z">
+          <button id="hqp-zout" type="button" aria-label="縮小視角">－</button>
+          <button id="hqp-zrst" type="button" aria-label="重設縮放">1.0×</button>
+          <button id="hqp-zin" type="button" aria-label="放大視角">＋</button>
+        </div>
+        <button id="hqp-snap" type="button" class="pri">📸 拍下這個角度</button>
+        <button id="hqp-exit" type="button">✕ 退出環景</button>
       </div>
     </div>
     <div id="bar">
@@ -271,15 +283,15 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="data/terrain.js?v=2026-12-21.1618"></script>
-  <script src="data/geo.js?v=2026-12-21.1618"></script>
-  <script src="js/core.js?v=2026-12-21.1618"></script>
-  <script src="js/tower.js?v=2026-12-21.1618"></script>
-  <script src="js/surroundings.js?v=2026-12-21.1618"></script>
-  <script src="js/interior-plans.js?v=2026-12-21.1618"></script>
-  <script src="js/interior-core.js?v=2026-12-21.1618"></script>
-  <script src="js/daylight.js?v=2026-12-21.1618"></script>
-  <script src="js/app.js?v=2026-12-21.1618"></script>
+  <script src="data/terrain.js?v=2026-12-21.1625"></script>
+  <script src="data/geo.js?v=2026-12-21.1625"></script>
+  <script src="js/core.js?v=2026-12-21.1625"></script>
+  <script src="js/tower.js?v=2026-12-21.1625"></script>
+  <script src="js/surroundings.js?v=2026-12-21.1625"></script>
+  <script src="js/interior-plans.js?v=2026-12-21.1625"></script>
+  <script src="js/interior-core.js?v=2026-12-21.1625"></script>
+  <script src="js/daylight.js?v=2026-12-21.1625"></script>
+  <script src="js/app.js?v=2026-12-21.1625"></script>
 
   <div id="hqm" hidden role="dialog" aria-modal="true" aria-labelledby="hqm-t">
     <div class="hqm-card">
@@ -291,7 +303,20 @@
         <button id="hqm-x" type="button" aria-label="關閉預覽">✕</button>
       </div>
       <div class="hqm-body">
-        <img id="hqm-img" alt="僑蓮雄鋒 3D 高畫質渲染預覽圖">
+        <div id="hqm-stage" class="hqm-stage">
+          <img id="hqm-img" alt="僑蓮雄鋒 3D 高畫質渲染預覽圖" draggable="false">
+        </div>
+      </div>
+      <div class="hqm-tools">
+        <div class="hqm-z">
+          <button id="hqm-zout" type="button" aria-label="縮小">－</button>
+          <button id="hqm-zrst" type="button" aria-label="重設縮放">100%</button>
+          <button id="hqm-zin" type="button" aria-label="放大">＋</button>
+        </div>
+        <div id="hqm-multi" class="hqm-multi" hidden>
+          <input id="hqm-rng" type="range" min="0" max="4" step="1" value="2" aria-label="切換拍攝角度">
+          <div id="hqm-thumbs" class="hqm-thumbs"></div>
+        </div>
       </div>
       <p id="hqm-msg" class="hqm-msg"></p>
       <div class="hqm-act">
@@ -307,7 +332,7 @@
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版就顯示更新說明（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-21.1618', NOTE = "高畫質模式改為預覽彈窗，可確認後儲存到相簿或下載", box = document.getElementById('newver');
+      const VERSION = '2026-12-21.1625', NOTE = "高畫質升級：室內 360° 環景可自由轉頭縮放拍圖，外觀 5 角度連拍可滑動縮放裁切存相簿", box = document.getElementById('newver');
       const show = (html, click) => { box.innerHTML = html; box.hidden = false; box.onclick = click; };
       const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       try {
