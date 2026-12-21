@@ -568,12 +568,54 @@ const AIRFLOW = (() => {
     return typeof isI === 'function' && isI(curK);
   }
 
+  const BASE_MS = { calm: 0, ne: 2.5, sw: 2.1, se: 2.3, nw: 1.8 };
+
+  // 大氣邊界層指數律（台灣建築物耐風設計規範市區 α ≈ 0.25）與 35F 立面 2/3 停滯點效應
+  function floorWindProfile() {
+    const F = (IN && IN.F) ? IN.F : 24;
+    const zM = (IN && typeof IN.FY === 'number') ? (IN.FY + 2.5) : (18 + (F - 5) * 3.25);
+    const vMult = Math.pow(Math.max(12, zM) / 48, 0.25);
+    const rel5 = Math.pow(Math.max(12, zM) / 18, 0.25);
+    const w = WINDS[WIND] || WINDS.ne;
+    const vMs = (BASE_MS[WIND] || 0) * rel5;
+    const canyon = F < 12 ? clamp((12 - F) / 7, 0, 1) : 0;
+    const rot = 0.22 * canyon;
+    const stagMult = 1 + 0.18 * canyon;
+    let zone = '靜風', vyWash = 0, vfMod = 1.0;
+    if (WIND !== 'calm') {
+      if (F <= 21) {
+        zone = '下洗帶';
+        vyWash = -0.18 * ((22 - F) / 17) * (w.wv > 0 ? 1.2 : 0.7);
+        vfMod = 1 + 0.14 * ((22 - F) / 17);
+      } else if (F <= 25) {
+        zone = '2/3停滯帶';
+        vyWash = 0;
+        vfMod = 1.06;
+      } else {
+        zone = '上飄帶';
+        vyWash = 0.22 * ((F - 25) / 10) * (w.wv > 0 ? 1.2 : 0.75);
+        vfMod = Math.max(0.75, 1 - 0.18 * ((F - 25) / 10));
+      }
+    }
+    return { F, zM, vMult, rel5, vMs, canyon, rot, stagMult, zone, vyWash, vfMod };
+  }
+
   function windVecUV() {
     const w = WINDS[WIND] || WINDS.ne;
+    const fp = floorWindProfile();
     // A8／A2 為原圖方向（NE→SW 吹向 +u）；A7／A3 鏡像（NE→SW 吹向 -u）
     const dirSign = (IN && (IN.U === 'A8' || IN.U === 'A2')) ? 1 : -1;
-    if (w.ne || w.sw) return [w.wu * dirSign, w.wv];
-    return [w.wu || 0, w.wv || 0];
+    let wx = (w.ne || w.sw) ? w.wu * dirSign : (w.wu || 0);
+    let wz = w.wv || 0;
+    wx *= fp.vMult;
+    wz *= fp.vMult;
+    if (fp.canyon > 0 && (wx || wz)) {
+      const ang = fp.rot * (wx >= 0 ? 1 : -1);
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const rx = wx * ca - wz * sa, rz = wx * sa + wz * ca;
+      wx = rx; wz = rz;
+    }
+    return [wx, wz];
   }
 
   // 室外開伙油煙與陽台進氣 2D 流場（位勢流場＋射流＋陽台凹腔渦流＋上風平流擴散）
@@ -587,6 +629,7 @@ const AIRFLOW = (() => {
     }
     const CU0 = 240, CV0 = -120, CDH = 10, CNX = 92, CNZ = 54, S = 0.0098;
     const isGuide = typeof MEPK !== 'undefined' && MEPK === 'guide';
+    const fp = floorWindProfile();
     const [Uw, Vw] = windVecUV();
     const cm = COOK_MODES[COOK_MODE] || COOK_MODES.stir;
     const hs = HOOD_SPDS[HOOD_SPD] || HOOD_SPDS.high;
@@ -602,8 +645,9 @@ const AIRFLOW = (() => {
     const cfg = isGuide
       ? { hU: 708, hV: 95, hY: 2.70, iU: 975, iV: 320, iY: 1.60, jU: -0.65, jV: -0.76, jS: 6.5, baffle: 1, vf: 0.35 }
       : { hU: 708, hV: 122, hY: 2.56, iU: 822, iV: 352, iY: 2.54, jU: 0, jV: -1, jS: 2.6, baffle: 0, vf: 1.0 };
+    const effVf = clamp(cfg.vf * fp.vfMod, 0.22, 1.15);
     const jSEff = qEff > 0 ? cfg.jS * Math.pow(flowRatio, 0.75) : 0;
-    cookCfg = { ...cfg, jSEff, qEff, isGuide, wx: Uw, wz: Vw, U0: CU0, V0: CV0, DH: CDH, NX: CNX, NZ: CNZ };
+    cookCfg = { ...cfg, jSEff, qEff, isGuide, wx: Uw, wz: Vw, U0: CU0, V0: CV0, DH: CDH, NX: CNX, NZ: CNZ, floor: fp.F, zM: Math.round(fp.zM), vMs: fp.vMs, rel5: fp.rel5, zone: fp.zone, vyWash: fp.vyWash };
 
     let intakePct = 0, stagPct = 0;
     const N = CNX * CNZ;
@@ -728,8 +772,8 @@ const AIRFLOW = (() => {
           if (!solid[j]) { bs += conc[j]; bc++; }
         }
       }
-      intakePct = ic ? (is / ic) * cfg.vf : 0;
-      stagPct = bc ? (bs / bc) * cfg.vf : 0;
+      intakePct = ic ? (is / ic) * effVf : 0;
+      stagPct = bc ? (bs / bc) * effVf * fp.stagMult : 0;
     }
 
     const E = cm.E;
@@ -752,7 +796,13 @@ const AIRFLOW = (() => {
       isGuide,
       mode: COOK_MODE,
       hood: HOOD_SPD,
-      makeup: MAKEUP
+      makeup: MAKEUP,
+      floor: fp.F,
+      zM: Math.round(fp.zM),
+      vMs: fp.vMs,
+      rel5: fp.rel5,
+      zone: fp.zone,
+      vyWash: fp.vyWash
     };
     cookField = { uVel, vVel, solid, conc, U0: CU0, V0: CV0, DH: CDH, NX: CNX, NZ: CNZ };
   }
@@ -891,14 +941,14 @@ const AIRFLOW = (() => {
         const hitSolid = ix >= 0 && ix < CNX && iz >= 0 && iz < CNZ && solid[iz * CNX + ix] === 1;
         if (!hitSolid) { p.u = nu; p.v = nv; }
         else { p.v -= 22 * dt; }
-        p.y += (cm.buoy + (cookCfg.isGuide ? 0.16 : 0)) * dt;
+        p.y += (cm.buoy + (cookCfg.isGuide ? 0.16 : 0) + (cookCfg.vyWash || 0)) * dt;
         if (p.age > p.life || p.u < CU0 - 40 || p.u > CU0 + CNX * CDH + 40 || p.v < CV0 - 40 || p.v > 430) {
           respawnCook(p, false);
         }
         const f = clamp(p.age / p.life, 0, 1);
         const [x, z] = IN.PT(p.u, p.v);
         cookPosArr[k * 3] = x;
-        cookPosArr[k * 3 + 1] = IN.FY + clamp(p.y, 1.35, 4.6);
+        cookPosArr[k * 3 + 1] = IN.FY + clamp(p.y, 0.6, 5.2);
         cookPosArr[k * 3 + 2] = z;
         cookColArr[k * 3] = cm.col[0] * (1 - f * 0.22);
         cookColArr[k * 3 + 1] = cm.col[1] * (1 - f * 0.28);
@@ -916,6 +966,7 @@ const AIRFLOW = (() => {
       } else {
         p.u += wx * 46 * dt;
         p.v += wz * 46 * dt;
+        p.y = clamp(p.y + (cookCfg.vyWash || 0) * 0.65 * dt, 0.8, 4.8);
         if (p.age > p.life || p.u < 220 || p.u > 1160 || p.v < -130 || p.v > 440) respawnWind(p, false);
         const [x, z] = IN.PT(p.u, p.v);
         cookPosArr[k * 3] = x;
@@ -976,7 +1027,7 @@ const AIRFLOW = (() => {
     el.classList.toggle('min', isMin);
     if (isMin) {
       const mini = showCook && cookMetrics
-        ? `🔥 室內 ${Math.round(cookMetrics.pmIndoor)} / 進氣 ${Math.round(cookMetrics.pmIntake)} μg/m³`
+        ? `🔥 ${cookMetrics.floor}F 室內 ${Math.round(cookMetrics.pmIndoor)} / 進氣 ${Math.round(cookMetrics.pmIntake)} μg/m³`
         : 'CO₂ 估算';
       el.innerHTML = `<div class="af-hd"><b>💨 氣流估算</b><span>${mini}<i class="af-tgl"> ▴</i></span></div>`;
       return;
@@ -995,12 +1046,14 @@ const AIRFLOW = (() => {
       const inAqi = aqiInfo(cookMetrics.pmIndoor);
       const outAqi = aqiInfo(cookMetrics.pmIntake);
       const pCls = (cookMetrics.makeup === 'crack' || cookMetrics.dP >= -5) ? 'ok' : cookMetrics.dP >= -15 ? 'low' : 'bad';
+      const zCls = (cookMetrics.zone === '靜風' || cookMetrics.zone === '上飄帶') ? 'ok' : cookMetrics.zone === '2/3停滯帶' ? 'low' : 'mid';
       const cmInfo = COOK_MODES[COOK_MODE] || COOK_MODES.stir;
       const hsInfo = HOOD_SPDS[HOOD_SPD] || HOOD_SPDS.high;
       cookHtml =
-        `<div class="af-cook"><b>🔥 ${cmInfo.label}×${hsInfo.label}（${IN.U}・${wInfo.label}）</b>` +
+        `<div class="af-cook"><b>🔥 ${cmInfo.label}×${hsInfo.label}（${cookMetrics.floor}F ${IN.U}・${wInfo.label}）</b>` +
         `<span class="af-mode">${isGuide ? '🛡 隔板+斜噴' : '原圖'}</span>` +
         `<div class="af-cm">` +
+        `<span class="af-b ${zCls}">🌬 ${cookMetrics.floor}F 風速 <b>${cookMetrics.vMs.toFixed(1)} m/s</b>（${cookMetrics.rel5.toFixed(2)}×・${cookMetrics.zone}）</span>` +
         `<span class="af-b ${inAqi.cls}">室內逸散 <b>${Math.round(cookMetrics.pmIndoor)}</b> μg/m³ (${inAqi.lbl})・CE ${Math.round(cookMetrics.ceEff * 100)}%</span>` +
         `<span class="af-b ${outAqi.cls}">進氣吸回 <b>${cookMetrics.intake.toFixed(1)}%</b>（${Math.round(cookMetrics.pmIntake)} μg/m³・${outAqi.lbl}）</span>` +
         `<span class="af-b ${rCls(cookMetrics.stag)}">陽台滯留 <b>${cookMetrics.stag.toFixed(1)}%</b></span>` +

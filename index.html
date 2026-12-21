@@ -23,7 +23,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-21.1746">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-21.1803">
 </head>
 
 <body>
@@ -427,6 +427,10 @@
             <code>10 m</code>；受限時需靠斜噴高射流與實體隔板導離）。濃度顯示採台灣環境部 PM₂.₅ 分級：<b>優 ≤15.4</b>、<b>普 ≤35.4</b>、<b>橘警 ≤54.4</b>、<b>紅害
               &gt;54.4 μg/m³</b>。</p>
         </div>
+        <div class="ar-item">
+          <b>5. 樓層高度風速剖面與 2/3 停滯點效應</b>
+          <p>參考台灣《建築物耐風設計規範》與 <b>ASCE 7</b> 大氣邊界層指數律（市區 <code>α ≈ 0.25</code>）：24F（~80 m）平均風速約為 5F（~18 m）之 <code>1.45×</code>（風壓約 <code>2.1×</code>），35F 約 <code>1.59×</code>。35 層高樓迎風面於約 <b>2/3 高度（22F–25F）</b>形成正壓停滯帶，以下傾向<b>下洗氣流</b>、以上傾向<b>上飄氣流</b>；切換樓層滑桿即會即時重算。</p>
+        </div>
         <p class="a2-tip">※ 本 3D 為 2D 簡化流場＋質量守恆示意模擬（外氣背景 15、室內背景 12 μg/m³），僅供評估設計方向與操作差異，非現場儀器實測或專業 3D CFD。</p>
       </div>
       <div class="a2m-act">
@@ -439,23 +443,23 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="data/terrain.js?v=2026-12-21.1746"></script>
-  <script src="data/geo.js?v=2026-12-21.1746"></script>
-  <script src="js/core.js?v=2026-12-21.1746"></script>
-  <script src="js/tower.js?v=2026-12-21.1746"></script>
-  <script src="js/surroundings.js?v=2026-12-21.1746"></script>
-  <script src="js/interior-plans.js?v=2026-12-21.1746"></script>
-  <script src="js/interior-core.js?v=2026-12-21.1746"></script>
-  <script src="js/daylight.js?v=2026-12-21.1746"></script>
-  <script src="js/airflow.js?v=2026-12-21.1746"></script>
-  <script src="js/app.js?v=2026-12-21.1746"></script>
+  <script src="data/terrain.js?v=2026-12-21.1803"></script>
+  <script src="data/geo.js?v=2026-12-21.1803"></script>
+  <script src="js/core.js?v=2026-12-21.1803"></script>
+  <script src="js/tower.js?v=2026-12-21.1803"></script>
+  <script src="js/surroundings.js?v=2026-12-21.1803"></script>
+  <script src="js/interior-plans.js?v=2026-12-21.1803"></script>
+  <script src="js/interior-core.js?v=2026-12-21.1803"></script>
+  <script src="js/daylight.js?v=2026-12-21.1803"></script>
+  <script src="js/airflow.js?v=2026-12-21.1803"></script>
+  <script src="js/app.js?v=2026-12-21.1803"></script>
   <div id="newver" hidden
     style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#b8955a;color:#1a1408;border-radius:16px;padding:9px 16px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;text-align:center">
   </div>
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版就顯示更新說明（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-21.1746', NOTE = "新增廚房開伙雙控制模擬（4種烹調方式×抽油煙機3檔位＋補風負壓）、LBNL室內逸散與PM2.5空品分級估算，附研究數據出處面板", box = document.getElementById('newver');
+      const VERSION = '2026-12-21.1803', NOTE = "開伙氣流模擬新增 5F–35F 樓層高度風速剖面（指數律 α=0.25）與高樓 2/3 停滯點上下洗氣流效應", box = document.getElementById('newver');
       const show = (html, click) => { box.innerHTML = html; box.hidden = false; box.onclick = click; };
       const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       try {
