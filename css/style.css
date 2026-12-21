@@ -118,3 +118,24 @@ body.deco #v-style,body.deco #v-yb,body.deco #v-night{display:none!important}   
 #luxleg .lx-b.mid{border:1px solid rgba(132,204,22,.65);color:#ccf28e}
 #luxleg .lx-b.low{border:1px solid rgba(20,184,166,.65);color:#8be9de}
 #luxleg .lx-b.dark{border:1px solid rgba(96,130,255,.7);color:#aec2ff}
+#hqprog[hidden],#hqm[hidden]{display:none!important}
+#hqprog{position:absolute;inset:0;z-index:30;display:grid;place-items:end center;padding:0 16px 96px;background:rgba(10,14,22,.12)}
+.hq-box{background:rgba(16,20,26,.88);backdrop-filter:blur(10px);border:1px solid rgba(184,149,90,.55);border-radius:14px;padding:12px 14px;min-width:min(280px,84vw);color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:8px}
+.hq-top{display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 13.5px "Noto Sans TC",sans-serif}
+#hqp-pct{color:#ffd98a;font-variant-numeric:tabular-nums}
+.hq-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
+.hq-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#b8955a,#f0d08a);transition:width .08s linear}
+#hqp-cancel{align-self:flex-end;height:30px;padding:0 14px;border-radius:15px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:600 13px "Noto Sans TC",sans-serif;cursor:pointer}
+#hqm{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:14px;background:rgba(8,11,16,.84);backdrop-filter:blur(8px);touch-action:auto}
+.hqm-card{width:min(96vw,960px);max-height:92dvh;display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;background:#151920;border:1px solid rgba(184,149,90,.45);color:#fff;box-shadow:0 16px 48px rgba(0,0,0,.6)}
+.hqm-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.hqm-title b{font-size:16px;color:#f3dfb3;display:block;line-height:1.25}
+.hqm-title span{font-size:12px;color:#b5bac2}
+#hqm-x{width:34px;height:34px;border-radius:17px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#fff;font-size:16px;line-height:1;padding:0;cursor:pointer;flex:none}
+.hqm-body{flex:1 1 auto;min-height:0;display:grid;place-items:center;overflow:auto;background:#0c0f14;border-radius:10px;border:1px solid rgba(255,255,255,.1);padding:6px}
+#hqm-img{display:block;max-width:100%;max-height:min(62dvh,680px);width:auto;height:auto;object-fit:contain;border-radius:6px;-webkit-touch-callout:default;user-select:auto}
+.hqm-msg{margin:0;font-size:12.5px;color:#cfd4dc;text-align:center;min-height:1.4em}
+.hqm-act{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.hqm-act button{min-height:40px;padding:0 18px;border-radius:20px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:600 14px "Noto Sans TC",sans-serif;cursor:pointer}
+.hqm-act button.pri{background:#b8955a;border-color:#b8955a;color:#1a1408}
+.hqm-act button[hidden]{display:none!important}

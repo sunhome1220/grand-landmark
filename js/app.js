@@ -237,17 +237,33 @@ document.getElementById('stylep').addEventListener('click',e=>{const b=e.target.
  if(b.id==='v-heat'&&typeof DAYLIGHT!=='undefined')DAYLIGHT.setHeat(!DAYLIGHT.getState().heat)});
 applyLit();
 if(typeof DAYLIGHT!=='undefined')DAYLIGHT.onRebuild();
-// 高畫質渲染：畫面靜止時，連續算 N 張「光源位置與取樣點微抖動」的畫面再平均 → 柔和的窗光／燈光陰影、無鋸齒
+// 高畫質渲染：畫面靜止時，連續算 N 張「光源位置與取樣點微抖動」的畫面再平均 → 柔和的窗光／燈光陰影、無鋸齒，完成後彈出預覽並可存到相簿或下載
 const HQ={on:false,n:0,N:64,rt:null,acc:[null,null],q:null,cam2:null};
 {const qs=new T.Scene(),qc=new T.OrthographicCamera(-1,1,1,-1,0,1),geo=new T.PlaneGeometry(2,2);
  const blend=new T.ShaderMaterial({uniforms:{a:{value:null},b:{value:null},w:{value:1}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D a,b;uniform float w;varying vec2 vU;void main(){gl_FragColor=mix(texture2D(a,vU),texture2D(b,vU),w);}',depthTest:false,depthWrite:false});
  const show=new T.ShaderMaterial({uniforms:{a:{value:null}},vertexShader:blend.vertexShader,fragmentShader:'uniform sampler2D a;varying vec2 vU;void main(){gl_FragColor=texture2D(a,vU);}',depthTest:false,depthWrite:false});
  const quad=new T.Mesh(geo,blend);quad.frustumCulled=false;qs.add(quad);
- const btn=document.getElementById('v-hq');let base=[],saved=null,meshSaved=[],isunSaved=null;
+ const btn=document.getElementById('v-hq'),hqProg=document.getElementById('hqprog'),hqpPct=document.getElementById('hqp-pct'),hqpFill=document.getElementById('hqp-fill'),hqpCancel=document.getElementById('hqp-cancel');
+ const hqmEl=document.getElementById('hqm'),hqmImg=document.getElementById('hqm-img'),hqmMeta=document.getElementById('hqm-meta'),hqmMsg=document.getElementById('hqm-msg'),hqmShare=document.getElementById('hqm-share'),hqmDl=document.getElementById('hqm-dl'),hqmClose=document.getElementById('hqm-close'),hqmX=document.getElementById('hqm-x');
+ let base=[],saved=null,meshSaved=[],isunSaved=null,hqUrl=null,hqFile=null,hqName='grand-landmark.png';
+ const hqFilename=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0'),ts=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+  const vb=document.getElementById('v-'+curK),raw=(vb&&vb.textContent?vb.textContent:curK).trim(),clean=raw.replace(/[\\/:*?"<>|\s]+/g,'')||curK;
+  if(isI(curK)||curK==='unit')return{name:`僑蓮雄鋒-${UF}F-${UU}-${clean}-${ts}.png`,label:`${UF}F ${UU}・${raw}`};
+  return{name:`僑蓮雄鋒-${clean}-${ts}.png`,label:raw}};
+ const closeHqPreview=()=>{hqmEl.hidden=true;hqmImg.removeAttribute('src');if(hqUrl&&hqUrl.startsWith('blob:'))URL.revokeObjectURL(hqUrl);hqUrl=null;hqFile=null};
+ const triggerHqDownload=()=>{if(!hqUrl)return;const a=document.createElement('a');a.href=hqUrl;a.download=hqName;document.body.appendChild(a);a.click();a.remove()};
+ const openHqPreview=(snap,w,h)=>{closeHqPreview();const{name,label}=hqFilename();hqName=name;hqmMeta.textContent=`${label}｜${w} × ${h} PNG`;
+  const present=(url,file)=>{hqUrl=url;hqFile=file;hqmImg.src=url;let canShare=false;
+   try{canShare=!!(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}))}catch(_){}
+   if(canShare){hqmShare.hidden=false;hqmDl.classList.remove('pri');hqmDl.textContent='⬇ 直接下載';hqmMsg.textContent='手機點「存到相簿 / 分享」選「儲存影像」，或長按上方圖片直接存圖'}
+   else{hqmShare.hidden=true;hqmDl.classList.add('pri');hqmDl.textContent='⬇ 下載圖片 (PNG)';hqmMsg.textContent='確認預覽後點下方下載，或長按／右鍵另存圖片'}
+   hqmEl.hidden=false};
+  snap.toBlob(blob=>{if(blob){let f=null;try{f=new File([blob],hqName,{type:'image/png'})}catch(_){}present(URL.createObjectURL(blob),f)}else present(snap.toDataURL('image/png'),null)},'image/png')};
  const mk=()=>{const v=R.getDrawingBufferSize(new T.Vector2()),o={minFilter:T.LinearFilter,magFilter:T.LinearFilter,encoding:T.sRGBEncoding};
   if(!HQ.rt||HQ.rt.width!==v.x||HQ.rt.height!==v.y){[HQ.rt,...HQ.acc].forEach(r=>r&&r.dispose());HQ.rt=new T.WebGLRenderTarget(v.x,v.y,o);HQ.acc=[new T.WebGLRenderTarget(v.x,v.y,o),new T.WebGLRenderTarget(v.x,v.y,o)]}};
  const setShadowSize=(l,sz)=>{if(l.shadow.mapSize.x!==sz){if(l.shadow.map){l.shadow.map.dispose();l.shadow.map=null}l.shadow.mapSize.set(sz,sz)}};
- HQ.start=()=>{if(HQ.on)HQ.stop();mk();HQ.on=true;HQ.n=0;btn.classList.add('on');
+ HQ.start=()=>{if(HQ.on)HQ.stop();closeHqPreview();anim=null;cam.fov=wantFov();cam.updateProjectionMatrix();mk();HQ.on=true;HQ.n=0;btn.classList.add('on');btn.textContent='渲染中 0%';
+  hqpPct.textContent='0%';hqpFill.style.width='0%';hqProg.hidden=false;ctl.enabled=false;
   saved=[sun.position.clone(),IG.visible];meshSaved=[];base=[];isunSaved=null;
   if(IG.visible){
    IG.traverse(o=>{if(!o.isMesh)return;meshSaved.push([o,o.castShadow,o.receiveShadow]);
@@ -262,7 +278,7 @@ const HQ={on:false,n:0,N:64,rt:null,acc:[null,null],q:null,cam2:null};
    for(const l of activeIlt){const prev={pos:l.position.clone(),cast:l.castShadow,sz:l.shadow.mapSize.x};l.castShadow=true;setShadowSize(l,512);l.shadow.bias=-.003;l.shadow.camera.near=.1;l.shadow.camera.far=9;base.push({l,kind:'ilt',prev})}
   }
   mmEl.style.visibility='hidden'};
- HQ.stop=()=>{if(!HQ.on)return;HQ.on=false;btn.classList.remove('on');btn.textContent='📷 高畫質';
+ HQ.stop=()=>{if(!HQ.on)return;HQ.on=false;btn.classList.remove('on');btn.textContent='📷 高畫質';hqProg.hidden=true;ctl.enabled=true;
   for(const{l,kind,prev}of base){l.position.copy(prev.pos);l.castShadow=prev.cast;if(kind==='wlp')setShadowSize(l,256);else{setShadowSize(l,prev.sz);if(!prev.cast&&l.shadow.map){l.shadow.map.dispose();l.shadow.map=null}}}
   base=[];if(isunSaved&&typeof ISUN!=='undefined'){ISUN.position.copy(isunSaved.pos);ISUN.castShadow=isunSaved.cast;isunSaved=null}
   if(saved)sun.position.copy(saved[0]);
@@ -270,6 +286,7 @@ const HQ={on:false,n:0,N:64,rt:null,acc:[null,null],q:null,cam2:null};
   mmEl.style.visibility='';cam.clearViewOffset();
   if(typeof DAYLIGHT!=='undefined')DAYLIGHT.applyLights()};
  HQ.step=()=>{const v=R.getDrawingBufferSize(new T.Vector2());
+  if(!HQ.rt||HQ.rt.width!==v.x||HQ.rt.height!==v.y){mk();HQ.n=0}
   if(HQ.n<HQ.N){const jx=Math.random()-.5,jy=Math.random()-.5;cam.setViewOffset(v.x,v.y,jx,jy,v.x,v.y);
    for(const{l,kind,prev}of base){
     if(kind==='wlp'&&prev.win){const w=prev.win,fu=Math.random(),fv=Math.random();
@@ -280,10 +297,19 @@ const HQ={on:false,n:0,N:64,rt:null,acc:[null,null],q:null,cam2:null};
    else if(saved&&!saved[1]){sun.position.set(saved[0].x+(Math.random()-.5)*12,saved[0].y,saved[0].z+(Math.random()-.5)*12)}
    R.setRenderTarget(HQ.rt);R.clear();R.render(S,cam);if(IG.visible){R.autoClear=false;R.render(IS,cam);R.autoClear=true}
    const src=HQ.acc[HQ.n%2],dst=HQ.acc[(HQ.n+1)%2];quad.material=blend;blend.uniforms.a.value=src.texture;blend.uniforms.b.value=HQ.rt.texture;blend.uniforms.w.value=1/(HQ.n+1);
-   R.setRenderTarget(dst);R.render(qs,qc);HQ.n++;btn.textContent=HQ.n<HQ.N?`渲染中 ${Math.round(HQ.n/HQ.N*100)}%`:'✓ 高畫質（動一下即恢復）'}
-  R.setRenderTarget(null);quad.material=show;show.uniforms.a.value=HQ.acc[HQ.n%2].texture;R.render(qs,qc)};
+   R.setRenderTarget(dst);R.render(qs,qc);HQ.n++;const pct=Math.round(HQ.n/HQ.N*100)+'%';btn.textContent=`渲染中 ${pct}`;hqpPct.textContent=pct;hqpFill.style.width=pct}
+  R.setRenderTarget(null);quad.material=show;show.uniforms.a.value=HQ.acc[HQ.n%2].texture;R.render(qs,qc);
+  if(HQ.n>=HQ.N){const srcCv=R.domElement,snap=document.createElement('canvas');snap.width=srcCv.width;snap.height=srcCv.height;snap.getContext('2d').drawImage(srcCv,0,0);HQ.stop();openHqPreview(snap,snap.width,snap.height)}};
  btn.addEventListener('click',()=>HQ.on?HQ.stop():HQ.start());
- R.domElement.addEventListener('pointerdown',()=>HQ.stop());R.domElement.addEventListener('wheel',()=>HQ.stop(),{passive:true});
+ hqpCancel.addEventListener('click',()=>HQ.stop());
+ hqmX.addEventListener('click',closeHqPreview);
+ hqmClose.addEventListener('click',closeHqPreview);
+ hqmEl.addEventListener('click',e=>{if(e.target===hqmEl)closeHqPreview()});
+ hqmDl.addEventListener('click',()=>{triggerHqDownload();hqmMsg.textContent='✅ 已開始下載 PNG（手機亦可長按上方圖片存入相簿）'});
+ hqmShare.addEventListener('click',async()=>{if(!hqFile||!navigator.share){triggerHqDownload();return}
+  try{await navigator.share({files:[hqFile],title:'僑蓮雄鋒 3D 高畫質渲染圖'});hqmMsg.textContent='✅ 已開啟儲存／分享選單'}
+  catch(err){if(err&&err.name==='AbortError')return;triggerHqDownload();hqmMsg.textContent='已改用下載；若未存入相簿，請長按上方圖片儲存'}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!hqmEl.hidden)closeHqPreview();else if(HQ.on)HQ.stop()}});
  document.getElementById('bar').addEventListener('click',()=>HQ.stop());document.getElementById('deco').addEventListener('click',()=>HQ.stop());
  for(const id of['v-night','v-fw','v-yb','v-lbl','v-fs'])document.getElementById(id).addEventListener('click',()=>HQ.stop())}
 {let m=0;const b=document.getElementById('v-lbl'),names=['標籤：全部','標籤：地標','標籤：關'];b.addEventListener('click',()=>{m=(m+1)%3;b.textContent=names[m];hud.classList.toggle('m1',m===1);hud.classList.toggle('m2',m===2);b.classList.toggle('on',m>0)})}
