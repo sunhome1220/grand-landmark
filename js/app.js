@@ -105,7 +105,7 @@ const IV = (u, v, lu, lv, h = 1.55) => { const [x, z] = IN.PT(u, v), [a, b] = IN
 function IVIEWS() {
   const o = {}, big = IN.P.rad > 7, sx = -Math.sign(IN.cx), sz = -Math.sign(IN.cz);
   const por = view.clientWidth < view.clientHeight; o.iplan = por ? { p: LW(IN.cx + sx * (big ? 1.6 : 1), IN.FY + (big ? 21 : 14), IN.cz + sz * (big ? 8.5 : 6)), t: LW(IN.cx + sx * (big ? 1 : .6), IN.FY, IN.cz + sz * (big ? 3.3 : 2.4)) } : { p: LW(IN.cx + sx * (big ? 3 : 2), IN.FY + (big ? 20 : 16), IN.cz + sz * (big ? 11 : 9)), t: LW(IN.cx + sx * (big ? 1.2 : .8), IN.FY, IN.cz + sz * (big ? 4.5 : 3.5)) };
-  if (IN.P && IN.P.r3) { const [px, pz] = IN.PT(795, -240), [tx, tz] = IN.PT(825, 225); o.icook = { p: LW(px, IN.FY + 4.8, pz), t: LW(tx, IN.FY + 2.0, tz) } } else o.icook = o.iplan;
+  if (IN.P && IN.P.r3) { const [px, pz] = IN.PT(770, -295), [tx, tz] = IN.PT(825, 200); o.icook = { p: LW(px, IN.FY + 2.55, pz), t: LW(tx, IN.FY + 2.15, tz) } } else o.icook = o.iplan;
   for (let i = 0; i < 10; i++) { const w = IN.P.views[i]; o['i' + i] = w ? IV(w[1], w[2], w[3], w[4]) : o.iplan } return o
 }
 const V = {

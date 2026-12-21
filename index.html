@@ -23,7 +23,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-21.1803">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-21.1809">
 </head>
 
 <body>
@@ -443,23 +443,23 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="data/terrain.js?v=2026-12-21.1803"></script>
-  <script src="data/geo.js?v=2026-12-21.1803"></script>
-  <script src="js/core.js?v=2026-12-21.1803"></script>
-  <script src="js/tower.js?v=2026-12-21.1803"></script>
-  <script src="js/surroundings.js?v=2026-12-21.1803"></script>
-  <script src="js/interior-plans.js?v=2026-12-21.1803"></script>
-  <script src="js/interior-core.js?v=2026-12-21.1803"></script>
-  <script src="js/daylight.js?v=2026-12-21.1803"></script>
-  <script src="js/airflow.js?v=2026-12-21.1803"></script>
-  <script src="js/app.js?v=2026-12-21.1803"></script>
+  <script src="data/terrain.js?v=2026-12-21.1809"></script>
+  <script src="data/geo.js?v=2026-12-21.1809"></script>
+  <script src="js/core.js?v=2026-12-21.1809"></script>
+  <script src="js/tower.js?v=2026-12-21.1809"></script>
+  <script src="js/surroundings.js?v=2026-12-21.1809"></script>
+  <script src="js/interior-plans.js?v=2026-12-21.1809"></script>
+  <script src="js/interior-core.js?v=2026-12-21.1809"></script>
+  <script src="js/daylight.js?v=2026-12-21.1809"></script>
+  <script src="js/airflow.js?v=2026-12-21.1809"></script>
+  <script src="js/app.js?v=2026-12-21.1809"></script>
   <div id="newver" hidden
     style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#b8955a;color:#1a1408;border-radius:16px;padding:9px 16px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;text-align:center">
   </div>
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版就顯示更新說明（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-21.1803', NOTE = "開伙氣流模擬新增 5F–35F 樓層高度風速剖面（指數律 α=0.25）與高樓 2/3 停滯點上下洗氣流效應", box = document.getElementById('newver');
+      const VERSION = '2026-12-21.1809', NOTE = "修正 3D 排氣碰撞邊界（嚴格阻擋樓上／樓下樓板、陽台頂底板與左右鄰戶實牆），並在陽台油煙視角加上半透明上下層與鄰戶建築輪廓", box = document.getElementById('newver');
       const show = (html, click) => { box.innerHTML = html; box.hidden = false; box.onclick = click; };
       const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       try {

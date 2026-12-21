@@ -45,7 +45,7 @@ const AIRFLOW = (() => {
     nw: { label: '西北背風', wu: 0, wv: -1.6, spd: 1.6 }
   };
 
-  let airGroup = null, airPts = null, airHeatMesh = null, cookPts = null, solveTimer = null, hqHidden = false;
+  let airGroup = null, airPts = null, airHeatMesh = null, cookPts = null, envGhost = null, solveTimer = null, hqHidden = false;
   let legExpanded = false, legBound = false;
   let indoor = null, vu = null, vv = null, co2Grid = null, lastRooms = [], ductPaths = [], roomParticles = [], ductParticles = [];
   let spriteTex = null, posArr = null, colArr = null;
@@ -109,6 +109,16 @@ const AIRFLOW = (() => {
       cookPts.geometry.dispose();
       cookPts.material.dispose();
       cookPts = null;
+    }
+    if (envGhost) {
+      envGhost.traverse(o => {
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) {
+          if (o.material.map) o.material.map.dispose();
+          o.material.dispose();
+        }
+      });
+      envGhost = null;
     }
     if (airGroup && airGroup.parent) airGroup.parent.remove(airGroup);
     airGroup = null;
@@ -618,6 +628,29 @@ const AIRFLOW = (() => {
     return [wx, wz];
   }
 
+  // 嚴格 3D 建築實體邊界：阻擋主外牆、左右鄰戶 (A6/A9 與隔壁 A7/A8)、陽台上下層樓板與 45cm 隔板
+  function isSolid3D(u, v, y, hasBaffle) {
+    // 1. 全樓層實牆與左右鄰戶量體
+    if (u < 262 && v >= 128) return true;
+    if (u >= 405 && u <= 812 && v >= 128) return true;
+    if (u >= 1012 && v >= 128) return true;
+    if (u >= 812 && u <= 1012 && v >= 400) return true;
+    if (u >= 262 && u <= 405 && v >= 345) return true;
+    // 2. 本層 45cm 實體垂直分流隔板
+    if (hasBaffle && u >= 806 && u <= 818 && v >= 78 && v <= 150 && y >= 1.38 && y <= 2.82) return true;
+    // 3. 內縮陽台內（工作陽台、主臥花台）的樓上／樓下混凝土樓板
+    const inWorkBalc = u >= 812 && u < 1012 && v >= 128 && v < 400;
+    const inMastBalc = u >= 262 && u < 405 && v >= 222 && v < 345;
+    if (inWorkBalc || inMastBalc) {
+      const F = (IN && IN.F) ? IN.F : 24;
+      if (F <= 5 && y <= 0.05) return true;
+      if (F >= 35 && y >= 2.76) return true;
+      const m = ((y % 3.3) + 3.3) % 3.3;
+      if (m >= 2.76 || m <= 0.05) return true;
+    }
+    return false;
+  }
+
   // 室外開伙油煙與陽台進氣 2D 流場（位勢流場＋射流＋陽台凹腔渦流＋上風平流擴散）
   // 疊加 LBNL 捕集效率 CE、氣密宅負壓實排衰減與 PM2.5 質量守恆估算
   function solveCooking() {
@@ -663,10 +696,11 @@ const AIRFLOW = (() => {
         for (let x = 0; x < CNX; x++) {
           const u = CU0 + (x + 0.5) * CDH;
           const isWall =
+            (u < 262 && v >= 128) ||
             (u >= 405 && u <= 812 && v >= 128) ||
-            (u >= 812 && u <= 1020 && v >= 400) ||
-            (u >= 1012 && v >= 148) ||
-            (u <= 405 && v >= 345) ||
+            (u >= 812 && u <= 1012 && v >= 400) ||
+            (u >= 1012 && v >= 128) ||
+            (u >= 262 && u <= 405 && v >= 345) ||
             (cfg.baffle && u >= 806 && u <= 818 && v >= 78 && v <= 150);
           if (isWall) solid[idx(x, z)] = 1;
         }
@@ -832,9 +866,14 @@ const AIRFLOW = (() => {
       const steps = Math.floor(p.age * 15);
       for (let s = 0; s < steps; s++) {
         const [fu, fv] = cookVelAt(p.u, p.v);
-        p.u += fu * 22 * 0.067;
-        p.v += fv * 22 * 0.067;
-        p.y += (0.28 + (cookCfg.isGuide ? 0.16 : 0)) * 0.067;
+        const nu = p.u + fu * 22 * 0.067;
+        const nv = p.v + fv * 22 * 0.067;
+        if (!isSolid3D(nu, nv, p.y, cookCfg.baffle)) { p.u = nu; p.v = nv; }
+        else if (!isSolid3D(nu, p.v, p.y, cookCfg.baffle)) p.u = nu;
+        else if (!isSolid3D(p.u, nv, p.y, cookCfg.baffle)) p.v = nv;
+        const ny = clamp(p.y + (0.28 + (cookCfg.isGuide ? 0.16 : 0) + (cookCfg.vyWash || 0)) * 0.067, -1.8, 5.4);
+        if (!isSolid3D(p.u, p.v, ny, cookCfg.baffle)) p.y = ny;
+        else { const outV = p.v - 2.0; if (!isSolid3D(p.u, outV, p.y, cookCfg.baffle)) p.v = outV; }
       }
     }
   }
@@ -842,16 +881,16 @@ const AIRFLOW = (() => {
   function respawnWind(p, randomStart = false) {
     const [wx, wz] = windVecUV();
     if (Math.hypot(wx, wz) < 0.2) {
-      p.u = 420 + Math.random() * 640;
-      p.v = -60 + Math.random() * 440;
+      p.u = 280 + Math.random() * 780;
+      p.v = -100 + Math.random() * 205;
     } else if (Math.abs(wx) >= Math.abs(wz)) {
-      p.u = randomStart ? (280 + Math.random() * 820) : (wx > 0 ? 290 : 1090);
-      p.v = -80 + Math.random() * 420;
+      p.u = randomStart ? (240 + Math.random() * 840) : (wx > 0 ? 240 : 1080);
+      p.v = -105 + Math.random() * 210;
     } else {
-      p.u = 300 + Math.random() * 780;
-      p.v = randomStart ? (-80 + Math.random() * 440) : (wz > 0 ? -95 : 380);
+      p.u = 240 + Math.random() * 840;
+      p.v = randomStart ? (-105 + Math.random() * 210) : (wz > 0 ? -105 : 105);
     }
-    p.y = 1.6 + Math.random() * 1.8;
+    p.y = -0.8 + Math.random() * 5.2;
     p.age = randomStart ? Math.random() * 2.6 : 0;
     p.life = 2.6 + Math.random() * 1.8;
   }
@@ -927,7 +966,8 @@ const AIRFLOW = (() => {
     const cm = COOK_MODES[COOK_MODE] || COOK_MODES.stir;
     const hasExhaust = cookCfg.qEff > 0;
     let k = 0;
-    // 1. 室外熱油煙／蒸氣粒子（依烹調模式著色，抽油煙機關閉時隱藏）
+    // 1. 室外熱油煙／蒸氣粒子（嚴格受 3D 實體邊界阻擋，陽台頂底板前會繞出外牆再升降）
+    const hasBaf = !!cookCfg.baffle;
     for (let i = 0; i < cookParticles.length; i++) {
       const p = cookParticles[i];
       if (!hasExhaust) {
@@ -937,18 +977,30 @@ const AIRFLOW = (() => {
         const [fu, fv] = cookVelAt(p.u, p.v);
         const nu = p.u + fu * 26 * dt + (Math.random() - 0.5) * 18 * dt;
         const nv = p.v + fv * 26 * dt + (Math.random() - 0.5) * 18 * dt;
-        const ix = Math.floor((nu - CU0) / CDH), iz = Math.floor((nv - CV0) / CDH);
-        const hitSolid = ix >= 0 && ix < CNX && iz >= 0 && iz < CNZ && solid[iz * CNX + ix] === 1;
-        if (!hitSolid) { p.u = nu; p.v = nv; }
-        else { p.v -= 22 * dt; }
-        p.y += (cm.buoy + (cookCfg.isGuide ? 0.16 : 0) + (cookCfg.vyWash || 0)) * dt;
-        if (p.age > p.life || p.u < CU0 - 40 || p.u > CU0 + CNX * CDH + 40 || p.v < CV0 - 40 || p.v > 430) {
+        if (!isSolid3D(nu, nv, p.y, hasBaf)) {
+          p.u = nu; p.v = nv;
+        } else if (!isSolid3D(nu, p.v, p.y, hasBaf)) {
+          p.u = nu;
+        } else if (!isSolid3D(p.u, nv, p.y, hasBaf)) {
+          p.v = nv;
+        } else {
+          const outV = p.v - 24 * dt;
+          if (!isSolid3D(p.u, outV, p.y, hasBaf)) p.v = outV;
+        }
+        const ny = clamp(p.y + (cm.buoy + (cookCfg.isGuide ? 0.16 : 0) + (cookCfg.vyWash || 0)) * dt, -1.8, 5.4);
+        if (!isSolid3D(p.u, p.v, ny, hasBaf)) {
+          p.y = ny;
+        } else {
+          const outV = p.v - 24 * dt;
+          if (!isSolid3D(p.u, outV, p.y, hasBaf)) p.v = outV;
+        }
+        if (p.age > p.life || p.u < CU0 - 40 || p.u > CU0 + CNX * CDH + 40 || p.v < CV0 - 40 || p.v > 410) {
           respawnCook(p, false);
         }
         const f = clamp(p.age / p.life, 0, 1);
         const [x, z] = IN.PT(p.u, p.v);
         cookPosArr[k * 3] = x;
-        cookPosArr[k * 3 + 1] = IN.FY + clamp(p.y, 0.6, 5.2);
+        cookPosArr[k * 3 + 1] = IN.FY + clamp(p.y, -1.8, 5.4);
         cookPosArr[k * 3 + 2] = z;
         cookColArr[k * 3] = cm.col[0] * (1 - f * 0.22);
         cookColArr[k * 3 + 1] = cm.col[1] * (1 - f * 0.28);
@@ -956,7 +1008,7 @@ const AIRFLOW = (() => {
       }
       k++;
     }
-    // 2. 室外環境風流指示粒子（淡青色）
+    // 2. 室外環境風流指示粒子（淡青色，嚴格在建築外側空氣中流動）
     const [wx, wz] = windVecUV();
     for (let i = 0; i < windParticles.length; i++) {
       const p = windParticles[i];
@@ -964,10 +1016,17 @@ const AIRFLOW = (() => {
       if (Math.hypot(wx, wz) < 0.2) {
         cookPosArr[k * 3] = 0; cookPosArr[k * 3 + 1] = -999; cookPosArr[k * 3 + 2] = 0;
       } else {
-        p.u += wx * 46 * dt;
-        p.v += wz * 46 * dt;
-        p.y = clamp(p.y + (cookCfg.vyWash || 0) * 0.65 * dt, 0.8, 4.8);
-        if (p.age > p.life || p.u < 220 || p.u > 1160 || p.v < -130 || p.v > 440) respawnWind(p, false);
+        const nu = p.u + wx * 46 * dt;
+        const nv = p.v + wz * 46 * dt;
+        const ny = clamp(p.y + (cookCfg.vyWash || 0) * 0.65 * dt, -1.2, 5.0);
+        if (!isSolid3D(nu, nv, ny, hasBaf)) {
+          p.u = nu; p.v = nv; p.y = ny;
+        } else {
+          const outV = p.v - 22 * dt;
+          if (!isSolid3D(nu, outV, ny, hasBaf)) { p.u = nu; p.v = outV; p.y = ny; }
+          else respawnWind(p, false);
+        }
+        if (p.age > p.life || p.u < 210 || p.u > 1130 || p.v < -130 || p.v > 125) respawnWind(p, false);
         const [x, z] = IN.PT(p.u, p.v);
         cookPosArr[k * 3] = x;
         cookPosArr[k * 3 + 1] = IN.FY + p.y;
@@ -1069,6 +1128,76 @@ const AIRFLOW = (() => {
       `<div class="af-note">B導氣:${hasB ? '開' : '略'}・D次臥:${hasD ? '開' : '關'}（開關房門會即時重算）</div>`;
   }
 
+  // 在「🔥 陽台油煙 (icook)」視角顯示半透明樓上／樓下樓板與左右鄰戶實牆輪廓，清楚辨識建築邊界
+  function buildEnvGhost() {
+    if (!IN || !IN.PT || !airGroup) return;
+    const F = (IN && IN.F) ? IN.F : 24;
+    envGhost = new T.Group();
+    envGhost.visible = !hqHidden && typeof curK !== 'undefined' && curK === 'icook';
+    const mSlab = Object.assign(new T.MeshBasicMaterial({ color: 0xb8c4d4, transparent: true, opacity: 0.14, depthWrite: false, side: T.DoubleSide }), { __lin: 1 });
+    const mEdge = Object.assign(new T.LineBasicMaterial({ color: 0xcfe0f5, transparent: true, opacity: 0.42 }), { __lin: 1 });
+    const mRail = Object.assign(new T.LineBasicMaterial({ color: 0x7ab8e8, transparent: true, opacity: 0.45 }), { __lin: 1 });
+
+    const addBox = (u0, v0, u1, v1, y0, y1, mat = mSlab, em = mEdge) => {
+      const [x0, z0] = IN.PT(u0, v0), [x1, z1] = IN.PT(u1, v1);
+      const w = Math.max(0.03, Math.abs(x1 - x0)), d = Math.max(0.03, Math.abs(z1 - z0)), h = Math.max(0.03, y1 - y0);
+      const geo = new T.BoxGeometry(w, h, d);
+      const mesh = new T.Mesh(geo, mat);
+      mesh.position.set((x0 + x1) / 2, IN.FY + (y0 + y1) / 2, (z0 + z1) / 2);
+      mesh.userData.noShadow = 1;
+      mesh.renderOrder = 6;
+      envGhost.add(mesh);
+      const edges = new T.LineSegments(new T.EdgesGeometry(geo), em);
+      edges.position.copy(mesh.position);
+      edges.userData.noShadow = 1;
+      edges.renderOrder = 6;
+      envGhost.add(edges);
+    };
+
+    const addTag = (txt, u, v, y) => {
+      const cv = document.createElement('canvas'); cv.width = 256; cv.height = 56;
+      const g = cv.getContext('2d');
+      g.fillStyle = 'rgba(14,20,30,0.72)'; g.fillRect(4, 4, 248, 48);
+      g.strokeStyle = 'rgba(184,212,240,0.65)'; g.lineWidth = 2; g.strokeRect(4, 4, 248, 48);
+      g.fillStyle = '#e8f1fb'; g.font = '700 22px "Noto Sans TC",sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 128, 28);
+      const tex = new T.CanvasTexture(cv); tex.encoding = T.sRGBEncoding;
+      const sm = new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
+      sm.__lin = 1;
+      const sp = new T.Sprite(sm);
+      const [x, z] = IN.PT(u, v);
+      sp.position.set(x, IN.FY + y, z);
+      sp.scale.set(1.55, 0.34, 1);
+      sp.renderOrder = 10;
+      sp.userData.noShadow = 1;
+      envGhost.add(sp);
+    };
+
+    // 樓上 (F+1)
+    if (F < 35) {
+      addBox(262, 128, 1015, 400, 2.80, 3.30);
+      addBox(405, 128, 812, 260, 3.30, 6.10);
+      addBox(812, 148, 1012, 154, 3.30, 4.40, mSlab, mRail);
+      addTag(`樓上 ${F + 1}F 陽台底板`, 912, 134, 3.05);
+    }
+    // 樓下 (F-1)
+    if (F > 5) {
+      addBox(262, 128, 1015, 400, -0.50, 0.00);
+      addBox(405, 128, 812, 260, -3.30, -0.50);
+      addBox(812, 148, 1012, 154, -3.30, -2.20, mSlab, mRail);
+      addTag(`樓下 ${F - 1}F 外牆`, 640, 120, -1.60);
+    }
+    // 左右鄰戶實牆
+    const yLo = F > 5 ? -3.30 : 0.00;
+    const yHi = F < 35 ? 6.10 : 2.80;
+    addBox(110, 128, 262, 400, yLo, yHi);
+    addBox(1012, 128, 1165, 400, yLo, yHi);
+    addTag('鄰戶實牆', 1088, 120, 1.55);
+    addTag('鄰戶實牆', 186, 120, 1.55);
+
+    airGroup.add(envGhost);
+  }
+
   function solve() {
     clearMeshes();
     if (!IN || !IN.P || !IN.P.r3 || typeof MEP === 'undefined' || MEP === 'off') {
@@ -1082,6 +1211,7 @@ const AIRFLOW = (() => {
     buildHeatMesh();
     buildParticles(supplyPts);
     buildCookParticles();
+    buildEnvGhost();
     updateLegend();
   }
 
@@ -1098,6 +1228,7 @@ const AIRFLOW = (() => {
     if (airPts) airPts.visible = SHOW_PTS && showRoom;
     if (airHeatMesh) airHeatMesh.visible = SHOW_HEAT && showRoom;
     if (cookPts) cookPts.visible = COOK_MODE !== 'off' && showUnit;
+    if (envGhost) envGhost.visible = showUnit && typeof curK !== 'undefined' && curK === 'icook';
     if (airGroup) airGroup.visible = showUnit;
     updateLegend();
   }
@@ -1163,7 +1294,9 @@ const AIRFLOW = (() => {
 
   function setHqHidden(h) {
     hqHidden = !!h;
-    if (airGroup) airGroup.visible = !hqHidden && isCookVisible();
+    const showUnit = !hqHidden && isCookVisible();
+    if (airGroup) airGroup.visible = showUnit;
+    if (envGhost) envGhost.visible = showUnit && typeof curK !== 'undefined' && curK === 'icook';
     updateLegend();
   }
 
