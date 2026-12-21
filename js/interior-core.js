@@ -431,13 +431,19 @@ const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sof
    {const mR=mm('mRoofO',0xd9d5ce,{roughness:.9,emissive:0x3a3834}),G=.5,lob=(x,z)=>Math.abs(Math.abs(x)-9.45)<1.25&&Math.abs(Math.abs(z)-5.45)<1.25,hall=(x,z)=>Math.abs(x)<12.5&&Math.abs(z)<4.32;
     for(const[w,d,x0,z0]of[[22,24,0,0],[11,21,16.5,-.5],[11,21,-16.5,-.5]])for(let z=z0-d/2+G/2;z<z0+d/2;z+=G){let st=null;
      for(let x=x0-w/2+G/2;x<=x0+w/2+G/2;x+=G){const ok=x<x0+w/2&&!mine(x,z)&&!hall(x,z)&&!lob(x,z);
-      if(ok&&st===null)st=x;if(!ok&&st!==null){box(x-st,.14,G+.005,mR,(st+x)/2-G/2,WH+.1,z);st=null}}}}
+      if(ok&&st===null)st=x;if(!ok&&st!==null){box(x-st,.14,G+.005,mR,(st+x)/2-G/2,WH+.1,z).userData.noShadow=1;st=null}}}}
    const ring=[[-22,-11],[-11,-11],[-11,-12],[11,-12],[11,-11],[22,-11],[22,10],[11,10],[11,12],[-11,12],[-11,10],[-22,10],[-22,-11]];
-   const seg=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/.5));for(let i=0;i<n;i++){const t=(i+.5)/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t;if(mine(x,z))continue;
-     const hor=Math.abs(z1-z0)<1e-6;box(hor?L/n+.01:.15,WH,hor?.15:L/n+.01,M.mWall,x,WH/2,z)}};
+   const seg=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/.5)),hor=Math.abs(z1-z0)<1e-6;let st=null;
+    for(let i=0;i<=n;i++){const t=(i+.5)/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,ok=i<n&&!mine(x,z);
+     if(ok&&st===null)st=i;
+     if(!ok&&st!==null){const tm=(st+i)/(2*n),len=L*(i-st)/n+.01,mx=x0+(x1-x0)*tm,mz=z0+(z1-z0)*tm;
+      box(hor?len:.15,WH,hor?.15:len,M.mWall,mx,WH/2,mz).userData.noShadow=1;st=null}}};
    for(let i=0;i<ring.length-1;i++)seg(...ring[i],...ring[i+1]);
    // 走廊兩側的分戶牆（別戶不開放），保留邊間小梯廳的開口
-   for(const sz of[1,-1])for(let x=-12.25;x<12.5;x+=.5){if(mine(x,sz*4.3)||(Math.abs(x)>8.3&&Math.abs(x)<10.6))continue;box(.51,WH,.12,M.mWall,x,WH/2,sz*4.31)}}
+   for(const sz of[1,-1]){let st=null;
+    for(let x=-12.25;x<=12.5;x+=.5){const ok=x<12.5&&!mine(x,sz*4.3)&&!(Math.abs(x)>8.3&&Math.abs(x)<10.6);
+     if(ok&&st===null)st=x;
+     if(!ok&&st!==null){box(x-st+.01,WH,.12,M.mWall,(st+x)/2-.25,WH/2,sz*4.31).userData.noShadow=1;st=null}}}}
   // 中央核心：電梯 4 部＋樓梯間
   box(13,WH,4.4,M.mWal,0,WH/2,0);
   for(const sz of[1,-1])for(const x of[-4.6,-1.5,1.5,4.6]){box(1.2,2.2,.05,M.mGold,x,1.1,sz*2.23);box(.02,2.2,.06,M.mDark,x,1.1,sz*2.24);box(1.5,.1,.06,M.mGold,x,2.35,sz*2.24)}
@@ -471,10 +477,11 @@ const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sof
   mats.forEach(m=>{if(m.__lin)return;m.__lin=1;if(m.color)m.color.convertSRGBToLinear();if(m.emissive)m.emissive.convertSRGBToLinear()});
   const isTrans=mats.some(m=>m.transparent||m===CSHM||m===M.mGlass||m===M.mGlass2||m===M.mFrost);
   const isLed=mats.some(m=>m===M.mLed||m===M.mLedB||m===M.mLedC);
-  o.receiveShadow=!isTrans;o.castShadow=!isTrans&&!isLed});
+  o.receiveShadow=!isTrans;o.castShadow=!isTrans&&!isLed&&!o.userData.noShadow});
  P.lt.forEach(([u,v],i)=>{const[x,z]=PT(u,v);ILT[i].position.set(x,FY+2.5,z)});
  const[cx,cz]=PT(...P.c);
  Object.assign(IN,{U,F,FY,P,PT,R:R0,cx,cz,C:new T.Vector3(...LW(cx,FY+1.5,cz)),win:PT(...P.win),WH,WINS,WALLS,FLRS,TALL,LB,s,shadowCeil:IN.shadowCeil});
  if(typeof DAYLIGHT!=='undefined')DAYLIGHT.onRebuild();
+ if(typeof markShadow==='function')markShadow(false,true);
 }
 buildInterior(24,'A7');

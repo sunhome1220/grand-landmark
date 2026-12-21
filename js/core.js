@@ -5,6 +5,9 @@ R.setPixelRatio(Math.min(devicePixelRatio,2));
 R.outputEncoding = T.sRGBEncoding;
 R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1;
 R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = false;
+const SHD = { s: true, is: true };
+function markShadow(s = true, is = true) { if (s) SHD.s = true; if (is) SHD.is = true; }
 view.prepend(R.domElement);
 const S = new T.Scene();
 const DAY = {sky:0x9cc7ea, fog:0xc4dbeb}, NIGHT = {sky:0x0b1424, fog:0x16223a};

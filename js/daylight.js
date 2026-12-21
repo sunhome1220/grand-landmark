@@ -568,13 +568,15 @@ const DAYLIGHT = (() => {
         ISUN.color.set(sol.sunColor);
         ISUN.intensity = (tk === 'noon' ? 2.4 : 2.0) * Math.pow(Math.max(0.05, Math.sin(sol.alt)), 0.35);
         ISUN.castShadow = true;
+        ISUN.visible = true;
       } else {
         ISUN.intensity = 0;
         ISUN.castShadow = false;
+        ISUN.visible = false;
       }
     }
 
-    // 2. 窗戶天光燈 WLP（依 開窗面積 × svf 排序，前 4 盞啟用即時陰影）
+    // 2. 窗戶天光燈 WLP（依 開窗面積 × svf 排序，前 2 盞啟用即時陰影；高畫質模式會升回前 4 盞）
     const ranked = IN.WINS.map((w, idx) => ({ w, idx, score: w.area * (w.svf || 0.5) }))
       .sort((a, b) => b.score - a.score);
     activeWlpWins = [];
@@ -583,6 +585,7 @@ const DAYLIGHT = (() => {
       if (!item || !item.w) {
         l.intensity = 0;
         l.castShadow = false;
+        l.visible = false;
         l.userData.a = 0;
         l.userData.win = null;
         return;
@@ -593,9 +596,10 @@ const DAYLIGHT = (() => {
       l.color.set(sol.skyColor);
       const baseInt = isNight ? Math.min(0.12, w.area * 0.03) : Math.min(2.2, w.area * svf * (tk === 'overcast' ? 1.15 : 1.35));
       l.intensity = baseInt;
+      l.visible = baseInt > 0.005;
       l.userData.a = baseInt;
       l.userData.win = w;
-      l.castShadow = IG.visible && !isNight && i < 4 && baseInt > 0.05;
+      l.castShadow = IG.visible && !isNight && i < 2 && baseInt > 0.05;
       activeWlpWins.push({ l, w });
     });
 
@@ -605,10 +609,11 @@ const DAYLIGHT = (() => {
       const scale = isNight ? 0.05 : (litMode === 'off' ? 1.0 : litMode === 'amb' ? 0.55 : 0.35);
       BLP.forEach((l, i) => {
         const pk = bouncePeaks[i];
-        if (!pk) { l.intensity = 0; return; }
+        if (!pk) { l.intensity = 0; l.visible = false; return; }
         l.position.set(pk.x, IN.FY + 1.5, pk.z);
         l.color.copy(wallTint).lerp(new T.Color(0xffffff), 0.35);
         l.intensity = Math.min(0.65, pk.lux / 450) * scale;
+        l.visible = l.intensity > 0.005;
       });
     }
 
@@ -626,6 +631,7 @@ const DAYLIGHT = (() => {
         hemi.intensity = 0.75;
       }
     }
+    if (typeof markShadow === 'function') markShadow(true, true);
   }
 
   function updateLegend() {
