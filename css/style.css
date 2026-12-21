@@ -174,7 +174,7 @@ body.deco #v-style,body.deco #v-yb,body.deco #v-night{display:none!important}   
 #airleg .af-cook{margin-top:6px;padding-top:5px;border-top:1px solid rgba(255,255,255,.16);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 6px}
 #airleg .af-cook b{font-size:11.5px;color:#ffd08a}
 #airleg .af-cook .af-mode{font-size:10px;padding:1px 6px;border-radius:7px;background:rgba(255,210,76,.14);color:#ffe494;border:1px solid rgba(255,210,76,.35)}
-#airleg .af-cook .af-cm{display:flex;gap:4px;width:100%}
+#airleg .af-cook .af-cm{display:flex;flex-wrap:wrap;gap:4px;width:100%}
 #airleg .af-note{margin-top:4px;font-size:10px;color:#9ea7b4}
 #hqprog[hidden],#hqm[hidden],#hqpano[hidden],#hqm-multi[hidden]{display:none!important}
 #hqprog{position:absolute;inset:0;z-index:30;display:grid;place-items:end center;padding:0 16px 96px;background:rgba(10,14,22,.12)}
@@ -216,7 +216,7 @@ body.deco #v-style,body.deco #v-yb,body.deco #v-night{display:none!important}   
 .hqm-act button{min-height:40px;padding:0 18px;border-radius:20px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:600 14px "Noto Sans TC",sans-serif;cursor:pointer}
 .hqm-act button.pri{background:#b8955a;border-color:#b8955a;color:#1a1408}
 .hqm-act button[hidden]{display:none!important}
-#a2hs[hidden],#a2hs-m[hidden],#v-app[hidden]{display:none!important}
+#a2hs[hidden],#a2hs-m[hidden],#airref-m[hidden],#v-app[hidden]{display:none!important}
 #a2hs{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:95;width:min(400px,calc(100vw - 24px));display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:rgba(20,24,30,.94);border:1px solid rgba(184,149,90,.62);box-shadow:0 10px 30px rgba(0,0,0,.5);backdrop-filter:blur(10px);color:#fff;animation:a2in .28s ease-out}
 @keyframes a2in{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
 #a2hs img{width:44px;height:44px;border-radius:11px;flex:none;border:1px solid rgba(184,149,90,.45)}
@@ -238,4 +238,11 @@ body.deco #v-style,body.deco #v-yb,body.deco #v-night{display:none!important}   
 .a2-tip{font-size:12px;color:#aeb5c0;margin:0}
 .a2m-act{display:flex;justify-content:center}
 .a2m-act button{min-height:38px;padding:0 24px;border-radius:19px;border:0;background:#b8955a;color:#1a1408;font:600 14px "Noto Sans TC",sans-serif;cursor:pointer}
+#airref-m{position:fixed;inset:0;z-index:112;display:grid;place-items:center;padding:14px;background:rgba(8,11,16,.84);backdrop-filter:blur(8px)}
+.arm-card{width:min(94vw,520px);max-height:86dvh}
+.arm-body{overflow-y:auto;padding-right:2px}
+.ar-item{padding:9px 11px;border-radius:11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
+.ar-item b{display:block;font-size:13px;color:#ffd98a;margin-bottom:3px}
+.ar-item p{margin:0;font-size:12.5px;line-height:1.55;color:#dbe1ea}
+.ar-item code{background:rgba(255,255,255,.1);padding:0 4px;border-radius:4px;font-size:11.5px;color:#a8dcff}
 @media (display-mode:standalone){#top{padding-top:max(10px,env(safe-area-inset-top))}#bar{padding-bottom:max(8px,env(safe-area-inset-bottom))}}

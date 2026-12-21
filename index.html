@@ -23,7 +23,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-21.1734">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-21.1746">
 </head>
 
 <body>
@@ -170,7 +170,16 @@
         </div>
         <div class="row sub" id="airrow" data-cats="air"><span>氣流</span>
           <div class="chips"><button id="v-air">💨 動態氣流粒子</button><button id="v-airh">🌡 換氣死角熱力圖</button><button
-              id="v-cook">🔥 開伙油煙模擬</button></div>
+              id="v-airref" type="button">📚 研究數據出處</button></div>
+        </div>
+        <div class="row sub" id="cookrow" data-cats="air"><span>開伙</span>
+          <div class="chips"><button data-cmode="off">未開伙</button><button data-cmode="boil">水煮清蒸</button><button
+              data-cmode="pan">一般煎炒</button><button data-cmode="stir">大火快炒</button></div>
+        </div>
+        <div class="row sub" id="hoodrow" data-cats="air"><span>煙機</span>
+          <div class="chips"><button data-hood="off">關</button><button data-hood="low">弱 300</button><button
+              data-hood="mid">中 550</button><button data-hood="high">強 850</button><button data-makeup="toggle">🚪
+              緊閉負壓</button></div>
         </div>
         <div class="row sub" id="windrow" data-cats="air"><span>風向</span>
           <div class="chips"><button data-wind="ne">東北季風</button><button data-wind="sw">西南風</button><button
@@ -388,27 +397,65 @@
     </div>
   </div>
 
+  <div id="airref-m" hidden role="dialog" aria-modal="true" aria-labelledby="airref-t">
+    <div class="a2m-card arm-card">
+      <div class="a2m-hd">
+        <b id="airref-t">📚 開伙油煙模擬：研究數據與假設</b>
+        <button id="airref-x" type="button" aria-label="關閉出處說明">✕</button>
+      </div>
+      <div class="a2m-body arm-body">
+        <div class="ar-item">
+          <b>1. 烹調 PM₂.₅ 排放率（mg/min）</b>
+          <p>參考 Chen, Zhao &amp; Zhao（<i>ES&amp;T</i>）、Buonanno et al.、He et al. 室內烹調研究：水煮清蒸約 <code>0.1–0.3</code>（模型採
+            <code>0.2</code>）、一般煎炒約 <code>1.0–2.5</code>（採 <code>1.8</code>）、中式大火快炒／油炸約 <code>3.0–5.0+</code>（採
+            <code>4.5 mg/min</code>）。</p>
+        </div>
+        <div class="ar-item">
+          <b>2. 抽油煙機捕集效率（CE）與風量</b>
+          <p>參考美國勞倫斯柏克萊實驗室 <b>LBNL（Delp &amp; Singer, 2012, <i>ES&amp;T / Indoor Air</i>）</b>：前爐口實測在弱檔／靜音段捕集效率常低於
+            <code>30–35%</code>（模型：弱 <code>300 CMH / CE 32%</code>），中檔達 <code>550 CMH / CE 68%</code>，強排達
+            <code>850 CMH / CE 88%</code>；未捕集之 <code>(1−CE)</code> 會逸散至開放式客餐廳。</p>
+        </div>
+        <div class="ar-item">
+          <b>3. 氣密宅負壓與補風衰減</b>
+          <p>當強排 <code>850 CMH</code> 遠大於新風進氣 <code>250 CMH</code> 且門窗緊閉時，室內會產生負壓（約
+            <code>−25~−30 Pa</code>），拖低實際排風量與捕集效率（最高約衰減 <code>24%</code>）；切換「<b>微開窗補風</b>」可平衡壓差並恢復全額排風。</p>
+        </div>
+        <div class="ar-item">
+          <b>4. 室外防回吸距離與空品分級</b>
+          <p>參考 <b>ASHRAE 62.1 Table 5-1 / 62.2</b>（住宅排氣距進氣／開窗 <code>1–3 m</code>，重油煙 Class 4 達
+            <code>10 m</code>；受限時需靠斜噴高射流與實體隔板導離）。濃度顯示採台灣環境部 PM₂.₅ 分級：<b>優 ≤15.4</b>、<b>普 ≤35.4</b>、<b>橘警 ≤54.4</b>、<b>紅害
+              &gt;54.4 μg/m³</b>。</p>
+        </div>
+        <p class="a2-tip">※ 本 3D 為 2D 簡化流場＋質量守恆示意模擬（外氣背景 15、室內背景 12 μg/m³），僅供評估設計方向與操作差異，非現場儀器實測或專業 3D CFD。</p>
+      </div>
+      <div class="a2m-act">
+        <button id="airref-ok" type="button" class="pri">關閉</button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="data/terrain.js?v=2026-12-21.1734"></script>
-  <script src="data/geo.js?v=2026-12-21.1734"></script>
-  <script src="js/core.js?v=2026-12-21.1734"></script>
-  <script src="js/tower.js?v=2026-12-21.1734"></script>
-  <script src="js/surroundings.js?v=2026-12-21.1734"></script>
-  <script src="js/interior-plans.js?v=2026-12-21.1734"></script>
-  <script src="js/interior-core.js?v=2026-12-21.1734"></script>
-  <script src="js/daylight.js?v=2026-12-21.1734"></script>
-  <script src="js/airflow.js?v=2026-12-21.1734"></script>
-  <script src="js/app.js?v=2026-12-21.1734"></script>
+  <script src="data/terrain.js?v=2026-12-21.1746"></script>
+  <script src="data/geo.js?v=2026-12-21.1746"></script>
+  <script src="js/core.js?v=2026-12-21.1746"></script>
+  <script src="js/tower.js?v=2026-12-21.1746"></script>
+  <script src="js/surroundings.js?v=2026-12-21.1746"></script>
+  <script src="js/interior-plans.js?v=2026-12-21.1746"></script>
+  <script src="js/interior-core.js?v=2026-12-21.1746"></script>
+  <script src="js/daylight.js?v=2026-12-21.1746"></script>
+  <script src="js/airflow.js?v=2026-12-21.1746"></script>
+  <script src="js/app.js?v=2026-12-21.1746"></script>
   <div id="newver" hidden
     style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#b8955a;color:#1a1408;border-radius:16px;padding:9px 16px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;text-align:center">
   </div>
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版就顯示更新說明（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-21.1734', NOTE = "優化整體介面與新增「氣流模擬專注模式」：裝潢面板分為 4 大分頁、右側工具列收合為精簡選單、新增一鍵看陽台油煙視角與可收合氣流圖例", box = document.getElementById('newver');
+      const VERSION = '2026-12-21.1746', NOTE = "新增廚房開伙雙控制模擬（4種烹調方式×抽油煙機3檔位＋補風負壓）、LBNL室內逸散與PM2.5空品分級估算，附研究數據出處面板", box = document.getElementById('newver');
       const show = (html, click) => { box.innerHTML = html; box.hidden = false; box.onclick = click; };
       const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       try {

@@ -1,13 +1,41 @@
 // A2/A3/A7/A8 潔淨新風／廢氣 3D 氣流模擬（2D 位勢流場＋平流擴散示意，非專業 CFD）、換氣死角熱力圖與圖例
 const AIRFLOW = (() => {
   const U0 = 260, V0 = 126, DH = 20, NX = 38, NZ = 42;
-  let SHOW_PTS = true, SHOW_HEAT = false, SHOW_COOK = true, WIND = 'ne';
+  let SHOW_PTS = true, SHOW_HEAT = false, COOK_MODE = 'stir', HOOD_SPD = 'high', MAKEUP = 'closed', WIND = 'ne';
   try {
     const p = localStorage.getItem('qiaolian-air'); if (p != null) SHOW_PTS = p === '1';
     SHOW_HEAT = localStorage.getItem('qiaolian-airh') === '1';
-    const ck = localStorage.getItem('qiaolian-cook'); if (ck != null) SHOW_COOK = ck === '1';
+    const cm = localStorage.getItem('qiaolian-cmode');
+    if (cm && /^(off|boil|pan|stir)$/.test(cm)) COOK_MODE = cm;
+    else { const ck = localStorage.getItem('qiaolian-cook'); if (ck === '0') COOK_MODE = 'off'; }
+    const hs = localStorage.getItem('qiaolian-hood'); if (hs && /^(off|low|mid|high)$/.test(hs)) HOOD_SPD = hs;
+    const mk = localStorage.getItem('qiaolian-makeup'); if (mk && /^(closed|crack)$/.test(mk)) MAKEUP = mk;
     const wd = localStorage.getItem('qiaolian-wind'); if (wd && /^(calm|ne|sw|se|nw)$/.test(wd)) WIND = wd;
   } catch (_) { }
+
+  // 烹調 PM2.5 排放率（mg/min）：依 Chen, Zhao & Zhao (ES&T)、Buonanno et al.、He et al. 整理
+  const COOK_MODES = {
+    off: { label: '未開伙', E: 0, col: [0.8, 0.85, 0.9], buoy: 0.2 },
+    boil: { label: '水煮清蒸', E: 0.2, col: [0.85, 0.93, 0.98], buoy: 0.22 },
+    pan: { label: '一般煎炒', E: 1.8, col: [1.0, 0.72, 0.26], buoy: 0.28 },
+    stir: { label: '大火快炒', E: 4.5, col: [1.0, 0.56, 0.14], buoy: 0.34 }
+  };
+
+  // 抽油煙機名義風量 (CMH) 與前爐口捕集效率 CE：依 LBNL (Delp & Singer, 2012)
+  const HOOD_SPDS = {
+    off: { label: '關', qNom: 0, ce: 0 },
+    low: { label: '弱300', qNom: 300, ce: 0.32 },
+    mid: { label: '中550', qNom: 550, ce: 0.68 },
+    high: { label: '強850', qNom: 850, ce: 0.88 }
+  };
+
+  // 台灣環境部 PM2.5 (μg/m³) 空品分級
+  function aqiInfo(pm25) {
+    if (pm25 <= 15.4) return { lbl: '優', cls: 'ok' };
+    if (pm25 <= 35.4) return { lbl: '普', cls: 'mid' };
+    if (pm25 <= 54.4) return { lbl: '橘警', cls: 'low' };
+    return { lbl: '紅害', cls: 'bad' };
+  }
 
   const WINDS = {
     calm: { label: '靜風', wu: 0, wv: 0, spd: 0 },
@@ -21,7 +49,7 @@ const AIRFLOW = (() => {
   let legExpanded = false, legBound = false;
   let indoor = null, vu = null, vv = null, co2Grid = null, lastRooms = [], ductPaths = [], roomParticles = [], ductParticles = [];
   let spriteTex = null, posArr = null, colArr = null;
-  let cookParticles = [], windParticles = [], cookPosArr = null, cookColArr = null, cookCfg = null, cookMetrics = null;
+  let cookParticles = [], windParticles = [], spillParticles = [], cookPosArr = null, cookColArr = null, cookCfg = null, cookMetrics = null;
   let cookField = null;
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -85,7 +113,7 @@ const AIRFLOW = (() => {
     if (airGroup && airGroup.parent) airGroup.parent.remove(airGroup);
     airGroup = null;
     roomParticles = []; ductParticles = []; posArr = null; colArr = null;
-    cookParticles = []; windParticles = []; cookPosArr = null; cookColArr = null; cookField = null; cookCfg = null; cookMetrics = null;
+    cookParticles = []; windParticles = []; spillParticles = []; cookPosArr = null; cookColArr = null; cookField = null; cookCfg = null; cookMetrics = null;
   }
 
   function buildFlowField() {
@@ -549,140 +577,182 @@ const AIRFLOW = (() => {
   }
 
   // 室外開伙油煙與陽台進氣 2D 流場（位勢流場＋射流＋陽台凹腔渦流＋上風平流擴散）
-  // 方案2（guide）：保留原排煙洞，加 45° 高壓斜噴噴嘴＋45cm 實體分流隔板＋遠角低位進氣 (975,320,1.6m)
+  // 疊加 LBNL 捕集效率 CE、氣密宅負壓實排衰減與 PM2.5 質量守恆估算
   function solveCooking() {
+    if (COOK_MODE === 'off') {
+      cookCfg = null;
+      cookMetrics = null;
+      cookField = null;
+      return;
+    }
     const CU0 = 240, CV0 = -120, CDH = 10, CNX = 92, CNZ = 54, S = 0.0098;
     const isGuide = typeof MEPK !== 'undefined' && MEPK === 'guide';
     const [Uw, Vw] = windVecUV();
+    const cm = COOK_MODES[COOK_MODE] || COOK_MODES.stir;
+    const hs = HOOD_SPDS[HOOD_SPD] || HOOD_SPDS.high;
+    const qNom = hs.qNom, ceBase = hs.ce;
+    let qEff = qNom, dP = qNom > 0 ? -2 : 0, ceEff = ceBase;
+    if (MAKEUP === 'closed' && qNom > 250) {
+      const pen = 0.24 * clamp((qNom - 250) / 600, 0, 1);
+      qEff = Math.round(qNom * (1 - pen));
+      dP = -Math.round((qNom - 250) * 0.047);
+      ceEff = ceBase * Math.pow(qEff / qNom, 0.65);
+    }
+    const flowRatio = qEff / 850;
     const cfg = isGuide
       ? { hU: 708, hV: 95, hY: 2.70, iU: 975, iV: 320, iY: 1.60, jU: -0.65, jV: -0.76, jS: 6.5, baffle: 1, vf: 0.35 }
       : { hU: 708, hV: 122, hY: 2.56, iU: 822, iV: 352, iY: 2.54, jU: 0, jV: -1, jS: 2.6, baffle: 0, vf: 1.0 };
-    cookCfg = { ...cfg, isGuide, wx: Uw, wz: Vw, U0: CU0, V0: CV0, DH: CDH, NX: CNX, NZ: CNZ };
+    const jSEff = qEff > 0 ? cfg.jS * Math.pow(flowRatio, 0.75) : 0;
+    cookCfg = { ...cfg, jSEff, qEff, isGuide, wx: Uw, wz: Vw, U0: CU0, V0: CV0, DH: CDH, NX: CNX, NZ: CNZ };
 
+    let intakePct = 0, stagPct = 0;
     const N = CNX * CNZ;
     const idx = (x, z) => z * CNX + x;
     const solid = new Uint8Array(N);
-    for (let z = 0; z < CNZ; z++) {
-      const v = CV0 + (z + 0.5) * CDH;
-      for (let x = 0; x < CNX; x++) {
-        const u = CU0 + (x + 0.5) * CDH;
-        const isWall =
-          (u >= 405 && u <= 812 && v >= 128) ||
-          (u >= 812 && u <= 1020 && v >= 400) ||
-          (u >= 1012 && v >= 148) ||
-          (u <= 405 && v >= 345) ||
-          (cfg.baffle && u >= 806 && u <= 818 && v >= 78 && v <= 150);
-        if (isWall) solid[idx(x, z)] = 1;
+    const uVel = new Float32Array(N);
+    const vVel = new Float32Array(N);
+    const conc = new Float32Array(N);
+
+    if (qEff > 0) {
+      for (let z = 0; z < CNZ; z++) {
+        const v = CV0 + (z + 0.5) * CDH;
+        for (let x = 0; x < CNX; x++) {
+          const u = CU0 + (x + 0.5) * CDH;
+          const isWall =
+            (u >= 405 && u <= 812 && v >= 128) ||
+            (u >= 812 && u <= 1020 && v >= 400) ||
+            (u >= 1012 && v >= 148) ||
+            (u <= 405 && v >= 345) ||
+            (cfg.baffle && u >= 806 && u <= 818 && v >= 78 && v <= 150);
+          if (isWall) solid[idx(x, z)] = 1;
+        }
       }
-    }
 
-    const phi = new Float32Array(N);
-    const Q = new Float32Array(N);
-    const sq = (u, v, val) => {
-      const x = clamp(Math.floor((u - CU0) / CDH), 1, CNX - 2);
-      const z = clamp(Math.floor((v - CV0) / CDH), 1, CNZ - 2);
-      if (!solid[idx(x, z)]) Q[idx(x, z)] += val;
-    };
-    sq(cfg.hU, cfg.hV, 9);
-    sq(cfg.iU, cfg.iV, -2.5);
-    sq(918, 142, 1);
+      const phi = new Float32Array(N);
+      const Q = new Float32Array(N);
+      const sq = (u, v, val) => {
+        const x = clamp(Math.floor((u - CU0) / CDH), 1, CNX - 2);
+        const z = clamp(Math.floor((v - CV0) / CDH), 1, CNZ - 2);
+        if (!solid[idx(x, z)]) Q[idx(x, z)] += val;
+      };
+      sq(cfg.hU, cfg.hV, 9 * flowRatio);
+      sq(cfg.iU, cfg.iV, -2.5);
+      sq(918, 142, 1);
 
-    for (let z = 0; z < CNZ; z++) for (let x = 0; x < CNX; x++) phi[idx(x, z)] = Uw * x + Vw * z;
-    for (let it = 0; it < 220; it++) {
+      for (let z = 0; z < CNZ; z++) for (let x = 0; x < CNX; x++) phi[idx(x, z)] = Uw * x + Vw * z;
+      for (let it = 0; it < 220; it++) {
+        for (let z = 1; z < CNZ - 1; z++) {
+          for (let x = 1; x < CNX - 1; x++) {
+            const i = idx(x, z);
+            if (solid[i]) continue;
+            let sm = -Q[i] * 0.28, c = 0;
+            if (!solid[i - 1]) { sm += phi[i - 1]; c++; }
+            if (!solid[i + 1]) { sm += phi[i + 1]; c++; }
+            if (!solid[i - CNX]) { sm += phi[i - CNX]; c++; }
+            if (!solid[i + CNX]) { sm += phi[i + CNX]; c++; }
+            if (c) phi[i] += 1.55 * (sm / c - phi[i]);
+          }
+        }
+        for (let x = 0; x < CNX; x++) {
+          phi[idx(x, 0)] = phi[idx(x, 1)] - Vw;
+          phi[idx(x, CNZ - 1)] = phi[idx(x, CNZ - 2)] + Vw;
+        }
+        for (let z = 0; z < CNZ; z++) {
+          phi[idx(0, z)] = phi[idx(1, z)] - Uw;
+          phi[idx(CNX - 1, z)] = phi[idx(CNX - 2, z)] + Uw;
+        }
+      }
+
       for (let z = 1; z < CNZ - 1; z++) {
+        const v = CV0 + (z + 0.5) * CDH;
         for (let x = 1; x < CNX - 1; x++) {
           const i = idx(x, z);
           if (solid[i]) continue;
-          let sm = -Q[i] * 0.28, c = 0;
-          if (!solid[i - 1]) { sm += phi[i - 1]; c++; }
-          if (!solid[i + 1]) { sm += phi[i + 1]; c++; }
-          if (!solid[i - CNX]) { sm += phi[i - CNX]; c++; }
-          if (!solid[i + CNX]) { sm += phi[i + CNX]; c++; }
-          if (c) phi[i] += 1.55 * (sm / c - phi[i]);
+          const u = CU0 + (x + 0.5) * CDH;
+          let gx = ((solid[i + 1] ? phi[i] : phi[i + 1]) - (solid[i - 1] ? phi[i] : phi[i - 1])) * 0.5;
+          let gz = ((solid[i + CNX] ? phi[i] : phi[i + CNX]) - (solid[i - CNX] ? phi[i] : phi[i - CNX])) * 0.5;
+          const du = (u - cfg.hU) * S, dv = (v - cfg.hV) * S;
+          const al = du * cfg.jU + dv * cfg.jV;
+          const pp = Math.abs(-du * cfg.jV + dv * cfg.jU);
+          if (al > -0.1 && al < 3.6) {
+            const sp = 0.15 + 0.20 * Math.max(0, al);
+            const ev = Math.exp(-(pp * pp) / (2 * sp * sp)) / (1 + 0.75 * Math.max(0, al));
+            gx += cfg.jU * jSEff * ev;
+            gz += cfg.jV * jSEff * ev;
+          }
+          if (u > 812 && u < 1010 && v > 150 && v < 395) {
+            const cx = (u - 910) / 95, cz = (v - 270) / 115, r2 = cx * cx + cz * cz;
+            if (r2 < 1.1) {
+              const sw = Uw * 0.32 * (1 - r2);
+              gx += -cz * sw;
+              gz += cx * sw;
+            }
+          }
+          uVel[i] = gx;
+          vVel[i] = gz;
         }
       }
-      for (let x = 0; x < CNX; x++) {
-        phi[idx(x, 0)] = phi[idx(x, 1)] - Vw;
-        phi[idx(x, CNZ - 1)] = phi[idx(x, CNZ - 2)] + Vw;
-      }
-      for (let z = 0; z < CNZ; z++) {
-        phi[idx(0, z)] = phi[idx(1, z)] - Uw;
-        phi[idx(CNX - 1, z)] = phi[idx(CNX - 2, z)] + Uw;
-      }
-    }
 
-    const uVel = new Float32Array(N);
-    const vVel = new Float32Array(N);
-    for (let z = 1; z < CNZ - 1; z++) {
-      const v = CV0 + (z + 0.5) * CDH;
-      for (let x = 1; x < CNX - 1; x++) {
-        const i = idx(x, z);
-        if (solid[i]) continue;
-        const u = CU0 + (x + 0.5) * CDH;
-        let gx = ((solid[i + 1] ? phi[i] : phi[i + 1]) - (solid[i - 1] ? phi[i] : phi[i - 1])) * 0.5;
-        let gz = ((solid[i + CNX] ? phi[i] : phi[i + CNX]) - (solid[i - CNX] ? phi[i] : phi[i - CNX])) * 0.5;
-        const du = (u - cfg.hU) * S, dv = (v - cfg.hV) * S;
-        const al = du * cfg.jU + dv * cfg.jV;
-        const pp = Math.abs(-du * cfg.jV + dv * cfg.jU);
-        if (al > -0.1 && al < 3.6) {
-          const sp = 0.15 + 0.20 * Math.max(0, al);
-          const ev = Math.exp(-(pp * pp) / (2 * sp * sp)) / (1 + 0.75 * Math.max(0, al));
-          gx += cfg.jU * cfg.jS * ev;
-          gz += cfg.jV * cfg.jS * ev;
-        }
-        if (u > 812 && u < 1010 && v > 150 && v < 395) {
-          const cx = (u - 910) / 95, cz = (v - 270) / 115, r2 = cx * cx + cz * cz;
-          if (r2 < 1.1) {
-            const sw = Uw * 0.32 * (1 - r2);
-            gx += -cz * sw;
-            gz += cx * sw;
+      const hx = clamp(Math.floor((cfg.hU - CU0) / CDH), 1, CNX - 2);
+      const hz = clamp(Math.floor((cfg.hV - CV0) / CDH), 1, CNZ - 2);
+      const ix = clamp(Math.floor((cfg.iU - CU0) / CDH), 1, CNX - 2);
+      const iz = clamp(Math.floor((cfg.iV - CV0) / CDH), 1, CNZ - 2);
+      for (let it = 0; it < 260; it++) {
+        conc[idx(hx, hz)] = 100;
+        for (let z = 1; z < CNZ - 1; z++) {
+          for (let x = 1; x < CNX - 1; x++) {
+            const i = idx(x, z);
+            if (solid[i] || (x === hx && z === hz)) continue;
+            let nm = 0, dn = 0.035;
+            if (!solid[i - 1]) { const f = Math.max(0, uVel[i - 1]) + 0.20; nm += f * conc[i - 1]; dn += f; }
+            if (!solid[i + 1]) { const f = Math.max(0, -uVel[i + 1]) + 0.20; nm += f * conc[i + 1]; dn += f; }
+            if (!solid[i - CNX]) { const f = Math.max(0, vVel[i - CNX]) + 0.20; nm += f * conc[i - CNX]; dn += f; }
+            if (!solid[i + CNX]) { const f = Math.max(0, -vVel[i + CNX]) + 0.20; nm += f * conc[i + CNX]; dn += f; }
+            conc[i] = conc[i] * 0.3 + (nm / dn) * 0.7;
           }
         }
-        uVel[i] = gx;
-        vVel[i] = gz;
       }
-    }
 
-    const conc = new Float32Array(N);
-    const hx = clamp(Math.floor((cfg.hU - CU0) / CDH), 1, CNX - 2);
-    const hz = clamp(Math.floor((cfg.hV - CV0) / CDH), 1, CNZ - 2);
-    const ix = clamp(Math.floor((cfg.iU - CU0) / CDH), 1, CNX - 2);
-    const iz = clamp(Math.floor((cfg.iV - CV0) / CDH), 1, CNZ - 2);
-    for (let it = 0; it < 260; it++) {
-      conc[idx(hx, hz)] = 100;
+      let is = 0, ic = 0, bs = 0, bc = 0;
+      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+        const j = idx(ix + dx, iz + dz);
+        if (!solid[j]) { is += conc[j]; ic++; }
+      }
       for (let z = 1; z < CNZ - 1; z++) {
+        const v = CV0 + (z + 0.5) * CDH;
+        if (v < 150 || v > 395) continue;
         for (let x = 1; x < CNX - 1; x++) {
-          const i = idx(x, z);
-          if (solid[i] || (x === hx && z === hz)) continue;
-          let nm = 0, dn = 0.035;
-          if (!solid[i - 1]) { const f = Math.max(0, uVel[i - 1]) + 0.20; nm += f * conc[i - 1]; dn += f; }
-          if (!solid[i + 1]) { const f = Math.max(0, -uVel[i + 1]) + 0.20; nm += f * conc[i + 1]; dn += f; }
-          if (!solid[i - CNX]) { const f = Math.max(0, vVel[i - CNX]) + 0.20; nm += f * conc[i - CNX]; dn += f; }
-          if (!solid[i + CNX]) { const f = Math.max(0, -vVel[i + CNX]) + 0.20; nm += f * conc[i + CNX]; dn += f; }
-          conc[i] = conc[i] * 0.3 + (nm / dn) * 0.7;
+          const u = CU0 + (x + 0.5) * CDH;
+          if (u < 814 || u > 1008) continue;
+          const j = idx(x, z);
+          if (!solid[j]) { bs += conc[j]; bc++; }
         }
       }
+      intakePct = ic ? (is / ic) * cfg.vf : 0;
+      stagPct = bc ? (bs / bc) * cfg.vf : 0;
     }
 
-    let is = 0, ic = 0, bs = 0, bc = 0;
-    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
-      const j = idx(ix + dx, iz + dz);
-      if (!solid[j]) { is += conc[j]; ic++; }
-    }
-    for (let z = 1; z < CNZ - 1; z++) {
-      const v = CV0 + (z + 0.5) * CDH;
-      if (v < 150 || v > 395) continue;
-      for (let x = 1; x < CNX - 1; x++) {
-        const u = CU0 + (x + 0.5) * CDH;
-        if (u < 814 || u > 1008) continue;
-        const j = idx(x, z);
-        if (!solid[j]) { bs += conc[j]; bc++; }
-      }
-    }
+    const E = cm.E;
+    const eCap = E * ceEff;
+    const eSpill = E * (1 - ceEff);
+    const cMouth = qEff > 0 ? (eCap * 1000) / (qEff / 60) : 0;
+    const pmIntake = 15 + cMouth * (intakePct / 100);
+    const pmIndoor = 12 + (eSpill * 1000) / 8.6 + 0.25 * Math.max(0, pmIntake - 15);
+
     cookMetrics = {
-      intake: ic ? (is / ic) * cfg.vf : 0,
-      stag: bc ? (bs / bc) * cfg.vf : 0,
-      isGuide
+      intake: intakePct,
+      stag: stagPct,
+      pmIntake,
+      pmIndoor,
+      ceEff,
+      qEff,
+      qNom,
+      dP,
+      eSpill,
+      isGuide,
+      mode: COOK_MODE,
+      hood: HOOD_SPD,
+      makeup: MAKEUP
     };
     cookField = { uVel, vVel, solid, conc, U0: CU0, V0: CV0, DH: CDH, NX: CNX, NZ: CNZ };
   }
@@ -736,21 +806,47 @@ const AIRFLOW = (() => {
     p.life = 2.6 + Math.random() * 1.8;
   }
 
+  function respawnSpill(p, randomStart = false) {
+    const cm = COOK_MODES[COOK_MODE] || COOK_MODES.stir;
+    p.u = 565 + (Math.random() - 0.5) * 26;
+    p.v = 255 + (Math.random() - 0.5) * 32;
+    p.y = 0.98 + Math.random() * 0.14;
+    p.age = randomStart ? Math.random() * 4.2 : 0;
+    p.life = 4.0 + Math.random() * 2.8;
+    if (randomStart) {
+      const steps = Math.floor(p.age * 10);
+      for (let s = 0; s < steps; s++) {
+        const [wx, wz] = vu && vv ? velAt(p.u, p.v) : [0, 0];
+        const nu = p.u + (wx * 120 + 26) * 0.1 + (Math.random() - 0.5) * 14 * 0.1;
+        const nv = p.v + (wz * 120 + 42) * 0.1 + (Math.random() - 0.5) * 14 * 0.1;
+        if (indoor && isIndoorUV(nu, nv)) { p.u = nu; p.v = nv; }
+        p.y = Math.min(2.48, p.y + cm.buoy * 0.1);
+      }
+    }
+  }
+
   function buildCookParticles() {
     solveCooking();
     cookParticles = [];
+    windParticles = [];
+    spillParticles = [];
+    if (COOK_MODE === 'off' || !cookCfg) return;
     for (let i = 0; i < 180; i++) {
       const p = { u: 0, v: 0, y: 2.5, age: 0, life: 4 };
       respawnCook(p, true);
       cookParticles.push(p);
     }
-    windParticles = [];
     for (let i = 0; i < 60; i++) {
       const p = { u: 0, v: 0, y: 2.2, age: 0, life: 3 };
       respawnWind(p, true);
       windParticles.push(p);
     }
-    const total = cookParticles.length + windParticles.length;
+    for (let i = 0; i < 110; i++) {
+      const p = { u: 565, v: 255, y: 1.0, age: 0, life: 4.5 };
+      respawnSpill(p, true);
+      spillParticles.push(p);
+    }
+    const total = cookParticles.length + windParticles.length + spillParticles.length;
     cookPosArr = new Float32Array(total * 3);
     cookColArr = new Float32Array(total * 3);
     const geo = new T.BufferGeometry();
@@ -770,7 +866,7 @@ const AIRFLOW = (() => {
     cookPts.frustumCulled = false;
     cookPts.renderOrder = 9;
     cookPts.userData.noShadow = 1;
-    cookPts.visible = SHOW_COOK && isCookVisible();
+    cookPts.visible = COOK_MODE !== 'off' && isCookVisible();
     airGroup.add(cookPts);
     syncCookBuffers(0.016);
   }
@@ -778,31 +874,36 @@ const AIRFLOW = (() => {
   function syncCookBuffers(dt) {
     if (!cookPts || !cookPosArr || !cookColArr || !cookCfg || !cookField || !IN || !IN.PT) return;
     const { U0: CU0, V0: CV0, DH: CDH, NX: CNX, NZ: CNZ, solid } = cookField;
+    const cm = COOK_MODES[COOK_MODE] || COOK_MODES.stir;
+    const hasExhaust = cookCfg.qEff > 0;
     let k = 0;
-    // 1. 熱油煙粒子（橘金→煙橘，具熱浮力上升）
+    // 1. 室外熱油煙／蒸氣粒子（依烹調模式著色，抽油煙機關閉時隱藏）
     for (let i = 0; i < cookParticles.length; i++) {
       const p = cookParticles[i];
-      p.age += dt;
-      const [fu, fv] = cookVelAt(p.u, p.v);
-      const nu = p.u + fu * 26 * dt + (Math.random() - 0.5) * 18 * dt;
-      const nv = p.v + fv * 26 * dt + (Math.random() - 0.5) * 18 * dt;
-      const ix = Math.floor((nu - CU0) / CDH), iz = Math.floor((nv - CV0) / CDH);
-      const hitSolid = ix >= 0 && ix < CNX && iz >= 0 && iz < CNZ && solid[iz * CNX + ix] === 1;
-      if (!hitSolid) { p.u = nu; p.v = nv; }
-      else { p.v -= 22 * dt; }
-      p.y += (0.28 + (cookCfg.isGuide ? 0.16 : 0)) * dt;
-      if (p.age > p.life || p.u < CU0 - 40 || p.u > CU0 + CNX * CDH + 40 || p.v < CV0 - 40 || p.v > 430) {
-        respawnCook(p, false);
+      if (!hasExhaust) {
+        cookPosArr[k * 3] = 0; cookPosArr[k * 3 + 1] = -999; cookPosArr[k * 3 + 2] = 0;
+      } else {
+        p.age += dt;
+        const [fu, fv] = cookVelAt(p.u, p.v);
+        const nu = p.u + fu * 26 * dt + (Math.random() - 0.5) * 18 * dt;
+        const nv = p.v + fv * 26 * dt + (Math.random() - 0.5) * 18 * dt;
+        const ix = Math.floor((nu - CU0) / CDH), iz = Math.floor((nv - CV0) / CDH);
+        const hitSolid = ix >= 0 && ix < CNX && iz >= 0 && iz < CNZ && solid[iz * CNX + ix] === 1;
+        if (!hitSolid) { p.u = nu; p.v = nv; }
+        else { p.v -= 22 * dt; }
+        p.y += (cm.buoy + (cookCfg.isGuide ? 0.16 : 0)) * dt;
+        if (p.age > p.life || p.u < CU0 - 40 || p.u > CU0 + CNX * CDH + 40 || p.v < CV0 - 40 || p.v > 430) {
+          respawnCook(p, false);
+        }
+        const f = clamp(p.age / p.life, 0, 1);
+        const [x, z] = IN.PT(p.u, p.v);
+        cookPosArr[k * 3] = x;
+        cookPosArr[k * 3 + 1] = IN.FY + clamp(p.y, 1.35, 4.6);
+        cookPosArr[k * 3 + 2] = z;
+        cookColArr[k * 3] = cm.col[0] * (1 - f * 0.22);
+        cookColArr[k * 3 + 1] = cm.col[1] * (1 - f * 0.28);
+        cookColArr[k * 3 + 2] = cm.col[2] + f * 0.10;
       }
-      const f = clamp(p.age / p.life, 0, 1);
-      const [x, z] = IN.PT(p.u, p.v);
-      cookPosArr[k * 3] = x;
-      cookPosArr[k * 3 + 1] = IN.FY + clamp(p.y, 1.35, 4.6);
-      cookPosArr[k * 3 + 2] = z;
-      // 剛排出：亮琥珀橘 → 擴散冷卻：暖灰煙色
-      cookColArr[k * 3] = 1.0 - f * 0.22;
-      cookColArr[k * 3 + 1] = 0.64 - f * 0.30;
-      cookColArr[k * 3 + 2] = 0.16 + f * 0.10;
       k++;
     }
     // 2. 室外環境風流指示粒子（淡青色）
@@ -826,6 +927,32 @@ const AIRFLOW = (() => {
       cookColArr[k * 3 + 2] = 0.98;
       k++;
     }
+    // 3. 室內逸散油煙粒子（依 LBNL 捕集效率 1 - CE 比例擴散進客餐廳）
+    const eSpill = cookMetrics ? cookMetrics.eSpill : 0;
+    const activeSpill = cm.E > 0 ? Math.round(spillParticles.length * clamp(eSpill / 3.5, 0.08, 1)) : 0;
+    for (let i = 0; i < spillParticles.length; i++) {
+      const p = spillParticles[i];
+      if (i >= activeSpill) {
+        cookPosArr[k * 3] = 0; cookPosArr[k * 3 + 1] = -999; cookPosArr[k * 3 + 2] = 0;
+      } else {
+        p.age += dt;
+        const [ivx, ivz] = vu && vv ? velAt(p.u, p.v) : [0, 0];
+        const nu = p.u + (ivx * 135 + 22) * dt + (Math.random() - 0.5) * 24 * dt;
+        const nv = p.v + (ivz * 135 + 36) * dt + (Math.random() - 0.5) * 24 * dt;
+        if (indoor && isIndoorUV(nu, nv)) { p.u = nu; p.v = nv; }
+        p.y = Math.min(2.50, p.y + (cm.buoy * 0.55) * dt);
+        if (p.age > p.life || p.u > 820 || p.v > 930) respawnSpill(p, false);
+        const f = clamp(p.age / p.life, 0, 1);
+        const [x, z] = IN.PT(p.u, p.v);
+        cookPosArr[k * 3] = x;
+        cookPosArr[k * 3 + 1] = IN.FY + clamp(p.y, 0.95, 2.52);
+        cookPosArr[k * 3 + 2] = z;
+        cookColArr[k * 3] = cm.col[0] * (1 - f * 0.14);
+        cookColArr[k * 3 + 1] = cm.col[1] * (1 - f * 0.22);
+        cookColArr[k * 3 + 2] = cm.col[2] + f * 0.12;
+      }
+      k++;
+    }
     cookPts.geometry.attributes.position.needsUpdate = true;
     cookPts.geometry.attributes.color.needsUpdate = true;
   }
@@ -840,15 +967,16 @@ const AIRFLOW = (() => {
         updateLegend();
       });
     }
+    const showCook = COOK_MODE !== 'off';
     const active = !!(airGroup && IN && IN.P && IN.P.r3 && typeof MEP !== 'undefined' && MEP !== 'off');
-    const show = active && (SHOW_HEAT || SHOW_PTS || SHOW_COOK) && isCookVisible() && !hqHidden;
+    const show = active && (SHOW_HEAT || SHOW_PTS || showCook) && isCookVisible() && !hqHidden;
     el.hidden = !show;
     if (!show) return;
     const isMin = !legExpanded;
     el.classList.toggle('min', isMin);
     if (isMin) {
-      const mini = SHOW_COOK && cookMetrics
-        ? `🔥 吸回 ${cookMetrics.intake.toFixed(1)}%`
+      const mini = showCook && cookMetrics
+        ? `🔥 室內 ${Math.round(cookMetrics.pmIndoor)} / 進氣 ${Math.round(cookMetrics.pmIntake)} μg/m³`
         : 'CO₂ 估算';
       el.innerHTML = `<div class="af-hd"><b>💨 氣流估算</b><span>${mini}<i class="af-tgl"> ▴</i></span></div>`;
       return;
@@ -862,14 +990,23 @@ const AIRFLOW = (() => {
       return `<span class="af-b ${cls}">${r.name} <b>${r.ppm}</b></span>`;
     };
     const rCls = v => v <= 2 ? 'ok' : v <= 6 ? 'low' : 'bad';
-    const cookHtml = SHOW_COOK && cookMetrics
-      ? `<div class="af-cook"><b>🔥 開伙油煙（${IN.U}・${wInfo.label}）</b>` +
-      `<span class="af-mode">${isGuide ? '🛡 隔板+斜噴導流' : '原圖配置'}</span>` +
-      `<div class="af-cm">` +
-      `<span class="af-b ${rCls(cookMetrics.intake)}">進氣吸回 <b>${cookMetrics.intake.toFixed(1)}%</b></span>` +
-      `<span class="af-b ${rCls(cookMetrics.stag)}">陽台滯留 <b>${cookMetrics.stag.toFixed(1)}%</b></span>` +
-      `</div></div>`
-      : '';
+    let cookHtml = '';
+    if (showCook && cookMetrics) {
+      const inAqi = aqiInfo(cookMetrics.pmIndoor);
+      const outAqi = aqiInfo(cookMetrics.pmIntake);
+      const pCls = (cookMetrics.makeup === 'crack' || cookMetrics.dP >= -5) ? 'ok' : cookMetrics.dP >= -15 ? 'low' : 'bad';
+      const cmInfo = COOK_MODES[COOK_MODE] || COOK_MODES.stir;
+      const hsInfo = HOOD_SPDS[HOOD_SPD] || HOOD_SPDS.high;
+      cookHtml =
+        `<div class="af-cook"><b>🔥 ${cmInfo.label}×${hsInfo.label}（${IN.U}・${wInfo.label}）</b>` +
+        `<span class="af-mode">${isGuide ? '🛡 隔板+斜噴' : '原圖'}</span>` +
+        `<div class="af-cm">` +
+        `<span class="af-b ${inAqi.cls}">室內逸散 <b>${Math.round(cookMetrics.pmIndoor)}</b> μg/m³ (${inAqi.lbl})・CE ${Math.round(cookMetrics.ceEff * 100)}%</span>` +
+        `<span class="af-b ${outAqi.cls}">進氣吸回 <b>${cookMetrics.intake.toFixed(1)}%</b>（${Math.round(cookMetrics.pmIntake)} μg/m³・${outAqi.lbl}）</span>` +
+        `<span class="af-b ${rCls(cookMetrics.stag)}">陽台滯留 <b>${cookMetrics.stag.toFixed(1)}%</b></span>` +
+        `<span class="af-b ${pCls}">負壓 <b>${cookMetrics.dP} Pa</b>（實排 ${cookMetrics.qEff} CMH）</span>` +
+        `</div></div>`;
+    }
     el.innerHTML =
       `<div class="af-hd"><b>💨 新風氣流估算 (CO₂ ppm)</b><span>示意模擬<i class="af-tgl"> ▾</i></span></div>` +
       `<div class="af-bar"></div>` +
@@ -899,7 +1036,7 @@ const AIRFLOW = (() => {
     if (!airGroup || !airGroup.visible || hqHidden) return;
     const sdt = Math.min(0.05, dt);
     if (airPts && airPts.visible && SHOW_PTS) syncBuffers(sdt);
-    if (cookPts && cookPts.visible && SHOW_COOK) syncCookBuffers(sdt);
+    if (cookPts && cookPts.visible && COOK_MODE !== 'off') syncCookBuffers(sdt);
   }
 
   function updateVisibility(inInterior) {
@@ -907,7 +1044,7 @@ const AIRFLOW = (() => {
     const showRoom = showUnit && isRoomVisible();
     if (airPts) airPts.visible = SHOW_PTS && showRoom;
     if (airHeatMesh) airHeatMesh.visible = SHOW_HEAT && showRoom;
-    if (cookPts) cookPts.visible = SHOW_COOK && showUnit;
+    if (cookPts) cookPts.visible = COOK_MODE !== 'off' && showUnit;
     if (airGroup) airGroup.visible = showUnit;
     updateLegend();
   }
@@ -926,17 +1063,7 @@ const AIRFLOW = (() => {
     updateLegend();
   }
 
-  function setCook(on) {
-    SHOW_COOK = !!on;
-    try { localStorage.setItem('qiaolian-cook', SHOW_COOK ? '1' : '0'); } catch (_) { }
-    if (cookPts) cookPts.visible = SHOW_COOK && isCookVisible() && !hqHidden;
-    updateLegend();
-  }
-
-  function setWind(w) {
-    if (!WINDS[w]) return;
-    WIND = w;
-    try { localStorage.setItem('qiaolian-wind', WIND); } catch (_) { }
+  function rebuildCook() {
     if (airGroup) {
       if (cookPts) {
         cookPts.geometry.dispose();
@@ -947,6 +1074,38 @@ const AIRFLOW = (() => {
       buildCookParticles();
     }
     updateLegend();
+  }
+
+  function setCookMode(m) {
+    if (!COOK_MODES[m]) return;
+    COOK_MODE = m;
+    try { localStorage.setItem('qiaolian-cmode', COOK_MODE); } catch (_) { }
+    rebuildCook();
+  }
+
+  function setHoodSpd(h) {
+    if (!HOOD_SPDS[h]) return;
+    HOOD_SPD = h;
+    try { localStorage.setItem('qiaolian-hood', HOOD_SPD); } catch (_) { }
+    rebuildCook();
+  }
+
+  function setMakeup(mk) {
+    if (mk !== 'closed' && mk !== 'crack') return;
+    MAKEUP = mk;
+    try { localStorage.setItem('qiaolian-makeup', MAKEUP); } catch (_) { }
+    rebuildCook();
+  }
+
+  function setCook(on) {
+    setCookMode(on ? 'stir' : 'off');
+  }
+
+  function setWind(w) {
+    if (!WINDS[w]) return;
+    WIND = w;
+    try { localStorage.setItem('qiaolian-wind', WIND); } catch (_) { }
+    rebuildCook();
   }
 
   function setHqHidden(h) {
@@ -973,10 +1132,13 @@ const AIRFLOW = (() => {
     setPts,
     setHeat,
     setCook,
+    setCookMode,
+    setHoodSpd,
+    setMakeup,
     setWind,
     setHqHidden,
     setLegendExpanded,
-    getState: () => ({ pts: SHOW_PTS, heat: SHOW_HEAT, cook: SHOW_COOK, wind: WIND }),
+    getState: () => ({ pts: SHOW_PTS, heat: SHOW_HEAT, cook: COOK_MODE !== 'off', cookMode: COOK_MODE, hoodSpd: HOOD_SPD, makeup: MAKEUP, wind: WIND }),
     getGroup: () => airGroup
   };
 })();
