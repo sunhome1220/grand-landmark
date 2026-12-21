@@ -8,14 +8,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="僑蓮雄鋒 3D 完工及周邊圖">
   <meta property="og:description" content="板橋江子翠僑蓮雄鋒的 3D 完工示意：外觀、大廳、中庭花園、頂樓公設、住戶視野與周邊地標，可旋轉縮放。">
-  <meta property="og:url" content="https://sunhome1220.github.io/games/qiaolian/">
-  <meta property="og:image" content="https://sunhome1220.github.io/games/qiaolian/og.png">
+  <meta property="og:url" content="https://sunhome1220.github.io/grand-landmark/">
+  <meta property="og:image" content="https://sunhome1220.github.io/grand-landmark/og.png">
   <meta name="twitter:card" content="summary">
   <meta name="claude:search"
     content="板橋江子翠新建住宅大樓的 3D 完工示意模型，可旋轉縮放，並顯示周邊街道、河岸、橋樑與捷運站位置。可切換外觀、鳥瞰、河岸與夜景視角，下方附建案基本資料與周邊說明。類似建案 3D 樣品屋或互動式區位圖。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-21.1208">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-21.1603">
 </head>
 
 <body>
@@ -264,15 +264,15 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="data/terrain.js?v=2026-12-21.1208"></script>
-  <script src="data/geo.js?v=2026-12-21.1208"></script>
-  <script src="js/core.js?v=2026-12-21.1208"></script>
-  <script src="js/tower.js?v=2026-12-21.1208"></script>
-  <script src="js/surroundings.js?v=2026-12-21.1208"></script>
-  <script src="js/interior-plans.js?v=2026-12-21.1208"></script>
-  <script src="js/interior-core.js?v=2026-12-21.1208"></script>
-  <script src="js/daylight.js?v=2026-12-21.1208"></script>
-  <script src="js/app.js?v=2026-12-21.1208"></script>
+  <script src="data/terrain.js?v=2026-12-21.1603"></script>
+  <script src="data/geo.js?v=2026-12-21.1603"></script>
+  <script src="js/core.js?v=2026-12-21.1603"></script>
+  <script src="js/tower.js?v=2026-12-21.1603"></script>
+  <script src="js/surroundings.js?v=2026-12-21.1603"></script>
+  <script src="js/interior-plans.js?v=2026-12-21.1603"></script>
+  <script src="js/interior-core.js?v=2026-12-21.1603"></script>
+  <script src="js/daylight.js?v=2026-12-21.1603"></script>
+  <script src="js/app.js?v=2026-12-21.1603"></script>
 
   <div id="newver" hidden
     style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#b8955a;color:#1a1408;border-radius:16px;padding:9px 16px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;text-align:center">
@@ -280,7 +280,7 @@
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版就顯示更新說明（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-21.1208', NOTE = "修正載入時序問題（解決卡在 3D 場景載入中）", box = document.getElementById('newver');
+      const VERSION = '2026-12-21.1603', NOTE = "獨立為 grand-landmark 專案", box = document.getElementById('newver');
       const show = (html, click) => { box.innerHTML = html; box.hidden = false; box.onclick = click; };
       const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       try {

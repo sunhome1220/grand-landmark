@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// 更新多檔版 qiaolian 的版本號（version.js）、快取參數（?v=...）與內嵌更新提示。
-// 用法：node qiaolian/tools/bump_version.js [版本號] [更新說明]
-// 或透過環境變數：NOTE="更新說明" bash qiaolian/tools/sync.sh [版本號]
+// 更新 grand-landmark 的版本號（version.js）、快取參數（?v=...）與內嵌更新提示。
+// 用法：node tools/bump_version.js [版本號] [更新說明]
+// 或透過環境變數：NOTE="更新說明" bash tools/sync.sh [版本號]
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -68,4 +68,4 @@ const updatedHtml = rawHtml
     `const VERSION = '${ver}', NOTE = ${JSON.stringify(note)}, box =`
   );
 fs.writeFileSync(indexPath, updatedHtml, 'utf8');
-console.log(`synced qiaolian (${files.length + 1} files), VERSION ${ver}, HASH ${hash}`);
+console.log(`synced grand-landmark (${files.length + 1} files), VERSION ${ver}, HASH ${hash}`);
