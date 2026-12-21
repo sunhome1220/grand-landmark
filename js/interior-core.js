@@ -75,12 +75,21 @@ const UPLAN=(()=>{const s=.0098,X=u=>-8.3+(u-262)*s,Z=v=>-12.4+(v-128)*s,K=(p,ua
   A1:['A1',K('A1',354,225,22.1,12.5)],A5:['A5',K('A5',1402,292,-22.1,12.5)],A9:['A9',K('A9',269,814,22.1,-12.5)],A6:['A6',K('A6',1378,829,-22.1,-12.5)]}})();
 let STOR=(()=>{try{const v=localStorage.getItem('qiaolian-stor');return new Set(v==null?['lift','tvc']:v.split(',').filter(x=>x&&x!=='ovh'))}catch(_){return new Set(['lift','tvc'])}})();
 let DUST=(()=>{try{return localStorage.getItem('qiaolian-dust')||'line'}catch(_){return'line'}})();
+let MEP=(()=>{try{return localStorage.getItem('qiaolian-mep')||'xray'}catch(_){return'xray'}})();
+let MEPC=(()=>{try{return localStorage.getItem('qiaolian-mepc')||'beam'}catch(_){return'beam'}})();
+let MEPB=(()=>{try{return localStorage.getItem('qiaolian-mepb')||'on'}catch(_){return'on'}})();
 let DCFG=(()=>{try{return JSON.parse(localStorage.getItem('qiaolian-doors')||'{}')}catch(_){return{}}})(),DST={},DSEL=null;const RDOORS=[],CABS=[];
 function saveDC(){try{localStorage.setItem('qiaolian-doors',JSON.stringify(DCFG))}catch(_){}}
 function buildInterior(F,U){
  for(const o of [...IG.children]){if(o.isLight)continue;IG.remove(o);o.traverse(q=>{if(q.geometry&&!q.geometry.userData.keep)q.geometry.dispose()})}
  SLD=null;const OB=window.__OB=[];const WALLS=[],FLRS=[],TALL=[],WINS=[];const CG=new T.Group();IG.add(CG);IG.userData.CG=CG;   // 天花板（降板、間照、嵌燈、吊燈），俯視時隱藏
  const[pk,PT]=UPLAN[U],P=PLANS[pk],s=P.s,k=1/s,FY=PH+(F-5)*FH,WH=2.8,M=IM,R0=[];
+ let mepGrp=null;
+ const mCeilIn=M.mCeilIn||(M.mCeilIn=M.mCeil.clone());
+ mCeilIn.color.copy(M.mCeil.color);if(mCeilIn.emissive&&M.mCeil.emissive){mCeilIn.emissive.copy(M.mCeil.emissive);mCeilIn.emissiveIntensity=M.mCeil.emissiveIntensity}
+ mCeilIn.roughness=M.mCeil.roughness;mCeilIn.__lin=M.mCeil.__lin;
+ const xray=(pk==='A2'&&MEP==='xray');
+ mCeilIn.transparent=xray;mCeilIn.opacity=xray?.24:1;mCeilIn.depthWrite=!xray;mCeilIn.needsUpdate=true;
  const box=(w,h,d,m,x,y,z)=>{w=Math.max(w,.01);d=Math.max(d,.01);const g=new T.BoxGeometry(w,h,d),t=m.userData&&m.userData.tile;
    if(t){const uv=g.attributes.uv,F=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]],ox=Math.random(),oy=Math.random();for(let i=0;i<uv.count;i++){const[a,b]=F[(i/4)|0];uv.setXY(i,uv.getX(i)*a/t+ox,uv.getY(i)*b/t+oy)}}
    const o=new T.Mesh(g,m);o.position.set(x,FY+y,z);IG.add(o);return o};
@@ -91,7 +100,7 @@ function buildInterior(F,U){
  const cyl=(r0,r1,h,m,x,y,z,g=IG)=>{const o=new T.Mesh(new T.CylinderGeometry(r0,r1,h,20),m);o.position.set(x,FY+y,z);g.add(o);return o};
  const deco=(u0,v0,u1,v1,room)=>{const[x0,z0]=PT(u0,v0),[x1,z1]=PT(u1,v1),xa=Math.min(x0,x1),xb=Math.max(x0,x1),za=Math.min(z0,z1),zb=Math.max(z0,z1),w=xb-xa,d=zb-za;if(w<.7||d<.7)return;
    const big=room&&w>2.3&&d>2.3,b=big?.38:0;
-   if(big){for(const[cx,cz,ww,dd]of[[(xa+xb)/2,za+b/2,w,b],[(xa+xb)/2,zb-b/2,w,b],[xa+b/2,(za+zb)/2,b,d-2*b],[xb-b/2,(za+zb)/2,b,d-2*b]])cbox(ww,.22,dd,M.mCeil,cx,WH-.11,cz);
+   if(big){for(const[cx,cz,ww,dd]of[[(xa+xb)/2,za+b/2,w,b],[(xa+xb)/2,zb-b/2,w,b],[xa+b/2,(za+zb)/2,b,d-2*b],[xb-b/2,(za+zb)/2,b,d-2*b]])cbox(ww,.22,dd,mCeilIn,cx,WH-.11,cz).userData.isCeil=1;
      for(const[cx,cz,ww,dd]of[[(xa+xb)/2,za+b+.012,w-2*b,.025],[(xa+xb)/2,zb-b-.012,w-2*b,.025],[xa+b+.012,(za+zb)/2,.025,d-2*b],[xb-b-.012,(za+zb)/2,.025,d-2*b]])cbox(ww,.025,dd,M.mLed,cx,WH-.2,cz)}
    const iw=w-2*b,id=d-2*b,nx=Math.max(1,Math.round(iw/1.5)),nz=Math.max(1,Math.round(id/1.5)),yy=WH-.012;
    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const c=new T.Mesh(DLG,M.mLed);c.position.set(xa+b+iw*(i+.5)/nx,FY+yy,za+b+id*(j+.5)/nz);CG.add(c)}};
@@ -401,7 +410,7 @@ function buildInterior(F,U){
    {const ap=(c.t==='swing'?(c.h?-1:1):c.t==='slide'?-c.p:1),xs=ap>0?W+.16:-.16,ok=(d.a+xs*k)>d.lo+4&&(d.a+xs*k)<d.hi-4,x2=ok?xs:(ap>0?-.16:W+.16),zs=side*(tw/2+.006),mSw=M.mSw||(M.mSw=IM.M7(0xfbfbf9,{roughness:.4}));
     bx(.086,.086,.01,mSw,x2,1.2,zs);bx(.03,.04,.004,M.mPanel,x2,1.2,zs+side*.006);bx(.086,.086,.01,mSw,x2+(ap>0?.12:-.12),.3,zs);bx(.012,.024,.004,M.mDark,x2+(ap>0?.12:-.12)-.012,.3,zs+side*.006);bx(.012,.024,.004,M.mDark,x2+(ap>0?.12:-.12)+.012,.3,zs+side*.006)}   // 門把側：開關（1.2 m）＋插座（30 cm）
    dr.ap(dr.t);RDOORS.push(dr)}};
-const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sofa,ward,desk,table,tv,ctab,pend,cyl,toilet,tub,counter,fridge,washer,sink,ih,vanity,shower,cab,mm,s,lift,hcab,scab,DUSTM,ac,fold,DUST,ST:STOR,R3:FAM&&P.r3?'study':R3,FAM,INS,IG,FY,slide:(ms,dv)=>{SLD=SLD||{t:slOpen?1:0,p:[]};const[a0,b0]=PT(0,0),[a1,b1]=PT(0,-dv);for(const m of ms)SLD.p.push({m,x:m.position.x,z:m.position.z,dx:a1-a0,dz:b1-b0})},dim:(t,u0,v0,u1,v1,u,v)=>lab(`${t}\n${((u1-u0)*s).toFixed(2)}×${((v1-v0)*s).toFixed(2)} m`,u==null?(u0+u1)/2:u,v==null?(v0+v1)/2:v),rug,plant,col,T1:Math.round(.2*k),T2:Math.round(.12*k)};
+const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sofa,ward,desk,table,tv,ctab,pend,cyl,toilet,tub,counter,fridge,washer,sink,ih,vanity,shower,cab,mm,s,lift,hcab,scab,DUSTM,ac,fold,DUST,ST:STOR,R3:FAM&&P.r3?'study':R3,FAM,INS,MEP,MEPC,MEPB,setMep:g=>{mepGrp=g},IG,FY,slide:(ms,dv)=>{SLD=SLD||{t:slOpen?1:0,p:[]};const[a0,b0]=PT(0,0),[a1,b1]=PT(0,-dv);for(const m of ms)SLD.p.push({m,x:m.position.x,z:m.position.z,dx:a1-a0,dz:b1-b0})},dim:(t,u0,v0,u1,v1,u,v)=>lab(`${t}\n${((u1-u0)*s).toFixed(2)}×${((v1-v0)*s).toFixed(2)} m`,u==null?(u0+u1)/2:u,v==null?(v0+v1)/2:v),rug,plant,col,T1:Math.round(.2*k),T2:Math.round(.12*k)};
  P.build(H);for(const f of LATE)f();mkDoors();flushMG();
  // 窗戶進光：每個窗／落地門內側 0.6 m 放一盞點光，強度隨開窗面積
  {const[cx0,cz0]=PT(...P.c);WLP.forEach((l,i)=>{const w=WIN[i];l.userData.a=0;if(!w)return;const[x,z]=PT(w[0],w[1]),d=Math.hypot(cx0-x,cz0-z)||1;l.position.set(x+(cx0-x)/d*.6,FY+Math.min(w[2],1.6),z+(cz0-z)/d*.6);l.userData.a=Math.min(2.2,w[3])})}try{applyLit()}catch(_){}
@@ -464,7 +473,7 @@ const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sof
   for(const[a,b,h]of[[-.04,.0,2.14],[L+.03,L+.07,2.14]])add(new T.BoxGeometry(b-a,h,.16),M.mPanel,(a+b)/2,h/2,0,piv);   // 門框
   add(new T.BoxGeometry(L+.11,.06,.16),M.mPanel,L/2+.015,2.13,0,piv);
   UD={piv,leaf,s:sg,a:0,open:false,led};if(typeof setUD==="function")setUD(false)}}
- const[b0,b1,b2,b3]=P.bb;{const c=R(b0,b1,b2,b3,.05,M.mCeil,WH);IG.remove(c);CG.add(c)}IN.ceil=CG;
+ const[b0,b1,b2,b3]=P.bb;{const c=R(b0,b1,b2,b3,.05,mCeilIn,WH);c.userData.isCeil=1;IG.remove(c);CG.add(c)}IN.ceil=CG;
  // 俯視格局時隱藏可見天花板，改用隱形遮光代理片避免太陽從正上方直接灌進無窗房
  {const[sx0,sz0]=PT(b0,b1),[sx1,sz1]=PT(b2,b3),sw=Math.abs(sx1-sx0),sd=Math.abs(sz1-sz0);
   const sc=new T.Mesh(new T.BoxGeometry(sw,.04,sd),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:T.DoubleSide}));
@@ -472,6 +481,9 @@ const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sof
  const sbarSet=new Set();if(IN.sbar)IN.sbar.traverse(x=>sbarSet.add(x));const arcSet=new Set(ARCS);
  IG.traverse(o=>{if(!o.isMesh)return;
   if(o===IN.shadowCeil){o.castShadow=true;o.receiveShadow=false;return}
+  if(o.userData.isCeil){o.castShadow=true;o.receiveShadow=true;return}
+  if(o.userData.mepVis){o.castShadow=false;o.receiveShadow=true;return}
+  if(o.userData.mepRaw){o.castShadow=false;o.receiveShadow=false;return}
   if(sbarSet.has(o)||arcSet.has(o)){o.castShadow=false;o.receiveShadow=false;return}
   const mats=[].concat(o.material);
   mats.forEach(m=>{if(m.__lin)return;m.__lin=1;if(m.color)m.color.convertSRGBToLinear();if(m.emissive)m.emissive.convertSRGBToLinear()});
@@ -480,7 +492,7 @@ const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sof
   o.receiveShadow=!isTrans;o.castShadow=!isTrans&&!isLed&&!o.userData.noShadow});
  P.lt.forEach(([u,v],i)=>{const[x,z]=PT(u,v);ILT[i].position.set(x,FY+2.5,z)});
  const[cx,cz]=PT(...P.c);
- Object.assign(IN,{U,F,FY,P,PT,R:R0,cx,cz,C:new T.Vector3(...LW(cx,FY+1.5,cz)),win:PT(...P.win),WH,WINS,WALLS,FLRS,TALL,LB,s,shadowCeil:IN.shadowCeil});
+ Object.assign(IN,{U,F,FY,P,PT,R:R0,cx,cz,C:new T.Vector3(...LW(cx,FY+1.5,cz)),win:PT(...P.win),WH,WINS,WALLS,FLRS,TALL,LB,s,shadowCeil:IN.shadowCeil,mep:mepGrp});
  if(typeof DAYLIGHT!=='undefined')DAYLIGHT.onRebuild();
  if(typeof markShadow==='function')markShadow(false,true);
 }

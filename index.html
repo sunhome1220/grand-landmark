@@ -15,7 +15,7 @@
     content="板橋江子翠新建住宅大樓的 3D 完工示意模型，可旋轉縮放，並顯示周邊街道、河岸、橋樑與捷運站位置。可切換外觀、鳥瞰、河岸與夜景視角，下方附建案基本資料與周邊說明。類似建案 3D 樣品屋或互動式區位圖。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-21.1630">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-21.1642">
 </head>
 
 <body>
@@ -125,6 +125,12 @@
         </div>
         <div class="row" id="heatrow"><span>採光</span>
           <div class="chips"><button id="v-heat">☀️ 採光熱力圖 (Lux)</button></div>
+        </div>
+        <div class="row" id="meprow"><span>管線</span>
+          <div class="chips"><button data-mep="xray">🌀 新風管線（透視）</button><button data-mep="cover">包天花（看出風口）</button><button data-mep="off">關閉</button></div>
+        </div>
+        <div class="row sub" id="mepsub"><span>施工</span>
+          <div class="chips"><button data-mepc="beam">C 獨立穿樑 4"</button><button data-mepc="shared">C 共管＋逆止閥</button><button data-mepb="toggle">B +1導氣（開）</button></div>
         </div>
         <div class="row"><span>室內燈</span>
           <div class="chips"><button data-lt="on">全開</button><button data-lt="amb">氛圍燈</button><button
@@ -283,15 +289,15 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="data/terrain.js?v=2026-12-21.1630"></script>
-  <script src="data/geo.js?v=2026-12-21.1630"></script>
-  <script src="js/core.js?v=2026-12-21.1630"></script>
-  <script src="js/tower.js?v=2026-12-21.1630"></script>
-  <script src="js/surroundings.js?v=2026-12-21.1630"></script>
-  <script src="js/interior-plans.js?v=2026-12-21.1630"></script>
-  <script src="js/interior-core.js?v=2026-12-21.1630"></script>
-  <script src="js/daylight.js?v=2026-12-21.1630"></script>
-  <script src="js/app.js?v=2026-12-21.1630"></script>
+  <script src="data/terrain.js?v=2026-12-21.1642"></script>
+  <script src="data/geo.js?v=2026-12-21.1642"></script>
+  <script src="js/core.js?v=2026-12-21.1642"></script>
+  <script src="js/tower.js?v=2026-12-21.1642"></script>
+  <script src="js/surroundings.js?v=2026-12-21.1642"></script>
+  <script src="js/interior-plans.js?v=2026-12-21.1642"></script>
+  <script src="js/interior-core.js?v=2026-12-21.1642"></script>
+  <script src="js/daylight.js?v=2026-12-21.1642"></script>
+  <script src="js/app.js?v=2026-12-21.1642"></script>
 
   <div id="hqm" hidden role="dialog" aria-modal="true" aria-labelledby="hqm-t">
     <div class="hqm-card">
@@ -332,7 +338,7 @@
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版就顯示更新說明（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-21.1630', NOTE = "效能大幅優化：改為按需更新陰影、快取小地圖底圖、合併鄰戶牆體與動態解析度，滑動與走動更順暢", box = document.getElementById('newver');
+      const VERSION = '2026-12-21.1642', NOTE = "A2/A3/A7/A8 新增新風進排氣管線、4吋穿樑套管、結構樑透視、出風口、壁掛面板與遙控器（支援透視/包天花/關閉與B/C方案切換）", box = document.getElementById('newver');
       const show = (html, click) => { box.innerHTML = html; box.hidden = false; box.onclick = click; };
       const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       try {
