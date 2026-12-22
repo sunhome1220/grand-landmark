@@ -75,6 +75,7 @@ const UPLAN=(()=>{const s=.0098,X=u=>-8.3+(u-262)*s,Z=v=>-12.4+(v-128)*s,K=(p,ua
   A1:['A1',K('A1',354,225,22.1,12.5)],A5:['A5',K('A5',1402,292,-22.1,12.5)],A9:['A9',K('A9',269,814,22.1,-12.5)],A6:['A6',K('A6',1378,829,-22.1,-12.5)]}})();
 let STOR=(()=>{try{const v=localStorage.getItem('qiaolian-stor');return new Set(v==null?['lift','tvc']:v.split(',').filter(x=>x&&x!=='ovh'))}catch(_){return new Set(['lift','tvc'])}})();
 let DUST=(()=>{try{return localStorage.getItem('qiaolian-dust')||'line'}catch(_){return'line'}})();
+let VAC=(()=>{try{return localStorage.getItem('qiaolian-vac')||'tvc'}catch(_){return'tvc'}})();   /* 無線吸塵器自動集塵座：tvc 電視旁高櫃下段／shoe 鞋櫃左段下方／none */
 let MEP=(()=>{try{return localStorage.getItem('qiaolian-mep')||'xray'}catch(_){return'xray'}})();
 let MEPC=(()=>{try{return localStorage.getItem('qiaolian-mepc')||'beam'}catch(_){return'beam'}})();
 let MEPB=(()=>{try{return localStorage.getItem('qiaolian-mepb')||'on'}catch(_){return'on'}})();
@@ -320,7 +321,8 @@ function buildInterior(F,U){
    cb.ap(cb.t)};
  const cab=(u0,v0,u1,v1,h,m,niche,sd0,nm)=>{if(h>1.3)TALL.push({u0:Math.min(u0,u1),v0:Math.min(v0,v1),u1:Math.max(u0,u1),v1:Math.max(v0,v1),y0:0,y1:h,trans:0});LATE.push(()=>{const sd=sd0||backOf(u0,v0,u1,v1,(u1-u0)>=(v1-v0)?['t','b']:['l','r']),F=FR(u0,v0,u1,v1,sd),D=F.dep,mm2=m||M.mLac,cb=mkCB(u0,v0,u1,v1,h>1.5?'高櫃':'矮櫃','swing');if(nm)cb.name=cb.base=nm;
    OB.push([u0,v0,u1,v1,null,mm2,h,0]);fz(F,cb.ty==='slide'?.12:.45,'櫃門');F.B(F.a0,F.a1,0,D-.03,.08,M.mDark,0);
-   if(niche&&h>1.6){hollow(F,.08,.95,mm2);hollow(F,1.25,h,mm2);const lo=Math.min(F.a0,F.a1),hi=Math.max(F.a0,F.a1),e=.018*k;
+   if(niche==='vac'){const lo=Math.min(F.a0,F.a1),hi=Math.max(F.a0,F.a1);vacDock(F,lo,hi,D,1.3);hollow(F,1.3,h,mm2);cdoors(F,1.3,h,.45,cb,mm2)}
+   else if(niche&&h>1.6){hollow(F,.08,.95,mm2);hollow(F,1.25,h,mm2);const lo=Math.min(F.a0,F.a1),hi=Math.max(F.a0,F.a1),e=.018*k;
      B2(F,lo,hi,0,.02,.3,M.mWal,.95);B2(F,lo,lo+e,0,D,.3,mm2,.95);B2(F,hi-e,hi,0,D,.3,mm2,.95);B2(F,lo+e,hi-e,D-.32,D-.31,.01,mLedB,1.235);
      cdoors(F,.08,.95,.45,cb,mm2);cdoors(F,1.25,h,.45,cb,mm2)}
    else{hollow(F,.08,h,mm2);cdoors(F,.08,h,.45,cb,mm2)}})};
@@ -335,20 +337,29 @@ function buildInterior(F,U){
    {const q=[[.15,.42,mm('mSuit1',0x5a6b7d,{roughness:.6})],[.5,.85,mm('mSuit2',0x9a7b5b,{roughness:.6})]];for(const[t0,t1,mt]of q){const p0=a0+(a1-a0)*t0,p1=a0+(a1-a0)*t1;lr?R1(p0,v0+c*2,p1,(v0+v1)/2,.04,mt,.322):R1(u0+c*2,p0,(u0+u1)/2,p1,.04,mt,.322)}}
    CABS.push(cb);cb.ap(cb.t)};
  // 半穿透高櫃：下段 90 cm 實木門收納，上段霧面玻璃門（Sean：不用全透明）
- const scab=(u0,v0,u1,v1,name)=>{TALL.push({u0:Math.min(u0,u1),v0:Math.min(v0,v1),u1:Math.max(u0,u1),v1:Math.max(v0,v1),y0:0,y1:2.4,trans:.55});LATE.push(()=>{const F=FR(u0,v0,u1,v1,backOf(u0,v0,u1,v1,(u1-u0)>=(v1-v0)?['t','b']:['l','r'])),D=F.dep,lo=Math.min(F.a0,F.a1),hi=Math.max(F.a0,F.a1),e=.02*k,mF=M.mGold,cb=mkCB(u0,v0,u1,v1,'高櫃','swing');cb.name=cb.base=name;
-   OB.push([u0,v0,u1,v1,null,M.mLac,.9,0]);fz(F,.45,'櫃門');F.B(F.a0,F.a1,0,D-.03,.08,M.mDark,0);hollow(F,.08,.92,M.mLac);cdoors(F,.08,.92,.45,cb,M.mLac);
+ /* 吸塵器集塵座開放格：0–yT 不裝門（單手取放、集塵時散熱排氣），左側塔座（以 LG A9X 30×24.5×112、石頭 H60 Hub Pro 29×29×85（插上吸塵器約 107）、伊萊克斯 900 約 25×31×100 為包絡），右側洞洞板掛吸頭配件，下方放集塵袋，背板 22 cm 高插座 */
+ const vacDock=(F,lo,hi,D,yT)=>{const mDk=mm('mVacD',0x3a3d42,{roughness:.45}),mVw=mm('mVacW',0xe9ebee,{roughness:.35}),mVg=mm('mVacG',0x8d939b,{roughness:.4,metalness:.3}),mPg=mm('mPeg',0xcfc6b8,{roughness:.8}),mIn=mm('mVacIn',0x5b544b,{roughness:.9}),q=k;
+   B2(F,lo,hi,0,.014,yT,mIn,0);B2(F,lo,hi,0,D,.016,M.mLac,yT-.016);B2(F,lo,hi,0,D,.012,M.mLac,0);B2(F,lo,lo+.018*q,0,D,yT,M.mLac,0);B2(F,hi-.018*q,hi,0,D,yT,M.mLac,0);
+   const a0=lo+.03*q,a1=a0+.3*q;B2(F,a0,a1,.02,.3,.1,mDk,.012);B2(F,a0+.1*q,a0+.2*q,.02,.12,.9,mDk,.11);B2(F,a0+.04*q,a0+.26*q,.13,.29,.05,mVg,.112);
+   B2(F,a0+.135*q,a0+.165*q,.16,.19,.6,mVg,.16);B2(F,a0+.09*q,a0+.21*q,.13,.26,.22,mVw,.76);B2(F,a0+.13*q,a0+.17*q,.2,.27,.14,mDk,.98);B2(F,a0+.12*q,a0+.18*q,.121,.124,.01,mm('mLedB',0x9fd3ff,{emissive:0x5fb0ff}),.9);
+   B2(F,a1+.01*q,a1+.09*q,.014,.022,.08,M.mWhite||mVw,.18);
+   if(hi-a1>.14*q){const b0=a1+.02*q,b1=hi-.03*q;B2(F,b0,b1,.014,.024,yT-.25,mPg,.2);
+     for(const[y,w,h]of[[.95,.1,.07],[.75,.07,.12],[.52,.12,.05]])B2(F,(b0+b1)/2-w/2*q,(b0+b1)/2+w/2*q,.03,.09,h,mVg,y);
+     B2(F,b0,b1,.02,.24,.12,mm('mVacBox',0xb9a98f,{roughness:.8}),.012)}};
+ const scab=(u0,v0,u1,v1,name,vac)=>{TALL.push({u0:Math.min(u0,u1),v0:Math.min(v0,v1),u1:Math.max(u0,u1),v1:Math.max(v0,v1),y0:0,y1:2.4,trans:.55});LATE.push(()=>{const F=FR(u0,v0,u1,v1,backOf(u0,v0,u1,v1,(u1-u0)>=(v1-v0)?['t','b']:['l','r'])),D=F.dep,lo=Math.min(F.a0,F.a1),hi=Math.max(F.a0,F.a1),e=.02*k,mF=M.mGold,cb=mkCB(u0,v0,u1,v1,'高櫃','swing');cb.name=cb.base=name;
+   OB.push([u0,v0,u1,v1,null,M.mLac,.9,0]);fz(F,.45,'櫃門');F.B(F.a0,F.a1,0,D-.03,.08,M.mDark,0);if(vac)vacDock(F,lo,hi,D,1.3);else{hollow(F,.08,.92,M.mLac);cdoors(F,.08,.92,.45,cb,M.mLac)}
    /* 上段（Sean：減少壓迫感）：長虹玻璃門（直紋、半透明）＋朝玄關那一側也改玻璃，內有玻璃層板與擺飾，看得穿但不會一覽無遺 */
    const mFr=M.mFrost||(M.mFrost=(()=>{const c=document.createElement('canvas');c.width=64;c.height=4;const g=c.getContext('2d');for(let i=0;i<64;i++){const t=(i%8)/8;g.fillStyle=`rgb(${Math.round(225+28*Math.sin(t*Math.PI))},${Math.round(228+26*Math.sin(t*Math.PI))},${Math.round(226+26*Math.sin(t*Math.PI))})`;g.fillRect(i,0,1,4)}
      const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.encoding=T.sRGBEncoding;t.repeat.set(5,1);const m=IM.M7(0xffffff,{map:t,roughness:.18,metalness:.05,transparent:true,opacity:.42,depthWrite:false,side:T.DoubleSide});return m})());
-   {const y0=.92,y1=2.4,H2=y1-y0,mG=M.mGlass,eB=e*.9,ends=[[lo,lo+eB],[hi-eB,hi]];
+   {const y0=vac?1.3:.92,y1=2.4,H2=y1-y0,mG=M.mGlass,eB=e*.9,ends=[[lo,lo+eB],[hi-eB,hi]];
     const yA=1.36,yB=1.8,mCl=M.mGlass;for(const[a,b]of ends){if(1){B2(F,a,b,0,D,yA-y0-.015,mFr,y0+.015);B2(F,a,b,0,D,yB-yA,mCl,yA);B2(F,a,b,0,D,y1-.015-yB,mFr,yB);B2(F,a,b,0,D,.015,M.mLac,y0);B2(F,a,b,0,D,.015,M.mLac,y1-.015);B2(F,a,b,D-.015,D,H2,M.mLac,y0);B2(F,a,b,0,.015,H2,M.mLac,y0)}else B2(F,a,b,0,D,H2,M.mLac,y0)}
     B2(F,lo+eB,hi-eB,0,.018,H2-.036,M.mLac,y0+.018);B2(F,lo+eB,hi-eB,.018,.022,H2-.036,mCabIn,y0+.018);B2(F,lo+eB,hi-eB,0,D,.018,M.mLac,y0);B2(F,lo+eB,hi-eB,0,D,.018,M.mLac,y1-.018);
     for(const y of[1.36,1.8])B2(F,lo+eB,hi-eB,.022,D-.03,.01,mG,y);
     B2(F,lo+eB,hi-eB,.03,.034,.006,mm('mLedW',0xfff1d6,{emissive:0xffd9a0}),y1-.03);
     const A=t=>lo+(hi-lo)*t,mV=mm('mVase',0xe8e2d6,{roughness:.4}),mBk=mm('mBook2',0x6f6a62,{roughness:.8}),mBk2=mm('mBook3',0xb9a98f,{roughness:.8});
-    B2(F,A(.15),A(.3),.03,.2,.2,mBk,.94);B2(F,A(.31),A(.42),.03,.18,.17,mBk2,.94);B2(F,A(.62),A(.8),.03,.16,.14,mV,.94);B2(F,A(.6),A(.72),.03,.15,.22,mV,1.81);B2(F,lo+eB,hi-eB,.03,.034,.006,mm('mLedW',0xfff1d6,{emissive:0xffd9a0}),yB-.016)}
-   /* 與眼同高 1.36–1.8 m 不裝門（鏤空），兩端清玻，從玄關可直接看穿到客廳窗 */cdoors(F,.92,1.36,.45,cb,mFr);cdoors(F,1.8,2.4,.45,cb,mFr);
-   for(const y of[.92,2.385])B2(F,lo,hi,D,D+.03,.015,M.mWal,y);})};   // 上段改霧面長虹玻璃門：看得到櫃內層次、但不會一覽無遺
+    if(!vac){B2(F,A(.15),A(.3),.03,.2,.2,mBk,.94);B2(F,A(.31),A(.42),.03,.18,.17,mBk2,.94);B2(F,A(.62),A(.8),.03,.16,.14,mV,.94);}B2(F,A(.6),A(.72),.03,.15,.22,mV,1.81);B2(F,lo+eB,hi-eB,.03,.034,.006,mm('mLedW',0xfff1d6,{emissive:0xffd9a0}),yB-.016)}
+   /* 與眼同高 1.36–1.8 m 不裝門（鏤空），兩端清玻，從玄關可直接看穿到客廳窗 */if(!vac)cdoors(F,.92,1.36,.45,cb,mFr);cdoors(F,1.8,2.4,.45,cb,mFr);
+   for(const y of[vac?1.3:.92,2.385])B2(F,lo,hi,D,D+.03,.015,M.mWal,y);})};   // 上段改霧面長虹玻璃門：看得到櫃內層次、但不會一覽無遺
  const DUSTM=M.mDust||(M.mDust=(()=>{const m=IM.M7(0xffffff,{map:M.mMarble.map,roughness:.55});m.color.copy(M.mMarble.color).multiplyScalar(.38);m.__lin=1;m.userData.tile=.6;return m})());   /* 落塵區：跟客廳同一款石紋，換成霧面、深一階的色（止滑、耐髒），隨風格變色 */
  // 分離式冷氣室內機（約 80×29×22 cm），掛在離地 2.2 m 以上
  const ac=(u0,v0,u1,v1)=>LATE.push(()=>{const F=FR(u0,v0,u1,v1,backOf(u0,v0,u1,v1)),D=F.dep,mA=mm('mAC',0xf7f7f5,{roughness:.35});
@@ -413,7 +424,7 @@ function buildInterior(F,U){
    {const ap=(c.t==='swing'?(c.h?-1:1):c.t==='slide'?-c.p:1),xs=ap>0?W+.16:-.16,ok=(d.a+xs*k)>d.lo+4&&(d.a+xs*k)<d.hi-4,x2=ok?xs:(ap>0?-.16:W+.16),zs=side*(tw/2+.006),mSw=M.mSw||(M.mSw=IM.M7(0xfbfbf9,{roughness:.4}));
     bx(.086,.086,.01,mSw,x2,1.2,zs);bx(.03,.04,.004,M.mPanel,x2,1.2,zs+side*.006);bx(.086,.086,.01,mSw,x2+(ap>0?.12:-.12),.3,zs);bx(.012,.024,.004,M.mDark,x2+(ap>0?.12:-.12)-.012,.3,zs+side*.006);bx(.012,.024,.004,M.mDark,x2+(ap>0?.12:-.12)+.012,.3,zs+side*.006)}   // 門把側：開關（1.2 m）＋插座（30 cm）
    dr.ap(dr.t);RDOORS.push(dr)}};
-const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sofa,ward,desk,table,tv,ctab,pend,cyl,toilet,tub,counter,fridge,washer,sink,ih,vanity,shower,cab,mm,s,lift,hcab,scab,DUSTM,ac,fold,DUST,ST:STOR,R3:FAM&&P.r3?'study':R3,FAM,INS,MEP:MEPV,MEPC,MEPB,MEPD,MEPK,setMep:g=>{mepGrp=g},IG,FY,slide:(ms,dv)=>{SLD=SLD||{t:slOpen?1:0,p:[]};const[a0,b0]=PT(0,0),[a1,b1]=PT(0,-dv);for(const m of ms)SLD.p.push({m,x:m.position.x,z:m.position.z,dx:a1-a0,dz:b1-b0})},dim:(t,u0,v0,u1,v1,u,v)=>lab(`${t}\n${((u1-u0)*s).toFixed(2)}×${((v1-v0)*s).toFixed(2)} m`,u==null?(u0+u1)/2:u,v==null?(v0+v1)/2:v),rug,plant,col,T1:Math.round(.2*k),T2:Math.round(.12*k)};
+const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sofa,ward,desk,table,tv,ctab,pend,cyl,toilet,tub,counter,fridge,washer,sink,ih,vanity,shower,cab,mm,s,lift,hcab,scab,DUSTM,ac,fold,DUST,VAC,ST:STOR,R3:FAM&&P.r3?'study':R3,FAM,INS,MEP:MEPV,MEPC,MEPB,MEPD,MEPK,setMep:g=>{mepGrp=g},IG,FY,slide:(ms,dv)=>{SLD=SLD||{t:slOpen?1:0,p:[]};const[a0,b0]=PT(0,0),[a1,b1]=PT(0,-dv);for(const m of ms)SLD.p.push({m,x:m.position.x,z:m.position.z,dx:a1-a0,dz:b1-b0})},dim:(t,u0,v0,u1,v1,u,v)=>lab(`${t}\n${((u1-u0)*s).toFixed(2)}×${((v1-v0)*s).toFixed(2)} m`,u==null?(u0+u1)/2:u,v==null?(v0+v1)/2:v),rug,plant,col,T1:Math.round(.2*k),T2:Math.round(.12*k)};
  P.build(H);for(const f of LATE)f();mkDoors();flushMG();
  // 窗戶進光：每個窗／落地門內側 0.6 m 放一盞點光，強度隨開窗面積
  {const[cx0,cz0]=PT(...P.c);WLP.forEach((l,i)=>{const w=WIN[i];l.userData.a=0;if(!w)return;const[x,z]=PT(w[0],w[1]),d=Math.hypot(cx0-x,cz0-z)||1;l.position.set(x+(cx0-x)/d*.6,FY+Math.min(w[2],1.6),z+(cz0-z)/d*.6);l.userData.a=Math.min(2.2,w[3])})}try{applyLit()}catch(_){}
