@@ -6,6 +6,7 @@ const JNF = (() => {
   const STY = {
     '久泰宸品': { src: '建商模型照＋實景照', c: '#d9cfc2', g: '#3a4148', pier: ['#e6dfd3', 6.2, 1.5, .55, 0], band: ['#e6dfd3', .9, .6, 6], sp: '#3f3a37', bay: ['#5c544f', .3, '#7a6e64'], base: ['#d8cdbd', 8.5], crown: ['palazzo', '#efe9dd', 8] },
     '九欣觀宸': { src: '外觀圖未取得；廣告寫崗石立面，暫比照同集團久泰宸品的石材色', c: '#cfc6b8', g: '#3a4148', pier: ['#ddd4c5', 5.4, 1.2, .45, 0], band: ['#ddd4c5', .5, .45, 3], sp: '#4a4440', base: ['#cabfae', 7], crown: ['house', '#cfc6b8', 5] },
+    '帝景8號都更案': { src: '都更計畫書圖 12-2 建築物造型示意', c: '#4b4643', g: '#39434d', pier: ['#d9ccb4', 4.6, 1.05, .5, 0], band: ['#6f4a35', .55, .4, 1], sp: '#6f4a35', base: ['#dccfb8', 10], corner: ['#d9ccb4', 1.6], crown: ['house', '#d9ccb4', 9] },
     '新濠一滙': { src: '建商示意圖', c: '#4a3d3b', g: '#333b44', pier: ['#ecebe7', 5.2, .9, .5, 2.5], band: ['#ecebe7', .8, .5, 2], sp: '#5d4441', base: ['#d8d6d1', 9], crown: ['frame', '#ecebe7', 5] },
     '新濠一閱': { src: '實景照', c: '#3a5796', g: '#2c4068', pier: ['#cbc7c2', 6.5, 1.3, .6, 0], band: ['#cbc7c2', .7, .6, 3], sp: '#3f63b0', base: ['#c3beb9', 8], crown: ['house', '#cbc7c2', 4] },
     '甘霖環翠': { src: '建商示意圖', c: '#57524d', g: '#39332d', pier: ['#e3dfd7', 4.6, 1.2, .5, 0], sp: '#77716a', base: ['#dcd8d0', 6], crown: ['frame', '#e3dfd7', 6] },

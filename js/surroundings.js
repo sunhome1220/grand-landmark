@@ -14,6 +14,7 @@ const blocked=(x,z,r)=>{
    ① 有外觀圖的（js/facades.js）：照真實顏色、直柱、陽台、頂部造型；② 500 m 內沒查到圖的：中性色＋窗格；③ 更遠的：只留輪廓、不畫窗。
    未完工的可在工具選單關掉；沒有外觀圖的未完工案維持半透明淺藍 ---------- */
 const JN=(()=>{const D=typeof JNDATA!=='undefined'?JNDATA:{P:[],B:[]},out={labels:[],done:new T.Group(),todo:new T.Group()};S.add(out.done,out.todo);
+ const D8=D.P.findIndex(p=>p[0]==='帝景8號都更案');out.d8={solid:new T.Group(),dash:new T.Group()};out.d8.dash.visible=false;out.todo.add(out.d8.solid,out.d8.dash);
  const isTodo=st=>st!=='已完工';let js=11;const jr=()=>(js=(js*16807)%2147483647)/2147483647;   /* 自己的亂數，不影響周邊建物的排列 */
  const bays=4,BW=3.6,tex={};
  const facTex=(c0,c1,gl)=>{const k=c0+'|'+c1+'|'+gl;if(tex[k])return tex[k];const N=64*bays,cv=document.createElement('canvas'),ce=document.createElement('canvas');cv.width=cv.height=ce.width=ce.height=N;const g=cv.getContext('2d'),e=ce.getContext('2d');
@@ -32,16 +33,21 @@ const JN=(()=>{const D=typeof JNDATA!=='undefined'?JNDATA:{P:[],B:[]},out={label
    const ctr=[];for(let i=0;i<n;i++)ctr.push(new T.Vector2(f[2*i],f[2*i+1]));for(const t of T.ShapeUtils.triangulateShape(ctr,[]))tri([ctr[t[0]].x,h,ctr[t[0]].y],[ctr[t[1]].x,h,ctr[t[1]].y],[ctr[t[2]].x,h,ctr[t[2]].y],[0,1,0],[0,0],[0,0],[0,0])};
  const mk=(pos,nor,uv,col)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));if(uv)g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));if(col)g.setAttribute('color',new T.Float32BufferAttribute(col,3));return g};
  const todoMat=fresnelGlass(new T.MeshStandardMaterial({color:0xcfe0ee,transparent:true,opacity:.55,roughness:.2,metalness:.1,depthWrite:false}),{refl:.5,edge:.4});
- const plain=()=>[[],[],[]],simple={done:plain(),todo:plain()},glassy=plain(),det={done:{pos:[],nor:[],col:[]},todo:{pos:[],nor:[],col:[]}},tall={},mats={},kth={};out.seen=[];
+ const plain=()=>[[],[],[]],simple={done:plain(),todo:plain()},glassy=plain(),det={done:{pos:[],nor:[],col:[]},todo:{pos:[],nor:[],col:[]},d8:{pos:[],nor:[],col:[]}},tall={},mats={},kth={};out.seen=[];
  const winMat=(c0,c1,gl)=>{const k=c0+c1+gl;if(mats[k])return mats[k];const[t,te]=facTex(c0,c1,gl),m=new T.MeshStandardMaterial({map:t,emissiveMap:te,emissive:0xffffff,emissiveIntensity:0,roughness:.7});nightMats.push(m);return mats[k]=m};
+ /* 帝景 8 號的虛線模式（Sean 2026/12/23）：輪廓、每 5 層一圈、屋突，都畫成虛線，不擋視線 */
+ const d8dash=(f,h)=>{const n=f.length/2,v=[],seg=(a,b)=>v.push(...a,...b),ring=(q,y)=>{for(let i=0;i<n;i++){const j=(i+1)%n;seg([q[2*i],y,q[2*i+1]],[q[2*j],y,q[2*j+1]])}},post=(q,a,b)=>{for(let i=0;i<n;i++)seg([q[2*i],a,q[2*i+1]],[q[2*i],b,q[2*i+1]])},g=JNF.scale(f,.45);
+   post(f,.2,h);ring(f,.2);for(let k=1;k<5;k++)ring(f,h*k/5);ring(f,h);post(g,h,h+9);ring(g,h+9);
+   const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(v,3));const l=new T.LineSegments(G,new T.LineDashedMaterial({color:0xc8452e,dashSize:1.6,gapSize:1.2}));l.computeLineDistances();out.d8.dash.add(l)};
  D.B.forEach(([pi,h,fh,f])=>{const p=D.P[pi],[name,st,yr,lod,cols]=p,td=isTodo(st),g=td?'todo':'done',[cx,cz]=JNF.cent(f),d=Math.hypot(cx-SITE.x,cz-SITE.z),k=kth[pi]=(kth[pi]===undefined?0:kth[pi]+1),sty=d<700?JNF.get(name,k):null;
    if(!tall[pi]||tall[pi][1]<h)tall[pi]=[cx,h,cz];
-   if(sty||(!td&&d<500)){const pos=[],nor=[],uv=[];prism(f,h,fh,pos,nor,uv);if(sty)JNF.build(det[g],f,h,fh,sty);else JNF.build(det[g],f,h,fh,{c:'#c9c4ba',crown:['house','#c9c4ba',4]});
-     const o=new T.Mesh(mk(pos,nor,uv),sty?winMat(sty.c,sty.sp,sty.g):winMat('#d3cec4','#aaa59b','#46525d'));o.castShadow=o.receiveShadow=true;out[g].add(o);out.seen[pi]=1}
+   if(sty||(!td&&d<500)){const pos=[],nor=[],uv=[];prism(f,h,fh,pos,nor,uv);if(sty)JNF.build(det[pi===D8?'d8':g],f,h,fh,sty);else JNF.build(det[g],f,h,fh,{c:'#c9c4ba',crown:['house','#c9c4ba',4]});
+     const o=new T.Mesh(mk(pos,nor,uv),sty?winMat(sty.c,sty.sp,sty.g):winMat('#d3cec4','#aaa59b','#46525d'));o.castShadow=o.receiveShadow=true;(pi===D8?out.d8.solid:out[g]).add(o);out.seen[pi]=1;if(pi===D8)d8dash(f,h)}
    else if(td&&!cols){prism(f,h,fh,glassy[0],glassy[1],null)}
    else{const c=new T.Color(cols?cols[0]:'#cfcbc3').convertSRGBToLinear();prism(f,h,fh,simple[g][0],simple[g][1],null,simple[g][2],c)}});
  for(const g of['done','todo']){const s=simple[g],q=det[g],vm=new T.MeshStandardMaterial({vertexColors:true,roughness:.8});if(s[0].length){const o=new T.Mesh(mk(s[0],s[1],null,s[2]),vm);o.receiveShadow=true;out[g].add(o)}
    if(q.pos.length){const o=new T.Mesh(mk(q.pos,q.nor,null,q.col),vm);o.castShadow=o.receiveShadow=true;out[g].add(o)}}
+ if(det.d8.pos.length){const q=det.d8,o=new T.Mesh(mk(q.pos,q.nor,null,q.col),new T.MeshStandardMaterial({vertexColors:true,roughness:.8}));o.castShadow=o.receiveShadow=true;out.d8.solid.add(o)}
  if(glassy[0].length)out.todo.add(new T.Mesh(mk(glassy[0],glassy[1],null),todoMat));
  const ALIAS={'久泰宸品':'久泰宸品（即將完工）'};   /* Sean 2026/12/23 現場所見；建商進度頁 2026/5 為 75% */
  /* 標籤：細緻的已完工建案標名稱；未完工全部標「名稱（狀態 年）」 */
@@ -165,7 +171,7 @@ SCHOOLS.forEach(({c:[sx,sz]})=>{
  for(const s of[-1,1]){const x=mx+s*NR[0]*22,z=mz+s*NR[1]*22;add(new T.BoxGeometry(10,4,6),M.glassbox,x,2,z,{ry:ANG});add(new T.BoxGeometry(10.4,.5,6.4),M.mrt,x,4.2,z,{ry:ANG})}
  add(new T.CylinderGeometry(.25,.25,6),M.dark,mx+18,3,mz+14);add(new T.BoxGeometry(2.2,2.2,.3),M.mrt,mx+18,6.5,mz+14)}
 // 捷運板南線（地下，地面以藍線示意）
-{const pts=smoothPts(WH.slice(1,8).map(([a,b,h])=>{const[x,z]=P(a,b);return[x,h||0,z]})).map(q=>new T.Vector3(q[0],SURF(q[1])+.15,q[2]));
+{const pts=smoothPts(WH.slice(1,13).map(([a,b,h])=>{const[x,z]=P(a,b);return[x,h||0,z]})).map(q=>new T.Vector3(q[0],SURF(q[1])+.15,q[2]));
  S.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:0x0070bd})))}
 
 /* ---------- 行道樹、公園樹 ---------- */
