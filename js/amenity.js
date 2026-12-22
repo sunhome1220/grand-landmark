@@ -3,8 +3,8 @@
    座標：公設圖上量的像素 → 塔樓座標（x 往 548 巷為正、z 往文化路為正；公設集中在背側那一排）。
    俯視剖面：進入時藏起塔樓外殼，只顯示這一層。 */
 const AMEN = (() => {
-  const FLOOR = { 2: PH + (2 - 5) * FH, 3: PH + (3 - 5) * FH };   // 與住戶樓層同一套樓高推算（2F≈6.1 m、3F≈9.4 m）
-  const CONV = { 2: { cx: 970, sx: .0468, y0: 365, sz: .0475 }, 3: { cx: 970, sx: .0458, y0: 335, sz: .0466 } };
+  const FLOOR = { 1: .12, 2: PH + (2 - 5) * FH, 3: PH + (3 - 5) * FH };   // 與住戶樓層同一套樓高推算（2F≈6.1 m、3F≈9.4 m）
+  const CONV = { 1: { cx: 897, sx: .0914, y0: 165, sz: .068, z0: 14 }, 2: { cx: 970, sx: .0468, y0: 365, sz: .0475 }, 3: { cx: 970, sx: .0458, y0: 335, sz: .0466 } };
   const built = {}, root = new T.Group(); root.visible = false; S.add(root);
   const sync = () => { tower.updateMatrixWorld(true); root.position.copy(tower.position); root.quaternion.copy(tower.quaternion); root.scale.copy(tower.scale) };
   const lin = c => new T.Color(c).convertSRGBToLinear();
@@ -22,7 +22,7 @@ const AMEN = (() => {
     }); return MT
   };
   function build(f) {
-    const M = getM(), g = new T.Group(), Y = FLOOR[f], C = CONV[f], X = px => -(px - C.cx) * C.sx, Z = py => 12 - (py - C.y0) * C.sz;
+    const M = getM(), g = new T.Group(), Y = FLOOR[f], C = CONV[f], X = px => -(px - C.cx) * C.sx, Z = py => (C.z0 != null ? C.z0 : 12) - (py - C.y0) * C.sz;
     /* 以公設圖像素擺放：B(px0,py0,px1,py1,高,材質,離地) */
     const B = (a, b, c, d, h, m, y = 0) => { const x0 = X(a), x1 = X(c), z0 = Z(b), z1 = Z(d), o = new T.Mesh(new T.BoxGeometry(Math.max(.02, Math.abs(x1 - x0)), h, Math.max(.02, Math.abs(z1 - z0))), m); o.position.set((x0 + x1) / 2, Y + y + h / 2, (z0 + z1) / 2); g.add(o); return o };
     const Cy = (px, py, r, h, m, y = 0, seg = 16) => { const o = new T.Mesh(new T.CylinderGeometry(r, r, h, seg), m); o.position.set(X(px), Y + y + h / 2, Z(py)); g.add(o); return o };
@@ -30,7 +30,25 @@ const AMEN = (() => {
     const lab = (t, px, py, h = 2.6, big) => { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const x = cv.getContext('2d'); x.fillStyle = big ? 'rgba(120,80,20,.9)' : 'rgba(20,22,26,.78)'; x.beginPath(); x.roundRect ? x.roundRect(4, 8, 504, 80, 40) : x.rect(4, 8, 504, 80); x.fill(); x.font = `600 ${big ? 40 : 44}px "Noto Sans TC",sans-serif`; x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 256, 50);
       const tx = new T.CanvasTexture(cv); tx.encoding = T.sRGBEncoding; const s = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: false, transparent: true, sizeAttenuation: false })); s.scale.set(big ? .34 : .21, big ? .064 : .039, 1); s.position.set(X(px), Y + h, Z(py)); s.renderOrder = 9; g.add(s); return s };
     const WH = 3.2;
-    if (f === 2) {
+    if (f === 1) {
+      /* 1F：大廳（③櫃台 ④貴賓交誼廳）→ 中間走道（左安全梯、右電梯廳＋⑤物流包裹）→ 背側 ⑧鋒 lounge ⑨藝術端景 ⑦電子信箱 ⑥觀景休憩 */
+      B(810, 165, 985, 320, .06, M.marble, -.06); B(860, 320, 985, 420, .06, M.marble, -.06); B(680, 420, 985, 545, .06, M.wood, -.06); B(676, 160, 992, 550, .02, M.dark, -.1);
+      B(806, 165, 812, 320, 4.5, M.wall); B(983, 165, 989, 320, 4.5, M.wall); B(810, 163, 985, 167, 4.2, M.glass, .2);
+      B(812, 212, 845, 260, 1.1, M.wood); B(810, 210, 847, 262, .04, M.marble, 1.1);   // ③ 迎賓櫃台
+      { const r = new T.Mesh(new T.TorusGeometry(2.6, .09, 8, 40), M.gold); r.rotation.x = Math.PI / 2; r.position.set(X(900), 6.5, Z(235)); g.add(r) }   // 大廳花瓣吊燈（示意）
+      B(925, 240, 975, 255, .42, M.sofa); B(925, 280, 975, 295, .42, M.sofa); Cy(950, 268, .45, .45, M.marble);   // ④ 貴賓交誼廳
+      B(770, 320, 860, 412, 3.4, M.dark);   // 安全梯（不開放）
+      B(905, 315, 980, 330, 3.4, M.wall); B(905, 395, 980, 410, 3.4, M.wall); for (const px of [920, 955]) { B(px - 8, 329, px + 8, 331, 2.2, M.gold); B(px - 8, 394, px + 8, 396, 2.2, M.gold) }   // 電梯 4 部、兩排門對門
+      B(940, 296, 985, 312, 2.0, M.metal);   // ⑤ 物流包裹櫃
+      B(680, 543, 985, 547, 3.6, M.glass, .2); B(676, 420, 682, 545, 4.2, M.wall);
+      for (const [px, py] of [[740, 455], [800, 455], [740, 510], [800, 510]]) { Cy(px, py, .45, .45, M.marble); B(px - 28, py - 6, px - 12, py + 6, .42, M.sofa); B(px + 12, py - 6, px + 28, py + 6, .42, M.sofa) }   // ⑧ 鋒 lounge
+      B(700, 430, 860, 438, 2.2, M.wood);   // 書牆
+      Cy(890, 470, 2.4, .1, M.marble, 0, 40); Cy(890, 470, 1.6, .35, M.dark, .1, 40); { const s = new T.Mesh(new T.TorusKnotGeometry(.55, .16, 64, 8), M.gold); s.position.set(X(890), 1.6, Z(470)); g.add(s) }   // ⑨ 藝術端景
+      B(930, 505, 985, 520, 1.9, M.metal);   // ⑦ 電子信箱
+      B(960, 440, 980, 485, .42, M.sofa); B(930, 450, 950, 475, .45, M.wood);   // ⑥ 觀景休憩（朝車道水瀑）
+      for (const [t, px, py] of [['③ 迎賓櫃台', 830, 236], ['④ 貴賓交誼廳', 950, 268], ['⑤ 物流包裹', 962, 300], ['電梯 4 部', 942, 362], ['安全梯', 815, 366], ['⑧ 鋒 lounge', 770, 482], ['⑨ 藝術端景', 890, 470], ['⑦ 電子信箱', 958, 512], ['⑥ 觀景休憩', 960, 462]]) lab(t, px, py);
+      lab('1F 公設・依官方公設圖示意', 830, 560, .3, 1);
+    } else if (f === 2) {
       /* 地坪與外牆（背側整排落地窗） */
       B(555, 595, 1405, 815, .06, M.marble, -.06); B(1290, 598, 1400, 812, .02, M.turf); B(555, 735, 880, 815, .02, M.wood);
       B(555, 590, 1405, 597, WH, M.wall); B(550, 590, 557, 815, WH, M.wall); B(1403, 590, 1410, 815, WH, M.wall);
@@ -90,7 +108,7 @@ const AMEN = (() => {
       lab('3F 公設・依官方公設圖示意', 980, 825, .3, 1);
     }
     /* 天花燈（只有俯視時看得到燈點，增加室內感） */
-    for (let px = 600; px < 1380; px += 90) for (const py of f === 2 ? [650, 760] : [620, 730]) B(px, py, px + 12, py + 6, .03, M.led, WH - .05);
+    if (f > 1) for (let px = 600; px < 1380; px += 90) for (const py of f === 2 ? [650, 760] : [620, 730]) B(px, py, px + 12, py + 6, .03, M.led, WH - .05);
     g.traverse(o => { o.castShadow = false; o.receiveShadow = false; o.matrixAutoUpdate = true });
     return g;
   }
@@ -101,6 +119,6 @@ const AMEN = (() => {
       sync(); if (!built[f]) { built[f] = build(f); root.add(built[f]) }
       for (const k in built) built[k].visible = +k === f; root.visible = true;
     },
-    view(f) { const y = FLOOR[f], a = Math.max(.45, cam.aspect || 1), hf = Math.atan(Math.tan(cam.fov * Math.PI / 360) * a), D = Math.min(85, 26 / Math.tan(hf)); return { p: LW(0, y + D * .97, -4.5 - D * .22), t: LW(0, y, -4.5) } }   /* 依螢幕比例拉遠，手機直式也看得到整排 */
+    view(f) { if (f === 1) { const a = Math.max(.45, cam.aspect || 1), hf = Math.atan(Math.tan(cam.fov * Math.PI / 360) * a), D = Math.min(75, 17 / Math.tan(hf)); return { p: LW(5.5, D * .97, 1 - D * .3), t: LW(5.5, 0, 1) } } const y = FLOOR[f], a = Math.max(.45, cam.aspect || 1), hf = Math.atan(Math.tan(cam.fov * Math.PI / 360) * a), D = Math.min(85, 26 / Math.tan(hf)); return { p: LW(0, y + D * .97, -4.5 - D * .22), t: LW(0, y, -4.5) } }   /* 依螢幕比例拉遠，手機直式也看得到整排 */
   };
 })();

@@ -348,3 +348,7 @@ body.sunset #bar{display:none}
 #sunp.min .chips,#sunp.min .sun-row,#sunp.min #sun-info small{display:none}
 body.sunset .lbl:not(.far){display:none!important}
 #sunp{max-height:46svh;overflow:auto}
+/* iPhone 加到主畫面（全螢幕、狀態列透明）時，上方按鈕會被時間/電池那條蓋住按不到：一律往下讓出 safe-area（一般瀏覽器裡這個值是 0，不影響） */
+#modesw,#airbar,#tog,#compass,#mmap{margin-top:env(safe-area-inset-top,0px)}
+#top{padding-top:calc(48px + env(safe-area-inset-top,0px))}
+body.deco #top{padding-top:calc(8px + env(safe-area-inset-top,0px))}
