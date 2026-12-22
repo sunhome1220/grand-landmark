@@ -23,6 +23,7 @@ const L = [
   ['台64 快速道路', 'road', [P(300, 385)[0], 22, P(300, 385)[1]]],
   ['台64 大漢溪橋', 'road', [P(700, 120)[0], 28, P(700, 120)[1]]],
   ...LMK.map(l => [l.name, 'far', [l.x, l.top + 4, l.z], 22000]),
+  ...JN.labels,
   ['七星山（1120 m）', 'far', TER.peak(25.1697, 121.5546), 40000],
   ['大屯山（1092 m）', 'far', TER.peak(25.1766, 121.5222), 40000],
   ['面天山（977 m）', 'far', TER.peak(25.1743, 121.5051), 40000],
@@ -135,7 +136,7 @@ function go(k) {
   document.querySelectorAll('#views button:not(#v-door):not(#v-udoor):not(#v-style):not(#v-din):not(#v-airmode)').forEach(b => b.classList.toggle('on', b.id === 'v-' + k));
   document.querySelectorAll('#airbar button[data-av]').forEach(b => b.classList.toggle('on', b.dataset.av === k));
   curK = k; saveV(); DIM.visible = k === 'width'; IG.visible = isI(k) || k === 'unit';   // 室內模型只在室內與住戶視野時顯示，免得從外觀看到穿出立面
-  document.getElementById('unitp').hidden = !(k === 'unit' || isI(k)); { const dh = k === 'iplan' || k === 'icook', am = k === 'a1f' ? 1 : k === 'a2f' ? 2 : k === 'a3f' ? 3 : 0; tower.visible = !dh && !am; AMEN.show(am); IN.ceil.visible = !dh; if (IN.shadowCeil) IN.shadowCeil.visible = dh; if (IN.sbar) IN.sbar.visible = dh; (IN.arcs || []).forEach(a => a.visible = dh); hud.classList.toggle('dh', dh) } ufc(); if (typeof applyLit === 'function') applyLit(); if (typeof DAYLIGHT !== 'undefined') DAYLIGHT.updateVisibility(isI(curK)); if (typeof AIRFLOW !== 'undefined') AIRFLOW.updateVisibility(isI(curK) || curK === 'unit'); markShadow(false, IG.visible); if (typeof MM !== 'undefined') MM.dirty = true
+  document.getElementById('unitp').hidden = !(k === 'unit' || isI(k)); { const dh = k === 'iplan' || k === 'icook', am = k === 'a1f' ? 1 : k === 'a2f' ? 2 : k === 'a3f' ? 3 : 0; tower.visible = !dh && !am; AMEN.show(am); if (k === 'ybv' && !YB.visible) document.getElementById('v-yb').click(); IN.ceil.visible = !dh; if (IN.shadowCeil) IN.shadowCeil.visible = dh; if (IN.sbar) IN.sbar.visible = dh; (IN.arcs || []).forEach(a => a.visible = dh); hud.classList.toggle('dh', dh) } ufc(); if (typeof applyLit === 'function') applyLit(); if (typeof DAYLIGHT !== 'undefined') DAYLIGHT.updateVisibility(isI(curK)); if (typeof AIRFLOW !== 'undefined') AIRFLOW.updateVisibility(isI(curK) || curK === 'unit'); markShadow(false, IG.visible); if (typeof MM !== 'undefined') MM.dirty = true
 }
 let curK = 'hero'; const isI = k => /^i(plan|cook|\d)$/.test(k);
 function ufc() { document.getElementById('ufc').textContent = `${UF}F ${UU}：${UNITS[UU][3]}（約離地 ${Math.round(PH + (UF - 5) * FH + 1.5)} m）`; const o = document.getElementById('unitp').classList.contains('open'); document.getElementById('usum').textContent = `${UF}F ${UU}・${UNITS[UU][3].split('，')[0]} ${o ? '▴' : '▾'}` }
@@ -778,6 +779,7 @@ const HQ = { on: false, pano: false, mode: 'multi', n: 0, N: 24, idx: 0, total: 
 })();
 { let m = 0; const b = document.getElementById('v-lbl'), names = ['標籤：全部', '標籤：地標', '標籤：關']; b.addEventListener('click', () => { m = (m + 1) % 3; b.textContent = names[m]; hud.classList.toggle('m1', m === 1); hud.classList.toggle('m2', m === 2); b.classList.toggle('on', m > 0) }) }
 document.getElementById('v-yb').addEventListener('click', e => { YB.visible = !YB.visible; e.currentTarget.classList.toggle('on', YB.visible) });
+document.getElementById('v-jn').addEventListener('click', e => { JN.todo.visible = !JN.todo.visible; e.currentTarget.classList.toggle('on', JN.todo.visible); document.body.classList.toggle('nojn', !JN.todo.visible) });
 fwBtn.addEventListener('click', () => { FW.on = !FW.on; FW.t101 = 0; fwBtn.classList.toggle('on', FW.on); if (FW.on && !night) document.getElementById('v-night').click() });
 
 S.traverse(o => { [].concat(o.material || []).forEach(m => { if (m.__lin) return; m.__lin = 1; if (m.color) m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear() }) });

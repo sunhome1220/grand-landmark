@@ -18,6 +18,7 @@ const files = [
   'css/style.css',
   'data/terrain.js',
   'data/geo.js',
+  'data/jiangcui.js',
   'js/core.js',
   'js/tower.js',
   'js/surroundings.js',
