@@ -10,7 +10,7 @@ const MYHOME = (() => {
   function calc() {
     const [pk, PTu] = UPLAN[UU], b = PLANS[pk].bb, [xa, za] = PTu(b[0], b[1]), [xb, zb] = PTu(b[2], b[3]);
     const sg = Math.sign(za + zb) || 1, y = PH + (UF - 5) * FH;
-    return { x0: Math.min(xa, xb), x1: Math.max(xa, xb), sg, y, z: sg * 13.45 }
+    return { x0: Math.min(xa, xb), x1: Math.max(xa, xb), sg, y, z: sg * 14.15 }
   }
   function mk() {
     grp = new T.Group(); tower.add(grp);
@@ -27,7 +27,7 @@ const MYHOME = (() => {
   const v3 = new T.Vector3();
   function frame() {
     if (!st.on) return; raf = requestAnimationFrame(frame); if (key !== UF + UU) { layout(); ui(); if (curK === 'home') pose(st.view) }
-    const vis = outdoor() && tower.visible; grp.visible = vis; { const h = document.getElementById('homep'); h.hidden = curK !== 'home'; if (!h.hidden) { const a = document.getElementById('usum').getBoundingClientRect(), b = view.getBoundingClientRect(), y = Math.round(b.bottom - (a.height ? a.top : b.bottom - 60) + 8) + 'px'; if (h.style.bottom !== y) h.style.bottom = y } }   /* 面板放在樓層按鈕上方，下面的視角列還能按 */
+    const vis = outdoor() && tower.visible; if (typeof TFAC !== 'undefined') { const c = IG.visible && IN.P ? IN.PT(...IN.P.c) : null; c ? TFAC.hole(UF, Math.sign(c[0]), Math.sign(c[1])) : TFAC.hole(null) } grp.visible = vis; { const h = document.getElementById('homep'); h.hidden = curK !== 'home'; if (!h.hidden) { const a = document.getElementById('usum').getBoundingClientRect(), b = view.getBoundingClientRect(), y = Math.round(b.bottom - (a.height ? a.top : b.bottom - 60) + 8) + 'px'; if (h.style.bottom !== y) h.style.bottom = y } }   /* 面板放在樓層按鈕上方，下面的視角列還能按 */
     document.body.classList.toggle('homev', curK === 'home');
     if (!vis) { tag.style.display = 'none'; return }
     const cx = (box.x0 + box.x1) / 2, w = box.x1 - box.x0; v3.set(...LW(cx, box.y + FH / 2, box.z));

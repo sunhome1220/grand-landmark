@@ -27,8 +27,8 @@ const MOON = (() => {
   const lDir = az => { const a = (az - 129) * rad; return [Math.sin(a), -Math.cos(a)] };
   function camAt(lp, az, alt) { const [dx, dz] = lDir(az), up = Math.tan(Math.min(Math.max(alt - 15, -5), 20) * rad);   /* 俯仰：月低時略往下看，讓 101 和月亮落在面板上方 */ return { p: LW(...lp), t: LW(lp[0] + dx * 100, lp[1] + up * 100, lp[2] + dz * 100) } }
   function pose() { const [az, alt] = at(st.t);
-    if (st.spot === 'a7') return camAt([-3.25, PH + 19 * FH + 1.45, -11.75], az, alt);
-    return camAt([-15.0, CORE_TOP + 1.4 + 1.6, -10.3], az, alt) }   /* 民治街側側翼屋頂平台後段（官方 RF 圖可到），往東看 */
+    if (st.spot === 'a7') return camAt([-2.38, PH + 19 * FH + 1.45, -12.6], az, alt);
+    return camAt([-14.35, CORE_TOP + 1.4 + 1.6, -7], az, alt) }   /* 民治街側側翼屋頂平台後段（官方 RF 圖可到），往東看 */
   function ui() {
     const p = document.getElementById('moonp'); if (!p) return; const [az, alt] = at(st.t), dd = Math.round(az - AZ101);
     p.querySelectorAll('[data-mt]').forEach(b => b.classList.toggle('on', +b.dataset.mt === st.t)); p.querySelectorAll('[data-ms]').forEach(b => b.classList.toggle('on', b.dataset.ms === st.spot));
