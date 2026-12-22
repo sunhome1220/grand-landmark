@@ -157,6 +157,7 @@ const PLANS={
  // 浴室：馬桶、淋浴、洗手台
  H.toilet(855,782);
  H.vanity(945,820,1008,904,'r');
+ if(H.FAM&&H.ST.has('bath')){H.hcab(993,826,1008,900,1.2,1.9,0,'浴室鏡櫃');H.hcab(828,752,882,776,1.3,2.1,0,'馬桶上方吊櫃')}   /* 小宅收納：洗手台上 15 cm 鏡櫃、馬桶上方 23 cm 淺吊櫃（衛生紙、清潔備品） */
  // 依官方家配圖：浴室上方左角與下方（玄關旁）是管道間；淋浴間是斜角玻璃五角形
  R(815,712,888,750,WH,mWall);R(812,912,1015,950,WH,mWall);
  R(888,712,1008,815,.02,mTileG,.02);R(886,750,890,762,2.0,mGlass,.02);R(935,813,1008,817,2.0,mGlass,.02);{const[x0,z0]=PT(888,762),[x1,z1]=PT(935,815),o=box(Math.hypot(x1-x0,z1-z0),2.0,.012,mGlass,(x0+x1)/2,1.02,(z0+z1)/2);o.rotation.y=-Math.atan2(z1-z0,x1-x0)}H.shower(890,712,1008,815,'r');
@@ -164,6 +165,7 @@ const PLANS={
  R(912,168,1000,200,.6,mWhite);R(938,212,1000,275,.85,mWhite);{const[x,z]=PT(970,325);box(.45,.7,.45,mWhite,x,1.5,z)}
  if(H.FAM){// 洗衣機上疊烘衣機＋升降曬衣桿（兩者都要）
   R(940,214,998,273,.8,mWhite,.88);R(938,240,940,262,.36,mDark,1.1);
+  if(H.ST.has('wash'))H.hcab(936,214,1002,273,1.85,2.45,0,'洗烘機上方吊櫃');   /* 小宅收納：洗烘機上方吊櫃放洗劑、曬衣夾 */
   const RK=(typeof VENT!=='undefined'&&VENT.cfg.scheme==='vdb'&&(VENT.cfg.vpos||'bal')==='bal')?26:0;   /* 陽台吊掛新風機時曬衣桿往右讓出換濾網空間 */
   for(const v of[300,345])R(832+RK,v,906+RK,v+3,.03,H.M.mSteel||H.M.mGold,2.25);
   const cl=[0x6b8fb5,0xf0ece4,0x3d4a5c,0xc9a35d];for(let i=0;i<4;i++){const u=840+RK+i*17;R(u,301,u+12,303,.55,H.mm('mCl'+i,cl[i],{roughness:.9,side:T.DoubleSide}),1.68)}}
