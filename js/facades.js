@@ -5,6 +5,7 @@
 const JNF = (() => {
   const STY = {
     '久泰宸品': { src: '建商模型照＋實景照', c: '#d9cfc2', g: '#3a4148', pier: ['#e6dfd3', 6.2, 1.5, .55, 0], band: ['#e6dfd3', .9, .6, 6], sp: '#3f3a37', bay: ['#5c544f', .3, '#7a6e64'], base: ['#d8cdbd', 8.5], crown: ['palazzo', '#efe9dd', 8] },
+    '恆隆藴': { src: '實景照（樂居）', c: '#3b3d42', g: '#2b3036', band: ['#e4e4e2', .5, .5, 4], balc: [['#6b6a6c', '#6f97b0', '#6f97b0', '#e0a431', '#e0a431', '#97a955', '#6f97b0'], .34, .5, 1.5, 1], sp: '#55565b', base: ['#3c3d41', 9], corner: ['#e6e6e4', 1.4], crown: ['frame', '#e6e6e4', 5] },
     '九欣觀宸': { src: '外觀圖未取得；廣告寫崗石立面，暫比照同集團久泰宸品的石材色', c: '#cfc6b8', g: '#3a4148', pier: ['#ddd4c5', 5.4, 1.2, .45, 0], band: ['#ddd4c5', .5, .45, 3], sp: '#4a4440', base: ['#cabfae', 7], crown: ['house', '#cfc6b8', 5] },
     '帝景8號都更案': { src: '都更計畫書圖 12-2 建築物造型示意', c: '#4b4643', g: '#39434d', pier: ['#d9ccb4', 4.6, 1.05, .5, 0], band: ['#6f4a35', .55, .4, 1], sp: '#6f4a35', base: ['#dccfb8', 10], corner: ['#d9ccb4', 1.6], crown: ['house', '#d9ccb4', 9] },
     '新濠一滙': { src: '建商示意圖', c: '#4a3d3b', g: '#333b44', pier: ['#ecebe7', 5.2, .9, .5, 2.5], band: ['#ecebe7', .8, .5, 2], sp: '#5d4441', base: ['#d8d6d1', 9], crown: ['frame', '#ecebe7', 5] },
@@ -54,7 +55,7 @@ const JNF = (() => {
       if (s.pier) { const [c, sp, w, d, up] = s.pier, n = Math.max(1, Math.round(e.L / sp)); for (let i = 0; i <= n; i++) { const u = up ? up * (i % 2 ? .55 : 1) : 0; on(o, e, Math.min(Math.max(e.L * i / n, w / 2), e.L - w / 2), bh + (h + u - bh) / 2, w, h + u - bh, d, col(c)) } }
       if (s.corner) for (const t of [s.corner[1] / 2, e.L - s.corner[1] / 2]) on(o, e, t, bh + (h - bh) / 2, s.corner[1], h - bh, .75, col(s.corner[0]));
       if (s.band) { const [c, bhh, d, ev] = s.band; for (let k = ev; k <= nF; k += ev) on(o, e, e.L / 2, bh + k * step, e.L + d, bhh, d, col(c)) }
-      if (s.balc && e.L > Lm * .55) { const [c, w, bhh, d, st] = s.balc; for (let k = 0; k < nF; k++) for (const q of [.27, .73]) on(o, e, e.L * q + (st ? (k % 2 ? 1 : -1) * e.L * .05 : 0), bh + k * step + bhh / 2, e.L * w, bhh, d, col(c)) }
+      if (s.balc && e.L > Lm * .55) { const [c, w, bhh, d, st] = s.balc; for (let k = 0; k < nF; k++) for (const q of [.27, .73]) on(o, e, e.L * q + (st ? (k % 2 ? 1 : -1) * e.L * .05 : 0), bh + k * step + bhh / 2, e.L * w, bhh, d, col(Array.isArray(c) ? c[Math.min(c.length - 1, Math.floor(k / nF * c.length))] : c)) }
       if (s.bay && e.L > Lm * .9) { const [c, fr, sl] = s.bay; on(o, e, e.L / 2, bh + (h - bh) / 2, e.L * fr, h - bh, .62, col(c)); for (let k = 0; k <= nF; k++) on(o, e, e.L / 2, bh + k * step, e.L * fr, .8, 1, col(sl)) }
     });
     const [ty, cc, ch] = s.crown || ['none', s.c, 0], cl = col(cc);
