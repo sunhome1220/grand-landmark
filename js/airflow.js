@@ -47,11 +47,11 @@ const AIRFLOW = (() => {
     nw: { label: '西北背風', wu: 0, wv: -1.6, spd: 1.6 }
   };
 
-  let airGroup = null, airPts = null, airHeatMesh = null, cookPts = null, envGhost = null, solveTimer = null, hqHidden = false;
+  let airGroup = null, airPts = null, airHeatMesh = null, cookPts = null, hoodFlowPts = null, envGhost = null, solveTimer = null, hqHidden = false;
   let legExpanded = false, legBound = false;
   let indoor = null, vu = null, vv = null, co2Grid = null, lastRooms = [], ductPaths = [], roomParticles = [], ductParticles = [];
   let spriteTex = null, posArr = null, colArr = null;
-  let cookParticles = [], windParticles = [], spillParticles = [], downParticles = [], sideParticles = [], suckParticles = [], hoodDuctParticles = [], cookPosArr = null, cookColArr = null, cookCfg = null, cookMetrics = null, nbrMetrics = null;
+  let cookParticles = [], windParticles = [], spillParticles = [], downParticles = [], sideParticles = [], suckParticles = [], hoodDuctParticles = [], cookPosArr = null, cookColArr = null, hoodFlowPosArr = null, hoodFlowColArr = null, cookCfg = null, cookMetrics = null, nbrMetrics = null;
   let cookField = null;
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -125,11 +125,16 @@ const AIRFLOW = (() => {
       cookPts.material.dispose();
       cookPts = null;
     }
+    if (hoodFlowPts) {
+      hoodFlowPts.geometry.dispose();
+      hoodFlowPts.material.dispose();
+      hoodFlowPts = null;
+    }
     disposeEnvGhost();
     if (airGroup && airGroup.parent) airGroup.parent.remove(airGroup);
     airGroup = null;
     roomParticles = []; ductParticles = []; posArr = null; colArr = null;
-    cookParticles = []; windParticles = []; spillParticles = []; downParticles = []; sideParticles = []; suckParticles = []; hoodDuctParticles = []; cookPosArr = null; cookColArr = null; cookField = null; cookCfg = null; cookMetrics = null; nbrMetrics = null;
+    cookParticles = []; windParticles = []; spillParticles = []; downParticles = []; sideParticles = []; suckParticles = []; hoodDuctParticles = []; cookPosArr = null; cookColArr = null; hoodFlowPosArr = null; hoodFlowColArr = null; cookField = null; cookCfg = null; cookMetrics = null; nbrMetrics = null;
   }
 
   function buildFlowField() {
@@ -951,19 +956,20 @@ const AIRFLOW = (() => {
 
   function respawnSpill(p, randomStart = false) {
     const cm = COOK_MODES[COOK_MODE] || COOK_MODES.stir;
-    p.u = 565 + (Math.random() - 0.5) * 26;
-    p.v = 255 + (Math.random() - 0.5) * 32;
-    p.y = 0.98 + Math.random() * 0.14;
+    p.u = 592 + Math.random() * 22;
+    p.v = 232 + Math.random() * 58;
+    p.y = 1.40 + Math.random() * 0.24;
     p.age = randomStart ? Math.random() * 4.2 : 0;
     p.life = 4.0 + Math.random() * 2.8;
     if (randomStart) {
       const steps = Math.floor(p.age * 10);
       for (let s = 0; s < steps; s++) {
         const [wx, wz] = vu && vv ? velAt(p.u, p.v) : [0, 0];
-        const nu = p.u + (wx * 120 + 26) * 0.1 + (Math.random() - 0.5) * 14 * 0.1;
-        const nv = p.v + (wz * 120 + 42) * 0.1 + (Math.random() - 0.5) * 14 * 0.1;
+        let nu = p.u + (wx * 22 + 8) * 0.1 + (Math.random() - 0.5) * 18 * 0.1;
+        let nv = p.v + (Math.max(0, wz) * 28 + 34) * 0.1 + (Math.random() - 0.5) * 16 * 0.1;
+        if (Math.hypot(nu - 665, nv - 315) < 36) nv += 2.8;
         if (indoor && isIndoorUV(nu, nv)) { p.u = nu; p.v = nv; }
-        p.y = Math.min(2.48, p.y + cm.buoy * 0.1);
+        p.y = Math.min(2.28, p.y + cm.buoy * 0.35 * 0.1);
       }
     }
   }
@@ -1062,7 +1068,7 @@ const AIRFLOW = (() => {
     for (let i = 0; i < 70; i++) {
       hoodDuctParticles.push({ t: i / 70 });
     }
-    const total = cookParticles.length + windParticles.length + spillParticles.length + downParticles.length + sideParticles.length + suckParticles.length + hoodDuctParticles.length;
+    const total = cookParticles.length + windParticles.length + spillParticles.length + downParticles.length + sideParticles.length;
     cookPosArr = new Float32Array(total * 3);
     cookColArr = new Float32Array(total * 3);
     const geo = new T.BufferGeometry();
@@ -1084,6 +1090,32 @@ const AIRFLOW = (() => {
     cookPts.userData.noShadow = 1;
     cookPts.visible = hasAnyCook() && isCookVisible();
     airGroup.add(cookPts);
+
+    const hoodTotal = suckParticles.length + hoodDuctParticles.length;
+    hoodFlowPosArr = new Float32Array(hoodTotal * 3);
+    hoodFlowColArr = new Float32Array(hoodTotal * 3);
+    const hGeo = new T.BufferGeometry();
+    hGeo.setAttribute('position', new T.BufferAttribute(hoodFlowPosArr, 3));
+    hGeo.setAttribute('color', new T.BufferAttribute(hoodFlowColArr, 3));
+    const isXray = typeof MEP === 'undefined' || MEP === 'xray';
+    const hMat = new T.PointsMaterial({
+      size: 0.22,
+      map: makeSpriteTex(),
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.92,
+      depthTest: !isXray,
+      depthWrite: false,
+      sizeAttenuation: true
+    });
+    hMat.__lin = 1;
+    hoodFlowPts = new T.Points(hGeo, hMat);
+    hoodFlowPts.frustumCulled = false;
+    hoodFlowPts.renderOrder = 12;
+    hoodFlowPts.userData.noShadow = 1;
+    hoodFlowPts.visible = hasAnyCook() && isCookVisible();
+    airGroup.add(hoodFlowPts);
+
     syncCookBuffers(0.016);
   }
 
@@ -1166,9 +1198,9 @@ const AIRFLOW = (() => {
       cookColArr[k * 3 + 2] = 0.98;
       k++;
     }
-    // 3. 自家室內逸散油煙粒子
+    // 3. 自家室內逸散油煙粒子（未被集煙罩捕集，往客餐廳飄散並避開新風紅管口）
     const eSpill = cookMetrics ? cookMetrics.eSpill : 0;
-    const activeSpill = COOK_MODE !== 'off' && cm.E > 0 ? Math.round(spillParticles.length * clamp(eSpill / 3.5, 0.08, 1)) : 0;
+    const activeSpill = COOK_MODE !== 'off' && cm.E > 0 ? Math.round(spillParticles.length * clamp(eSpill / 4.2, 0.04, 1)) : 0;
     for (let i = 0; i < spillParticles.length; i++) {
       const p = spillParticles[i];
       if (i >= activeSpill) {
@@ -1176,19 +1208,20 @@ const AIRFLOW = (() => {
       } else {
         p.age += dt;
         const [ivx, ivz] = vu && vv ? velAt(p.u, p.v) : [0, 0];
-        const nu = p.u + (ivx * 135 + 22) * dt + (Math.random() - 0.5) * 24 * dt;
-        const nv = p.v + (ivz * 135 + 36) * dt + (Math.random() - 0.5) * 24 * dt;
+        let nu = p.u + (ivx * 22 + 8) * dt + (Math.random() - 0.5) * 26 * dt;
+        let nv = p.v + (Math.max(0, ivz) * 28 + 34) * dt + (Math.random() - 0.5) * 20 * dt;
+        if (Math.hypot(nu - 665, nv - 315) < 36) nv += 28 * dt;
         if (indoor && isIndoorUV(nu, nv)) { p.u = nu; p.v = nv; }
-        p.y = Math.min(2.50, p.y + (cm.buoy * 0.55) * dt);
+        p.y = Math.min(2.28, p.y + (cm.buoy * 0.35) * dt);
         if (p.age > p.life || p.u > 820 || p.v > 930) respawnSpill(p, false);
         const f = clamp(p.age / p.life, 0, 1);
         const [x, z] = IN.PT(p.u, p.v);
         cookPosArr[k * 3] = x;
-        cookPosArr[k * 3 + 1] = IN.FY + clamp(p.y, 0.95, 2.52);
+        cookPosArr[k * 3 + 1] = IN.FY + clamp(p.y, 1.25, 2.30);
         cookPosArr[k * 3 + 2] = z;
-        cookColArr[k * 3] = cm.col[0] * (1 - f * 0.14);
-        cookColArr[k * 3 + 1] = cm.col[1] * (1 - f * 0.22);
-        cookColArr[k * 3 + 2] = cm.col[2] + f * 0.12;
+        cookColArr[k * 3] = cm.col[0] * 0.82 * (1 - f * 0.14);
+        cookColArr[k * 3 + 1] = cm.col[1] * 0.82 * (1 - f * 0.22);
+        cookColArr[k * 3 + 2] = cm.col[2] * 0.82 + f * 0.10;
       }
       k++;
     }
@@ -1249,70 +1282,77 @@ const AIRFLOW = (() => {
       }
       k++;
     }
-    // 6. 爐台 → 抽油煙機集煙罩吸入煙流（漏斗狀上吸）
-    const suckActive = COOK_MODE !== 'off' && hasExhaust
-      ? Math.round(suckParticles.length * clamp(cookMetrics ? cookMetrics.ceEff : 0.7, 0.28, 1))
-      : 0;
-    for (let i = 0; i < suckParticles.length; i++) {
-      const p = suckParticles[i];
-      if (i >= suckActive) {
-        cookPosArr[k * 3] = 0; cookPosArr[k * 3 + 1] = -999; cookPosArr[k * 3 + 2] = 0;
-      } else {
-        p.t += dt * (0.55 + 1.35 * (cookCfg.qEff / 850));
-        if (p.t >= 1) respawnSuck(p, false);
-        const shrink = Math.pow(1 - p.t, 1.35);
-        const sw = Math.sin(p.t * 5 + p.ph) * 4 * shrink;
-        const u = 565 + p.ou * shrink + sw;
-        const v = 255 + p.ov * shrink + sw * 0.6;
-        const y = 0.94 + p.t * 0.70;
-        const [x, z] = IN.PT(u, v);
-        cookPosArr[k * 3] = x;
-        cookPosArr[k * 3 + 1] = IN.FY + y;
-        cookPosArr[k * 3 + 2] = z;
-        cookColArr[k * 3] = Math.min(1, cm.col[0] * 1.12);
-        cookColArr[k * 3 + 1] = Math.min(1, cm.col[1] * 1.12);
-        cookColArr[k * 3 + 2] = Math.min(1, cm.col[2] * 1.12);
-      }
-      k++;
-    }
-    // 7. 排煙黑管內輸送粒子（集煙罩 → 轉彎 → 外牆出口）
-    const showHoodDuct = COOK_MODE !== 'off' && hasExhaust && (typeof MEP === 'undefined' || MEP === 'xray');
-    const hoodPts = cookCfg.isGuide
-      ? [[565, 255, 1.64], [565, 255, 2.56], [708, 255, 2.56], [708, 122, 2.56], [682, 89, 2.70]]
-      : [[565, 255, 1.64], [565, 255, 2.56], [708, 255, 2.56], [708, 122, 2.56]];
-    const hoodSeg = [0];
-    for (let s = 1; s < hoodPts.length; s++) {
-      const a = hoodPts[s - 1], b = hoodPts[s];
-      hoodSeg.push(hoodSeg[s - 1] + Math.hypot((b[0] - a[0]) * 0.0098, (b[1] - a[1]) * 0.0098, b[2] - a[2]));
-    }
-    const hoodLen = hoodSeg[hoodSeg.length - 1] || 1;
-    for (let i = 0; i < hoodDuctParticles.length; i++) {
-      const p = hoodDuctParticles[i];
-      if (!showHoodDuct) {
-        cookPosArr[k * 3] = 0; cookPosArr[k * 3 + 1] = -999; cookPosArr[k * 3 + 2] = 0;
-      } else {
-        p.t = (p.t + dt * (0.24 + 0.52 * (cookCfg.qEff / 850))) % 1;
-        const d = p.t * hoodLen;
-        let si = 0;
-        while (si < hoodPts.length - 2 && hoodSeg[si + 1] < d) si++;
-        const span = hoodSeg[si + 1] - hoodSeg[si] || 1;
-        const lf = clamp((d - hoodSeg[si]) / span, 0, 1);
-        const a = hoodPts[si], b = hoodPts[si + 1];
-        const u = a[0] + (b[0] - a[0]) * lf;
-        const v = a[1] + (b[1] - a[1]) * lf;
-        const y = a[2] + (b[2] - a[2]) * lf;
-        const [x, z] = IN.PT(u, v);
-        cookPosArr[k * 3] = x;
-        cookPosArr[k * 3 + 1] = IN.FY + y;
-        cookPosArr[k * 3 + 2] = z;
-        cookColArr[k * 3] = Math.min(1, cm.col[0] * 1.15);
-        cookColArr[k * 3 + 1] = Math.min(1, cm.col[1] * 1.15);
-        cookColArr[k * 3 + 2] = Math.min(1, cm.col[2] * 1.15);
-      }
-      k++;
-    }
     cookPts.geometry.attributes.position.needsUpdate = true;
     cookPts.geometry.attributes.color.needsUpdate = true;
+
+    if (hoodFlowPts && hoodFlowPosArr && hoodFlowColArr) {
+      let hk = 0;
+      const hCol = COOK_MODE === 'boil' ? [0.85, 0.96, 1.0] : [1.0, 0.72, 0.22];
+      // 6. 爐台 → 抽油煙機集煙罩吸入煙流（漏斗狀上吸）
+      const suckActive = COOK_MODE !== 'off' && hasExhaust
+        ? Math.round(suckParticles.length * clamp(cookMetrics ? cookMetrics.ceEff : 0.7, 0.28, 1))
+        : 0;
+      for (let i = 0; i < suckParticles.length; i++) {
+        const p = suckParticles[i];
+        if (i >= suckActive) {
+          hoodFlowPosArr[hk * 3] = 0; hoodFlowPosArr[hk * 3 + 1] = -999; hoodFlowPosArr[hk * 3 + 2] = 0;
+        } else {
+          p.t += dt * (0.55 + 1.35 * (cookCfg.qEff / 850));
+          if (p.t >= 1) respawnSuck(p, false);
+          const shrink = Math.pow(1 - p.t, 1.35);
+          const sw = Math.sin(p.t * 5 + p.ph) * 4 * shrink;
+          const u = 565 + p.ou * shrink + sw;
+          const v = 255 + p.ov * shrink + sw * 0.6;
+          const y = 0.94 + p.t * 0.70;
+          const [x, z] = IN.PT(u, v);
+          hoodFlowPosArr[hk * 3] = x;
+          hoodFlowPosArr[hk * 3 + 1] = IN.FY + y;
+          hoodFlowPosArr[hk * 3 + 2] = z;
+          hoodFlowColArr[hk * 3] = hCol[0];
+          hoodFlowColArr[hk * 3 + 1] = hCol[1];
+          hoodFlowColArr[hk * 3 + 2] = hCol[2];
+        }
+        hk++;
+      }
+      // 7. 排煙黑管內輸送粒子（集煙罩 → 轉彎 → 外牆出口）
+      const showHoodDuct = COOK_MODE !== 'off' && hasExhaust && (typeof MEP === 'undefined' || MEP === 'xray');
+      const hoodPts = cookCfg.isGuide
+        ? [[565, 255, 1.64], [565, 255, 2.56], [708, 255, 2.56], [708, 122, 2.56], [682, 89, 2.70]]
+        : [[565, 255, 1.64], [565, 255, 2.56], [708, 255, 2.56], [708, 122, 2.56]];
+      const hoodSeg = [0];
+      for (let s = 1; s < hoodPts.length; s++) {
+        const a = hoodPts[s - 1], b = hoodPts[s];
+        hoodSeg.push(hoodSeg[s - 1] + Math.hypot((b[0] - a[0]) * 0.0098, (b[1] - a[1]) * 0.0098, b[2] - a[2]));
+      }
+      const hoodLen = hoodSeg[hoodSeg.length - 1] || 1;
+      for (let i = 0; i < hoodDuctParticles.length; i++) {
+        const p = hoodDuctParticles[i];
+        if (!showHoodDuct) {
+          hoodFlowPosArr[hk * 3] = 0; hoodFlowPosArr[hk * 3 + 1] = -999; hoodFlowPosArr[hk * 3 + 2] = 0;
+        } else {
+          p.t = (p.t + dt * (0.24 + 0.52 * (cookCfg.qEff / 850))) % 1;
+          const d = p.t * hoodLen;
+          let si = 0;
+          while (si < hoodPts.length - 2 && hoodSeg[si + 1] < d) si++;
+          const span = hoodSeg[si + 1] - hoodSeg[si] || 1;
+          const lf = clamp((d - hoodSeg[si]) / span, 0, 1);
+          const a = hoodPts[si], b = hoodPts[si + 1];
+          const u = a[0] + (b[0] - a[0]) * lf;
+          const v = a[1] + (b[1] - a[1]) * lf;
+          const y = a[2] + (b[2] - a[2]) * lf;
+          const [x, z] = IN.PT(u, v);
+          hoodFlowPosArr[hk * 3] = x;
+          hoodFlowPosArr[hk * 3 + 1] = IN.FY + y;
+          hoodFlowPosArr[hk * 3 + 2] = z;
+          hoodFlowColArr[hk * 3] = hCol[0];
+          hoodFlowColArr[hk * 3 + 1] = hCol[1];
+          hoodFlowColArr[hk * 3 + 2] = hCol[2];
+        }
+        hk++;
+      }
+      hoodFlowPts.geometry.attributes.position.needsUpdate = true;
+      hoodFlowPts.geometry.attributes.color.needsUpdate = true;
+    }
   }
 
   function updateLegend() {
@@ -1513,6 +1553,7 @@ const AIRFLOW = (() => {
     if (airPts) airPts.visible = SHOW_PTS && showRoom;
     if (airHeatMesh) airHeatMesh.visible = SHOW_HEAT && showRoom;
     if (cookPts) cookPts.visible = hasAnyCook() && showUnit;
+    if (hoodFlowPts) hoodFlowPts.visible = hasAnyCook() && showUnit;
     if (envGhost) envGhost.visible = showUnit && typeof curK !== 'undefined' && curK === 'icook';
     if (airGroup) airGroup.visible = showUnit;
     updateLegend();
@@ -1539,6 +1580,12 @@ const AIRFLOW = (() => {
         cookPts.material.dispose();
         airGroup.remove(cookPts);
         cookPts = null;
+      }
+      if (hoodFlowPts) {
+        hoodFlowPts.geometry.dispose();
+        hoodFlowPts.material.dispose();
+        airGroup.remove(hoodFlowPts);
+        hoodFlowPts = null;
       }
       buildCookParticles();
       if (withGhost) {

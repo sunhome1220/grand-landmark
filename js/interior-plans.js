@@ -301,6 +301,7 @@ function buildA2Mep(H){
  const mTeal=mm('mMepTeal',0x14a8b8,{roughness:.35,metalness:.2});
  const mRed=mm('mMepRed',0xd93b3b,{roughness:.35,metalness:.2});
  const mBlk=mm('mMepBlk',0x262a30,{roughness:.45,metalness:.25});
+ const mBlkX=M.mMepBlkX||(M.mMepBlkX=Object.assign(new T.MeshStandardMaterial({color:0x2a2f38,roughness:.4,metalness:.25,transparent:true,opacity:.42,depthWrite:false}),{__lin:1}));
  const mSlv=mm('mMepSlv',0xd4a93a,{roughness:.3,metalness:.55});
  const mYel=mm('mMepYel',0xffd24c,{roughness:.4,emissive:0x5a4300});
  const mBeam=M.mMepBeam||(M.mMepBeam=Object.assign(new T.MeshStandardMaterial({color:0x9aa2ad,roughness:.85,transparent:true,opacity:.26,depthWrite:false,side:T.DoubleSide}),{__lin:1}));
@@ -447,7 +448,8 @@ function buildA2Mep(H){
   arrow(748,215,716,215,2.64,mRed)}
 
  // 6. ⚫ 既有排氣管線（抽油煙機黑管＋浴室 RC 暗管）
- pipe([[565,255,2.35],[565,255,2.56],[708,255,2.56],[708,122,2.56]],.066,mBlk);
+ pipe([[565,255,1.67],[565,255,2.56],[708,255,2.56],[708,122,2.56]],.066,mBlkX);
+ arrow(605,255,665,255,2.66,mYel);arrow(708,222,708,160,2.66,mYel);
  if(!isGuide){
   hood(708,118,2.56,mHoodD);
  }else{
@@ -502,5 +504,6 @@ function buildA2Mep(H){
   if(MEPC==='beam')lab('🔴 C 外排 250 CMH\n穿樑 4"',758,175,2.70);
   else lab('🔴 C 共管＋逆止閥\n250 CMH',730,215,2.70);
   if(isGuide){lab('🛡 45cm 分流隔板\n＋45° 斜噴導流',748,90,2.76);lab('🔵 遠角低位進氣\n(1.6m)',975,320,1.92)}
+  lab('⚫ 抽油煙機排煙管',638,255,2.74);
   lab('⚫ 浴室 RC 暗管',918,540,2.76)}
 }
