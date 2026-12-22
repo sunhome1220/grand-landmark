@@ -52,9 +52,11 @@ roomLabels();
 const v3 = new T.Vector3();
 let lf = 0; const occRay = new T.Raycaster(), occDir = new T.Vector3(), lastOccPos = new T.Vector3(1e9, 1e9, 1e9); let lastOccVis = null;
 function occl() { const dh = hud.classList.contains('dh'); for (const l of L) { if (!tower.visible || (l.yb && !YB.visible) || (l.room && !dh)) { l.occ = false; continue } const d = cam.position.distanceTo(l.p); occDir.subVectors(l.p, cam.position).normalize(); occRay.set(cam.position, occDir); occRay.far = d - 3; l.occ = occRay.intersectObject(tower, true).some(h => !h.object.material.transparent && h.object.material.side !== T.DoubleSide) } }
+let TBX = null; const camDir = new T.Vector3();
 function labels() {
   const w = view.clientWidth, h = view.clientHeight; const inside = (Math.hypot(cam.position.x - SITE.x, cam.position.z - SITE.z) < 22 && cam.position.y < 12) || (tower.visible && cam.position.distanceTo(IN.C) < IN.P.rad); hud.style.display = inside ? 'none' : ''; if (inside || hud.classList.contains('m2')) return;
   if (++lf % 12 === 1 && (cam.position.distanceToSquared(lastOccPos) > .25 || tower.visible !== lastOccVis)) { lastOccPos.copy(cam.position); lastOccVis = tower.visible; occl() }
+  cam.getWorldDirection(camDir);
   const cand = [];
   for (const l of L) {
     v3.copy(l.p).project(cam);
@@ -65,9 +67,13 @@ function labels() {
   // 標籤避讓：主建案優先，其次由近到遠；與已放置的標籤重疊就先隱藏
   cand.sort((a, b) => (b.d.classList.contains('main') - a.d.classList.contains('main')) || ((b.pri | 0) - (a.pri | 0)) || a.dist - b.dist);
   const placed = [];
+  /* 遠處標籤別擋到近景（Sean）：比大樓遠的標籤，框框蓋到大樓（塔身、基座兩個框）在畫面上的範圍就不顯示 */
+  const tRs = []; let tD = 0; if (tower.visible) { if (!TBX) TBX = [[-22, PH, -12, 22, CORE_TOP + 34, 12], [-27, 0, -12, 27, PH + 6, 17]]; tD = cam.position.distanceTo(SITE.p3 || (SITE.p3 = new T.Vector3(SITE.x, 60, SITE.z))) + 20;
+    for (const q of TBX) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9, front = false; for (let i = 0; i < 8; i++) { v3.set(q[i & 1 ? 3 : 0], q[i & 2 ? 4 : 1], q[i & 4 ? 5 : 2]); tower.localToWorld(v3); if (v3.clone().sub(cam.position).dot(camDir) > 0) front = true; v3.project(cam); const x = (v3.x * .5 + .5) * w, y = (-v3.y * .5 + .5) * h; a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y) } if (front) tRs.push([a, b, c, d]) } }
   for (const l of cand) {
     if (!l.W) { const ln = l.d.textContent.split('\n'), fs = l.room ? 11 : 13; l.W = Math.max(...ln.map(x => [...x].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? fs : fs * .58), 0))) + 18; l.H = ln.length * fs * 1.3 + 8 }
     const x0 = l.sx + l.dx - l.W / 2, y0 = l.sy - l.gap - l.H, r = [x0, y0, x0 + l.W, y0 + l.H];
+    if (!l.room && !l.d.classList.contains('main') && l.dist > tD && tRs.some(tR => r[0] < tR[2] && r[2] > tR[0] && r[1] < tR[3] && r[3] > tR[1])) { l.d.style.display = 'none'; continue }
     if (placed.some(p => r[0] < p[2] + 4 && r[2] > p[0] - 4 && r[1] < p[3] + 2 && r[3] > p[1] - 2)) { l.d.style.display = 'none'; continue }
     placed.push(r); l.d.style.display = ''; l.d.style.transform = `translate(${l.sx}px,${l.sy}px) translate(calc(-50% + ${l.dx}px),calc(-100% - ${l.gap}px))`
   }
