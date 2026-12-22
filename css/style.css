@@ -333,7 +333,7 @@ body.hqpano #bar,body.hqpano #airbar,body.hqpano #modesw,body.hqpano #tog{displa
 #stylep[data-cat="air"] #ventrow,#stylep[data-cat="air"] #vposrow,#stylep[data-cat="air"] #boutrow,#stylep[data-cat="air"] #gaprow,#stylep[data-cat="air"] #meprow,#stylep[data-cat="air"] #mepsub,#stylep[data-cat="air"] #ductrow{order:7}
 #stylep[data-cat="air"]:not(.dopen) #ventrow,#stylep[data-cat="air"]:not(.dopen) #vposrow,#stylep[data-cat="air"]:not(.dopen) #gaprow,#stylep[data-cat="air"]:not(.dopen) #boutrow,#stylep[data-cat="air"]:not(.dopen) #meprow,#stylep[data-cat="air"]:not(.dopen) #mepsub,#stylep[data-cat="air"]:not(.dopen) #ductrow{display:none!important}
 /* 頂樓夕陽面板 */
-#sunp{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 64px);z-index:30;max-width:460px;margin:0 auto;background:rgba(18,20,28,.86);color:#f3ead9;border-radius:14px;padding:10px 12px;font-size:13px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#sunp,#moonp{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 64px);z-index:30;max-width:460px;margin:0 auto;background:rgba(18,20,28,.86);color:#f3ead9;border-radius:14px;padding:10px 12px;font-size:13px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #sunp .sun-hd{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:6px}
 #sunp .sun-hd button{background:none;border:0;color:#f3ead9;font-size:16px}
 #sunp .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
@@ -370,3 +370,16 @@ body.lb-off .lbl.room:not(.sb){display:none!important}
 /* 重新整理鈕簡化（Sean 12/22）：只剩圓形圖示 */
 #v-rel{width:36px;height:36px;padding:0;border-radius:50%;font-size:19px;line-height:34px;text-align:center}
 #v-rel.spin{animation:relspin .8s linear infinite}@keyframes relspin{to{transform:rotate(360deg)}}
+
+/* 中秋賞月面板沿用夕陽面板樣式 */
+#moonp .sun-hd{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:6px}
+#moonp .sun-hd button{background:none;border:0;color:#f3ead9;font-size:16px}
+#moonp .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+#moonp .chips button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#f3ead9;border-radius:14px;padding:4px 9px;font-size:12px}
+#moonp .chips button.on{background:#e8d48a;color:#1a1608;border-color:#e8d48a}
+#moonp .sun-row{display:flex;gap:10px;align-items:center;margin:6px 0}#moonp .sun-tl{flex:1;display:flex;align-items:center;gap:6px}#moonp .sun-tl input{flex:1}
+#moon-info{line-height:1.5;margin:4px 0 6px}#moon-info small{opacity:.7}
+#moon-hq{width:100%;padding:7px;border:0;border-radius:10px;background:#e8d48a;color:#1a1608;font-weight:700}
+#moonp.min .chips,#moonp.min .sun-row,#moonp.min #moon-info small{display:none}
+#moonp{max-height:46svh;overflow:auto}
+body.moonv .lbl:not(.far){display:none!important}

@@ -29,6 +29,7 @@ const files = [
   'js/airflow.js',
   'js/app.js',
   'js/sunset.js',
+  'js/moon.js',
   'js/amenity.js',
 ];
 

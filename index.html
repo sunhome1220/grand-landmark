@@ -23,7 +23,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-22.2317">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-22.2341">
 </head>
 
 <body>
@@ -318,6 +318,7 @@
         <button id="v-unit" data-g="vw">住戶視野</button>
         <button id="v-roof" data-g="vw">頂樓看 101</button>
         <button id="v-sunset" data-g="vw">🌇 頂樓夕陽</button>
+        <button id="v-moon" data-g="vw">🌕 中秋賞月</button>
         <button id="v-fwv" data-g="vw">望大稻埕</button>
         <button id="v-tk" data-g="vw">望淡江大橋</button>
         <button id="v-mtn" data-g="vw">望大屯山</button>
@@ -513,31 +514,40 @@
   <div id="sun-info"></div>
   <button id="sun-hq" type="button">📷 出高畫質圖</button>
 </div>
+<div id="moonp" hidden>
+  <div class="sun-hd">🌕 中秋賞月<span><button id="moon-min" type="button">▾</button><button id="moon-x" type="button">✕</button></span></div>
+  <div class="chips" id="moon-pre"></div>
+  <div class="sun-row"><label class="sun-tl">時間 <input id="moon-t" type="range" min="1050" max="1320" step="10" value="1060"></label></div>
+  <div class="chips"><button data-ms="roof">頂樓側翼平台</button><button data-ms="a7">24F A7 廚房窗</button></div>
+  <div id="moon-info"></div>
+  <button id="moon-hq" type="button">📷 出高畫質圖</button>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="data/terrain.js?v=2026-12-22.2317"></script>
-  <script src="data/geo.js?v=2026-12-22.2317"></script>
-  <script src="data/jiangcui.js?v=2026-12-22.2317"></script>
-  <script src="js/core.js?v=2026-12-22.2317"></script>
-  <script src="js/tower.js?v=2026-12-22.2317"></script>
-  <script src="js/surroundings.js?v=2026-12-22.2317"></script>
-  <script src="js/interior-plans.js?v=2026-12-22.2317"></script>
-  <script src="js/interior-core.js?v=2026-12-22.2317"></script>
-  <script src="js/daylight.js?v=2026-12-22.2317"></script>
-  <script src="js/vent.js?v=2026-12-22.2317"></script>
-  <script src="js/amenity.js?v=2026-12-22.2317"></script>
-  <script src="js/airflow.js?v=2026-12-22.2317"></script>
-  <script src="js/app.js?v=2026-12-22.2317"></script>
-  <script src="js/sunset.js?v=2026-12-22.2317"></script>
+  <script src="data/terrain.js?v=2026-12-22.2341"></script>
+  <script src="data/geo.js?v=2026-12-22.2341"></script>
+  <script src="data/jiangcui.js?v=2026-12-22.2341"></script>
+  <script src="js/core.js?v=2026-12-22.2341"></script>
+  <script src="js/tower.js?v=2026-12-22.2341"></script>
+  <script src="js/surroundings.js?v=2026-12-22.2341"></script>
+  <script src="js/interior-plans.js?v=2026-12-22.2341"></script>
+  <script src="js/interior-core.js?v=2026-12-22.2341"></script>
+  <script src="js/daylight.js?v=2026-12-22.2341"></script>
+  <script src="js/vent.js?v=2026-12-22.2341"></script>
+  <script src="js/amenity.js?v=2026-12-22.2341"></script>
+  <script src="js/airflow.js?v=2026-12-22.2341"></script>
+  <script src="js/app.js?v=2026-12-22.2341"></script>
+  <script src="js/sunset.js?v=2026-12-22.2341"></script>
+  <script src="js/moon.js?v=2026-12-22.2341"></script>
   <div id="newver" hidden
     style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#b8955a;color:#1a1408;border-radius:16px;padding:9px 16px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;text-align:center">
   </div>
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版就顯示更新說明（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-22.2317', NOTE = "大門改鋼木門質感、同層8戶大門", box = document.getElementById('newver');
+      const VERSION = '2026-12-22.2341', NOTE = "中秋賞月", box = document.getElementById('newver');
       const show = (html, click) => { box.innerHTML = html; box.hidden = false; box.onclick = click; };
       const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       try {
