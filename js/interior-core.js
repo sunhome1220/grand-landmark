@@ -29,7 +29,7 @@ const IM=(()=>{const M7=(c,o={})=>new T.MeshStandardMaterial(Object.assign({colo
   mMarble:tm(marble('#ece7df','#857e75','#c9bfb1',22),.8,{roughness:.18}),mTileG:tm(marble('#e2e0dc','#7d7a76','#c9c5bf',22),.6,{roughness:.22}),mTileB:tm(marble('#dcd8d2','#a8a39c','#bdb7ae',8),.45,{roughness:.5}),
   mMarbleW:tm(marble('#f6f4f0','#8f8a84',null,18),1.4,{roughness:.15}),
   mWhite:M7(0xfbfaf7,{roughness:.35}),mFab:M7(0xefe7da,{roughness:1}),mFabG:M7(0x23315c,{roughness:1}),mDark:M7(0x26272b,{roughness:.3,metalness:.3}),mRug:M7(0x9ea6ae,{roughness:1}),
-  mGlass:new T.MeshStandardMaterial({color:0xcfe3ee,transparent:true,opacity:.18,roughness:.05,metalness:.2,depthWrite:false,side:T.DoubleSide}),mFrame:M7(0x3a3a3c,{metalness:.5,roughness:.4}),
+  mGlass:fresnelGlass(new T.MeshStandardMaterial({color:0xcfe3ee,transparent:true,opacity:.1,roughness:.03,metalness:.15,depthWrite:false,side:T.DoubleSide}),{refl:.55,edge:.7}),mFrame:M7(0x3a3a3c,{metalness:.5,roughness:.4}),
   mPlant:M7(0x5a7d4c,{roughness:.8}),mPink:M7(0xd9a7a0),mDoor:M7(0xa98761),mSteel:M7(0xd8dadc,{metalness:.4,roughness:.3}),mWater:M7(0xbfe0ea,{roughness:.1}),mCeil:M7(0xfdfcfa,{side:T.DoubleSide,emissive:0x3a3835}),
   mUph:M7(0xdacfbd,{roughness:.95}),mUph2:M7(0xcdbfa9,{roughness:.95}),mVel2:M7(0xc8b8a0,{roughness:.9}),mLeath2:M7(0x9b6b45,{roughness:.42,side:T.DoubleSide}),mThrow:M7(0x8e877e,{roughness:1}),mGold:M7(0xc9a35d,{metalness:.65,roughness:.3,emissive:0x2a1f0a}),
   mLac:M7(0xebe5db,{roughness:.3}),mPanel:M7(0xe2d9ca,{roughness:.6}),mQuartz:M7(0x46474b,{roughness:.25}),mCurt:M7(0xdcd5ca,{roughness:1}),mCurtD:M7(0xd8d0c3,{roughness:1,side:T.DoubleSide}),mMirror:M7(0xf4f7f8,{metalness:.55,roughness:.04}),

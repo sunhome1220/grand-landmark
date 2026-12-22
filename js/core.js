@@ -95,6 +95,26 @@ const M = {
   mrt:new T.MeshStandardMaterial({color:0x0070bd,roughness:.4,emissive:0x0070bd,emissiveIntensity:.2}),
   glassbox:new T.MeshStandardMaterial({color:0x9fc3d8,roughness:.1,metalness:.5,transparent:true,opacity:.8})
 };
+/* 玻璃：Fresnel（正看透明、斜看變亮並映出天空）。S 場景不能用 PMREM 環境圖（r128 與面光源 shader 衝突），改在 shader 裡算天空色；
+   天空色每幀跟著霧色（白天／夜景／夕陽自動對上） */
+const GLASSU={uTop:{value:new T.Color(.45,.6,.8)},uHor:{value:new T.Color(.8,.85,.9)},uGnd:{value:new T.Color(.25,.26,.27)}};
+function fresnelGlass(m,o={}){const f=v=>(+v).toFixed(3),f0=f(o.f0!=null?o.f0:.04),rf=f(o.refl!=null?o.refl:1),ed=f(o.edge!=null?o.edge:.85);
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,GLASSU);sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform vec3 uTop,uHor,uGnd;\nvoid main() {').replace('#include <output_fragment>',`#include <output_fragment>
+ {vec3 Vv=normalize(vViewPosition),Nn=normalize(normal);float c=clamp(abs(dot(Nn,Vv)),0.,1.),F=${f0}+(1.-${f0})*pow(1.-c,5.);
+  vec3 Rw=(vec4(reflect(-Vv,Nn),0.)*viewMatrix).xyz;vec3 sk=mix(uHor,uTop,smoothstep(0.,.6,Rw.y));sk=mix(uGnd,sk,smoothstep(-.12,.03,Rw.y));
+  gl_FragColor.rgb=mix(gl_FragColor.rgb,sk,clamp(F*${rf}+.14*${rf},0.,1.));gl_FragColor.a=mix(gl_FragColor.a,1.,F*${ed});}`)};
+  m.customProgramCacheKey=()=>'fg'+f0+rf+ed;m.needsUpdate=true;return m}
+GLASSU.sync=()=>{const c=S.fog?S.fog.color:null;if(!c)return;GLASSU.uHor.value.copy(c);GLASSU.uTop.value.setRGB(c.r*.55,c.g*.7,Math.min(1,c.b*1.05));GLASSU.uGnd.value.copy(c).multiplyScalar(.32)};
+/* 樹冠：數團不規則葉團合併（頂亮底暗的頂點色＝簡易遮蔽），近處 round／tall 兩種樹形，遠處單團低面數 */
+const LEAFV=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.9});
+function crownGeo(kind){const L={round:[[0,0,0,.75],[.45,.1,.2,.55],[-.42,.05,-.25,.55],[.1,.35,-.42,.5],[-.15,-.18,.45,.5],[0,.45,.12,.5],[.3,-.25,-.3,.45]],
+   tall:[[0,-.45,0,.6],[0,.12,0,.56],[0,.62,0,.42],[.26,-.12,.2,.4],[-.22,.3,-.2,.4],[.1,.9,.05,.28]],far:[[0,0,0,1]]}[kind],P=[],N=[],C=[];
+  const h=(x,y,z)=>{const s=Math.sin(x*12.99+y*78.23+z*37.72)*43758.5;return s-Math.floor(s)};
+  L.forEach(([cx,cy,cz,r],li)=>{const g=new T.IcosahedronGeometry(r,kind==='far'?1:1),p=g.attributes.position;const tint=.9+.2*h(li,1,2);
+   for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const l=Math.hypot(x,y,z),k=1+.22*(h(Math.round(x*50),Math.round(y*50),Math.round(z*50))-.5);
+    P.push(cx+x*k,cy+y*k,cz+z*k);N.push(x/l,y/l,z/l);const t=Math.max(0,Math.min(1,(cy+y+.9)/1.8)),b=(.42+.5*t)*tint;C.push(b*.95,b,b*.85)}});
+  const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('normal',new T.Float32BufferAttribute(N,3));G.setAttribute('color',new T.Float32BufferAttribute(C,3));return G}
+fresnelGlass(M.glassbox,{refl:.9,edge:.3});
 function add(geo,mat,x,y,z,o){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);if(o&&o.ry)m.rotation.y=o.ry;if(!o||o.cast!==false)m.castShadow=true;m.receiveShadow=true;S.add(m);return m}
 function plane(w,d,mat,x,z,y){const m=new T.Mesh(new T.PlaneGeometry(w,d),mat);m.rotation.x=-Math.PI/2;m.position.set(x,y||0,z);m.receiveShadow=true;S.add(m);return m}
 
