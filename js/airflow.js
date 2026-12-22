@@ -53,7 +53,7 @@ const AIRFLOW = (() => {
   let spriteTex = null, posArr = null, colArr = null;
   let cookParticles = [], windParticles = [], spillParticles = [], downParticles = [], sideParticles = [], suckParticles = [], hoodDuctParticles = [], cookPosArr = null, cookColArr = null, hoodFlowPosArr = null, hoodFlowColArr = null, cookCfg = null, cookMetrics = null, nbrMetrics = null;
   let cookField = null;
-  let ventR = null, sinkPts = [];
+  let ventR = null, ventIss = [], sinkPts = [];
 
   // 多區網路的開口位置（平面 px）
   const VPOS = {
@@ -1406,10 +1406,16 @@ const AIRFLOW = (() => {
     const anyCook = hasAnyCook();
     const showCook = COOK_MODE !== 'off';
     const active = !!(airGroup && IN && IN.P && IN.P.r3 && typeof MEP !== 'undefined' && MEP !== 'off');
-    const show = active && (SHOW_HEAT || SHOW_PTS || anyCook) && isCookVisible() && !hqHidden;
+    const show = active && (SHOW_HEAT || SHOW_PTS || anyCook || ventIss.length > 0) && isCookVisible() && !hqHidden;
     el.hidden = !show;
     if (!show) return;
     const isMin = !legExpanded;
+    // 問題房間：沒問題時不顯示；有問題時收合列改成紅／黃字摘要，展開後列出每項與建議
+    const ZN = VENT.ZONES.map(z => z.name);
+    const issMini = ventIss.length ? `<div class="af-iss ${ventIss[0].lv > 1 ? 'r' : 'y'}">⚠ ${ventIss.slice(0, 2).map(x => `${ZN[x.z]} ${x.t}`).join('・')}${ventIss.length > 2 ? ` 等 ${ventIss.length} 項` : ''}</div>` : '';
+    const issHtml = ventIss.length ? `<div class="af-isl"><b>⚠ 問題房間（${ventIss.length}）</b>` + ventIss.map(x =>
+      `<div class="af-it ${x.lv > 1 ? 'r' : 'y'}"><span><b>${ZN[x.z]}</b> ${x.t}</span><i>${x.d}</i>${x.fix ? `<em>💡 ${x.fix}</em>` : ''}</div>`).join('') +
+      `<div class="af-note">門檻：CO₂ 1000 ppm、PM2.5 35＝環境部室內空氣品質標準；浴室連續排風 34 CMH＝ASHRAE 62.2；異味、外來空氣為模型估算。💡＝只改一個開關重算的結果</div></div>` : '';
     el.classList.toggle('min', isMin);
     if (isMin) {
       let mini = 'CO₂ 估算';
@@ -1423,7 +1429,7 @@ const AIRFLOW = (() => {
       } else if (nbrMetrics) {
         mini = `🏘 ${nbrMetrics.floor}F 鄰居進氣 +${Math.round(nbrMetrics.addPm)} μg/m³`;
       }
-      el.innerHTML = `<div class="af-hd"><b>💨 氣流估算</b><span>${mini}<i class="af-tgl"> ▴</i></span></div>`;
+      el.innerHTML = `<div class="af-hd"><b>💨 氣流估算</b><span>${mini}<i class="af-tgl"> ▴</i></span></div>` + issMini;
       return;
     }
     const hasB = typeof MEPB !== 'undefined' && MEPB === 'on';
@@ -1498,6 +1504,7 @@ const AIRFLOW = (() => {
     }
     el.innerHTML =
       `<div class="af-hd"><b>💨 新風氣流模擬 (CO₂ ppm)</b><span>穩態估算<i class="af-tgl"> ▾</i></span></div>` +
+      issHtml +
       `<div class="af-bar"></div>` +
       `<div class="af-tk"><span>450 潔淨</span><span>700 良好</span><span>950 尚可</span><span>1200 偏悶</span><span>1500+</span></div>` +
       `<div class="af-rm">${lastRooms.map(badge).join('')}</div>` +
@@ -1603,7 +1610,7 @@ const AIRFLOW = (() => {
     airGroup = new T.Group();
     airGroup.visible = !hqHidden && isCookVisible();
     IG.add(airGroup);
-    try { ventR = VENT.run(ventEnv()); } catch (e) { ventR = null; console.warn('VENT', e); }
+    try { const ve = ventEnv(); ventR = VENT.run(ve); ventIss = VENT.diagnose ? VENT.diagnose(ve, ventR).issues : []; } catch (e) { ventR = null; ventIss = []; console.warn('VENT', e); }
     const supplyPts = buildFlowField();
     buildHeatMesh();
     buildParticles(supplyPts);
