@@ -366,3 +366,7 @@ body.lb-dim .lbl.room:not(.sb) b{display:none}
 body.lb-dim .lbl.room i{font-size:10px;opacity:1;margin:0}
 body.lb-dim .lbl.room.nd:not(.sb){display:none!important}
 body.lb-off .lbl.room:not(.sb){display:none!important}
+
+/* 重新整理鈕簡化（Sean 12/22）：只剩圓形圖示 */
+#v-rel{width:36px;height:36px;padding:0;border-radius:50%;font-size:19px;line-height:34px;text-align:center}
+#v-rel.spin{animation:relspin .8s linear infinite}@keyframes relspin{to{transform:rotate(360deg)}}
