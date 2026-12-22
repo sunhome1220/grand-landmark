@@ -16,11 +16,43 @@ const blocked=(x,z,r)=>{
   for(const[dx,dz]of[[0,0],[r,0],[-r,0],[0,r],[0,-r]]){if(inPoly(x+dx,z+dz,WATER)||GREENS.some(g=>inPoly(x+dx,z+dz,g)))return true}
   return nearRoad(x,z,r*.8);
 };
+/* ---------- 江翠北側重劃區建案（data/jiangcui.js）：高的、近的用輪廓擠出＋窗格貼圖；其餘單色方塊合併成一個網格；
+   興建中／預售／規劃中另外一組（半透明淺藍，可在工具選單關掉），標名稱與預計完工年 ---------- */
+const JN=(()=>{const D=typeof JNDATA!=='undefined'?JNDATA:{P:[],B:[]},out={labels:[],done:new T.Group(),todo:new T.Group()};S.add(out.done,out.todo);
+ const isTodo=st=>st!=='已完工';let js=11;const jr=()=>(js=(js*16807)%2147483647)/2147483647;   /* 自己的亂數，不影響周邊建物的排列 */
+ const bays=4,BW=3.6,tex={};
+ const facTex=(c0,c1)=>{const k=c0+'|'+c1;if(tex[k])return tex[k];const N=64*bays,cv=document.createElement('canvas'),ce=document.createElement('canvas');cv.width=cv.height=ce.width=ce.height=N;const g=cv.getContext('2d'),e=ce.getContext('2d');
+   g.fillStyle=c0;g.fillRect(0,0,N,N);e.fillStyle='#000';e.fillRect(0,0,N,N);
+   for(let i=0;i<bays;i++)for(let j=0;j<bays;j++){const x=i*64,y=j*64;g.fillStyle=c1;g.fillRect(x+6,y+46,52,14);g.fillStyle='#2e3a45';g.fillRect(x+8,y+8,48,36);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x+8,y+8,48,5);
+    if(jr()<.45){e.fillStyle=jr()<.7?'#ffd9a0':'#fff2d8';e.fillRect(x+8,y+8,48,36)}}
+   const t=new T.CanvasTexture(cv),te=new T.CanvasTexture(ce);for(const x of[t,te]){x.wrapS=x.wrapT=T.RepeatWrapping;x.encoding=T.sRGBEncoding}t.anisotropy=4;return tex[k]=[t,te]};
+ /* 輪廓擠出：側牆（UV 依周長與樓高，貼圖一格＝4 開間×4 層）＋屋頂 */
+ const prism=(f,h,fh,pos,nor,uv,col,c)=>{const n=f.length/2;let cx=0,cz=0;for(let i=0;i<n;i++){cx+=f[2*i];cz+=f[2*i+1]}cx/=n;cz/=n;let per=0;
+   const tri=(a,b,cc,N,ua,ub,uc)=>{const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=cc[0]-a[0],vy=cc[1]-a[1],vz=cc[2]-a[2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+     const ok=nx*N[0]+ny*N[1]+nz*N[2]>=0,P3=ok?[a,b,cc]:[a,cc,b],U=ok?[ua,ub,uc]:[ua,uc,ub];for(let k=0;k<3;k++){pos.push(...P3[k]);nor.push(...N);if(uv)uv.push(...U[k]);if(col)col.push(c.r,c.g,c.b)}};
+   for(let i=0;i<n;i++){const x0=f[2*i],z0=f[2*i+1],x1=f[(2*i+2)%(2*n)],z1=f[(2*i+3)%(2*n)],L=Math.hypot(x1-x0,z1-z0);if(L<.01)continue;let nx=(z1-z0)/L,nz=-(x1-x0)/L;if(nx*((x0+x1)/2-cx)+nz*((z0+z1)/2-cz)<0){nx=-nx;nz=-nz}
+    const u0=per/(BW*bays),u1=(per+L)/(BW*bays),v1=h/(fh*bays),N=[nx,0,nz];per+=L;
+    tri([x0,0,z0],[x1,0,z1],[x1,h,z1],N,[u0,0],[u1,0],[u1,v1]);tri([x0,0,z0],[x1,h,z1],[x0,h,z0],N,[u0,0],[u1,v1],[u0,v1])}
+   const ctr=[];for(let i=0;i<n;i++)ctr.push(new T.Vector2(f[2*i],f[2*i+1]));for(const t of T.ShapeUtils.triangulateShape(ctr,[]))tri([ctr[t[0]].x,h,ctr[t[0]].y],[ctr[t[1]].x,h,ctr[t[1]].y],[ctr[t[2]].x,h,ctr[t[2]].y],[0,1,0],[0,0],[0,0],[0,0])};
+ const mk=(pos,nor,uv,col)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));if(uv)g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));if(col)g.setAttribute('color',new T.Float32BufferAttribute(col,3));return g};
+ const todoMat=fresnelGlass(new T.MeshStandardMaterial({color:0xcfe0ee,transparent:true,opacity:.55,roughness:.2,metalness:.1,depthWrite:false}),{refl:.5,edge:.4});
+ const simple={done:[[],[],[]],todo:[[],[],[]]},tall={};
+ D.B.forEach(([pi,h,fh,f])=>{const p=D.P[pi],[name,st,yr,lod,cols]=p,td=isTodo(st);let cx=0,cz=0;for(let i=0;i<f.length;i+=2){cx+=f[i];cz+=f[i+1]}cx/=f.length/2;cz/=f.length/2;
+   if(!tall[pi]||tall[pi][1]<h)tall[pi]=[cx,h,cz];
+   if(lod==='fine'&&!td){const pos=[],nor=[],uv=[];prism(f,h,fh,pos,nor,uv);const [t,te]=facTex(cols?cols[0]:'#d9d5cc',cols&&cols[1]?cols[1]:'#9a958c');
+     const m=new T.MeshStandardMaterial({map:t,emissiveMap:te,emissive:0xffffff,emissiveIntensity:0,roughness:.7});nightMats.push(m);const o=new T.Mesh(mk(pos,nor,uv),m);o.castShadow=o.receiveShadow=true;out.done.add(o)}
+   else{const s=simple[td?'todo':'done'],c=new T.Color(cols?cols[0]:'#cfcbc3').convertSRGBToLinear();if(!td)c.multiplyScalar(.92);prism(f,h,fh,s[0],s[1],null,s[2],c)}});
+ {const s=simple.done;if(s[0].length){const o=new T.Mesh(mk(s[0],s[1],null,s[2]),new T.MeshStandardMaterial({vertexColors:true,roughness:.85}));o.castShadow=o.receiveShadow=true;out.done.add(o)}}
+ {const s=simple.todo;if(s[0].length){const o=new T.Mesh(mk(s[0],s[1],null),todoMat);out.todo.add(o)}}
+ /* 標籤：細緻的已完工建案標名稱；未完工全部標「名稱（狀態 年）」 */
+ D.P.forEach(([name,st,yr,lod],i)=>{const t=tall[i];if(!t)return;const td=isTodo(st);if(!td&&lod!=='fine')return;out.labels.push([td?`${name}（${st}${yr?' '+yr:''}）`:name,td?'jn':'jnb',[t[0],t[1]+4,t[2]],td?2600:1600])});
+ out.hit=(x,z,r)=>D.B.some(([,,,f])=>{let cx=0,cz=0,R=0;const n=f.length/2;for(let i=0;i<n;i++){cx+=f[2*i];cz+=f[2*i+1]}cx/=n;cz/=n;for(let i=0;i<n;i++)R=Math.max(R,Math.hypot(f[2*i]-cx,f[2*i+1]-cz));return Math.hypot(x-cx,z-cz)<R+r+4});
+ return out})();
 const ANG=-Math.atan2(RD[1],RD[0]);
 for(let x=-1300;x<1500;x+=44)for(let z=-1150;z<1350;z+=44){
   if(rnd()<.15)continue;
   const w=16+rnd()*18,d=14+rnd()*16,xx=x+rnd()*8,zz=z+rnd()*8,r=Math.max(w,d)/2;
-  if(blocked(xx,zz,r))continue;
+  if(blocked(xx,zz,r)||JN.hit(xx,zz,r))continue;
   let h=rnd()<.11?60+rnd()*50:12+rnd()*rnd()*42;
   if(Math.hypot(xx-SITE.x,zz-SITE.z)<380)h=Math.min(h,12+rnd()*30);
   const east=xx>P(1000,0)[0];
@@ -315,7 +347,7 @@ let lamps;
  for(const R of ROADS)for(const s of[-1,1]){const pp=mkPath(R.p);for(let t=0;t<pp.L&&i<900;t+=34){const q=at(pp,t,s*(R.w/2+.5));o.position.set(q.x,q.y+(q.up?8:9),q.z);o.updateMatrix();im.setMatrixAt(i++,o.matrix)}}
  im.count=i;im.visible=false;S.add(im);lamps=im}
 
-const YB=new T.Group(),YBP=[];YB.visible=true;S.add(YB);
+const YB=new T.Group(),YBP=[];YB.visible=false;   /* Sean 2026/12/22：YouBike 預設關閉 */S.add(YB);
 {const yel=new T.MeshStandardMaterial({color:0xf5b400,roughness:.5,emissive:0xf5b400,emissiveIntensity:0}),
    gry=new T.MeshStandardMaterial({color:0x9aa0a6,roughness:.5,metalness:.4}),
    halo=new T.MeshBasicMaterial({color:0xf5b400,transparent:true,opacity:.35,depthWrite:false}),
