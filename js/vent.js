@@ -81,7 +81,7 @@ const VENT = (() => {
 
   // ── 設定（使用者切換）──
   const cfg = {
-    scheme: 'vdb', speed: 'auto', scene: 'sleep', bath: '24h', gap: '1', pmOut: 15, vpos: 'bal', win: '', winGap: '2', bout: 'wall'
+    scheme: 'vdb', speed: 'auto', scene: 'sleep', bath: '24h', gap: '1', pmOut: 15, vpos: 'bal', win: '', winGap: '2', bout: 'wall', duct: 'new'
   };
   try {
     const j = JSON.parse(localStorage.getItem('qiaolian-vent') || 'null');
@@ -535,8 +535,27 @@ const VENT = (() => {
   ];
 
   // 新方案風管路徑（平面 px）：主機在廚房天花（VEB）或工作陽台（VDB 陽台型），外氣／排氣口在工作陽台牆 u812
+  /* 送風管兩種路徑：old＝原路徑；new＝走預留過樑孔（孔位、孔徑為假設，交屋後實測）。
+     new：主幹沿 u790 到 v520 就轉向，不經過客廳冷氣（u785–807、v640–720）；主臥從房門旁 H2（520,520）進、書房從 H3（520,800）進 */
+  const SUP_NEW = [
+    [[840, 370], [812, 370], [790, 370], [790, 330]],
+    [[790, 330], [790, 520], [540, 520]],
+    [[790, 470], [812, 470], [950, 470]],
+    [[790, 520], [790, 560], [690, 560]],
+    [[540, 520], [520, 520], [372, 520], [372, 560]],
+    [[540, 520], [540, 800], [520, 800], [400, 800]]
+  ];
+  const HOLES = { old: [['H1', 812, 470], ['H2', 520, 688], ['H3', 520, 772]], new: [['H1', 812, 470], ['H2', 520, 520], ['H3', 520, 800]] };
+  /* 各出風口路徑比較（tools/duct-calc.py 算的；Darcy f=0.02、90° 彎頭 K=0.3、分歧 K=1.0 直通 0.2，主幹 Ø150、支管 Ø100，出風口與風門不計） */
+  const DUCT_CMP = {
+    old: { total: 18.5, L: [4.0, 14], K: [3.7, 9], M: [9.6, 29], S: [9.2, 16], ac: true },
+    new: { total: 16.7, L: [4.0, 8], K: [3.7, 14], M: [7.1, 21], S: [9.2, 19], ac: false }
+  };
   const DUCTS = {
-    sup: [
+    get sup() { return cfg.duct === 'old' ? SUP_OLD : SUP_NEW },
+    get holes() { return HOLES[cfg.duct === 'old' ? 'old' : 'new'] },
+    cmp: DUCT_CMP,
+    sup0: [
       [[840, 370], [812, 370], [790, 370], [790, 330]],
       [[790, 330], [790, 560], [690, 560]],
       [[790, 470], [812, 470], [950, 470]],
@@ -549,6 +568,7 @@ const VENT = (() => {
     ]
   };
 
+  const SUP_OLD = DUCTS.sup0;
   return {
     ZONES, NODE_NAMES, DUCTS, UNITS, VDBV, VPOS, unit, diagnose, cookTimeline, SCENES, SPD_ORDER, SOURCES, cfg, run, runAt, hoodCE, spdName,
     set(k, v) { if (k in cfg) { cfg[k] = v; save(); } },

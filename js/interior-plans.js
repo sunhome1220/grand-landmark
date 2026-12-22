@@ -474,9 +474,9 @@ function buildA2Mep(H){
    zone(735,196,804,330,cy-.012,cy,mCeil);zone(763,207,809,253,cy-.016,cy-.012,mSvc);ladder(775,290,.62);supStart=[786,251,yc];
   }
   D.sup.forEach((pth,i)=>{const r=i<2?.075:.052,pp=pth.map(([u,v])=>[u,v,2.52]);if(!isE&&i===0){if(VP==='bal')pp[0]=supStart;else pp.splice(0,3,supStart,[790,supStart[1]+12,2.52]);}pipe(pp,r,mBlue)});
-  if(isE)hood(824,370,2.52,mBlue);if(isE||VP==='bal')sleeve(812,370,2.52,'u');sleeve(812,470,2.52,'u');sleeve(520,688,2.52,'u');sleeve(520,772,2.52,'u');
+  if(isE)hood(824,370,2.52,mBlue);if(isE||VP==='bal')sleeve(812,370,2.52,'u');for(const[,hu,hv]of D.holes)sleeve(hu,hv,2.52,'u');
   for(const[u,v]of[[690,560],[950,470],[372,560],[400,800]])grille(u,v,2.57,30,30,'ceil');
-  arrow(790,400,790,450,2.62,mBlue);arrow(760,560,720,560,2.62,mBlue);arrow(860,470,910,470,2.62,mBlue);arrow(470,688,420,688,2.62,mBlue);arrow(470,772,430,772,2.62,mBlue);
+  arrow(790,400,790,450,2.62,mBlue);arrow(760,560,720,560,2.62,mBlue);arrow(860,470,910,470,2.62,mBlue);if(VENT.cfg.duct==='old'){arrow(470,688,420,688,2.62,mBlue);arrow(470,772,430,772,2.62,mBlue)}else{arrow(700,520,620,520,2.62,mBlue);arrow(470,520,420,520,2.62,mBlue);arrow(540,640,540,700,2.62,mBlue);arrow(480,800,440,800,2.62,mBlue)}
   if(isE){D.exh.forEach(pth=>pipe(pth.map(([u,v])=>[u,v,2.44]),.052,mRed));
    grille(775,862,2.57,30,30,'ceil');sleeve(812,180,2.44,'u');hood(824,180,2.44,mRed);
    arrow(800,820,800,780,2.52,mRed);arrow(800,180,830,180,2.52,mRed)}
@@ -486,6 +486,7 @@ function buildA2Mep(H){
    else if(VP==='wall')lab('❌ 陽台壁掛放不下\n機底 2.3＋機身 0.4＋彎頭 ≈ 2.88 m＞樓板 2.8 m',828,318,2.95);
    else{const th=VP==='c36'?.18:.232;lab(`🔵 ${VP==='c36'?'VDB36AEXT-F':'VDB40AGXT-F'} 天花板型\n此區天花降到約 ${(SLAB-.03-th-.025-.01).toFixed(2)} m・綠框＝45×45 檢修口`,786,230,2.95);lab('🔵 外氣口（陽台牆）',830,203,2.66);lab('🪜 梯子（走道，不用搬家具）',775,290,1.0)}
    if(isE)lab('🔴 排氣口（距外氣口 1.9 m）',830,160,2.66);
+   for(const[h,hu,hv]of D.holes)lab(`⭕ 過樑孔 ${h}（預留 Ø125，假設）`,hu,hv+(hu===812?-28:22),2.42);if(VENT.cfg.duct==='old')lab('⚠ 原路徑主幹經過客廳冷氣上方',790,680,2.62);
    const sp=U.sup;lab(`🔵 主臥 ${Math.round(q0*sp.M)}`,372,600,2.70);lab(`🔵 孩子房 ${Math.round(q0*sp.K)}`,930,500,2.70);lab(`🔵 書房 ${Math.round(q0*sp.S)}`,400,830,2.70);lab(`🔵 客廳 ${Math.round(q0*sp.L)}`,690,590,2.70);
    if(isE)lab(`🔴 回風口 ${Math.round(q0*.9)}（浴室門外走道）`,760,880,2.70)}
  }
