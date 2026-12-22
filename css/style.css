@@ -289,26 +289,3 @@ body:not(.fs) #v-airmode{display:none!important}
 #airleg .af-tlb{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:5px 0}
 #airleg .af-tlb button{font:inherit;font-size:11px;padding:3px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff}
 #airleg .af-tlb span{font-size:11px;color:#e8d8c4}
-/* 模式切換（完整／裝潢／氣流）：固定在左上角同一位置 */
-#modesw{position:absolute;left:10px;top:8px;z-index:13;display:flex;padding:3px;gap:2px;border-radius:19px;background:rgba(14,18,24,.72);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-#modesw button{height:30px;padding:0 11px;border:0;border-radius:16px;background:none;color:#e8edf3;font:600 13px "Noto Sans TC",sans-serif;cursor:pointer;white-space:nowrap}
-#modesw button:hover{background:rgba(255,255,255,.12)}
-#modesw button.on{background:#b8955a;color:#1a1408}
-#modesw button[data-m=air].on{background:#2a9df4;color:#071522}
-#modesw button:focus-visible{outline:2px solid #fff;outline-offset:1px}
-#top{padding-top:48px}
-body.deco #top{padding-top:8px}
-body.deco #top h1{display:none}
-body.deco #mmap{top:50px}
-#airbar{top:50px}
-body.airfocus #mmap{top:90px}
-#v-airmode,body.m-air #v-airexit,body.m-air #decotabs,body.m-deco #decotabs [data-cat=air]{display:none!important}
-body.m-deco #tabs,body.m-air #tabs,body.m-deco #v-fw,body.m-air #v-fw{display:none!important}
-body.m-deco #bar,body.m-air #bar{padding-top:6px}
-#v-rel small{opacity:.7;font-weight:400;margin-left:3px}
-#v-rel.new{background:#e0503c;border-color:#e0503c;color:#fff;animation:relp 1.6s ease-in-out 3}
-@keyframes relp{50%{transform:scale(1.07)}}
-body.airfocus #tog{top:90px}
-/* 氣流：圖例展開時不長到右上按鈕區；快捷列右緣淡出，看得出可以左右滑 */
-body.airfocus #airleg{max-height:calc(100% - 210px);overflow-y:auto;overscroll-behavior:contain}
-#airbar{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);padding-right:22px}

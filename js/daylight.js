@@ -637,7 +637,7 @@ const DAYLIGHT = (() => {
   function updateLegend() {
     const el = document.getElementById('luxleg');
     if (!el) return;
-    const show = HEAT && typeof isI === 'function' && isI(curK) && !document.body.classList.contains('airfocus');   /* 氣流模擬時不疊採光熱力圖 */
+    const show = HEAT && typeof isI === 'function' && isI(curK);
     el.hidden = !show;
     if (!show) return;
     const tk = (typeof night !== 'undefined' && night) ? 'night' : TIMEK;
@@ -658,7 +658,7 @@ const DAYLIGHT = (() => {
   }
 
   function updateVisibility(inInterior) {
-    if (heatMesh) heatMesh.visible = HEAT && !!inInterior && !document.body.classList.contains('airfocus');
+    if (heatMesh) heatMesh.visible = HEAT && !!inInterior;
     updateLegend();
   }
 
@@ -693,7 +693,7 @@ const DAYLIGHT = (() => {
   function setHeat(on) {
     HEAT = !!on;
     try { localStorage.setItem('qiaolian-heat', HEAT ? '1' : '0'); } catch (_) {}
-    if (heatMesh) heatMesh.visible = HEAT && typeof isI === 'function' && isI(curK) && !document.body.classList.contains('airfocus');
+    if (heatMesh) heatMesh.visible = HEAT && typeof isI === 'function' && isI(curK);
     const btn = document.getElementById('v-heat');
     if (btn) btn.classList.toggle('on', HEAT);
     updateLegend();

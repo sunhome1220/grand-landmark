@@ -100,8 +100,7 @@ const RFSPOT = (() => {
     return LW(best[0], Y, best[1])
   }
 })();
-/* 頂樓站位要對整棟大樓打上千條射線（約 1 秒），改成第一次用到該視角時才算 */
-const RE = (tx, ty, tz, zoom) => { let c = null; const f = () => c || (c = FP(RFSPOT(tx, tz), [tx, ty, tz])); return { get p() { return f().p }, get t() { return f().t }, zoom: zoom || 1 } };
+const RE = (tx, ty, tz, zoom) => Object.assign(FP(RFSPOT(tx, tz), [tx, ty, tz]), { zoom: zoom || 1 });
 const IV = (u, v, lu, lv, h = 1.55) => { const [x, z] = IN.PT(u, v), [a, b] = IN.PT(lu, lv); return FP(LW(x, IN.FY + h, z), LW(a, IN.FY + .75, b)) };
 function IVIEWS() {
   const o = {}, big = IN.P.rad > 7, sx = -Math.sign(IN.cx), sz = -Math.sign(IN.cz);
@@ -111,7 +110,7 @@ function IVIEWS() {
 }
 const V = {
   ...IVIEWS(), bq: (() => { const [x, z] = GEO(25.016, 121.465); return RE(x, 90, z, 1.3) })(), tp: (() => { const [x, z] = GEO(25.045, 121.52); return RE(x, 90, z, 1.5) })(), xz: (() => { const [x, z] = GEO(25.061, 121.452); return RE(x, 110, z, 1.3) })(), mtn: (() => { const q = TER.peak(25.1766, 121.5222); return RE(q[0], 500, q[2], 1.4) })(), fwv: (() => { const [dx, dz] = GEO(25.0594, 121.5067); return RE(dx, 190, dz, 1.6) })(), tk: RE(TK.c.x, 230, TK.c.z, 2.4), rooftop: { p: LW(-14, CORE_TOP + 30, -30), t: LW(0, CORE_TOP, 0) }, drive: { p: [...((p) => [p[0], 9, p[1]])(__GLOCAL(-9, -46))], t: [...((p) => [p[0], 1, p[1]])(__GLOCAL(-13, -15))] },
-  roof: RE(T101[0], 150, T101[1], 2.2),   // 站在屋頂平台欄杆邊朝 101
+  roof: (() => { const l = tower.worldToLocal(new T.Vector3(T101[0], 0, T101[1])); const a = Math.atan2(l.x, l.z), r = Math.min(10.6 / Math.abs(Math.sin(a) || 1e-6), 11.6 / Math.abs(Math.cos(a) || 1e-6)) - 3.2; return Object.assign(FP(RFSPOT(T101[0], T101[1]), [T101[0], 150, T101[1]]), { zoom: 2.2 }) })(),   // 站在屋頂平台欄杆邊朝 101
   unit: null,
   offi: { p: LW(-40, 26, 165), t: LW(0, 58, 0), zoom: 1.12 },
   hero: { p: [...((p) => [p[0], 2.5, p[1]])(SW(-30, -58))], t: [sx, 72, sz] },
@@ -849,37 +848,6 @@ function miniMap() {
 }
 let last = performance.now();
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-/* 窗景快取：人在室內時，窗外的周邊（地形、街道、建物、車流）拍一次成環景背景，不再每幀重畫；
-   走動超過 3 m（停下來後）、換戶、日夜、季節／時段改變才重拍。自家大樓外殼與燈光仍即時畫。 */
-const WC = (() => {
-  const L = 3, rt = new T.WebGLCubeRenderTarget(1024, { generateMipmaps: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter, encoding: T.sRGBEncoding });
-  const cc = new T.CubeCamera(.5, 15000, rt);
-  const sky = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.ShaderMaterial({
-    uniforms: { env: { value: rt.texture } },
-    vertexShader: 'varying vec3 vD;\nvoid main(){ vD=(modelMatrix*vec4(position,0.)).xyz; vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position=p.xyww; }',
-    fragmentShader: 'uniform samplerCube env;\nvarying vec3 vD;\nvoid main(){ gl_FragColor=sRGBToLinear(textureCube(env,vD));\n#include <encodings_fragment>\n}',
-    side: T.BackSide, depthWrite: false, depthTest: false, toneMapped: false, fog: false
-  }));
-  sky.frustumCulled = false; sky.renderOrder = -1e9; sky.layers.set(3); S.add(sky);
-  const at = new T.Vector3(1e9, 0, 0), lp = new T.Vector3(); let on = false, sig = '', still = 0, n = 0;
-  const key = () => [UF, UU, night, curK === 'iplan' || curK === 'icook', sun.position.x.toFixed(0), sun.position.y.toFixed(0), sun.position.z.toFixed(0), sun.intensity.toFixed(2), hemi.intensity.toFixed(2), R.toneMappingExposure, S.background.getHexString(), YB.visible].join('|');
-  function capture() {
-    tower.traverse(o => o.layers.enable(3)); RING.layers.enable(3); S.traverse(o => { if (o.isLight) o.layers.enable(3) });
-    const hide = [tower, RING, IG, sky].map(o => [o, o.visible]); hide.forEach(([o]) => o.visible = false);
-    cc.position.copy(cam.position); cc.updateMatrixWorld(true); const sm = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; cc.update(R, S); R.shadowMap.autoUpdate = sm;
-    hide.forEach(([o, v]) => o.visible = v); at.copy(cam.position); sig = key(); n++
-  }
-  return {
-    dis: false, get on() { return on }, get n() { return n },
-    tick(dt) {
-      on = !this.dis && !HQ.on && !HQ.pano && IG.visible && isI(curK) && !FW.on;
-      if (!on) { at.set(1e9, 0, 0); return }
-      if (cam.position.distanceToSquared(lp) > 1e-6) still = 0; else still += dt; lp.copy(cam.position);
-      if (at.x > 1e8 || key() !== sig || (cam.position.distanceTo(at) > L && still > .35 && !anim)) capture()
-    },
-    render() { sky.position.copy(cam.position); const m = cam.layers.mask; cam.layers.set(3); R.render(S, cam); cam.layers.mask = m }
-  }
-})();
 function loop(now) {
   const rawMs = now - last, dt = Math.min(.05, rawMs / 1000); last = now;
   if (!HQ.on && !HQ.pano && !document.hidden && rawMs > 4 && rawMs < 120) {
@@ -889,8 +857,8 @@ function loop(now) {
     else { slowAcc = 0; fastAcc = 0 }
   }
   if (anim) { const t = Math.min(1, (now - anim.t0) / (reduce ? 1 : (anim.dur || 1800))), e = ease(t); cam.position.lerpVectors(anim.p0, anim.p1, e); ctl.target.lerpVectors(anim.t0v, anim.t1, e); if (t >= 1) anim = null }
-  WC.tick(dt); if (!WC.on) for (const c of cars) { c.s += c.dir * c.v * dt; const q = at(c.pth, c.s, c.off); c.m.position.set(q.x, SURF(q.y) + .01, q.z); c.m.rotation.y = q.ry + (c.dir < 0 ? Math.PI : 0) }
-  if (!WC.on) FW.tick(dt); if (IG.visible) SCR.tick(now); if (IG.visible && (isI(curK) || curK === 'unit') && !HQ.on && !HQ.pano && typeof AIRFLOW !== 'undefined') AIRFLOW.tick(dt); if (night) { const h = (now / 6000) % 1; NB.cab.material.color.setHSL(h, .9, .6); NB.pyM.emissive.setHSL((h + .5) % 1, .8, .5) }
+  for (const c of cars) { c.s += c.dir * c.v * dt; const q = at(c.pth, c.s, c.off); c.m.position.set(q.x, SURF(q.y) + .01, q.z); c.m.rotation.y = q.ry + (c.dir < 0 ? Math.PI : 0) }
+  FW.tick(dt); if (IG.visible) SCR.tick(now); if (IG.visible && (isI(curK) || curK === 'unit') && !HQ.on && !HQ.pano && typeof AIRFLOW !== 'undefined') AIRFLOW.tick(dt); if (night) { const h = (now / 6000) % 1; NB.cab.material.color.setHSL(h, .9, .6); NB.pyM.emissive.setHSL((h + .5) % 1, .8, .5) }
   { const da = doorA; doorA += ((doorOpen ? 1.35 : 0) - doorA) * Math.min(1, dt * 3); if (Math.abs(doorA - da) > .0005) SHD.s = true; DOORS.forEach(d => d.piv.rotation.y = -d.s * doorA) }
   if (SLD) { const st = SLD.t; SLD.t += ((slOpen ? 1 : 0) - SLD.t) * Math.min(1, dt * 3); if (Math.abs(SLD.t - st) > .0005) SHD.s = true; for (const q of SLD.p) { q.m.position.x = q.x + q.dx * SLD.t; q.m.position.z = q.z + q.dz * SLD.t } }
   {
@@ -901,78 +869,16 @@ function loop(now) {
   { const fp = cam.position.distanceTo(ctl.target) < 4; ctl.rotateSpeed = fp ? -.28 / cam.zoom : 1; ctl.minDistance = fp ? .05 : 1.5; ctl.enableZoom = !fp; ctl.enablePan = !fp; FPM.on = fp }
   { const fv = wantFov(); if (Math.abs(cam.fov - fv) > .05) { cam.fov += (fv - cam.fov) * Math.min(1, dt * 8); cam.updateProjectionMatrix() } }
   ctl.update(); if (cam.position.y < 1.5) cam.position.y = 1.5; { const d = cam.position.distanceTo(ctl.target); S.fog.near = Math.max(d * .8 + 500, cam.position.y * 40); S.fog.far = S.fog.near + 3000 + cam.position.y * 150 }
-  if (HQ.pano) { HQ.renderPano() } else if (HQ.on && !anim) { HQ.step() } else { if (HQ.on && anim) HQ.stop(); R.shadowMap.needsUpdate = SHD.s; SHD.s = false; if (WC.on) WC.render(); else R.render(S, cam); if (IG.visible) { R.shadowMap.needsUpdate = SHD.is; SHD.is = false; R.autoClear = false; R.render(IS, cam); R.autoClear = true } miniMap() }
+  if (HQ.pano) { HQ.renderPano() } else if (HQ.on && !anim) { HQ.step() } else { if (HQ.on && anim) HQ.stop(); R.shadowMap.needsUpdate = SHD.s; SHD.s = false; R.render(S, cam); if (IG.visible) { R.shadowMap.needsUpdate = SHD.is; SHD.is = false; R.autoClear = false; R.render(IS, cam); R.autoClear = true } miniMap() }
   if (RING.userData.fade && RING.material.opacity > 0) RING.material.opacity = Math.max(0, RING.material.opacity - dt * 1.2); if (!HQ.pano) { labels(); compass() } requestAnimationFrame(loop)
 }
 document.getElementById('load').remove();
 requestAnimationFrame(loop);
-/* ---------- 三種模式：完整（原本全部）／裝潢（只有室內與裝潢設定）／氣流（只有氣流設定與問題提示） ----------
-   網址 ?mode=deco、?mode=air 直接進 24F A7。各模式記住自己的鏡頭；裝潢↔氣流都在室內，切換時鏡頭不動。 */
-let MODE = 'full';
-const MST = { full: null, deco: null, air: null }, MODES = { full: '完整', deco: '裝潢', air: '氣流' };
-const poseNow = () => ({ k: curK, t: curT, cat: decoCat, p: cam.position.toArray(), g: ctl.target.toArray(), z: cam.zoom });
-function poseGo(q) { go(q.k); if (q.p && anim) { anim.p1.fromArray(q.p); anim.t1.fromArray(q.g) } }
-function modeUI() {
-  ['full', 'deco', 'air'].forEach(m => document.body.classList.toggle('m-' + m, MODE === m));
-  document.querySelectorAll('#modesw button').forEach(b => { const on = b.dataset.m === MODE; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on) });
-  try { const u = new URL(location.href); if (MODE === 'full') u.searchParams.delete('mode'); else u.searchParams.set('mode', MODE); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash) } catch (_) { }
-}
-function setMode(m, first) {
-  if (!MODES[m]) m = 'full';
-  if (!first && m === MODE) return;
-  if (!first) MST[MODE] = poseNow();
-  const inside = curT === 'a7' && isI(curK), prev = MODE; MODE = m; closeTogM(); uopen(false);
-  if (m === 'full') {
-    const q = MST.full;
-    if (prev === 'air' || decoCat === 'air') setCat(MST.deco && MST.deco.cat !== 'air' ? MST.deco.cat : 'decor');
-    if (q && !(q.t === 'a7' && inside)) { if (isI(q.k)) poseGo(q); tab(q.t); if (!isI(q.k)) poseGo(q) }
-    else if (!q && !inside) tab(curT);
-  } else {
-    const q = MST[m] || (m === 'deco' ? MST.air : MST.deco);
-    if (!inside) { if (q && isI(q.k)) poseGo(q); else go('iplan') }
-    tab('a7');
-    if (m === 'air') setCat('air'); else setCat(MST.deco && MST.deco.cat && MST.deco.cat !== 'air' ? MST.deco.cat : 'decor');
-  }
-  modeUI(); requestAnimationFrame(() => size())
-}
-document.getElementById('modesw').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) setMode(b.dataset.m) });
-/* 原本面板裡的「💨 氣流模擬」分頁與「✕ 退出氣流」改走模式切換，三者狀態一致 */
-{
-  const ta = document.getElementById('tab-air'); if (ta) ta.addEventListener('click', e => { if (MODE !== 'air') { e.stopImmediatePropagation(); setMode('air') } }, true);
-  const ax = document.getElementById('v-airexit'); if (ax) ax.addEventListener('click', e => { e.stopImmediatePropagation(); setMode(MST.air && MST.full && !MST.deco ? 'full' : 'deco') }, true);
-  document.querySelectorAll('#decotabs button[data-cat]:not([data-cat=air])').forEach(b => b.addEventListener('click', e => { if (MODE === 'air') { e.stopImmediatePropagation(); MST.deco = Object.assign(MST.deco || {}, { cat: b.dataset.cat }); setMode('deco') } }, true));
-}
-
-/* ---------- 重新整理：確保拿到最新版（PWA 加到主畫面後沒有瀏覽器的重新整理鈕） ---------- */
-{
-  const rb = document.getElementById('v-rel'), ver = (typeof VERSION_TAG === 'string' && VERSION_TAG) || (document.querySelector('script[src*="app.js?v="]') || { src: '' }).src.split('v=')[1] || '';
-  const vtxt = ver.replace(/^\d{4}-(\d\d)-(\d\d)\.(\d\d)(\d\d)$/, (_, m, d, h, i) => `${+m}/${+d} ${h}:${i}`);
-  const lbl = n => { rb.innerHTML = n ? '🔔 有新版・點此更新' : `↻ 重新整理 <small>${vtxt}</small>`; rb.classList.toggle('new', !!n); rb.title = '目前版本 ' + ver + (n ? '；新版 ' + n : '') };
-  lbl(''); window.__markNewVer = v => lbl(v);
-  rb.addEventListener('click', async () => {
-    rb.disabled = true; rb.textContent = '↻ 更新中…';
-    try { saveV(); localStorage.setItem('qiaolian-pose', JSON.stringify(Object.assign(poseNow(), { F: UF, U: UU, at: Date.now() }))) } catch (_) { }
-    try { if ('serviceWorker' in navigator) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.update().catch(() => { }))) } } catch (_) { }
-    try { if (self.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))) } } catch (_) { }
-    const u = new URL(location.href); u.searchParams.set('v', Date.now()); location.replace(u.pathname + u.search + u.hash)
-  });
-}
-
 {
   let sv = null; try { sv = JSON.parse(localStorage.getItem('qiaolian-view') || 'null') } catch (_) { }
-  /* 按「重新整理」前存下的位置（2 分鐘內有效）：回到同一個鏡頭 */
-  let ps = null; try { ps = JSON.parse(localStorage.getItem('qiaolian-pose') || 'null'); localStorage.removeItem('qiaolian-pose'); if (ps && !(Date.now() - ps.at < 120000)) ps = null } catch (_) { }
-  const um = (new URLSearchParams(location.search).get('mode') || '').toLowerCase(), m = MODES[um] && um !== 'full' ? um : 'full';
-  if (ps && UNITS[ps.U]) { UF = ps.F; UU = ps.U; setUnit(true) }
-  else if (m !== 'full') { UF = 24; UU = 'A7'; setUnit(true) }   /* 專用網址：直接進自己家 */
-  else if (sv && UNITS[sv.U] && sv.F >= 5 && sv.F <= 35) { UF = sv.F; UU = sv.U; setUnit(true) }
+  if (sv && UNITS[sv.U] && sv.F >= 5 && sv.F <= 35) { UF = sv.F; UU = sv.U; setUnit(true) }
   const k = sv && V[sv.k] ? sv.k : 'hero', t = sv && document.querySelector(`#tabs button[data-tab="${sv.t}"]`) ? sv.t : 'ext';
-  setTimeout(() => {
-    if (m !== 'full') { if (ps && isI(ps.k)) MST[m] = ps; else go('iplan'); if (ps && ps.cat && ps.cat !== 'air') MST.deco = { cat: ps.cat }; setMode(m, true) }
-    else if (ps && V[ps.k]) { tab(ps.t); if (ps.cat && ps.t === 'a7') setCat(ps.cat); poseGo(ps); modeUI() }
-    else { tab(t); go(k); modeUI() }
-    if (sv && sv.n && !night) document.getElementById('v-night').click()
-  }, 700)
+  setTimeout(() => { tab(t); go(k); if (sv && sv.n && !night) document.getElementById('v-night').click() }, 700)
 }
 
 // 採光圖例與氣流圖例同時顯示時，氣流圖例依採光圖例實際高度往上疊，不互相蓋住（原本固定 bottom:214px，房間標籤換行變高時會重疊）
