@@ -27,7 +27,7 @@ const MYHOME = (() => {
   const v3 = new T.Vector3();
   function frame() {
     if (!st.on) return; raf = requestAnimationFrame(frame); if (key !== UF + UU) { layout(); ui(); if (curK === 'home') pose(st.view) }
-    const vis = outdoor() && tower.visible; if (typeof TFAC !== 'undefined') { const c = IG.visible && IN.P ? IN.PT(...IN.P.c) : null; c ? TFAC.hole(UF, Math.sign(c[0]), Math.sign(c[1])) : TFAC.hole(null) } grp.visible = vis; { const h = document.getElementById('homep'); h.hidden = curK !== 'home'; if (!h.hidden) { const a = document.getElementById('usum').getBoundingClientRect(), b = view.getBoundingClientRect(), y = Math.round(b.bottom - (a.height ? a.top : b.bottom - 60) + 8) + 'px'; if (h.style.bottom !== y) h.style.bottom = y } }   /* 面板放在樓層按鈕上方，下面的視角列還能按 */
+    const vis = outdoor() && tower.visible; grp.visible = vis; { const h = document.getElementById('homep'); h.hidden = curK !== 'home'; if (!h.hidden) { const a = document.getElementById('usum').getBoundingClientRect(), b = view.getBoundingClientRect(), y = Math.round(b.bottom - (a.height ? a.top : b.bottom - 60) + 8) + 'px'; if (h.style.bottom !== y) h.style.bottom = y } }   /* 面板放在樓層按鈕上方，下面的視角列還能按 */
     document.body.classList.toggle('homev', curK === 'home');
     if (!vis) { tag.style.display = 'none'; return }
     const cx = (box.x0 + box.x1) / 2, w = box.x1 - box.x0; v3.set(...LW(cx, box.y + FH / 2, box.z));

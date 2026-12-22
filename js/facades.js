@@ -1,0 +1,73 @@
+// 鄰近建案的真實外型：依各案外觀圖（建商示意圖、模型照、實景照）整理的立面樣式，與產生器 JNF.build()
+/* 顏色為照片目測；柱距、層數比例為示意。src：外觀依據。沒查到圖的建案不放在這裡，用中性色。
+   c 牆面底色、g 玻璃、pier 直柱 [色, 間距, 寬, 凸出, 超出屋頂]、band 水平線 [色, 高, 凸出, 每幾層]、balc 陽台 [色, 寬, 高, 凸出, 左右錯落]、
+   bay 長邊中央深色內凹帶 [色, 佔邊長比例, 樓板線色]、base 基座 [色, 高]、crown 頂部 [型式, 色, 高] */
+const JNF = (() => {
+  const STY = {
+    '久泰宸品': { src: '建商模型照＋實景照', c: '#d9cfc2', g: '#3a4148', pier: ['#e6dfd3', 6.2, 1.5, .55, 0], band: ['#e6dfd3', .9, .6, 6], sp: '#3f3a37', bay: ['#5c544f', .3, '#7a6e64'], base: ['#d8cdbd', 8.5], crown: ['palazzo', '#efe9dd', 8] },
+    '九欣觀宸': { src: '外觀圖未取得；廣告寫崗石立面，暫比照同集團久泰宸品的石材色', c: '#cfc6b8', g: '#3a4148', pier: ['#ddd4c5', 5.4, 1.2, .45, 0], band: ['#ddd4c5', .5, .45, 3], sp: '#4a4440', base: ['#cabfae', 7], crown: ['house', '#cfc6b8', 5] },
+    '新濠一滙': { src: '建商示意圖', c: '#4a3d3b', g: '#333b44', pier: ['#ecebe7', 5.2, .9, .5, 2.5], band: ['#ecebe7', .8, .5, 2], sp: '#5d4441', base: ['#d8d6d1', 9], crown: ['frame', '#ecebe7', 5] },
+    '新濠一閱': { src: '實景照', c: '#3a5796', g: '#2c4068', pier: ['#cbc7c2', 6.5, 1.3, .6, 0], band: ['#cbc7c2', .7, .6, 3], sp: '#3f63b0', base: ['#c3beb9', 8], crown: ['house', '#cbc7c2', 4] },
+    '甘霖環翠': { src: '建商示意圖', c: '#57524d', g: '#39332d', pier: ['#e3dfd7', 4.6, 1.2, .5, 0], sp: '#77716a', base: ['#dcd8d0', 6], crown: ['frame', '#e3dfd7', 6] },
+    '甲山林帝景6號': { src: '接待中心模型照', c: '#4c4038', g: '#2c3034', pier: ['#ddd3bf', 5.6, 1.1, .5, 0], band: ['#ddd3bf', .4, .3, 1], sp: '#4a3d34', base: ['#d9cdb8', 7], crown: ['garden', '#ddd3bf', 5] },
+    '甲山林帝景2號': { src: '空拍實景照', c: '#3b3b3d', g: '#2a2d31', balc: ['#ddd6cc', .42, 1.1, 1.3, 1], sp: '#4a4745', base: ['#8c847a', 8], crown: ['frame', '#d2cabf', 7] },
+    '禾川琚': { src: '建商示意圖', c: '#4a453f', g: '#30353a', pier: ['#cfc6ac', 3.7, .95, .55, 5], sp: '#5a5249', base: ['#cfc6ac', 7], crown: ['house', '#5a544c', 6] },
+    '立川琚': { src: '同系列禾川琚推估', c: '#524b42', g: '#30353a', pier: ['#cfc6ac', 3.9, .95, .5, 3.5], sp: '#5a5249', base: ['#cfc6ac', 7], crown: ['house', '#5f574d', 6] },
+    '德謙序': { src: '建商手繪示意圖', c: '#adaca8', g: '#4a4a4a', balc: ['#b98a5a', .5, 1.1, 1.2, 1], sp: '#9a9994', base: ['#a3a29e', 6], crown: ['frame', '#c2c1bd', 5] },
+    '立信帝國花園廣場': { src: '建商示意圖', c: '#5b4638', g: '#33363a', pier: ['#cdb797', 4.6, .8, .45, 0], band: ['#cdb797', .45, .4, 1], sp: '#6b5140', base: ['#55524f', 12], crown: ['garden', '#7a614c', 5] },
+    '立信帝國花園廣場/辦公': { src: '建商示意圖', c: '#5f6b75', g: '#6d7f8e', pier: ['#8b959d', 2.4, .22, .3, 4], band: ['#4c565f', .3, .15, 4], sp: '#66737e', base: ['#55524f', 12], crown: ['none', '#5f6b75', 0] },
+    '潤泰文樺': { src: '建商示意圖', c: '#3a3c3f', g: '#2a2f34', band: ['#dfe0df', .35, .7, 1], sp: '#46484b', base: ['#8a8a88', 6], corner: ['#ecebe8', 1.3], crown: ['frame', '#ecebe8', 9] },
+    '德鄰豊': { src: '建商示意圖', c: '#5d5952', g: '#3a3d40', pier: ['#8d877e', 4.2, .8, .45, 0], band: ['#c9c6bf', .28, .6, 1], sp: '#6e6960', base: ['#77726a', 7], corner: ['#d9d6cf', 1], crown: ['frame', '#e0ddd6', 7] },
+    '德鄰織漾': { src: '建商示意圖', c: '#2f3338', g: '#39434d', band: ['#efefec', .75, .6, 1], sp: '#3a3e44', base: ['#6f6c68', 7], corner: ['#efefec', 1.1], crown: ['frame', '#efefec', 7] },
+    '國美翠亨村': { src: '實景照', c: '#8f7764', g: '#3b3836', pier: ['#c6aa91', 3.8, 1, .45, 0], band: ['#b89b83', .5, .35, 1], sp: '#9c826e', base: ['#b0947d', 9], crown: ['eave', '#d8bf9f', 5] }
+  };
+  const C = {}, col = h => C[h] || (C[h] = new T.Color(h).convertSRGBToLinear());
+  /* 有方向的方塊：中心 (x,y,z)、沿 (ux,uz) 長 L、高 H、厚 D（垂直方向） */
+  const F6 = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  function obox(o, x, y, z, ux, uz, L, H, D, c) {
+    const nx = -uz, nz = ux;
+    for (const [a, b, d] of F6) {
+      const N = [a * ux + d * nx, b, a * uz + d * nz], t = a ? [[0, -1, -1], [0, 1, -1], [0, 1, 1], [0, -1, 1]] : b ? [[-1, 0, -1], [1, 0, -1], [1, 0, 1], [-1, 0, 1]] : [[-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0]];
+      const v = t.map(([p, q, r]) => { const l = (a || p) * L / 2, h = (b || q) * H / 2, w = (d || r) * D / 2; return [x + ux * l + nx * w, y + h, z + uz * l + nz * w] });
+      const e1 = v[1].map((k, i) => k - v[0][i]), e2 = v[2].map((k, i) => k - v[0][i]), cr = (e1[1] * e2[2] - e1[2] * e2[1]) * N[0] + (e1[2] * e2[0] - e1[0] * e2[2]) * N[1] + (e1[0] * e2[1] - e1[1] * e2[0]) * N[2];
+      for (const i of cr > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) { o.pos.push(...v[i]); o.nor.push(...N); o.col.push(c.r, c.g, c.b) }
+    }
+  }
+  const cent = f => { let x = 0, z = 0; const n = f.length / 2; for (let i = 0; i < n; i++) { x += f[2 * i]; z += f[2 * i + 1] } return [x / n, z / n] };
+  const scale = (f, k) => { const [cx, cz] = cent(f); return f.map((v, i) => i % 2 ? cz + (v - cz) * k : cx + (v - cx) * k) };
+  function edges(f) {
+    const n = f.length / 2, [cx, cz] = cent(f), E = [];
+    for (let i = 0; i < n; i++) {
+      const x0 = f[2 * i], z0 = f[2 * i + 1], x1 = f[(2 * i + 2) % (2 * n)], z1 = f[(2 * i + 3) % (2 * n)], L = Math.hypot(x1 - x0, z1 - z0); if (L < 1) continue;
+      const ux = (x1 - x0) / L, uz = (z1 - z0) / L, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2; let nx = -uz, nz = ux; if (nx * (mx - cx) + nz * (mz - cz) < 0) { nx = -nx; nz = -nz }
+      E.push({ x0, z0, L, ux, uz, mx, mz, nx, nz })
+    } return E
+  }
+  /* 在牆外側放一塊：沿邊 t（中心距起點）、寬 w、從牆面往外凸 d */
+  const on = (o, e, t, y, w, h, d, c) => obox(o, e.x0 + e.ux * t + e.nx * (d / 2 - .05), y, e.z0 + e.uz * t + e.nz * (d / 2 - .05), e.ux, e.uz, w, h, d, c);
+  const ringBeam = (o, f, y, h, t, c) => edges(f).forEach(e => obox(o, e.mx - e.nx * t / 2, y + h / 2, e.mz - e.nz * t / 2, e.ux, e.uz, e.L, h, t, c));
+  function build(o, f, h, fh, s) {
+    const E = edges(f), Lm = Math.max(...E.map(e => e.L)), bh = s.base ? s.base[1] : 0, nF = Math.max(1, Math.round((h - bh) / fh)), step = (h - bh) / nF;
+    if (s.base) E.forEach(e => { on(o, e, e.L / 2, bh / 2, e.L + .9, bh, .5, col(s.base[0])); on(o, e, e.L / 2, bh, e.L + 1.6, .7, .9, col(s.base[0])) });
+    E.forEach(e => {
+      if (s.pier) { const [c, sp, w, d, up] = s.pier, n = Math.max(1, Math.round(e.L / sp)); for (let i = 0; i <= n; i++) { const u = up ? up * (i % 2 ? .55 : 1) : 0; on(o, e, Math.min(Math.max(e.L * i / n, w / 2), e.L - w / 2), bh + (h + u - bh) / 2, w, h + u - bh, d, col(c)) } }
+      if (s.corner) for (const t of [s.corner[1] / 2, e.L - s.corner[1] / 2]) on(o, e, t, bh + (h - bh) / 2, s.corner[1], h - bh, .75, col(s.corner[0]));
+      if (s.band) { const [c, bhh, d, ev] = s.band; for (let k = ev; k <= nF; k += ev) on(o, e, e.L / 2, bh + k * step, e.L + d, bhh, d, col(c)) }
+      if (s.balc && e.L > Lm * .55) { const [c, w, bhh, d, st] = s.balc; for (let k = 0; k < nF; k++) for (const q of [.27, .73]) on(o, e, e.L * q + (st ? (k % 2 ? 1 : -1) * e.L * .05 : 0), bh + k * step + bhh / 2, e.L * w, bhh, d, col(c)) }
+      if (s.bay && e.L > Lm * .9) { const [c, fr, sl] = s.bay; on(o, e, e.L / 2, bh + (h - bh) / 2, e.L * fr, h - bh, .62, col(c)); for (let k = 0; k <= nF; k++) on(o, e, e.L / 2, bh + k * step, e.L * fr, .8, 1, col(sl)) }
+    });
+    const [ty, cc, ch] = s.crown || ['none', s.c, 0], cl = col(cc);
+    const house = (k, H, c) => { const g = scale(f, k); E.length && edges(g).forEach(e => obox(o, e.mx - e.nx * .15, h + H / 2, e.mz - e.nz * .15, e.ux, e.uz, e.L, H, .3, c)); const e = edges(g).sort((a, b) => b.L - a.L)[0], [cx, cz] = cent(g), W = edges(g).reduce((q, k2) => Math.abs(k2.ux * e.ux + k2.uz * e.uz) < .3 ? Math.max(q, k2.L) : q, 4); obox(o, cx, h + H - .2, cz, e.ux, e.uz, e.L + .8, .4, W + .8, c) };
+    if (ty === 'frame') { ringBeam(o, f, h + ch - 1.1, 1.1, 1.3, cl); E.forEach(e => { for (const t of [.65, e.L - .65]) obox(o, e.x0 + e.ux * t - e.nx * .65, h + ch / 2, e.z0 + e.uz * t - e.nz * .65, e.ux, e.uz, 1.3, ch, 1.3, cl) }); house(.5, ch * .55, col(s.c)) }
+    else if (ty === 'house') { ringBeam(o, f, h, 1.2, .4, cl); house(.45, ch, cl) }
+    else if (ty === 'garden') { ringBeam(o, f, h, 1.1, .4, cl); house(.36, ch, cl); const G = col('#4f7a3a'), g = scale(f, .82); edges(g).forEach(e => { for (let t = 2; t < e.L - 1; t += 4.2) obox(o, e.x0 + e.ux * t, h + 1.1, e.z0 + e.uz * t, e.ux, e.uz, 3, 2.2, 2.4, G) }) }
+    else if (ty === 'eave') { ringBeam(o, scale(f, 1.05), h, .8, 2.4, cl); ringBeam(o, scale(f, 1.11), h + 1.6, .7, 3, cl); house(.6, ch, cl) }
+    else if (ty === 'palazzo') {   /* 久泰宸品：頂兩層角落深色、內縮一圈的白色弧頂框架（弧線以兩段收邊示意） */
+      E.forEach(e => { for (const t of [e.L * .1, e.L * .9]) on(o, e, t, h - 3.2, e.L * .2, 6.4, .7, col('#5f5751')) }); ringBeam(o, scale(f, 1.03), h, .9, 1.4, cl);
+      const g = scale(f, .74), Eg = edges(g); ringBeam(o, g, h + ch - 1.3, 1.3, 1.5, cl); ringBeam(o, scale(f, .8), h + ch - .4, .5, 1.8, cl); ringBeam(o, scale(f, .86), h + .9, 1.4, 1.2, cl);
+      Eg.forEach(e => { const n = Math.max(2, Math.round(e.L / 4.5)); for (let i = 0; i <= n; i++) obox(o, e.x0 + e.ux * Math.min(Math.max(e.L * i / n, .6), e.L - .6) - e.nx * .6, h + ch / 2, e.z0 + e.uz * Math.min(Math.max(e.L * i / n, .6), e.L - .6) - e.nz * .6, e.ux, e.uz, 1.2, ch, 1.2, cl) }); house(.42, ch * .6, col(s.c))
+    }
+  }
+  const get = (name, k) => STY[name === '立信帝國花園廣場' && k === 0 ? name + '/辦公' : name] || null;
+  return { STY, get, build, edges, scale, cent, obox, col }
+})();
