@@ -422,7 +422,7 @@ function buildInterior(F,U){
        for(let i=1;i<=12;i++)for(let j=1;j<=12;j++){const x=dd*Rr*i/12.5,z=o*Rr*j/12.5;if(x*x+z*z>Rr*Rr)continue;const pa=hu+x,pn=n0+z;if(pa>A0&&pa<A1&&pn>N0&&pn<N1)return true}}return false};
     const tries=[[side,df.h],[side,1-df.h],[-side,df.h],[-side,1-df.h]],ok=tries.find(([o,h])=>!hit(o,h));if(ok){df.o=ok[0];df.h=ok[1]}else df.t='slide';dr0.hit=hit}
    if(FAM&&P.r3&&/主臥|孩子房/.test(name))df.t='slide';
-   if(P.r3&&/書房|第三房/.test(name)&&(H.R3==='music'||H.R3==='study')){df.t='slide';df.g=1}
+   if(P.r3&&/書房|第三房/.test(name)&&(H.R3==='music'||H.R3==='study')){df.t='slide';df.g=1;if(FAM)df.f=side}   /* 我家：門片走書房側、打開時收在行李高櫃背後，客廳看不到 */
    const c=Object.assign({},df,DCFG[key]||{}),W=(d.b-d.a)*s,tw=d.t*s,hh=Math.min(d.h,2.4);
    const A=(a,n)=>{const[x,z]=d.hor?PT(a,n):PT(n,a);return new T.Vector3(x,FY,z)},O=A(d.a,d.c),ex=A(d.a+k,d.c).sub(O).normalize(),ez=A(d.a,d.c+k).sub(O).normalize(),g=new T.Group();
    g.matrixAutoUpdate=false;g.matrix.makeBasis(ex,new T.Vector3(0,1,0),ez).setPosition(O);IG.add(g);
