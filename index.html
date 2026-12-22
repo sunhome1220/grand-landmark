@@ -23,7 +23,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-23.0616">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-23.0621">
 </head>
 
 <body>
@@ -286,6 +286,7 @@
       </div>
       <div id="views">
         <button id="v-hero" data-g="ext" class="on">完工外觀</button>
+        <button id="v-home" data-g="ext vw">🏠 找我家</button>
         <button id="v-offi" data-g="ext">官方圖角度</button>
         <button id="v-entrance" data-g="ext">大門</button>
         <button id="v-door" data-g="ext fac">開門</button>
@@ -514,6 +515,11 @@
   <div id="sun-info"></div>
   <button id="sun-hq" type="button">📷 出高畫質圖</button>
 </div>
+<div id="homep" hidden>
+  <div class="sun-hd"><span id="home-t">🏠 找我家</span><button id="home-x" type="button" aria-label="關閉">✕</button></div>
+  <div class="chips"><button data-hv="far">看整棟</button><button data-hv="near">靠近外牆</button><button data-hv="gnd">樓下抬頭看</button><button id="home-in" type="button">從這戶看出去</button></div>
+  <div id="home-info"></div>
+</div>
 <div id="moonp" hidden>
   <div class="sun-hd">🌕 中秋賞月<span><button id="moon-min" type="button">▾</button><button id="moon-x" type="button">✕</button></span></div>
   <div class="chips" id="moon-pre"></div>
@@ -526,28 +532,29 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="data/terrain.js?v=2026-12-23.0616"></script>
-  <script src="data/geo.js?v=2026-12-23.0616"></script>
-  <script src="data/jiangcui.js?v=2026-12-23.0616"></script>
-  <script src="js/core.js?v=2026-12-23.0616"></script>
-  <script src="js/tower.js?v=2026-12-23.0616"></script>
-  <script src="js/surroundings.js?v=2026-12-23.0616"></script>
-  <script src="js/interior-plans.js?v=2026-12-23.0616"></script>
-  <script src="js/interior-core.js?v=2026-12-23.0616"></script>
-  <script src="js/daylight.js?v=2026-12-23.0616"></script>
-  <script src="js/vent.js?v=2026-12-23.0616"></script>
-  <script src="js/amenity.js?v=2026-12-23.0616"></script>
-  <script src="js/airflow.js?v=2026-12-23.0616"></script>
-  <script src="js/app.js?v=2026-12-23.0616"></script>
-  <script src="js/sunset.js?v=2026-12-23.0616"></script>
-  <script src="js/moon.js?v=2026-12-23.0616"></script>
+  <script src="data/terrain.js?v=2026-12-23.0621"></script>
+  <script src="data/geo.js?v=2026-12-23.0621"></script>
+  <script src="data/jiangcui.js?v=2026-12-23.0621"></script>
+  <script src="js/core.js?v=2026-12-23.0621"></script>
+  <script src="js/tower.js?v=2026-12-23.0621"></script>
+  <script src="js/surroundings.js?v=2026-12-23.0621"></script>
+  <script src="js/interior-plans.js?v=2026-12-23.0621"></script>
+  <script src="js/interior-core.js?v=2026-12-23.0621"></script>
+  <script src="js/daylight.js?v=2026-12-23.0621"></script>
+  <script src="js/vent.js?v=2026-12-23.0621"></script>
+  <script src="js/amenity.js?v=2026-12-23.0621"></script>
+  <script src="js/airflow.js?v=2026-12-23.0621"></script>
+  <script src="js/app.js?v=2026-12-23.0621"></script>
+  <script src="js/sunset.js?v=2026-12-23.0621"></script>
+  <script src="js/moon.js?v=2026-12-23.0621"></script>
+  <script src="js/myhome.js?v=2026-12-23.0621"></script>
   <div id="newver" hidden
     style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#b8955a;color:#1a1408;border-radius:16px;padding:9px 16px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;text-align:center">
   </div>
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版就顯示更新說明（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-23.0616', NOTE = "廚房窗四等分、淺灰石英檯面、水槽龍頭與飲水機出水口位置依樣品屋實量；窗框改米白", box = document.getElementById('newver');
+      const VERSION = '2026-12-23.0621', NOTE = "新增「🏠 找我家」：從戶外標出目前選的那一戶", box = document.getElementById('newver');
       const show = (html, click) => { box.innerHTML = html; box.hidden = false; box.onclick = click; };
       const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       try {
