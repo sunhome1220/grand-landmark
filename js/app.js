@@ -911,12 +911,14 @@ requestAnimationFrame(loop);
 function ventUI() {
   if (typeof VENT === 'undefined') return;
   const c = VENT.cfg, q = id => document.getElementById(id), hasM = !!(IN.P && IN.P.r3);
-  for (const id of ['ventrow', 'vposrow', 'vsprow', 'scnrow', 'condrow', 'pmorow', 'gaprow']) { const r = q(id); if (r) r.hidden = !hasM || (id === 'vsprow' && !(VENT.SPD_ORDER[c.scheme] || []).length || (id === 'vsprow' && c.scheme === 'cur') || (id === 'vposrow' && c.scheme !== 'vdb')) }
+  for (const id of ['ventrow', 'vposrow', 'vsprow', 'scnrow', 'condrow', 'winrow', 'pmorow', 'gaprow']) { const r = q(id); if (r) r.hidden = !hasM || (id === 'vsprow' && !(VENT.SPD_ORDER[c.scheme] || []).length || (id === 'vsprow' && c.scheme === 'cur') || (id === 'vposrow' && c.scheme !== 'vdb')) }
   document.querySelectorAll('#stylep button[data-vs]').forEach(b => b.classList.toggle('on', b.dataset.vs === c.scheme));
   document.querySelectorAll('#stylep button[data-vpos]').forEach(b => b.classList.toggle('on', b.dataset.vpos === c.vpos));
   document.querySelectorAll('#stylep button[data-scn]').forEach(b => b.classList.toggle('on', b.dataset.scn === c.scene));
   document.querySelectorAll('#stylep button[data-gap]').forEach(b => b.classList.toggle('on', b.dataset.gap === c.gap));
-  const bb = document.querySelector('#stylep button[data-bath]'); if (bb) { bb.classList.toggle('on', c.bath === '24h'); bb.textContent = c.bath === '24h' ? '🚿 浴室排風 24h' : '🚿 浴室排風 關（洗澡才開）' }
+  const bb = document.querySelector('#stylep button[data-bath]'); if (bb) { bb.classList.toggle('on', c.bath !== 'off'); bb.textContent = c.bath === '24h' ? '🚿 浴室排風 24h（80）' : c.bath === 'boost' ? '🚿 浴室排風 加強 150' : '🚿 浴室排風 關（洗澡才開）' }
+  const ws = (c.win || '').split(',').filter(Boolean); document.querySelectorAll('#stylep button[data-win]').forEach(b => b.classList.toggle('on', ws.includes(b.dataset.win)));
+  const wg = document.querySelector('#stylep button[data-wgap]'); if (wg) { wg.textContent = c.winGap === '10' ? '開 10 cm' : '縫 2 cm'; wg.classList.toggle('on', c.winGap === '10') }
   const vc = q('vspc'); if (vc) {
     const U = VENT.unit(), keys = Object.keys(U.spd || {}), R = typeof AIRFLOW !== 'undefined' && AIRFLOW.getVent ? AIRFLOW.getVent() : null;
     vc.innerHTML = `<button data-vsp="auto">🤖 自動${c.speed === 'auto' && R && R.speed ? '：' + VENT.spdName(R.speed) : ''}</button>` + '<button data-vsp="off">關</button>' + keys.map(k => `<button data-vsp="${k}">${VENT.spdName(k)} ${U.spd[k].q}</button>`).join('');
@@ -934,7 +936,9 @@ function ventUI() {
     else if (b.dataset.vsp) set('speed', b.dataset.vsp);
     else if (b.dataset.scn) set('scene', b.dataset.scn);
     else if (b.dataset.gap) set('gap', b.dataset.gap);
-    else if (b.dataset.bath) set('bath', VENT.cfg.bath === '24h' ? 'off' : '24h');
+    else if (b.dataset.bath) set('bath', ({ off: '24h', '24h': 'boost', boost: 'off' })[VENT.cfg.bath] || '24h');
+    else if (b.dataset.win) { const w = (VENT.cfg.win || '').split(',').filter(Boolean), k = b.dataset.win, i = w.indexOf(k); if (i >= 0) w.splice(i, 1); else w.push(k); set('win', w.join(',')) }
+    else if (b.dataset.wgap) set('winGap', VENT.cfg.winGap === '10' ? '2' : '10');
     else if (b.dataset.makeup || b.dataset.hood || b.dataset.cmode || b.dataset.wind || b.dataset.dall || b.closest('#drc')) setTimeout(ventUI, 120);
   });
   const pr = document.getElementById('v-pmo');

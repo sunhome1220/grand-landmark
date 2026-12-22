@@ -23,7 +23,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-22.1709">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-22.1723">
 </head>
 
 <body>
@@ -189,6 +189,10 @@
         </div>
         <div class="row sub" id="condrow" data-cats="air"><span>條件</span>
           <div class="chips"><button data-bath="toggle">🚿 浴室排風 24h</button><button data-makeup="toggle">🪟 陽台窗 關</button></div>
+        </div>
+        <div class="row sub" id="winrow" data-cats="air"><span>小窗</span>
+          <div class="chips"><button data-win="M">主臥窗</button><button data-win="K">孩子房窗</button><button
+              data-win="Lk">廚房窗</button><button data-wgap="toggle">縫 2 cm</button></div>
         </div>
         <div class="row sub" id="pmorow" data-cats="air"><span>室外PM</span>
           <div class="chips"><label class="vrng"><input type="range" id="v-pmo" min="5" max="150" step="5" value="15"><b id="v-pmov">15</b></label></div>
@@ -479,24 +483,24 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="data/terrain.js?v=2026-12-22.1709"></script>
-  <script src="data/geo.js?v=2026-12-22.1709"></script>
-  <script src="js/core.js?v=2026-12-22.1709"></script>
-  <script src="js/tower.js?v=2026-12-22.1709"></script>
-  <script src="js/surroundings.js?v=2026-12-22.1709"></script>
-  <script src="js/interior-plans.js?v=2026-12-22.1709"></script>
-  <script src="js/interior-core.js?v=2026-12-22.1709"></script>
-  <script src="js/daylight.js?v=2026-12-22.1709"></script>
-  <script src="js/vent.js?v=2026-12-22.1709"></script>
-  <script src="js/airflow.js?v=2026-12-22.1709"></script>
-  <script src="js/app.js?v=2026-12-22.1709"></script>
+  <script src="data/terrain.js?v=2026-12-22.1723"></script>
+  <script src="data/geo.js?v=2026-12-22.1723"></script>
+  <script src="js/core.js?v=2026-12-22.1723"></script>
+  <script src="js/tower.js?v=2026-12-22.1723"></script>
+  <script src="js/surroundings.js?v=2026-12-22.1723"></script>
+  <script src="js/interior-plans.js?v=2026-12-22.1723"></script>
+  <script src="js/interior-core.js?v=2026-12-22.1723"></script>
+  <script src="js/daylight.js?v=2026-12-22.1723"></script>
+  <script src="js/vent.js?v=2026-12-22.1723"></script>
+  <script src="js/airflow.js?v=2026-12-22.1723"></script>
+  <script src="js/app.js?v=2026-12-22.1723"></script>
   <div id="newver" hidden
     style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#b8955a;color:#1a1408;border-radius:16px;padding:9px 16px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;text-align:center">
   </div>
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版就顯示更新說明（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-22.1709', NOTE = "氣流模擬：問題房間提示（CO₂／異味／油煙）與改善建議", box = document.getElementById('newver');
+      const VERSION = '2026-12-22.1723', NOTE = "氣流模擬：油煙隨時間擴散＋小窗方案＋流向檢查", box = document.getElementById('newver');
       const show = (html, click) => { box.innerHTML = html; box.hidden = false; box.onclick = click; };
       const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       try {

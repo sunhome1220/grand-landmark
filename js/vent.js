@@ -81,7 +81,7 @@ const VENT = (() => {
 
   // ── 設定（使用者切換）──
   const cfg = {
-    scheme: 'vdb', speed: 'auto', scene: 'sleep', bath: '24h', gap: '1', pmOut: 15, vpos: 'bal'
+    scheme: 'vdb', speed: 'auto', scene: 'sleep', bath: '24h', gap: '1', pmOut: 15, vpos: 'bal', win: '', winGap: '2'
   };
   try {
     const j = JSON.parse(localStorage.getItem('qiaolian-vent') || 'null');
@@ -109,7 +109,17 @@ const VENT = (() => {
     for (const [z, f] of nbr) pl(z, NBR, Ctot * 0.25 * f, nL, 'leak', '鄰戶側滲漏');
 
     // 陽台窗（廚房旁玻璃門開 10 cm 縫 × 2.0 m）
-    if (env.makeup === 'crack') pl(L, OUT_B, ORI(0.10 * 2.0), 0.5, 'win', '陽台窗');
+    // 窗戶：推射窗／橫拉窗開縫面積 = 開口寬 × 窗高；除了壓差造成的淨流量，單側開窗另有風擾動與窗內上下溫差的雙向換氣
+    // （CIBSE AM10 單側通風：風 Q≈0.025·A·v、溫差 Q≈Cd·A/3·√(g·h·ΔT/T)，室內外溫差取 2 K，窗口風速取樓層風速 ×0.5、陽台 ×0.3）
+    const vM = env.vMs || 3;
+    const winX = (A, h, vloc) => (0.025 * A * vloc + 0.6 * A / 3 * Math.sqrt(G * h * 2 / 295)) * 3600;
+    const WIN = { M: [M, OUT_F, 2.2, '主臥窗（花台落地門）', [340, 352], 0.5], K: [K, OUT_B, 1.1, '孩子房窗（朝工作陽台）', [865, 408], 0.3], Lk: [L, OUT_F, 1.0, '廚房窗（水槽上方）', [700, 140], 0.5] };
+    const gW = (cfg.winGap === '10' ? 10 : 2) / 100;
+    for (const k of (cfg.win || '').split(',').filter(Boolean)) {
+      const w = WIN[k]; if (!w) continue; const A = gW * w[2];
+      pl(w[0], w[1], ORI(A), 0.5, 'win', w[3], { pos: w[4], E: winX(A, w[2], vM * w[5]) });
+    }
+    if (env.makeup === 'crack') pl(L, OUT_B, ORI(0.10 * 2.0), 0.5, 'win', '陽台門', { pos: [800, 245], E: winX(0.2, 2.0, vM * 0.3) });
 
     // 房門
     const gapCm = cfg.gap === '2' ? 2 : 1, grille = cfg.gap === 'grille';
@@ -130,6 +140,7 @@ const VENT = (() => {
 
     // 浴室排風扇（型號未知：假設 0 Pa 時 80 CMH、最大靜壓 70 Pa 線性曲線）
     if (cfg.bath === '24h') fan(B, OUT_F, dp => 80 * (1 - dp / 70), 'bath', '浴室排風扇');
+    else if (cfg.bath === 'boost') fan(B, OUT_F, dp => 150 * (1 - dp / 150), 'bath', '浴室排風（加強 150）'); // 換管道式靜音扇，最大 150 m³/h、150 Pa（假設）
 
     // 抽油煙機（名義風量為裝機後 0 Pa 風量；最大靜壓 300 Pa 假設）
     if (env.hoodQ > 0) { const q0 = env.hoodQ; fan(L, OUT_F, dp => q0 * (1 - dp / 300), 'hood', '抽油煙機'); }
@@ -271,6 +282,8 @@ const VENT = (() => {
       if (lk.kind === 'door') {
         const EX = lk.open ? 200 : 5;
         A[lk.a][lk.a] += EX; A[lk.b][lk.b] += EX; A[lk.a][lk.b] -= EX; A[lk.b][lk.a] -= EX;
+      } else if (lk.kind === 'win' && lk.E) {
+        A[lk.a][lk.a] += lk.E; rhs[lk.a] += lk.E * bc[lk.b]; // 窗戶開口：室外微粒直接進來（不打滲透折減）
       } else if (lk.kind === 'leak') {
         const E = lk.C * Math.pow(0.3, lk.n);
         let c = bc[lk.b]; if (lk.b <= OUT_B) c *= (opt.pen != null ? opt.pen : 1);
@@ -399,6 +412,23 @@ const VENT = (() => {
     return r;
   }
 
+  // ── 炒菜油煙隨時間（每分鐘）：開伙 cookMin 分鐘（煙機照設定），之後關火、關煙機，看各房 PM2.5 多久散掉 ──
+  // 產生量 env.cookE（mg/min）見 SOURCES；房間內視為均勻混合（實際爐邊更濃、遠處稍淡）
+  function cookTimeline(env, cookMin = 15, total = 90) {
+    const r1 = run(env), r2 = run(Object.assign({}, env, { hoodQ: 0, cookE: 0 }));
+    const pmO = cfg.pmOut, bcP = new Array(9).fill(0); bcP[OUT_F] = bcP[OUT_B] = pmO; bcP[COR] = bcP[NBR] = pmO * 0.6;
+    const src = new Array(NZ).fill(0); src[L] = (env.cookE || 0) * 60 * 1000 * (1 - r1.ce);
+    const o = { filt: true, pen: 0.8, kdep: 0.2 };
+    const s1 = species(r1.net, r1.flows, bcP, src, o), s2 = species(r2.net, r2.flows, bcP, [], o);
+    const base = lin(s2.A, s2.rhs) || new Array(NZ).fill(pmO);
+    const dt = 1 / 60, step = (S, C) => lin(S.A.map((row, i) => row.map((v, j) => v + (i === j ? ZONES[i].V / dt : 0))), S.rhs.map((v, i) => v + ZONES[i].V / dt * C[i])) || C;
+    const series = [base.slice()]; let C = base.slice();
+    for (let t = 1; t <= total; t++) { C = step(t <= cookMin ? s1 : s2, C); series.push(C.slice()); }
+    const peak = ZONES.map((_, i) => Math.max(...series.map(c => c[i])));
+    const clear = ZONES.map((_, i) => { if (peak[i] < 35) return 0; let t = total; while (t > cookMin && series[t][i] < 35) t--; return t >= total ? null : t + 1; });
+    return { series, peak, clear, cookMin, total, base, hoodQ: r1.hoodQ, ce: r1.ce, dP: r1.P[L] - r1.P[OUT_F] };
+  }
+
   // ── 問題房間診斷：CO₂、PM2.5、浴室異味、炒菜油煙、走廊／鄰戶空氣、管道間倒灌，並試單一開關找改善 ──
   // 門檻：CO₂ 1000 ppm、PM2.5 35 μg/m³＝環境部《室內空氣品質標準》；800 ppm＝台達面板中檔門檻；
   // 浴室連續排風 34 m³/h（20 cfm）＝ASHRAE 62.2；異味、外來空氣占比沒有法規門檻，為本模型自訂的估算門檻
@@ -421,6 +451,12 @@ const VENT = (() => {
     }
     if (r.bathRel[B] >= 2) iss.push({ k: 'bb', z: B, lv: r.bathRel[B] >= 5 ? 2 : 1, v: r.bathRel[B] * 100, ok: 150, t: `浴室味 ${Math.round(r.bathRel[B] * 100)}%`, d: '浴室換氣不足，濕氣、異味留在浴室（以開排風時＝100%，估算）' });
     if (bathI >= 0 && r.flows[bathI] < 34) iss.push({ k: 'bf', z: B, lv: r.flows[bathI] < 15 ? 2 : 1, v: -r.flows[bathI], ok: -34, t: `浴室排風只剩 ${Math.round(r.flows[bathI])} CMH`, d: '全戶負壓把排風扇壓住，低於 ASHRAE 62.2 連續排風 34 CMH，濕氣、異味排不掉' });
+    // 流向：浴室門應該是客廳→浴室；開著的窗若在往外出風，表示外氣沒從這扇窗進來（被走廊／鄰戶或風壓搶走）
+    r.net.links.forEach((lk, i) => {
+      const q = r.flows[i];
+      if (lk.kind === 'door' && lk.zone === B && q < -3) iss.push({ k: 'fd', z: B, lv: 1, v: -q, ok: 0, t: `浴室空氣往客廳流 ${Math.round(-q)} CMH`, d: '方向反了：髒空氣從浴室流向生活區' });
+      if (lk.kind === 'win' && q > 3 && lk.a !== L) iss.push({ k: 'fw' + lk.a, z: lk.a, lv: 1, v: q, ok: 0, t: `${lk.label.replace(/（.*/, '')}在往外出風 ${Math.round(q)} CMH`, d: '開窗卻沒進新鮮空氣：補進來的是走廊／鄰戶空氣（風壓、煙囪效應）' });
+    });
     const dPc = r.P[L] - r.P[COR];
     if (dPc <= -10) iss.push({ k: 'sh', z: B, lv: dPc <= -30 ? 2 : 1, v: -dPc, ok: 10, t: `全戶負壓 ${dPc.toFixed(0)} Pa`, d: '管道間、排水孔、走廊的味道容易倒灌（估算）' });
     return iss.sort((a, b) => b.lv - a.lv || b.v - a.v);
@@ -436,7 +472,12 @@ const VENT = (() => {
       const ord = SPD_ORDER[cfg.scheme] || [], top = ord[ord.length - 1];
       if (r.speed !== top) acts.push([`新風機開到${spdName(top)}`, () => { cfg.speed = top; }]);
     } else if (cfg.scheme === 'none' || cfg.scheme === 'cur') acts.push(['裝台達 VDB 新風（自動）', () => { cfg.scheme = 'vdb'; cfg.speed = 'auto'; }]);
-    acts.push([cfg.bath === '24h' ? '浴室排風關掉' : '浴室排風開 24h', () => { cfg.bath = cfg.bath === '24h' ? 'off' : '24h'; }]);
+    if (cfg.bath === 'off') acts.push(['浴室排風開 24h', () => { cfg.bath = '24h'; }]);
+    else acts.push(['浴室排風關掉', () => { cfg.bath = 'off'; }]);
+    if (cfg.bath !== 'boost') acts.push(['浴室排風加強到 150', () => { cfg.bath = 'boost'; }]);
+    const wins = (cfg.win || '').split(',').filter(Boolean), zw = { 1: 'M', 2: 'K', 0: 'Lk' }, wn = { M: '主臥窗', K: '孩子房窗', Lk: '廚房窗' };
+    for (const z of new Set(iss.map(x => x.z))) { const k = zw[z]; if (k && !wins.includes(k)) acts.push([`開${wn[k]} ${cfg.winGap === '10' ? 10 : 2} cm`, () => { cfg.win = wins.concat(k).join(','); }]); }
+    if (wins.length && cfg.winGap !== '10') acts.push(['窗開到 10 cm', () => { cfg.winGap = '10'; }]);
     if (cfg.scheme === 'veb' && cfg.bath === '24h') { /* 已含在上一項 */ }
     if (cfg.gap !== '2') acts.push(['門縫留 2 cm', () => { cfg.gap = '2'; }]);
     const envs = [];
@@ -493,7 +534,7 @@ const VENT = (() => {
   };
 
   return {
-    ZONES, NODE_NAMES, DUCTS, UNITS, VDBV, VPOS, unit, diagnose, SCENES, SPD_ORDER, SOURCES, cfg, run, runAt, hoodCE, spdName,
+    ZONES, NODE_NAMES, DUCTS, UNITS, VDBV, VPOS, unit, diagnose, cookTimeline, SCENES, SPD_ORDER, SOURCES, cfg, run, runAt, hoodCE, spdName,
     set(k, v) { if (k in cfg) { cfg[k] = v; save(); } },
     idx: { L, M, K, S, B, OUT_F, OUT_B, COR, NBR }
   };
