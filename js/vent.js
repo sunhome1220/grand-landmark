@@ -45,6 +45,20 @@ const VENT = (() => {
     cur: { label: '原配置（陽台進氣 250＋A/B 導氣＋C 外排）', short: '原配置', kind: 'cur', spd: { H: { q: 250, esp: 100, w: 0, db: 0 } }, eff: 0, filt: 0.9 },
     none: { label: '不裝新風機', short: '無新風', kind: 'none', spd: {}, eff: 0, filt: 0 }
   };
+  // VDB 擺法：陽台型（吊掛／壁掛同一台）或天花板標準型（台達 VDB 手冊 202312 規格表：靜音低／低／高）
+  const VDBV = {
+    bal: UNITS.vdb, wall: UNITS.vdb,
+    c40: { label: '台達 VDB40AGXT-F 單向淨化新風（標準型・天花板）', short: 'VDB40AG', kind: 'supply',
+      spd: { Q: { q: 200, esp: 280, w: 12, db: 0 }, L: { q: 300, esp: 280, w: 25, db: 0 }, H: { q: 400, esp: 280, w: 55, db: 0 } },
+      eff: 0, filt: 0.97, size: '400×350×232 mm（含 Ø150 風口長 591）、10 kg、下方檢修口',
+      sup: UNITS.vdb.sup, exh: {} },
+    c36: { label: '台達 VDB36AEXT-F 單向淨化新風（標準型・天花板薄型）', short: 'VDB36AE', kind: 'supply',
+      spd: { Q: { q: 120, esp: 200, w: 8, db: 0 }, L: { q: 150, esp: 200, w: 14, db: 0 }, H: { q: 250, esp: 200, w: 39, db: 0 } },
+      eff: 0, filt: 0.97, size: '355×350×180 mm（含 4" 風口長 478）、8 kg、下方檢修口',
+      sup: UNITS.vdb.sup, exh: {} }
+  };
+  const VPOS = { bal: '陽台吊掛', wall: '陽台壁掛', c40: '天花 VDB40AG', c36: '天花 VDB36AE' };
+  const unit = () => cfg.scheme === 'vdb' ? (VDBV[cfg.vpos] || UNITS.vdb) : UNITS[cfg.scheme];
   const SPD_ORDER = { veb: ['off', 'L', 'M', 'H'], vdb: ['off', 'Q', 'L', 'H'], cur: ['H'], none: [] };
 
   // ── 人員 CO₂ 產生量（L/h）：Persily & de Jonge 2017（成人坐姿約 18、睡眠約 12，國中生略低）──
@@ -67,12 +81,13 @@ const VENT = (() => {
 
   // ── 設定（使用者切換）──
   const cfg = {
-    scheme: 'vdb', speed: 'auto', scene: 'sleep', bath: '24h', gap: '1', pmOut: 15
+    scheme: 'vdb', speed: 'auto', scene: 'sleep', bath: '24h', gap: '1', pmOut: 15, vpos: 'bal'
   };
   try {
     const j = JSON.parse(localStorage.getItem('qiaolian-vent') || 'null');
     if (j && typeof j === 'object') for (const k of Object.keys(cfg)) if (j[k] != null && typeof j[k] === typeof cfg[k]) cfg[k] = j[k];
     if (!UNITS[cfg.scheme]) cfg.scheme = 'vdb';
+    if (!VPOS[cfg.vpos]) cfg.vpos = 'bal';
   } catch (_) { }
   const save = () => { try { localStorage.setItem('qiaolian-vent', JSON.stringify(cfg)); } catch (_) { } };
 
@@ -120,7 +135,7 @@ const VENT = (() => {
     if (env.hoodQ > 0) { const q0 = env.hoodQ; fan(L, OUT_F, dp => q0 * (1 - dp / 300), 'hood', '抽油煙機'); }
 
     // 新風機
-    const U = UNITS[cfg.scheme];
+    const U = unit();
     let sp = null;
     if (U.kind === 'erv' || U.kind === 'supply') {
       sp = speedKey && U.spd[speedKey] ? U.spd[speedKey] : null;
@@ -179,8 +194,15 @@ const VENT = (() => {
   }
 
   // 牛頓法（解析 Jacobian＋回溯）解各區壓力，使每區淨流入 = 0
+  // 少數純被動（無風扇）情況從 0 Pa 起算會卡住：換幾個起始值重解，取誤差最小者
   function solvePressures(net) {
-    const P = new Float64Array(9); for (let i = NZ; i < 9; i++) P[i] = net.Pb[i];
+    let best = null;
+    const bs = [0, (net.Pb[OUT_F] + net.Pb[OUT_B] + net.Pb[COR] + net.Pb[NBR]) / 4, net.Pb[OUT_B], net.Pb[COR], net.Pb[NBR]];
+    for (const p0 of bs) { const r = solveFrom(net, p0); if (!best || r.err < best.err) best = r; if (best.err < 1e-6) break; }
+    return best;
+  }
+  function solveFrom(net, p0) {
+    const P = new Float64Array(9); for (let i = 0; i < NZ; i++) P[i] = p0; for (let i = NZ; i < 9; i++) P[i] = net.Pb[i];
     const resid = () => {
       const r = new Float64Array(NZ);
       for (const lk of net.links) { const q = flowOf(lk, P); if (lk.a < NZ) r[lk.a] -= q; if (lk.b < NZ) r[lk.b] += q; }
@@ -359,7 +381,7 @@ const VENT = (() => {
   const spdName = k => ({ off: '關', Q: '靜音', L: '弱', M: '中', H: '強' }[k] || k);
 
   function run(env) {
-    const U = UNITS[cfg.scheme];
+    const U = unit();
     let key = null, why = [];
     if (U.kind === 'erv' || U.kind === 'supply') {
       if (cfg.speed === 'auto') { const a = autoPick(env); key = a.key; why = a.why; }
@@ -399,7 +421,7 @@ const VENT = (() => {
   };
 
   return {
-    ZONES, NODE_NAMES, DUCTS, UNITS, SCENES, SPD_ORDER, SOURCES, cfg, run, runAt, hoodCE, spdName,
+    ZONES, NODE_NAMES, DUCTS, UNITS, VDBV, VPOS, unit, SCENES, SPD_ORDER, SOURCES, cfg, run, runAt, hoodCE, spdName,
     set(k, v) { if (k in cfg) { cfg[k] = v; save(); } },
     idx: { L, M, K, S, B, OUT_F, OUT_B, COR, NBR }
   };

@@ -164,8 +164,9 @@ const PLANS={
  R(912,168,1000,200,.6,mWhite);R(938,212,1000,275,.85,mWhite);{const[x,z]=PT(970,325);box(.45,.7,.45,mWhite,x,1.5,z)}
  if(H.FAM){// 洗衣機上疊烘衣機＋升降曬衣桿（兩者都要）
   R(940,214,998,273,.8,mWhite,.88);R(938,240,940,262,.36,mDark,1.1);
-  for(const v of[300,345])R(832,v,906,v+3,.03,H.M.mSteel||H.M.mGold,2.25);
-  const cl=[0x6b8fb5,0xf0ece4,0x3d4a5c,0xc9a35d];for(let i=0;i<4;i++){const u=840+i*17;R(u,301,u+12,303,.55,H.mm('mCl'+i,cl[i],{roughness:.9,side:T.DoubleSide}),1.68)}}
+  const RK=(typeof VENT!=='undefined'&&VENT.cfg.scheme==='vdb'&&(VENT.cfg.vpos||'bal')==='bal')?26:0;   /* 陽台吊掛新風機時曬衣桿往右讓出換濾網空間 */
+  for(const v of[300,345])R(832+RK,v,906+RK,v+3,.03,H.M.mSteel||H.M.mGold,2.25);
+  const cl=[0x6b8fb5,0xf0ece4,0x3d4a5c,0xc9a35d];for(let i=0;i<4;i++){const u=840+RK+i*17;R(u,301,u+12,303,.55,H.mm('mCl'+i,cl[i],{roughness:.9,side:T.DoubleSide}),1.68)}}
  // 陽台植栽、主臥陽台
  H.plant(300,260);
  if(!H.FAM){lab('客廳',670,660);lab('主臥',390,560);lab('第三房',330,850);lab('次臥',900,620);lab('浴室',910,800)}
@@ -451,19 +452,39 @@ function buildA2Mep(H){
 
  }else if(VS==='veb'||VS==='vdb'){
  // 2'. 台達新風機（VEB 全熱交換：廚房天花；VDB 陽台型：工作陽台）＋四路送風（Ø150 主幹、4" 支管）
-  const isE=VS==='veb',D=VENT.DUCTS,U=VENT.UNITS[VS],q0=isE?U.spd.M.q:U.spd.L.q;
+  const isE=VS==='veb',D=VENT.DUCTS,U=VENT.unit(),q0=isE?U.spd.M.q:U.spd.L.q,VP=VENT.cfg.vpos||'bal';
+  // VDB 擺法（尺寸依台達 VDB 手冊 202312：VDB40 本體 400×350×厚 232、VDB36 355×350×厚 180；吊掛離樓板 ≥30 mm、離天花 ≥25 mm、機底離地 ≥2.3 m）
+  // 樓板下 2.8 m、牆樑 2.40 m 為頁面假設（交屋後實測為準）
+  const SLAB=2.8,mSvc=M.mMepSvc||(M.mMepSvc=Object.assign(new T.MeshStandardMaterial({color:0x35c27a,roughness:.8,transparent:true,opacity:.28,depthWrite:false,side:T.DoubleSide}),{__lin:1})),
+   mCeil=M.mMepCeil||(M.mMepCeil=Object.assign(new T.MeshStandardMaterial({color:0xf2efe8,roughness:.9,transparent:true,opacity:.55,depthWrite:false,side:T.DoubleSide}),{__lin:1})),
+   zone=(u0,v0,u1,v1,y0,y1,mat)=>{const[x0,z0]=PT(u0,v0),[x1,z1]=PT(u1,v1);addMesh(new T.BoxGeometry(Math.abs(x1-x0),y1-y0,Math.abs(z1-z0)),mat,new T.Vector3((x0+x1)/2,FY+(y0+y1)/2,(z0+z1)/2),gDuct,true)},
+   ladder=(u,v,h)=>{for(let i=1;i<=3;i++)zone(u-12,v-6+i*4,u+12,v-2+i*4,h*i/3-.03,h*i/3,mSlv);zone(u-13,v-6,u-11,v+10,0,h,mSlv);zone(u+11,v-6,u+13,v+10,0,h,mSlv)};
+  let supStart=null;
   if(isE)fanBox(772,330,2.56,63,111,.22,mBlue,'mMepVEB','VEB250 全熱交換','#124e91');
-  else fanBox(850,330,2.42,36,47,.30,mBlue,'mMepVDB','VDB40 陽台型','#124e91');
-  D.sup.forEach((pth,i)=>{const r=i<2?.075:.052,pp=pth.map(([u,v])=>[u,v,2.52]);if(!isE&&i===0)pp[0]=[850,370,2.42];pipe(pp,r,mBlue)});
-  hood(824,370,2.52,mBlue);sleeve(812,370,2.52,'u');sleeve(812,470,2.52,'u');sleeve(520,688,2.52,'u');sleeve(520,772,2.52,'u');
+  else if(VP==='bal'){// 陽台吊掛：靠廚房牆與孩子房牆的角落，出風口直接穿廚房牆；濾網檢修蓋朝陽台中間
+   const yc=SLAB-.03-.116;fanBox(836,370,yc,41,36,.232,mBlue,'mMepVDB','VDB40AF 陽台型','#124e91');
+   zone(815,330,858,352,yc-.116,yc+.116,mSvc);ladder(836,318,.62);supStart=[815,370,yc];
+  }else if(VP==='wall'){// 陽台壁掛：直立、離牆 30 mm；機底 2.3 m＋機身 40 cm＋上方出風彎頭 → 頂到約 2.88 m，超過樓板
+   fanBox(828,318,2.5,24,36,.40,mRed,'mMepVDBw','壁掛 放不下','#961f1f');
+   pipe([[828,318,2.7],[828,318,2.84],[812,318,2.84]],.05,mRed);zone(812,300,860,336,SLAB,SLAB+.01,mRed);supStart=[812,318,2.84];
+  }else{// 天花板標準型：廚房通往工作陽台那段走道上方（不在爐台上方），下方 45×45 檢修口，梯子放走道不用搬家具
+   const th=VP==='c36'?.18:.232,yc=SLAB-.03-th/2,cy=SLAB-.03-th-.025-.01;
+   fanBox(786,230,yc,36,VP==='c36'?36:41,th,mBlue,'mMepVDBc',VP==='c36'?'VDB36AE 天花':'VDB40AG 天花','#124e91');
+   pipe([[812,203,yc],[786,203,yc],[786,209,yc]],VP==='c36'?.05:.075,mBlue);hood(824,203,yc,mBlue);sleeve(812,203,yc,'u');
+   zone(735,196,804,330,cy-.012,cy,mCeil);zone(763,207,809,253,cy-.016,cy-.012,mSvc);ladder(775,290,.62);supStart=[786,251,yc];
+  }
+  D.sup.forEach((pth,i)=>{const r=i<2?.075:.052,pp=pth.map(([u,v])=>[u,v,2.52]);if(!isE&&i===0){if(VP==='bal')pp[0]=supStart;else pp.splice(0,3,supStart,[790,supStart[1]+12,2.52]);}pipe(pp,r,mBlue)});
+  if(isE)hood(824,370,2.52,mBlue);if(isE||VP==='bal')sleeve(812,370,2.52,'u');sleeve(812,470,2.52,'u');sleeve(520,688,2.52,'u');sleeve(520,772,2.52,'u');
   for(const[u,v]of[[690,560],[950,470],[372,560],[400,800]])grille(u,v,2.57,30,30,'ceil');
   arrow(790,400,790,450,2.62,mBlue);arrow(760,560,720,560,2.62,mBlue);arrow(860,470,910,470,2.62,mBlue);arrow(470,688,420,688,2.62,mBlue);arrow(470,772,430,772,2.62,mBlue);
   if(isE){D.exh.forEach(pth=>pipe(pth.map(([u,v])=>[u,v,2.44]),.052,mRed));
    grille(775,862,2.57,30,30,'ceil');sleeve(812,180,2.44,'u');hood(824,180,2.44,mRed);
    arrow(800,820,800,780,2.52,mRed);arrow(800,180,830,180,2.52,mRed)}
   if(MEP==='xray'){
-   lab(isE?'🔵 VEB250 全熱交換機\n厚 218 mm・下方留檢修口':'🔵 VDB40 陽台型新風機\n陽台側留濾網檢修空間',isE?772:850,isE?330:330,2.78);
-   lab('🔵 外氣口（陽台）',830,392,2.66);
+   if(isE){lab('🔵 VEB250 全熱交換機\n厚 218 mm・下方留檢修口',772,330,2.78);lab('🔵 外氣口（陽台）',830,392,2.66)}
+   else if(VP==='bal'){lab('🔵 VDB40AFXT2-F 陽台吊掛\n機底約 2.54 m・綠色＝側邊換濾網空間',836,370,2.95);lab('🪜 梯子（2–3 階）',836,318,1.0)}
+   else if(VP==='wall')lab('❌ 陽台壁掛放不下\n機底 2.3＋機身 0.4＋彎頭 ≈ 2.88 m＞樓板 2.8 m',828,318,2.95);
+   else{const th=VP==='c36'?.18:.232;lab(`🔵 ${VP==='c36'?'VDB36AEXT-F':'VDB40AGXT-F'} 天花板型\n此區天花降到約 ${(SLAB-.03-th-.025-.01).toFixed(2)} m・綠框＝45×45 檢修口`,786,230,2.95);lab('🔵 外氣口（陽台牆）',830,203,2.66);lab('🪜 梯子（走道，不用搬家具）',775,290,1.0)}
    if(isE)lab('🔴 排氣口（距外氣口 1.9 m）',830,160,2.66);
    const sp=U.sup;lab(`🔵 主臥 ${Math.round(q0*sp.M)}`,372,600,2.70);lab(`🔵 孩子房 ${Math.round(q0*sp.K)}`,930,500,2.70);lab(`🔵 書房 ${Math.round(q0*sp.S)}`,400,830,2.70);lab(`🔵 客廳 ${Math.round(q0*sp.L)}`,690,590,2.70);
    if(isE)lab(`🔴 回風口 ${Math.round(q0*.9)}（浴室門外走道）`,760,880,2.70)}
