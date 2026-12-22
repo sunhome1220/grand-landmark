@@ -27,6 +27,7 @@ const files = [
   'js/vent.js',
   'js/airflow.js',
   'js/app.js',
+  'js/sunset.js',
 ];
 
 const indexPath = path.join(dir, 'index.html');
