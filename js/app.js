@@ -71,7 +71,7 @@ function labels() {
   { const az = Math.atan2(camDir.x, camDir.z), po = Math.asin(Math.max(-1, Math.min(1, camDir.y))), ds = cam.position.distanceTo(ctl.target) + .01; let da = LK && Math.abs(az - LK.az); if (da > Math.PI) da = 2 * Math.PI - da;
     if (!LK || anim || LK.k !== curK || LK.n !== L.length || da > Math.PI / 4 || Math.abs(po - LK.po) > .35 || ds / LK.ds > 1.4 || LK.ds / ds > 1.4) LK = { az, po, ds, k: curK, n: L.length, m: new Map() } }
   /* 遠處標籤別擋到近景（Sean）：比大樓遠的標籤，框框蓋到大樓（塔身、基座兩個框）在畫面上的範圍就不顯示 */
-  const tRs = []; let tD = 0; if (tower.visible) { if (!TBX) TBX = [[-22, PH, -12, 22, CORE_TOP + 34, 12], [-27, 0, -12, 27, PH + 6, 17]]; tD = cam.position.distanceTo(SITE.p3 || (SITE.p3 = new T.Vector3(SITE.x, 60, SITE.z))) + 20;
+  const tRs = []; let tD = 0; if (tower.visible) { if (!TBX) TBX = [[-17, PH, -13.4, 17, CORE_TOP + 22, 13.4], [-18, 0, -13.4, 18, PH + 6, 17]]; tD = cam.position.distanceTo(SITE.p3 || (SITE.p3 = new T.Vector3(SITE.x, 60, SITE.z))) + 20;
     for (const q of TBX) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9, front = false; for (let i = 0; i < 8; i++) { v3.set(q[i & 1 ? 3 : 0], q[i & 2 ? 4 : 1], q[i & 4 ? 5 : 2]); tower.localToWorld(v3); if (v3.clone().sub(cam.position).dot(camDir) > 0) front = true; v3.project(cam); const x = (v3.x * .5 + .5) * w, y = (-v3.y * .5 + .5) * h; a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y) } if (front) tRs.push([a, b, c, d]) } }
   for (const l of cand) {
     if (LK.m.has(l)) { const on = LK.m.get(l); l.d.style.display = on ? '' : 'none'; if (on) { l.d.style.transform = `translate(${l.sx}px,${l.sy}px) translate(calc(-50% + ${l.dx}px),calc(-100% - ${l.gap}px))`; const x0 = l.sx + l.dx - l.W / 2, y0 = l.sy - l.gap - l.H; placed.push([x0, y0, x0 + l.W, y0 + l.H]) } continue }
@@ -95,7 +95,7 @@ const sx = SITE.x, sz = SITE.z, st = P(420, 640);
 const FP = (p, t) => { const P0 = new T.Vector3(...p), d = new T.Vector3(...t).sub(P0).normalize().multiplyScalar(.3); return { p, t: [P0.x + d.x, P0.y + d.y, P0.z + d.z] } };
 // 頂樓觀景站位：依官方 RF 公設圖，只站在戶外可到的地方——前半部空中電動車道邊、兩側翼背半部屋頂平台；挑目標方向那一側、走到欄杆邊
 const RFSPOT = (() => {
-  const regs = [[-17.8, 18.4, 3.2, 9.4], [-10.5, 10.5, 9.4, 11.6], [12.1, 17.2, -9.8, -4.3], [-18.2, -11.9, -9.8, -4.3]], C = [];
+  const regs = [[-14.2, 14.2, 3.6, 10.3], [-4.2, 4.2, 10.3, 12.4], [8.7, 13.2, -9.8, -4.3], [-14.2, -8.1, -9.8, -4.3]], C = [];
   regs.forEach(([x0, x1, z0, z1], ri) => { for (let x = x0; x <= x1 + .01; x += 1.1)for (let z = z0; z <= z1 + .01; z += 1.1)C.push([x, z, ri < 2 ? 'front' : 'wing']) });   /* front＝前側平台（新圖未標用途）、wing＝側翼屋頂平台 */
   const rc = new T.Raycaster(), o = new T.Vector3(), d = new T.Vector3(), Y = CORE_TOP + 3.0;
   const vis = o => { for (; o; o = o.parent) if (!o.visible) return false; return true };   /* 夜景洗牆光等隱藏群組裡的物件不算遮擋 */
@@ -104,7 +104,7 @@ const RFSPOT = (() => {
     tower.updateMatrixWorld(true); const l = tower.worldToLocal(new T.Vector3(tx, 0, tz)), L = Math.hypot(l.x, l.z), dx = l.x / L, dz = l.z / L; let best = null, bs = -1e9;
     for (const [x, z, g] of C) {
       if (only && g !== only) continue;
-      if (only && [[11, 12.4], [-11, 12.4], [5.5, 12.4], [-5.5, 12.4], [6.5, 11.6], [-6.5, 11.6], [22, 10.7], [-22, 10.7], [16.5, 10.7], [-16.5, 10.7]].some(([px, pz]) => { const vx = px - x, vz = pz - z, L2 = Math.hypot(vx, vz); return L2 < 5 && (vx * dx + vz * dz) / L2 > .7 })) continue;   /* 前方 45° 內 5 m 有柱子／頂冠框架就不站 */
+      if (only && [[5.4, 12.3], [-5.4, 12.3], [10.4, 11.9], [-10.4, 11.9], [12.8, 11.8], [-12.8, 11.8], [15.7, 11.8], [-15.7, 11.8], [16, 3.5], [-16, 3.5]].some(([px, pz]) => { const vx = px - x, vz = pz - z, L2 = Math.hypot(vx, vz); return L2 < 5 && (vx * dx + vz * dz) / L2 > .7 })) continue;   /* 前方 45° 內 5 m 有柱子／頂冠框架就不站 */
       if (!only && x * dx + z * dz < 0) continue; o.set(...LW(x, Y, z)); let free = 0, n = 0;
       for (const ha of only ? [-.62, -.45, -.3, -.15, 0, .15, .3, .45, .62] : [-.2, -.1, 0, .1, .2]) for (const va of only ? [-.08, 0, .1, .25, .4] : [-.06, 0, .05]) {   /* 夕陽出圖要整個畫面都不被擋：掃更寬的角度＋上方 */
         const a = Math.atan2(dx, dz) + ha, ld = new T.Vector3(Math.sin(a), 0, Math.cos(a)), wp = new T.Vector3(...LW(x + ld.x, Y, z + ld.z)).sub(o); wp.y = 0; wp.normalize(); wp.y = va; wp.normalize();
