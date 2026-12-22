@@ -67,13 +67,6 @@ function boxF(F,w,h,d,bw,fh,key,top,extra){
   rep.forEach((r,i)=>{if(!r)return;const rx=r[0]/(bw*F.cols),ry=r[1]/(fh*F.rows);for(let k=i*4;k<i*4+4;k++)uv.setXY(k,uv.getX(k)*rx,uv.getY(k)*ry)});
   return new T.Mesh(g,[fm,fm,top,top,fm,fm]);
 }
-const TOWER = facade({cols:8,rows:32,bg:'#222326',glass:['#2c3036','#4f5760'],rail:'#6e6c68',pad:3,lit:.58,dim:1});
-const BLD = [
-  facade({cols:6,rows:12,bg:'#d9d6cf',glass:['#5d6c7a','#9fb3c4'],rail:'#bdbab3',pad:6,lit:.45}),
-  facade({cols:6,rows:12,bg:'#bfb5a6',glass:['#4c5864','#8b9cab'],rail:null,pad:7,lit:.45}),
-  facade({cols:6,rows:12,bg:'#eeeeec',glass:['#56677a','#a8bccd'],rail:'#d0d0cc',pad:5,lit:.45}),
-  facade({cols:6,rows:12,bg:'#a9a59e',glass:['#3e4954','#7c8d9c'],rail:null,pad:6,lit:.45})
-];
 const PODIUM = facade({cols:4,rows:2,bg:'#d8c9a8',glass:['#2b3138','#56636f'],rail:null,pad:6,lit:.9});
 
 /* ---------- materials ---------- */

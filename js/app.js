@@ -969,6 +969,8 @@ function loop(now) {
   ctl.update(); if (cam.position.y < 1.5) cam.position.y = 1.5; { const d = cam.position.distanceTo(ctl.target); S.fog.near = Math.max(d * .8 + 500, cam.position.y * 40); S.fog.far = S.fog.near + 3000 + cam.position.y * 150 }
   /* 室內白天曝光降到 0.85：白牆、白床、淺木地板原本幾乎都 ≥235 亮度糊成一片 */
   { const ie = IG.visible && isI(curK) && !night; if (ie) { if (R.toneMappingExposure !== .85) R.toneMappingExposure = .85; loop.ie = 1 } else if (loop.ie) { R.toneMappingExposure = night ? 1.15 : 1; loop.ie = 0 } }
+  /* 看室內時收起塔樓自己在那一戶的窗框（不能只放在找我家裡，沒開那個功能就不會執行） */
+  if (typeof TFAC !== 'undefined') { const c = IG.visible && IN.P ? IN.PT(...IN.P.c) : null; c ? TFAC.hole(UF, Math.sign(c[0]), Math.sign(c[1])) : TFAC.hole(null) }
   if (HQ.pano) { HQ.renderPano() } else if (HQ.on && !anim) { HQ.step() } else { if (HQ.on && anim) HQ.stop(); R.shadowMap.needsUpdate = SHD.s; SHD.s = false; if (WC.on) WC.render(); else R.render(S, cam); if (IG.visible) { R.shadowMap.needsUpdate = SHD.is; SHD.is = false; R.autoClear = false; R.render(IS, cam); R.autoClear = true } miniMap() }
   if (RING.userData.fade && RING.material.opacity > 0) RING.material.opacity = Math.max(0, RING.material.opacity - dt * 1.2); if (!HQ.pano) { labels(); compass() } requestAnimationFrame(loop)
 }
