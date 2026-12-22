@@ -473,13 +473,17 @@ const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sof
    box(2.4,WH,.12,M.mWall,cx,WH/2,sz*6.65);box(.12,WH,2.4,M.mWall,sx*8.3,WH/2,cz)}
   // 整層樓的樓板、天花與外牆內側（自家以外的範圍）：避免從走廊或門口看出去看到天空、地面馬路
   {const[a0,b0]=PT(P.bb[0],P.bb[1]),[a1,b1]=PT(P.bb[2],P.bb[3]),ox0=Math.min(a0,a1)-.35,ox1=Math.max(a0,a1)+.35,oz0=Math.min(b0,b1)-.35,oz1=Math.max(b0,b1)+.35;
-   const mine=(x,z)=>x>ox0&&x<ox1&&z>oz0&&z<oz1,slab=M.mPanel;
+   const mine=(x,z)=>x>ox0&&x<ox1&&z>oz0&&z<oz1,mineR=(x,z)=>x>ox0+.27&&x<ox1-.27&&z>oz0+.27&&z<oz1-.27,slab=M.mPanel;   /* mineR：別戶屋頂貼齊本戶外牆（Sean：A7 和隔壁有奇怪空隙） */
    for(const[w,d,x,z]of[[22,24,0,0],[11,21,16.5,-.5],[11,21,-16.5,-.5]]){box(w,.1,d,slab,x,-.06,z);const c=box(w,.12,d,M.mCeil,x,WH+.09,z);IG.remove(c);CG.add(c)}
    // 別戶：關燈、拉上窗簾、蓋上天花（俯視時只看得到自己這戶是打開的，其他戶是一塊塊封閉的量體）
    {const mR=mm('mRoofO',0x8f8b84,{roughness:.9,emissive:0x1c1b19}),G=.5,lob=(x,z)=>Math.abs(Math.abs(x)-9.45)<1.25&&Math.abs(Math.abs(z)-5.45)<1.25,hall=(x,z)=>Math.abs(x)<12.5&&Math.abs(z)<4.32;
-    for(const[w,d,x0,z0]of[[22,24,0,0],[11,21,16.5,-.5],[11,21,-16.5,-.5]])for(let z=z0-d/2+G/2;z<z0+d/2;z+=G){let st=null;
-     for(let x=x0-w/2+G/2;x<=x0+w/2+G/2;x+=G){const ok=x<x0+w/2&&!mine(x,z)&&!hall(x,z)&&!lob(x,z);
-      if(ok&&st===null)st=x;if(!ok&&st!==null){box(x-st,.14,G+.005,mR,(st+x)/2-G/2,WH+.1,z).userData.noShadow=1;st=null}}}}
+    /* 別戶屋頂：依排除區（本戶、走廊、小梯廳）的實際邊界切帶狀，不再用 0.5 m 格子（格子會在本戶旁留下空隙） */
+    const EX=[[ox0+.27,ox1-.27,oz0+.27,oz1-.27],[-12.5,12.5,-4.32,4.32]];for(const sx of[1,-1])for(const sz of[1,-1])EX.push([sx*9.45-1.25,sx*9.45+1.25,sz*5.45-1.25,sz*5.45+1.25]);
+    for(const[w,d,x0,z0]of[[22,24,0,0],[11,21,16.5,-.5],[11,21,-16.5,-.5]]){const xa=x0-w/2,xb=x0+w/2,za=z0-d/2,zb=z0+d/2;
+     const zs=[...new Set([za,zb,...EX.flatMap(e=>[e[2],e[3]]).filter(z=>z>za&&z<zb)])].sort((p,q)=>p-q);
+     for(let i=0;i<zs.length-1;i++){const z1=zs[i],z2=zs[i+1],zm=(z1+z2)/2;if(z2-z1<.01)continue;
+      const cut=EX.filter(e=>zm>e[2]&&zm<e[3]).map(e=>[Math.max(xa,e[0]),Math.min(xb,e[1])]).filter(c=>c[1]>c[0]).sort((p,q)=>p[0]-q[0]);
+      let x=xa;for(const[c0,c1]of[...cut,[xb,xb]]){if(c0-x>.01)box(c0-x,.14,z2-z1,mR,(x+c0)/2,WH+.1,zm).userData.noShadow=1;x=Math.max(x,c1)}}}}
    const ring=[[-22,-11],[-11,-11],[-11,-12],[11,-12],[11,-11],[22,-11],[22,10],[11,10],[11,12],[-11,12],[-11,10],[-22,10],[-22,-11]];
    const seg=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/.5)),hor=Math.abs(z1-z0)<1e-6;let st=null;
     for(let i=0;i<=n;i++){const t=(i+.5)/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,ok=i<n&&!mine(x,z);
