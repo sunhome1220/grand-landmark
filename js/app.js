@@ -208,12 +208,13 @@ document.getElementById('decoh').addEventListener('click', () => { const d = doc
 function closeTogM() { const tm = document.getElementById('togm'), vm = document.getElementById('v-more'); if (tm) tm.hidden = true; if (vm) { vm.setAttribute('aria-expanded', 'false'); vm.classList.remove('on') } }
 function setAirFocus(on) {
   const active = !!on && !!(IN.P && IN.P.r3);
+  const was = document.body.classList.contains('airfocus');
   document.body.classList.toggle('airfocus', active);
   const ab = document.getElementById('airbar'); if (ab) ab.hidden = !active;
   const va = document.getElementById('v-airmode'); if (va) va.classList.toggle('on', active);
   if (active) {
     closeTogM();
-    if (MEP === 'off') { MEP = 'xray'; try { localStorage.setItem('qiaolian-mep', MEP) } catch (_) { } rebuildKeep() }
+    if (MEP === 'off') { MEP = 'xray'; try { localStorage.setItem('qiaolian-mep', MEP) } catch (_) { } }
     const d = document.getElementById('deco');
     if (d && d.classList.contains('col')) { d.classList.remove('col'); document.body.classList.remove('dcol'); const h = document.getElementById('decoh'); if (h) { h.setAttribute('aria-expanded', 'true'); const i = h.querySelector('i'); if (i) i.textContent = '▾ 收合' } }
     if (typeof AIRFLOW !== 'undefined' && AIRFLOW.setLegendExpanded) AIRFLOW.setLegendExpanded(true);
@@ -222,6 +223,8 @@ function setAirFocus(on) {
     if (typeof AIRFLOW !== 'undefined' && AIRFLOW.setLegendExpanded) AIRFLOW.setLegendExpanded(false);
     if (curK === 'icook' && curT === 'a7') go('iplan');
   }
+  /* 風管、透視天花、氣流粒子只在氣流模擬時顯示：進出時重建室內 */
+  if (was !== active && typeof rebuildKeep === 'function' && IN.P && IN.P.r3) rebuildKeep();
   requestAnimationFrame(() => size());
 }
 function setCat(cat) {
