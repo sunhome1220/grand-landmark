@@ -158,11 +158,11 @@ LM.floor.map.needsUpdate=true;LM.floor.map.repeat.set(3,2.5);LM.marble.map.repea
   const tipM=new T.MeshBasicMaterial({color:0xffe3b0}),tg=new T.SphereGeometry(.35,10,8);
   for(const sd of[-1,1])for(const z of[12.4,-12.4]){const a=new T.Mesh(tg,tipM);a.position.set(sd*11,CORE_TOP+19.1,z);g.add(a);const b=new T.Mesh(tg,tipM);b.scale.setScalar(.7);b.position.set(sd*22,WING_TOP+9.1,z*.86);g.add(b)}
   const pl=new T.PointLight(0xffd9a0,1.2,40,2);pl.position.set(0,CORE_TOP+6,0);g.add(pl)}
- // 屋突 R1–R3（電梯機房、水箱、樓梯間；非公設）：位在電梯核心上方，被前後的切角頂冠包住
- {const RY=CORE_TOP+1.4,rh=3*FH;tAdd(new T.BoxGeometry(10.5,rh,3.9),M.stone,0,RY+rh/2,-1.25);
-  for(let i=0;i<3;i++){tAdd(new T.BoxGeometry(10.7,.25,4.05),M.stone,0,RY+i*FH+FH-.1,-1.25);
-   tAdd(new T.BoxGeometry(6,1.2,.08),M.dark,0,RY+i*FH+1.7,.75)}
-  tAdd(new T.BoxGeometry(11,.5,4.4),M.stone,0,RY+rh+.25,-1.25);tAdd(new T.BoxGeometry(3,2.2,2.4),M.stone,-2.5,RY+rh+1.6,-1.25)}   // 水箱
+ // 屋突 R1–R3（電梯機房、水箱、樓梯間；非公設）：位在電梯核心上方（電梯在民治街側 x −0.1～−6.1，量體往該側偏 1 m），被前後的切角頂冠包住
+ {const RY=CORE_TOP+1.4,rh=3*FH;tAdd(new T.BoxGeometry(10.5,rh,3.9),M.stone,-1,RY+rh/2,-1.25);
+  for(let i=0;i<3;i++){tAdd(new T.BoxGeometry(10.7,.25,4.05),M.stone,-1,RY+i*FH+FH-.1,-1.25);
+   tAdd(new T.BoxGeometry(6,1.2,.08),M.dark,-1,RY+i*FH+1.7,.75)}
+  tAdd(new T.BoxGeometry(11,.5,4.4),M.stone,-1,RY+rh+.25,-1.25);tAdd(new T.BoxGeometry(3,2.2,2.4),M.stone,-3.5,RY+rh+1.6,-1.25)}   // 水箱
  // 頂樓公設：星空酒吧（玻璃屋）＋觀景露台
  {const RY=CORE_TOP+1.4,deck=new T.MeshStandardMaterial({color:0x8a6a4c,roughness:.8}),
    glassW=new T.MeshStandardMaterial({color:0x9fc4d6,roughness:.05,metalness:.5,transparent:true,opacity:.22,depthWrite:false,side:T.DoubleSide}),
