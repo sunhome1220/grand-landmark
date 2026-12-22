@@ -14,7 +14,7 @@ const blocked=(x,z,r)=>{
    ① 有外觀圖的（js/facades.js）：照真實顏色、直柱、陽台、頂部造型；② 500 m 內沒查到圖的：中性色＋窗格；③ 更遠的：只留輪廓、不畫窗。
    未完工的可在工具選單關掉；沒有外觀圖的未完工案維持半透明淺藍 ---------- */
 const JN=(()=>{const D=typeof JNDATA!=='undefined'?JNDATA:{P:[],B:[]},out={labels:[],done:new T.Group(),todo:new T.Group()};S.add(out.done,out.todo);
- const D8=D.P.findIndex(p=>p[0]==='帝景8號都更案');out.d8={solid:new T.Group(),dash:new T.Group()};out.d8.dash.visible=false;out.todo.add(out.d8.solid,out.d8.dash);
+ const D8=D.P.findIndex(p=>p[0]==='帝景8號都更案');out.d8={solid:new T.Group(),dash:new T.Group(),old:new T.Group()};out.d8.dash.visible=false;out.todo.add(out.d8.solid,out.d8.dash);
  const isTodo=st=>st!=='已完工';let js=11;const jr=()=>(js=(js*16807)%2147483647)/2147483647;   /* 自己的亂數，不影響周邊建物的排列 */
  const bays=4,BW=3.6,tex={};
  const facTex=(c0,c1,gl)=>{const k=c0+'|'+c1+'|'+gl;if(tex[k])return tex[k];const N=64*bays,cv=document.createElement('canvas'),ce=document.createElement('canvas');cv.width=cv.height=ce.width=ce.height=N;const g=cv.getContext('2d'),e=ce.getContext('2d');
@@ -33,7 +33,7 @@ const JN=(()=>{const D=typeof JNDATA!=='undefined'?JNDATA:{P:[],B:[]},out={label
    const ctr=[];for(let i=0;i<n;i++)ctr.push(new T.Vector2(f[2*i],f[2*i+1]));for(const t of T.ShapeUtils.triangulateShape(ctr,[]))tri([ctr[t[0]].x,h,ctr[t[0]].y],[ctr[t[1]].x,h,ctr[t[1]].y],[ctr[t[2]].x,h,ctr[t[2]].y],[0,1,0],[0,0],[0,0],[0,0])};
  const mk=(pos,nor,uv,col)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));if(uv)g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));if(col)g.setAttribute('color',new T.Float32BufferAttribute(col,3));return g};
  const todoMat=fresnelGlass(new T.MeshStandardMaterial({color:0xcfe0ee,transparent:true,opacity:.55,roughness:.2,metalness:.1,depthWrite:false}),{refl:.5,edge:.4});
- const plain=()=>[[],[],[]],simple={done:plain(),todo:plain()},glassy=plain(),det={done:{pos:[],nor:[],col:[]},todo:{pos:[],nor:[],col:[]},d8:{pos:[],nor:[],col:[]}},tall={},mats={},kth={};out.seen=[];
+ const plain=()=>[[],[],[]],simple={done:plain(),todo:plain()},glassy=plain(),det={done:{pos:[],nor:[],col:[]},todo:{pos:[],nor:[],col:[]}},tall={},mats={},kth={};out.seen=[];
  const winMat=(c0,c1,gl)=>{const k=c0+c1+gl;if(mats[k])return mats[k];const[t,te]=facTex(c0,c1,gl),m=new T.MeshStandardMaterial({map:t,emissiveMap:te,emissive:0xffffff,emissiveIntensity:0,roughness:.7});nightMats.push(m);return mats[k]=m};
  /* 帝景 8 號的虛線模式（Sean 2026/12/23）：輪廓、每 5 層一圈、屋突，都畫成虛線，不擋視線 */
  const d8dash=(f,h)=>{const n=f.length/2,v=[],seg=(a,b)=>v.push(...a,...b),ring=(q,y)=>{for(let i=0;i<n;i++){const j=(i+1)%n;seg([q[2*i],y,q[2*i+1]],[q[2*j],y,q[2*j+1]])}},post=(q,a,b)=>{for(let i=0;i<n;i++)seg([q[2*i],a,q[2*i+1]],[q[2*i],b,q[2*i+1]])},g=JNF.scale(f,.45);
@@ -41,13 +41,13 @@ const JN=(()=>{const D=typeof JNDATA!=='undefined'?JNDATA:{P:[],B:[]},out={label
    const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(v,3));const l=new T.LineSegments(G,new T.LineDashedMaterial({color:0xc8452e,dashSize:1.6,gapSize:1.2}));l.computeLineDistances();out.d8.dash.add(l)};
  D.B.forEach(([pi,h,fh,f])=>{const p=D.P[pi],[name,st,yr,lod,cols]=p,td=isTodo(st),g=td?'todo':'done',[cx,cz]=JNF.cent(f),d=Math.hypot(cx-SITE.x,cz-SITE.z),k=kth[pi]=(kth[pi]===undefined?0:kth[pi]+1),sty=d<700?JNF.get(name,k):null;
    if(!tall[pi]||tall[pi][1]<h)tall[pi]=[cx,h,cz];
-   if(sty||(!td&&d<500)){const pos=[],nor=[],uv=[];prism(f,h,fh,pos,nor,uv);if(sty)JNF.build(det[pi===D8?'d8':g],f,h,fh,sty);else JNF.build(det[g],f,h,fh,{c:'#c9c4ba',crown:['house','#c9c4ba',4]});
-     const o=new T.Mesh(mk(pos,nor,uv),sty?winMat(sty.c,sty.sp,sty.g):winMat('#d3cec4','#aaa59b','#46525d'));o.castShadow=o.receiveShadow=true;(pi===D8?out.d8.solid:out[g]).add(o);out.seen[pi]=1;if(pi===D8)d8dash(f,h)}
+   if(pi===D8){d8dash(f,h);out.seen[pi]=1;return}   /* 實體模型在 js/dijing8.js */
+   if(sty||(!td&&d<500)){const pos=[],nor=[],uv=[];prism(f,h,fh,pos,nor,uv);if(sty)JNF.build(det[g],f,h,fh,sty);else JNF.build(det[g],f,h,fh,{c:'#c9c4ba',crown:['house','#c9c4ba',4]});
+     const o=new T.Mesh(mk(pos,nor,uv),sty?winMat(sty.c,sty.sp,sty.g):winMat('#d3cec4','#aaa59b','#46525d'));o.castShadow=o.receiveShadow=true;out[g].add(o);out.seen[pi]=1}
    else if(td&&!cols){prism(f,h,fh,glassy[0],glassy[1],null)}
    else{const c=new T.Color(cols?cols[0]:'#cfcbc3').convertSRGBToLinear();prism(f,h,fh,simple[g][0],simple[g][1],null,simple[g][2],c)}});
  for(const g of['done','todo']){const s=simple[g],q=det[g],vm=new T.MeshStandardMaterial({vertexColors:true,roughness:.8});if(s[0].length){const o=new T.Mesh(mk(s[0],s[1],null,s[2]),vm);o.receiveShadow=true;out[g].add(o)}
    if(q.pos.length){const o=new T.Mesh(mk(q.pos,q.nor,null,q.col),vm);o.castShadow=o.receiveShadow=true;out[g].add(o)}}
- if(det.d8.pos.length){const q=det.d8,o=new T.Mesh(mk(q.pos,q.nor,null,q.col),new T.MeshStandardMaterial({vertexColors:true,roughness:.8}));o.castShadow=o.receiveShadow=true;out.d8.solid.add(o)}
  if(glassy[0].length)out.todo.add(new T.Mesh(mk(glassy[0],glassy[1],null),todoMat));
  const ALIAS={'久泰宸品':'久泰宸品（即將完工）'};   /* Sean 2026/12/23 現場所見；建商進度頁 2026/5 為 75% */
  /* 標籤：細緻的已完工建案標名稱；未完工全部標「名稱（狀態 年）」 */
@@ -63,14 +63,19 @@ const dimN=(m,k)=>{const c=m.color.clone();let e=0;nightMats.push({get emissiveI
 {const D=typeof CITYDATA!=='undefined'?CITYDATA:{N:[],F:[]};let cs=5;const cr=()=>(cs=(cs*16807)%2147483647)/2147483647,lin=h=>new T.Color(h).convertSRGBToLinear();
  const WALL=['#e3ddd1','#d8d2c7','#cfc7ba','#c9c9c6','#dcd6cc','#c8b6a4','#b9a79a','#d3cfc9','#bfc3c4','#cdbfae'].map(lin),ROOF=['#a9a69f','#9d9b96','#b3afa6','#8f9a92','#a08f86'].map(lin),SHED=['#7f9c8c','#8f6a5e','#8b97a3','#b9b7b0'].map(lin);
  const lo=[[],[],[],[]],hi=[[],[],[],[]],ex={pos:[],nor:[],col:[]},tank=[];
- for(const q of D.N){const h=q[0],fl=q[1],f=q.slice(2),a=fl>7?hi:lo,w=WALL[(cr()*WALL.length)|0],rf=ROOF[(cr()*ROOF.length)|0];JN.prism(f,h,h/fl,a[0],a[1],a[2],a[3],w,rf);
+ /* 帝景 8 號基地上的現有公寓：實體模式要拆掉（8 巷那排只拆基地內那段），虛線模式照現況 */
+ const old=[[],[],[],[]],cut=[[],[],[],[]],loc=f=>{const r=[];for(let i=0;i<f.length;i+=2){const v=tower.worldToLocal(new T.Vector3(f[i],0,f[i+1]));r.push([v.x,-v.z])}return r};
+ const inD8=p=>{const x=p.reduce((a,q)=>a+q[0],0)/p.length,k=p.reduce((a,q)=>a+q[1],0)/p.length;return(k>62&&k<91&&x>-36&&x<21)||(k>40&&k<=62&&x>-40&&x<2)};
+ for(const q of D.N){const h=q[0],fl=q[1],f=q.slice(2),p8=loc(f),d8=inD8(p8),a=d8?old:fl>7?hi:lo,w=WALL[(cr()*WALL.length)|0],rf=ROOF[(cr()*ROOF.length)|0];JN.prism(f,h,h/fl,a[0],a[1],a[2],a[3],w,rf);
+  if(d8){const X=-22.8,o=[];p8.forEach((A,i)=>{const B=p8[(i+1)%p8.length],ia=A[0]<=X,ib=B[0]<=X;if(ia)o.push(A);if(ia!==ib){const t=(X-A[0])/(B[0]-A[0]);o.push([X,A[1]+(B[1]-A[1])*t])}});if(p8.some(v=>v[1]<62)&&o.length>2)JN.prism(o.flatMap(([x,k])=>{const v=LW(x,0,-k);return[v[0],v[2]]}),h,h/fl,cut[0],cut[1],cut[2],cut[3],w,rf);continue}
   const E=JNF.edges(f),e=E.sort((p,r)=>r.L-p.L)[0];if(!e||e.L<7||fl<3)continue;const[cx,cz]=JNF.cent(f);
   if(fl>7)JNF.obox(ex,cx,h+2.2,cz,e.ux,e.uz,Math.min(e.L*.4,11),4.4,6,w);                                      // 屋突
   else{JNF.obox(ex,cx+e.ux*e.L*.18,h+1.3,cz+e.uz*e.L*.18,e.ux,e.uz,3.2,2.6,4,w);tank.push([cx+e.ux*e.L*.18,h+3.3,cz+e.uz*e.L*.18]);
    if(cr()<.3)JNF.obox(ex,cx-e.ux*e.L*.2,h+1.3,cz-e.uz*e.L*.2,e.ux,e.uz,e.L*.42,2.6,5.5,SHED[(cr()*SHED.length)|0])}}          // 頂樓加蓋（示意）
  const msh=(a,m,cast)=>{if(!a[0].length)return;const o=new T.Mesh(JN.mk(a[0],a[1],a[2]&&a[2].length?a[2]:null,a[3]),m);o.castShadow=cast;o.receiveShadow=true;S.add(o)};
  const wm=(c1,g)=>{const[t,te]=JN.facTex('#ffffff',c1,g),m=new T.MeshStandardMaterial({map:t,emissiveMap:te,emissive:0xffffff,emissiveIntensity:0,vertexColors:true,roughness:.85});nightMats.push(m);return m};
- msh(lo,wm('#e6e6e6','#5d656b'),true);msh(hi,wm('#cfcfcf','#4b5760'),true);msh([ex.pos,ex.nor,null,ex.col],new T.MeshStandardMaterial({vertexColors:true,roughness:.85}),true);
+ const loM=wm('#e6e6e6','#5d656b');msh(lo,loM,true);{const k=S.children.length;msh(old,loM,true);while(S.children.length>k)JN.d8.old.add(S.children[k]);S.add(JN.d8.old);const k2=S.children.length;msh(cut,loM,true);while(S.children.length>k2)JN.d8.solid.add(S.children[k2])}
+ msh(hi,wm('#cfcfcf','#4b5760'),true);msh([ex.pos,ex.nor,null,ex.col],new T.MeshStandardMaterial({vertexColors:true,roughness:.85}),true);
  const o=new T.Object3D(),um=new T.BoxGeometry(1,1,1);
  {const im=new T.InstancedMesh(new T.CylinderGeometry(.8,.8,1.5,8),new T.MeshStandardMaterial({color:0xc9ced2,roughness:.3,metalness:.7}),Math.max(1,tank.length));tank.forEach((p,i)=>{o.position.set(...p);o.updateMatrix();im.setMatrixAt(i,o.matrix)});S.add(im)}
  const F=D.F.concat([[-1180,2360,34,30,17,175],[-1100,2450,34,30,17,150],[-1260,2480,34,30,17,140],[-1050,2300,34,30,17,130],[-1300,2280,34,30,17,120],[-1350,2420,34,30,17,110]]);   // 後六筆：新板特區天際線
