@@ -46,7 +46,7 @@ const L = [
 ].map(([t, c, p, mx]) => { const d = document.createElement('div'); d.className = 'lbl ' + c; d.textContent = t; { const g = c === 'far' ? 28 : 14, dx = c === 'far' ? 22 : 12; d.style.setProperty('--L', Math.hypot(g, dx) + 'px'); d.style.setProperty('--a', (Math.atan2(dx, g) * 180 / Math.PI) + 'deg') } hud.appendChild(d); return { d, p: new T.Vector3(...p), mx: mx || 3200, gap: c === 'road' ? 0 : c === 'far' ? 28 : 14, dx: c === 'road' ? 0 : c === 'far' ? 22 : 12, yb: c === 'yb' } });
 function roomLabels() {
   for (let i = L.length - 1; i >= 0; i--)if (L[i].room) { L[i].d.remove(); L.splice(i, 1) }
-  for (const [t, x, z, y] of IN.R) { const d = document.createElement('div'); d.className = 'lbl room'; { const [n, m] = t.split('\n'); const bn = document.createElement('b'); bn.textContent = n; d.appendChild(bn); if (m) { const im = document.createElement('i'); im.textContent = m; d.appendChild(im) } else d.classList.add('nd'); if (/比例尺/.test(n)) d.classList.add('sb') } d.style.setProperty('--L', Math.hypot(10, 8) + 'px'); d.style.setProperty('--a', (Math.atan2(8, 10) * 180 / Math.PI) + 'deg'); hud.appendChild(d); L.push({ d, p: new T.Vector3(...LW(x, IN.FY + (y == null ? .4 : y), z)), mx: 80, gap: 10, dx: 8, room: 1, pri: /\n|比例尺/.test(t) ? 1 : 0 }) }
+  for (const [t, x, z, y] of IN.R) { const d = document.createElement('div'); d.className = 'lbl room'; { const [n, m] = t.split('\n'); const bn = document.createElement('b'); bn.textContent = n; d.appendChild(bn); if (m) { const im = document.createElement('i'); im.textContent = m; d.appendChild(im) } else d.classList.add('nd'); if (/比例尺/.test(n)) d.classList.add('sb') } d.style.setProperty('--L', Math.hypot(10, 8) + 'px'); d.style.setProperty('--a', (Math.atan2(8, 10) * 180 / Math.PI) + 'deg'); hud.appendChild(d); L.push({ d, p: new T.Vector3(...LW(x, IN.FY + (y == null ? .4 : y), z)), mx: 80, gap: 10, dx: 8, room: 1, ln: t.split('\n'), pri: /\n|比例尺/.test(t) ? 1 : 0 }) }
 }
 roomLabels();
 const v3 = new T.Vector3();
@@ -69,13 +69,14 @@ function labels() {
   const placed = [];
   /* 標籤穩定（Sean 12/22）：鏡頭轉不到 45°、俯仰不到 20°、遠近不到 1.4 倍時，沿用上次顯示/隱藏的決定，只跟著移動，不重新避讓 */
   { const az = Math.atan2(camDir.x, camDir.z), po = Math.asin(Math.max(-1, Math.min(1, camDir.y))), ds = cam.position.distanceTo(ctl.target) + .01; let da = LK && Math.abs(az - LK.az); if (da > Math.PI) da = 2 * Math.PI - da;
-    if (!LK || LK.k !== curK || LK.n !== L.length || da > Math.PI / 4 || Math.abs(po - LK.po) > .35 || ds / LK.ds > 1.4 || LK.ds / ds > 1.4) LK = { az, po, ds, k: curK, n: L.length, m: new Map() } }
+    if (!LK || anim || LK.k !== curK || LK.n !== L.length || da > Math.PI / 4 || Math.abs(po - LK.po) > .35 || ds / LK.ds > 1.4 || LK.ds / ds > 1.4) LK = { az, po, ds, k: curK, n: L.length, m: new Map() } }
   /* 遠處標籤別擋到近景（Sean）：比大樓遠的標籤，框框蓋到大樓（塔身、基座兩個框）在畫面上的範圍就不顯示 */
   const tRs = []; let tD = 0; if (tower.visible) { if (!TBX) TBX = [[-22, PH, -12, 22, CORE_TOP + 34, 12], [-27, 0, -12, 27, PH + 6, 17]]; tD = cam.position.distanceTo(SITE.p3 || (SITE.p3 = new T.Vector3(SITE.x, 60, SITE.z))) + 20;
     for (const q of TBX) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9, front = false; for (let i = 0; i < 8; i++) { v3.set(q[i & 1 ? 3 : 0], q[i & 2 ? 4 : 1], q[i & 4 ? 5 : 2]); tower.localToWorld(v3); if (v3.clone().sub(cam.position).dot(camDir) > 0) front = true; v3.project(cam); const x = (v3.x * .5 + .5) * w, y = (-v3.y * .5 + .5) * h; a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y) } if (front) tRs.push([a, b, c, d]) } }
   for (const l of cand) {
     if (LK.m.has(l)) { const on = LK.m.get(l); l.d.style.display = on ? '' : 'none'; if (on) { l.d.style.transform = `translate(${l.sx}px,${l.sy}px) translate(calc(-50% + ${l.dx}px),calc(-100% - ${l.gap}px))`; const x0 = l.sx + l.dx - l.W / 2, y0 = l.sy - l.gap - l.H; placed.push([x0, y0, x0 + l.W, y0 + l.H]) } continue }
-    if (!l.W) { const ln = l.d.textContent.split('\n'), fs = l.room ? 11 : 13; l.W = Math.max(...ln.map(x => [...x].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? fs : fs * .58), 0))) + 18; l.H = ln.length * fs * 1.3 + 8 }
+    if (l.room && document.getElementById('hud').classList.contains('dh')) { if (l.d.style.display === 'none') l.d.style.display = ''; if (l.d.offsetWidth) { l.W = l.d.offsetWidth; l.H = l.d.offsetHeight } }   /* 房間標籤（兩行小字）用實際尺寸算避讓 */
+    if (!l.W) { const ln = l.ln || l.d.textContent.split('\n'), fs = l.room ? 11 : 13; l.W = Math.max(...ln.map(x => [...x].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? fs : fs * .58), 0))) + 18; l.H = ln.length * fs * 1.3 + 8 }
     const x0 = l.sx + l.dx - l.W / 2, y0 = l.sy - l.gap - l.H, r = [x0, y0, x0 + l.W, y0 + l.H];
     if (!l.room && !l.d.classList.contains('main') && l.dist > tD && tRs.some(tR => r[0] < tR[2] && r[2] > tR[0] && r[1] < tR[3] && r[3] > tR[1])) { l.d.style.display = 'none'; LK.m.set(l, 0); continue }
     if (placed.some(p => r[0] < p[2] + 4 && r[2] > p[0] - 4 && r[1] < p[3] + 2 && r[3] > p[1] - 2)) { l.d.style.display = 'none'; LK.m.set(l, 0); continue }
@@ -1011,10 +1012,10 @@ document.getElementById('modesw').addEventListener('click', e => { const b = e.t
 {
   const rb = document.getElementById('v-rel'), ver = (typeof VERSION_TAG === 'string' && VERSION_TAG) || (document.querySelector('script[src*="app.js?v="]') || { src: '' }).src.split('v=')[1] || '';
   const vtxt = ver.replace(/^\d{4}-(\d\d)-(\d\d)\.(\d\d)(\d\d)$/, (_, m, d, h, i) => `${+m}/${+d} ${h}:${i}`);
-  const lbl = n => { rb.innerHTML = n ? '🔔 有新版・點此更新' : `↻ 重新整理 <small>${vtxt}</small>`; rb.classList.toggle('new', !!n); rb.title = '目前版本 ' + ver + (n ? '；新版 ' + n : '') };
+  const lbl = n => { rb.textContent = '↻'; rb.setAttribute('aria-label', n ? '有新版，點此更新' : '重新整理'); /* Sean 12/22：簡化、不寫時間；有新版時變紅 */ rb.classList.toggle('new', !!n); rb.title = '目前版本 ' + ver + (n ? '；新版 ' + n : '') };
   lbl(''); window.__markNewVer = v => lbl(v);
   rb.addEventListener('click', async () => {
-    rb.disabled = true; rb.textContent = '↻ 更新中…';
+    rb.disabled = true; rb.classList.add('spin');
     try { saveV(); localStorage.setItem('qiaolian-pose', JSON.stringify(Object.assign(poseNow(), { F: UF, U: UU, at: Date.now() }))) } catch (_) { }
     try { if ('serviceWorker' in navigator) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.update().catch(() => { }))) } } catch (_) { }
     try { if (self.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))) } } catch (_) { }
