@@ -1,4 +1,4 @@
 // 由 tools/sync.sh（tools/bump_version.js）產生，請勿手動修改
-const VERSION = '2026-12-23.0701';
-const HASH = '20ee6d29';
-const NOTE = "鄰近建案補上外型與顏色；周邊房子改用真實輪廓；遠處只留輪廓；修正室內窗邊多一根深色直條";
+const VERSION = '2026-12-23.0715';
+const HASH = 'ced4b1a5';
+const NOTE = "加入帝景8號完工模擬，可切換實體／虛線；華江橋兩側側車道改照實際路線；修正某些角度路面、河面消失";

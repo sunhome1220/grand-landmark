@@ -719,7 +719,7 @@ const HQ = { on: false, pano: false, mode: 'multi', n: 0, N: 24, idx: 0, total: 
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!hqmEl.hidden) closeHqPreview(); else if (HQ.on) HQ.stop(); else if (HQ.pano) HQ.exitPano() } });
   document.getElementById('bar').addEventListener('click', stopAllHQ); document.getElementById('deco').addEventListener('click', stopAllHQ);
-  for (const id of ['v-night', 'v-fw', 'v-yb', 'v-lbl', 'v-fs', 'v-app']) document.getElementById(id).addEventListener('click', stopAllHQ)
+  for (const id of ['v-night', 'v-fw', 'v-yb', 'v-jn', 'v-d8', 'v-lbl', 'v-fs', 'v-app']) document.getElementById(id).addEventListener('click', stopAllHQ)
 }
 // PWA / 加到主畫面提醒與安裝按鈕
 (() => {
@@ -796,7 +796,13 @@ const HQ = { on: false, pano: false, mode: 'multi', n: 0, N: 24, idx: 0, total: 
 })();
 { let m = 0; const b = document.getElementById('v-lbl'), names = ['標籤：全部', '標籤：地標', '標籤：關']; b.addEventListener('click', () => { m = (m + 1) % 3; b.textContent = names[m]; hud.classList.toggle('m1', m === 1); hud.classList.toggle('m2', m === 2); b.classList.toggle('on', m > 0) }) }
 document.getElementById('v-yb').addEventListener('click', e => { YB.visible = !YB.visible; e.currentTarget.classList.toggle('on', YB.visible) });
-document.getElementById('v-jn').addEventListener('click', e => { JN.todo.visible = !JN.todo.visible; e.currentTarget.classList.toggle('on', JN.todo.visible); document.body.classList.toggle('nojn', !JN.todo.visible) });
+{ /* 帝景 8 號：完工模擬（實體）／虛線輪廓，記住上次的選擇 */
+  const b = document.getElementById('v-d8'); let dash = false; try { dash = localStorage.getItem('qiaolian-d8') === 'dash' } catch (_) { }
+  const ap = () => { JN.d8.solid.visible = !dash; JN.d8.dash.visible = dash; b.textContent = dash ? '🏢 帝景8：虛線' : '🏢 帝景8：實體'; b.classList.toggle('on', !dash); markShadow(true, false); if (typeof MM !== 'undefined') MM.dirty = true };
+  window.setD8 = v => { dash = v; try { localStorage.setItem('qiaolian-d8', dash ? 'dash' : 'solid') } catch (_) { } if (!JN.todo.visible) document.getElementById('v-jn').click(); ap() };
+  b.addEventListener('click', () => setD8(!dash)); ap()
+}
+document.getElementById('v-jn').addEventListener('click', e => { JN.todo.visible = !JN.todo.visible; markShadow(true, false); e.currentTarget.classList.toggle('on', JN.todo.visible); document.body.classList.toggle('nojn', !JN.todo.visible) });
 fwBtn.addEventListener('click', () => { FW.on = !FW.on; FW.t101 = 0; fwBtn.classList.toggle('on', FW.on); if (FW.on && !night) document.getElementById('v-night').click() });
 
 S.traverse(o => { [].concat(o.material || []).forEach(m => { if (m.__lin) return; m.__lin = 1; if (m.color) m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear() }) });
@@ -922,7 +928,7 @@ const WC = (() => {
   }));
   sky.frustumCulled = false; sky.renderOrder = -1e9; sky.layers.set(3); S.add(sky);
   const at = new T.Vector3(1e9, 0, 0), lp = new T.Vector3(); let on = false, sig = '', still = 0, n = 0;
-  const key = () => [UF, UU, night, curK === 'iplan' || curK === 'icook', sun.position.x.toFixed(0), sun.position.y.toFixed(0), sun.position.z.toFixed(0), sun.intensity.toFixed(2), hemi.intensity.toFixed(2), R.toneMappingExposure, S.background.getHexString(), YB.visible].join('|');
+  const key = () => [UF, UU, night, curK === 'iplan' || curK === 'icook', sun.position.x.toFixed(0), sun.position.y.toFixed(0), sun.position.z.toFixed(0), sun.intensity.toFixed(2), hemi.intensity.toFixed(2), R.toneMappingExposure, S.background.getHexString(), YB.visible, JN.todo.visible, JN.d8.dash.visible].join('|');
   function capture() {
     tower.traverse(o => o.layers.enable(3)); RING.layers.enable(3); S.traverse(o => { if (o.isLight) o.layers.enable(3) });
     const hide = [tower, RING, IG, sky].map(o => [o, o.visible]); hide.forEach(([o]) => o.visible = false);
