@@ -53,6 +53,56 @@ const AIRFLOW = (() => {
   let spriteTex = null, posArr = null, colArr = null;
   let cookParticles = [], windParticles = [], spillParticles = [], downParticles = [], sideParticles = [], suckParticles = [], hoodDuctParticles = [], cookPosArr = null, cookColArr = null, hoodFlowPosArr = null, hoodFlowColArr = null, cookCfg = null, cookMetrics = null, nbrMetrics = null;
   let cookField = null;
+  let ventR = null, sinkPts = [];
+
+  // 多區網路的開口位置（平面 px）
+  const VPOS = {
+    sup: { 0: [690, 560], 1: [372, 560], 2: [950, 470], 3: [400, 800] },
+    supCur: { 0: [768, 765], 2: [850, 595] },
+    exh: { 0: [775, 862] },
+    leak: { 'L-5': [670, 150], 'M-5': [390, 362], 'K-6': [900, 414], 'L-7': [755, 940], 'S-7': [400, 935], 'B-7': [960, 900], 'M-8': [284, 530], 'S-8': [284, 830], 'K-8': [1000, 550], 'B-8': [1000, 800] }
+  };
+  function termPos(lk) {
+    const X = VENT.idx, ZID = ['L', 'M', 'K', 'S', 'B'];
+    const cur = VENT.cfg.scheme === 'cur';
+    switch (lk.kind) {
+      case 'sup': return [null, (cur ? VPOS.supCur : VPOS.sup)[lk.b]];
+      case 'exh': return [cur ? [665, 315] : VPOS.exh[lk.a], null];
+      case 'xfer': return lk.b === X.M ? [[550, 632], [372, 660]] : [[550, 804], [446, 772]];
+      case 'bath': return [[918, 765], null];
+      case 'hood': return [[565, 268], null];
+      case 'win': return [[800, 245], null];
+      case 'leak': { const k = ZID[lk.a] + '-' + lk.b; return [VPOS.leak[k] || [670, 600], null]; }
+    }
+    return [null, null];
+  }
+  // 新方案的風管粒子路徑（新風機在廚房天花 772,330；外氣／排氣口在工作陽台牆 u812）
+  function ventDuctPaths() {
+    const sc = VENT.cfg.scheme, R = ventR, y = 2.5;
+    const blue = [0.18, 0.62, 1.0], red = [1.0, 0.42, 0.3];
+    if (sc === 'cur') {
+      const hasB = typeof MEPB !== 'undefined' && MEPB === 'on', hasD = typeof MEPD !== 'undefined' && MEPD === 'on';
+      const d = [
+        { pts: [[824, 355, 2.54], [790, 355, 2.54], [790, 535, 2.54], [790, 775, 2.54], [768, 765, 2.54]], col: blue, n: 36, spd: 0.28 },
+        { pts: [[550, 632, 2.54], [548, 688, 2.54], [372, 688, 2.54], [372, 660, 2.54]], col: [0.30, 0.78, 1.0], n: 26, spd: 0.34 }];
+      if (hasB) d.push({ pts: [[550, 804, 2.54], [548, 772, 2.54], [446, 772, 2.54]], col: [0.30, 0.78, 1.0], n: 18, spd: 0.38 });
+      if (hasD) d.push({ pts: [[790, 595, 2.54], [850, 595, 2.54]], col: [0.16, 0.85, 0.88], n: 14, spd: 0.42 });
+      return d;
+    }
+    if (sc === 'none' || !R || !R.speed || R.speed === 'off') return [];
+    const k = R.qSup / 250;
+    const d = VENT_DUCTS.sup.map(p => ({ pts: p.map(q => [q[0], q[1], y]), col: blue, n: Math.round(14 * Math.max(.5, k)) + 4, spd: 0.18 + 0.25 * k }));
+    if (sc === 'veb') for (const p of VENT_DUCTS.exh) d.push({ pts: p.map(q => [q[0], q[1], y - 0.08]), col: red, n: Math.round(12 * Math.max(.5, k)) + 4, spd: 0.18 + 0.25 * k });
+    return d;
+  }
+  const VENT_DUCTS = VENT.DUCTS;
+  function ventEnv() {
+    const fp = floorWindProfile();
+    const doors = (typeof RDOORS !== 'undefined' ? RDOORS : []).map(d => ({ name: d.base || d.name || '', open: !!d.open, t: d.c ? d.c.t : 'swing' }));
+    const cooking = COOK_MODE !== 'off';
+    const hs = HOOD_SPDS[HOOD_SPD] || HOOD_SPDS.high;
+    return { doors, wind: WIND, vMs: fp.vMs, F: fp.F, hoodQ: cooking ? hs.qNom : 0, cookE: cooking ? (COOK_MODES[COOK_MODE] || {}).E || 0 : 0, makeup: MAKEUP };
+  }
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const uOf = ix => U0 + (ix + 0.5) * DH;
@@ -138,9 +188,6 @@ const AIRFLOW = (() => {
   }
 
   function buildFlowField() {
-    const hasB = typeof MEPB !== 'undefined' && MEPB === 'on';
-    const hasD = typeof MEPD !== 'undefined' && MEPD === 'on';
-    const isBeamC = typeof MEPC === 'undefined' || MEPC === 'beam';
     indoor = new Uint8Array(NX * NZ);
     const inRect = (u, v, u0, v0, u1, v1, pad = 0) =>
       u >= u0 - pad && u <= u1 + pad && v >= v0 - pad && v <= v1 + pad;
@@ -207,7 +254,7 @@ const AIRFLOW = (() => {
       }
     }
 
-    // 3. 源／匯（質量守恆）
+    // 3. 源／匯：由多區氣流網路（vent.js）解出的實際風量放到各出風口、排風口、滲漏位置（總和為 0，質量守恆）
     const Q = new Float32Array(NX * NZ);
     const addQ = (u, v, val) => {
       const ix = clamp(Math.round((u - U0) / DH - 0.5), 0, NX - 1);
@@ -216,7 +263,7 @@ const AIRFLOW = (() => {
       else {
         // 尋找最近室內格
         let best = -1, bd = 1e9;
-        for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
+        for (let dz = -3; dz <= 3; dz++) for (let dx = -3; dx <= 3; dx++) {
           const jx = ix + dx, jz = iz + dz;
           if (jx < 0 || jx >= NX || jz < 0 || jz >= NZ) continue;
           if (!indoor[jz * NX + jx]) continue;
@@ -227,20 +274,19 @@ const AIRFLOW = (() => {
       }
     };
     const supplyPts = [];
-    const livQ = hasD ? 195 : 250;
-    addQ(768, 765, livQ); supplyPts.push({ u: 768, v: 765, w: livQ, tag: 'liv' });
-    if (hasD) { addQ(850, 595, 55); supplyPts.push({ u: 850, v: 595, w: 55, tag: 'D' }); }
-    // A 導氣：客廳吸氣 → 主臥送風
-    addQ(550, 632, -100);
-    addQ(372, 660, 100); supplyPts.push({ u: 372, v: 660, w: 100, tag: 'A' });
-    // B 導氣（若開啟）
-    if (hasB) {
-      addQ(550, 804, -90);
-      addQ(446, 772, 90); supplyPts.push({ u: 446, v: 772, w: 90, tag: 'B' });
+    sinkPts = [];
+    const R = ventR;
+    if (R) {
+      const X = VENT.idx;
+      R.net.links.forEach((lk, i) => {
+        if (lk.kind === 'door') return;
+        const q = R.flows[i]; if (Math.abs(q) < 0.5) return;
+        const [pa, pb] = termPos(lk);
+        if (lk.a < X.OUT_F && pa) { addQ(pa[0], pa[1], -q); if (q < 0) supplyPts.push({ u: pa[0], v: pa[1], w: -q, tag: lk.kind }); else if (lk.kind !== 'leak') sinkPts.push(pa); }
+        if (lk.b < X.OUT_F && pb) { addQ(pb[0], pb[1], q); if (q > 0) supplyPts.push({ u: pb[0], v: pb[1], w: q, tag: lk.kind }); }
+      });
     }
-    // 廚房外排 C 與浴室抽風
-    addQ(665, 315, -210);
-    addQ(918, 765, -40);
+    if (!supplyPts.length) supplyPts.push({ u: 670, v: 600, w: 1, tag: 'none' });
 
     // 4. SOR 解位勢方程 ∇·(k∇φ) = -Q  → 速度 v = -k∇φ
     const phi = new Float32Array(NX * NZ);
@@ -287,6 +333,7 @@ const AIRFLOW = (() => {
     const isSupply = new Uint8Array(NX * NZ);
     const supplyVal = new Float32Array(NX * NZ);
     for (const sp of supplyPts) {
+      if (sp.tag !== 'sup' && sp.tag !== 'win') continue;
       const ix = clamp(Math.round((sp.u - U0) / DH - 0.5), 0, NX - 1);
       const iz = clamp(Math.round((sp.v - V0) / DH - 0.5), 0, NZ - 1);
       for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
@@ -296,7 +343,7 @@ const AIRFLOW = (() => {
         if (!indoor[j]) continue;
         if (dx === 0 && dz === 0) {
           isSupply[j] = 1;
-          supplyVal[j] = (sp.tag === 'A' || sp.tag === 'B') ? 0.08 : 0.0;
+          supplyVal[j] = sp.tag === 'sup' ? 0.0 : sp.tag === 'xfer' ? 0.25 : 0.35;
           age[j] = supplyVal[j];
         }
       }
@@ -337,43 +384,32 @@ const AIRFLOW = (() => {
       }
     }
 
+    // 6. 各區 CO₂ 用網路質量平衡的結果；格點只保留區內「空氣齡」的相對差異（越靠近出風口越新鮮）
+    const zr = VENT.ZONES.map(z => ({ ...z, name: z.id === 'K' ? ((typeof FAM !== 'undefined' && FAM) ? '孩子房' : '次臥') : z.id === 'S' ? ((typeof FAM !== 'undefined' && FAM) ? '書房' : '第三房') : z.name }));
+    const zoneOf = (u, v) => zr.findIndex(z => u >= z.u0 && u <= z.u1 && v >= z.v0 && v <= z.v1);
+    const zSum = new Float32Array(zr.length), zCnt = new Float32Array(zr.length), zIdx = new Int8Array(NX * NZ).fill(-1);
+    for (let iz = 0; iz < NZ; iz++) for (let ix = 0; ix < NX; ix++) {
+      const i = iz * NX + ix; if (!indoor[i]) continue;
+      const z = zoneOf(uOf(ix), vOf(iz)); zIdx[i] = z; if (z >= 0) { zSum[z] += age[i]; zCnt[z]++; }
+    }
     co2Grid = new Float32Array(NX * NZ);
     for (let i = 0; i < NX * NZ; i++) {
-      co2Grid[i] = indoor[i] ? clamp(450 + age[i] * 920, 450, 1600) : 0;
+      if (!indoor[i]) continue;
+      const z = zIdx[i];
+      const base = R && z >= 0 ? R.co2[z] : 450 + age[i] * 920;
+      const rel = z >= 0 && zCnt[z] ? age[i] - zSum[z] / zCnt[z] : 0;
+      co2Grid[i] = clamp(base + rel * Math.max(60, (base - 420) * 0.6), 420, 3000);
     }
-
-    // 6. 各空間平均估算 CO₂
-    const zones = [
-      { name: '客餐廳', u0: 530, v0: 135, u1: 810, v1: 945 },
-      { name: '主臥', u0: 275, v0: 350, u1: 518, v1: 715 },
-      { name: (typeof FAM !== 'undefined' && FAM) ? '書房' : '第三房', u0: 275, v0: 725, u1: 518, v1: 945 },
-      { name: (typeof FAM !== 'undefined' && FAM) ? '孩子房' : '次臥', u0: 815, v0: 405, u1: 1008, v1: 708 },
-      { name: '浴室', u0: 815, v0: 715, u1: 1008, v1: 908 }
-    ];
-    lastRooms = zones.map(z => {
-      let sum = 0, cnt = 0;
-      for (let iz = 0; iz < NZ; iz++) {
-        const v = vOf(iz); if (v < z.v0 || v > z.v1) continue;
-        for (let ix = 0; ix < NX; ix++) {
-          const u = uOf(ix); if (u < z.u0 || u > z.u1) continue;
-          const idx = iz * NX + ix;
-          if (!indoor[idx]) continue;
-          sum += co2Grid[idx]; cnt++;
-        }
-      }
-      return { name: z.name, ppm: cnt ? Math.round(sum / cnt) : 450 };
-    });
+    lastRooms = zr.map((z, i) => ({ name: z.name, ppm: R ? Math.round(R.co2[i]) : 450, ext: R ? R.extF[i] : 0, pm: R ? R.pm[i] : 0, dp: R ? R.P[i] - R.P[VENT.idx.COR] : 0 }));
 
     // 7. 管道內流動路徑
-    ductPaths = [
-      { pts: [[824, 355, 2.54], [790, 355, 2.54], [790, 535, 2.54], [790, 775, 2.54], [768, 765, 2.54]], col: [0.18, 0.62, 1.0], n: 36, spd: 0.28 },
-      { pts: [[550, 632, 2.54], [548, 688, 2.54], [372, 688, 2.54], [372, 660, 2.54]], col: [0.30, 0.78, 1.0], n: 26, spd: 0.34 }
-    ];
-    if (hasB) ductPaths.push({ pts: [[550, 804, 2.54], [548, 772, 2.54], [446, 772, 2.54]], col: [0.30, 0.78, 1.0], n: 18, spd: 0.38 });
-    if (hasD) ductPaths.push({ pts: [[790, 595, 2.54], [850, 595, 2.54]], col: [0.16, 0.85, 0.88], n: 14, spd: 0.42 });
-    if (isBeamC) ductPaths.push({ pts: [[665, 315, 2.54], [758, 255, 2.54], [758, 118, 2.54]], col: [1.0, 0.34, 0.28], n: 24, spd: 0.36 });
-    else ductPaths.push({ pts: [[665, 315, 2.54], [758, 255, 2.54], [758, 215, 2.54], [708, 215, 2.56], [708, 118, 2.56]], col: [1.0, 0.34, 0.28], n: 28, spd: 0.34 });
-    ductPaths.push({ pts: [[918, 765, 2.68], [918, 142, 2.68]], col: [0.95, 0.62, 0.24], n: 22, spd: 0.22 });
+    ductPaths = ventDuctPaths();
+    const isBeamC = typeof MEPC === 'undefined' || MEPC === 'beam';
+    if (VENT.cfg.scheme === 'cur') {
+      if (isBeamC) ductPaths.push({ pts: [[665, 315, 2.54], [758, 255, 2.54], [758, 118, 2.54]], col: [1.0, 0.34, 0.28], n: 24, spd: 0.36 });
+      else ductPaths.push({ pts: [[665, 315, 2.54], [758, 255, 2.54], [758, 215, 2.54], [708, 215, 2.56], [708, 118, 2.56]], col: [1.0, 0.34, 0.28], n: 28, spd: 0.34 });
+    }
+    if (VENT.cfg.bath === '24h') ductPaths.push({ pts: [[918, 765, 2.68], [918, 142, 2.68]], col: [0.95, 0.62, 0.24], n: 22, spd: 0.22 });
 
     return supplyPts;
   }
@@ -561,7 +597,7 @@ const AIRFLOW = (() => {
       let nu = p.u + wx * spd * dt + (Math.random() - 0.5) * 20 * dt;
       let nv = p.v + wz * spd * dt + (Math.random() - 0.5) * 20 * dt;
       if (isIndoorUV(nu, nv)) { p.u = nu; p.v = nv; }
-      const dEx = Math.min(Math.hypot(p.u - 665, p.v - 315), Math.hypot(p.u - 918, p.v - 765));
+      let dEx = 1e9; for (const q of sinkPts) dEx = Math.min(dEx, Math.hypot(p.u - q[0], p.v - q[1]));
       if (dEx < 42) p.y += (2.52 - p.y) * Math.min(1, dt * 1.8);
       else if (p.age < 1.2 && !p.dead) p.y += (1.55 - p.y) * Math.min(1, dt * 1.2);
       else p.y += (Math.sin(p.age * 2.1 + i) * 0.08) * dt;
@@ -681,12 +717,12 @@ const AIRFLOW = (() => {
     const cm = COOK_MODES[COOK_MODE] || COOK_MODES.stir;
     const hs = HOOD_SPDS[HOOD_SPD] || HOOD_SPDS.high;
     const qNom = selfOn ? hs.qNom : 0, ceBase = selfOn ? hs.ce : 0;
+    // 實際排風量、室內壓力與捕集率改由多區氣流網路解出（門窗、新風機、浴室排風都會影響）
     let qEff = qNom, dP = qNom > 0 ? -2 : 0, ceEff = ceBase;
-    if (selfOn && MAKEUP === 'closed' && qNom > 250) {
-      const pen = 0.24 * clamp((qNom - 250) / 600, 0, 1);
-      qEff = Math.round(qNom * (1 - pen));
-      dP = -Math.round((qNom - 250) * 0.047);
-      ceEff = ceBase * Math.pow(qEff / qNom, 0.65);
+    if (selfOn && qNom > 0 && ventR) {
+      qEff = Math.round(ventR.hoodQ);
+      dP = Math.round(ventR.P[VENT.idx.L] - ventR.P[VENT.idx.OUT_F]);
+      ceEff = ventR.ce;
     }
     const flowRatio = qEff / 850;
     const cfg = isGuide
@@ -832,7 +868,8 @@ const AIRFLOW = (() => {
       const eSpill = E * (1 - ceEff);
       const cMouth = qEff > 0 ? (eCap * 1000) / (qEff / 60) : 0;
       const pmIntake = 15 + cMouth * (intakePct / 100);
-      const pmIndoor = 12 + (eSpill * 1000) / 8.6 + 0.25 * Math.max(0, pmIntake - 15);
+      // 客餐廳 PM2.5：網路模型炒菜 20 分鐘後的值（逸散量、煙機實際風量、新風、門縫、沉降都算進去）
+      const pmIndoor = ventR && ventR.pmCook ? ventR.pmCook[VENT.idx.L] : 12 + (eSpill * 1000) / 8.6 + 0.25 * Math.max(0, pmIntake - 15);
       cookMetrics = {
         intake: intakePct,
         stag: stagPct,
@@ -1376,6 +1413,11 @@ const AIRFLOW = (() => {
     el.classList.toggle('min', isMin);
     if (isMin) {
       let mini = 'CO₂ 估算';
+      if (ventR) {
+        const occ = ventR.scene.occ.map(i => lastRooms[i]).filter(Boolean);
+        const U = VENT.UNITS[VENT.cfg.scheme];
+        mini = occ.map(r => `${r.name} ${r.ppm}`).join('・') + ` ppm｜${U.short}${ventR.speed ? ' ' + VENT.spdName(ventR.speed) : ''}${ventR.auto && ventR.speed ? '(自動)' : ''}`;
+      }
       if (showCook && cookMetrics) {
         mini = `🔥 ${cookMetrics.floor}F 室內 ${Math.round(cookMetrics.pmIndoor)} / 進氣 ${Math.round(cookMetrics.pmIntake)} μg/m³` + (nbrMetrics ? ' +鄰' : '');
       } else if (nbrMetrics) {
@@ -1390,8 +1432,35 @@ const AIRFLOW = (() => {
     const wInfo = WINDS[WIND] || WINDS.ne;
     const badge = r => {
       const cls = r.ppm <= 720 ? 'ok' : r.ppm <= 950 ? 'mid' : r.ppm <= 1200 ? 'low' : 'bad';
-      return `<span class="af-b ${cls}">${r.name} <b>${r.ppm}</b></span>`;
+      const ex = Math.round((r.ext || 0) * 100);
+      return `<span class="af-b ${cls}">${r.name} <b>${r.ppm}</b>${ventR ? `<i class="af-ex${ex >= 30 ? ' hi' : ''}">外來${ex}%</i>` : ''}</span>`;
     };
+    let ventHtml = '';
+    if (ventR) {
+      const R = ventR, U = VENT.UNITS[VENT.cfg.scheme], X = VENT.idx;
+      const sp = R.speed && U.spd[R.speed];
+      const dPc = R.P[X.L] - R.P[X.COR];
+      const bathI = R.net.links.findIndex(l => l.kind === 'bath');
+      const pc = v => (v >= 0 ? '+' : '') + v.toFixed(1);
+      const dCls = dPc >= 0 ? 'ok' : dPc > -5 ? 'mid' : 'bad';
+      const doors = R.doorInfo.filter(d => !d.open).map(d => {
+        const bad = Math.abs(d.dp) > 2.5 && !(R.hoodQ > 0);
+        return `<span class="af-b ${bad ? 'low' : 'ok'}">${d.name.replace(/門$/, '')} <b>${Math.abs(d.dp).toFixed(1)} Pa</b> ${Math.round(Math.abs(d.q))} CMH${bad ? `・門縫要 ${Math.max(1, d.needCm).toFixed(1)} cm` : ''}</span>`;
+      }).join('');
+      ventHtml =
+        `<div class="af-vent"><b>🌀 ${U.label}${sp ? `・${VENT.spdName(R.speed)} ${Math.round(sp.q)} CMH` : R.speed === 'off' ? '・停機' : ''}${R.auto && R.speed ? '（自動）' : ''}</b>` +
+        (R.auto && R.why.length ? `<div class="af-why">🤖 ${R.why.join('；')}</div>` : '') +
+        `<div class="af-cm">` +
+        `<span class="af-b">新風 <b>${Math.round(R.qSup)}</b>${U.kind === 'erv' ? ` / 排 <b>${Math.round(R.qExh)}</b>` : ''} CMH</span>` +
+        (bathI >= 0 ? `<span class="af-b">🚿 浴室排風 <b>${Math.round(R.flows[bathI])}</b> CMH</span>` : '') +
+        `<span class="af-b ${dCls}">客廳對走廊 <b>${pc(dPc)} Pa</b>（${dPc >= 0 ? '正壓，走廊味進不來' : '負壓，會吸走廊／鄰居空氣'}）</span>` +
+        `<span class="af-b">夏季新風冷負荷 <b>${R.loadKW.toFixed(2)} kW</b></span>` +
+        (sp && sp.w ? `<span class="af-b">耗電 ${sp.w} W${sp.db ? `・${sp.db} dB` : ''}</span>` : '') +
+        `</div>` +
+        (doors ? `<div class="af-sub">關門時的門縫壓差（> 2.5 Pa 會有風切聲、門難開${R.hoodQ > 0 ? '；開煙機時另計' : ''}）</div><div class="af-cm">${doors}</div>` : '') +
+        `<div class="af-note">情境：${R.scene.label}・室外 PM2.5 ${VENT.cfg.pmOut}・「外來」＝來自走廊或鄰戶的空氣比例・質量守恆誤差 ${Math.abs(R.bnd).toFixed(4)} CMH</div>` +
+        `</div>`;
+    }
     const rCls = v => v <= 2 ? 'ok' : v <= 6 ? 'low' : 'bad';
     let cookHtml = '';
     if (showCook && cookMetrics) {
@@ -1428,13 +1497,14 @@ const AIRFLOW = (() => {
         `</div></div>`;
     }
     el.innerHTML =
-      `<div class="af-hd"><b>💨 新風氣流估算 (CO₂ ppm)</b><span>示意模擬<i class="af-tgl"> ▾</i></span></div>` +
+      `<div class="af-hd"><b>💨 新風氣流模擬 (CO₂ ppm)</b><span>穩態估算<i class="af-tgl"> ▾</i></span></div>` +
       `<div class="af-bar"></div>` +
       `<div class="af-tk"><span>450 潔淨</span><span>700 良好</span><span>950 尚可</span><span>1200 偏悶</span><span>1500+</span></div>` +
       `<div class="af-rm">${lastRooms.map(badge).join('')}</div>` +
+      ventHtml +
       cookHtml +
       nbrHtml +
-      `<div class="af-note">B導氣:${hasB ? '開' : '略'}・D次臥:${hasD ? '開' : '關'}（開關房門會即時重算）</div>`;
+      `<div class="af-note">${VENT.cfg.scheme === 'cur' ? `B導氣:${hasB ? '開' : '略'}・D次臥:${hasD ? '開' : '關'}・` : ''}多區氣流網路：各房壓力由風量平衡解出，開關房門、門窗、風扇會即時重算</div>`;
   }
 
   // 在「🔥 陽台油煙 (icook)」視角顯示半透明樓上／樓下樓板與左右鄰戶實牆輪廓，清楚辨識建築邊界
@@ -1533,6 +1603,7 @@ const AIRFLOW = (() => {
     airGroup = new T.Group();
     airGroup.visible = !hqHidden && isCookVisible();
     IG.add(airGroup);
+    try { ventR = VENT.run(ventEnv()); } catch (e) { ventR = null; console.warn('VENT', e); }
     const supplyPts = buildFlowField();
     buildHeatMesh();
     buildParticles(supplyPts);
@@ -1575,6 +1646,7 @@ const AIRFLOW = (() => {
   }
 
   function rebuildCook(withGhost = false) {
+    if (airGroup) { solve(); return; }
     if (airGroup) {
       if (cookPts) {
         cookPts.geometry.dispose();
@@ -1649,6 +1721,11 @@ const AIRFLOW = (() => {
     updateLegend();
   }
 
+  function setVent(k, v) {
+    VENT.set(k, v);
+    if (airGroup) solve(); else updateLegend();
+  }
+
   function scheduleSolve() {
     clearTimeout(solveTimer);
     solveTimer = setTimeout(() => solve(), 50);
@@ -1670,6 +1747,8 @@ const AIRFLOW = (() => {
     setHqHidden,
     setLegendExpanded,
     getState: () => ({ pts: SHOW_PTS, heat: SHOW_HEAT, cook: COOK_MODE !== 'off', cookMode: COOK_MODE, hoodSpd: HOOD_SPD, makeup: MAKEUP, neighbor: NEIGHBOR, wind: WIND }),
-    getGroup: () => airGroup
+    getGroup: () => airGroup,
+    setVent,
+    getVent: () => ventR
   };
 })();
