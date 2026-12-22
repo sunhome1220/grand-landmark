@@ -74,6 +74,7 @@ const UPLAN=(()=>{const s=.0098,X=u=>-8.3+(u-262)*s,Z=v=>-12.4+(v-128)*s,K=(p,ua
  return{A7:['A2',(u,v)=>[X(u),Z(v)]],A8:['A2',(u,v)=>[-X(u),Z(v)]],A2:['A2',(u,v)=>[-X(u),-Z(v)]],A3:['A2',(u,v)=>[X(u),-Z(v)]],
   A1:['A1',K('A1',354,225,22.1,12.5)],A5:['A5',K('A5',1402,292,-22.1,12.5)],A9:['A9',K('A9',269,814,22.1,-12.5)],A6:['A6',K('A6',1378,829,-22.1,-12.5)]}})();
 let STOR=(()=>{try{const v=localStorage.getItem('qiaolian-stor');return new Set(v==null?['lift','tvc']:v.split(',').filter(x=>x&&x!=='ovh'))}catch(_){return new Set(['lift','tvc'])}})();
+try{if(!localStorage.getItem('qiaolian-stor2')){STOR.add('bath');STOR.add('wash');localStorage.setItem('qiaolian-stor2','1');localStorage.setItem('qiaolian-stor',[...STOR].join(','))}}catch(_){STOR.add('bath');STOR.add('wash')}   /* 新增收納項目預設打開（Sean 12/22 要小宅收納絕招） */
 let DUST=(()=>{try{return localStorage.getItem('qiaolian-dust')||'line'}catch(_){return'line'}})();
 let VAC=(()=>{try{return localStorage.getItem('qiaolian-vac')||'tvc'}catch(_){return'tvc'}})();   /* 無線吸塵器自動集塵座：tvc 電視旁高櫃下段／shoe 鞋櫃左段下方／none */
 let MEP=(()=>{try{return localStorage.getItem('qiaolian-mep')||'xray'}catch(_){return'xray'}})();
