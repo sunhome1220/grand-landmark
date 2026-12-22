@@ -42,12 +42,12 @@ const PLANS={
    for(const[x,y,r,col]of[[70,90,60,'#c9a27e'],[150,60,45,'#6f8796'],[200,110,38,'#2f3e55'],[110,120,30,'#d8cbb3']]){g.fillStyle=col;g.globalAlpha=.85;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
    g.globalAlpha=1;g.strokeStyle='#3a3a3a';g.lineWidth=2;g.beginPath();g.moveTo(20,130);g.bezierCurveTo(90,40,160,150,240,50);g.stroke();
    const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;const m=new T.MeshStandardMaterial({map:t,roughness:.9});m.__lin=1;return m})());
-  R(525,605,527,735,.82,H.M.mDark,1.24);R(527,608,528.5,732,.76,mA,1.27)}if(H.FAM&&H.ST.has('tvc'))H.scab(772,757,807,815,'電視旁高櫃');   // 加強收納：電視牆右側落地高櫃（避開孩子房拉門收納段與浴室門）
+  R(525,605,527,735,.82,H.M.mDark,1.24);R(527,608,528.5,732,.76,mA,1.27)}if(H.FAM&&H.ST.has('tvc'))H.scab(772,757,807,815,'電視旁高櫃',H.VAC==='tvc');   // 加強收納：電視牆右側落地高櫃（避開孩子房拉門收納段與浴室門）
  // 玄關鞋櫃（家配圖未畫，依常見規劃放在大門左側牆面，中段留展示層板＋燈）
  if(!H.FAM)H.cab(528,912,700,952,2.1,0,1);   // 左端讓開第三房玻璃拉門的門框與軌道（u≤538）
  else{// 三口之家：落地鞋櫃（加強收納）＋右段下方掃地機器人基地（離地 30 cm 開放格）
-  H.cab(528,912,584,952,2.4,0,1,0,'鞋櫃');   // 中段 95–125 cm 開放平台：放鑰匙、錢包、口罩等小物（有燈）
-  {const mT=H.mm('mTray',0x4a3a2c,{roughness:.5});R(534,928,566,946,.015,mT,.952);R(538,931,548,937,.012,H.M.mGold,.967);R(552,934,562,940,.008,mDark,.967);
+  H.cab(528,912,584,952,2.4,0,H.VAC==='shoe'?'vac':1,0,'鞋櫃');   // 中段 95–125 cm 開放平台：放鑰匙、錢包、口罩等小物（有燈）
+  if(H.VAC!=='shoe'){const mT=H.mm('mTray',0x4a3a2c,{roughness:.5});R(534,928,566,946,.015,mT,.952);R(538,931,548,937,.012,H.M.mGold,.967);R(552,934,562,940,.008,mDark,.967);
    const[x,z]=PT(574,936);H.cyl(.035,.04,.12,H.mm('mVase',0xe8e2d6,{roughness:.4}),x,1.01,z);for(const dx of[-.012,.01])H.cyl(.002,.002,.22,mDark,x+dx,1.17,z)}
   // 掛包區：鞋櫃右側那格改開放，背包、包包、外套掛勾；下段是掃地機洗拖基座格（加深到 52 cm），上方 1.8 m 以上做收納櫃
   // 掃地機：Roborock Qrevo L（台灣有賣，自動集塵＋洗拖布＋烘乾）基座 34×48.7×51.9 cm、主機 Ø35×9.7 cm；格子淨寬 54、深 52、高 70 cm（上方要留空間掀蓋換水箱）

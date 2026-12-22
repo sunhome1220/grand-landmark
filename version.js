@@ -1,4 +1,4 @@
 // 由 tools/sync.sh（tools/bump_version.js）產生，請勿手動修改
-const VERSION = '2026-12-22.1723';
-const HASH = '18ab91a2';
-const NOTE = "氣流模擬：油煙隨時間擴散＋小窗方案＋流向檢查";
+const VERSION = '2026-12-22.1730';
+const HASH = '65726e40';
+const NOTE = "吸塵器自動集塵座：電視旁高櫃下段／鞋櫃左段下方可切換";

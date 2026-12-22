@@ -151,7 +151,7 @@ function rebuildKeep() { setUnit(true); const dh = curK === 'iplan' || curK === 
 function drui() {
   const q = (id) => document.getElementById(id); if (!q('drc')) return; const all = RDOORS.concat(CABS), sel = all.find(x => x.key === DSEL);
   const chip = (x) => `<button data-dk="${x.key}" class="${x === sel ? 'on' : ''}">${x.name}${(x.c ? x.c.t !== 'none' : 1) ? `<small>${x.open ? '開' : '關'}</small>` : ''}</button>`;
-  q('drrow').hidden = !RDOORS.length; q('strow').hidden = !(FAM && IN.P && IN.P.r3); q('dustrow').hidden = !(FAM && IN.P && IN.P.r3); document.querySelectorAll('#stylep button[data-du]').forEach(b => b.classList.toggle('on', b.dataset.du === DUST)); document.querySelectorAll('#stylep button[data-st]').forEach(b => b.classList.toggle('on', STOR.has(b.dataset.st))); q('cbrow').hidden = !CABS.length;
+  q('drrow').hidden = !RDOORS.length; q('strow').hidden = !(FAM && IN.P && IN.P.r3); q('dustrow').hidden = !(FAM && IN.P && IN.P.r3); q('vacrow').hidden = !(FAM && IN.P && IN.P.r3); document.querySelectorAll('#stylep button[data-vac]').forEach(b => b.classList.toggle('on', b.dataset.vac === VAC)); document.querySelectorAll('#stylep button[data-du]').forEach(b => b.classList.toggle('on', b.dataset.du === DUST)); document.querySelectorAll('#stylep button[data-st]').forEach(b => b.classList.toggle('on', STOR.has(b.dataset.st))); q('cbrow').hidden = !CABS.length;
   q('drc').innerHTML = RDOORS.map(chip).join('') + '<button data-dall="d1">全開</button><button data-dall="d0">全關</button>';
   q('cbc').innerHTML = CABS.map(chip).join('') + '<button data-dall="c1">全開</button><button data-dall="c0">全關</button>';
   const dsel = sel && sel.c, csel = sel && !sel.c; q('drsub').hidden = !dsel; q('cbsub').hidden = !csel;
@@ -166,6 +166,7 @@ function drui() {
 {
   const sp = document.getElementById('stylep'); sp.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const all = RDOORS.concat(CABS), sel = all.find(x => x.key === DSEL);
+    if (b.dataset.vac) { VAC = b.dataset.vac; try { localStorage.setItem('qiaolian-vac', VAC) } catch (_) { } rebuildKeep(); return }
     if (b.dataset.du) { DUST = b.dataset.du; try { localStorage.setItem('qiaolian-dust', DUST) } catch (_) { } rebuildKeep(); return }
     if (b.dataset.st) { const k = b.dataset.st; STOR.has(k) ? STOR.delete(k) : STOR.add(k); try { localStorage.setItem('qiaolian-stor', [...STOR].join(',')) } catch (_) { } rebuildKeep(); return }
     if (b.dataset.dk) { DSEL = DSEL === b.dataset.dk ? null : b.dataset.dk; drui(); return }
