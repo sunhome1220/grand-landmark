@@ -897,3 +897,12 @@ requestAnimationFrame(loop);
   mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
   fit();
 })();
+
+// 氣流分頁「進階」收合（記住狀態）
+(() => {
+  const b = document.getElementById('v-adv'), sp = document.getElementById('stylep'); if (!b || !sp) return;
+  let adv = false; try { adv = localStorage.getItem('qiaolian-airadv') === '1' } catch (_) { }
+  const ap = () => { sp.classList.toggle('adv', adv); b.textContent = '⚙ 進階：管線施工・鄰居・風向・房門 ' + (adv ? '▴' : '▾'); b.classList.toggle('on', adv) };
+  b.addEventListener('click', () => { adv = !adv; try { localStorage.setItem('qiaolian-airadv', adv ? '1' : '0') } catch (_) { } ap() });
+  ap();
+})();
