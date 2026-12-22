@@ -319,6 +319,12 @@ const VENT = (() => {
       }
       pmCook = C;
     }
+    // 浴室異味示蹤（相對濃度，估算）：浴室放 1 單位，其他房間 = 浴室濃度的幾成
+    const srcB = new Array(NZ).fill(0); srcB[B] = 1000;
+    const c5 = species(net, flows, new Array(9).fill(0), srcB, {});
+    const bt = lin(c5.A, c5.rhs) || new Array(NZ).fill(0);
+    const bathRel = bt.map(v => v / (1000 / 80)); // 以「浴室開 80 CMH 排風時的浴室濃度」為 1
+    const cookRel = pmCook ? pmCook.map((v, i) => { const d0 = pmCook[L] - pm[L]; return d0 > 0 ? Math.max(0, (v - pm[i]) / d0) : 0; }) : null;
     // 夏季新風冷負荷：室外 33°C/60% → 室內 26°C/55% 焓差約 26 kJ/kg（台北夏季設計條件，假設）
     let qOut = 0, qSup = 0, qExh = 0;
     net.links.forEach((lk, i) => {
@@ -340,7 +346,7 @@ const VENT = (() => {
       // needCm：門縫以外的縫隙不變時，讓 ΔP ≤ 2.5 Pa 所需的門下縫（cm）
     });
     return {
-      net, P: ps.P, iters: ps.iters, err: ps.err, flows, bal, bnd, co2, extF, pm, pmCook, hoodQ, ce,
+      net, P: ps.P, iters: ps.iters, err: ps.err, flows, bal, bnd, co2, extF, pm, pmCook, hoodQ, ce, bathRel, cookRel,
       qOut, qSup, qExh, loadKW, doorInfo, speed: speedKey, sp: net.sp, scene: sc
     };
   }
@@ -393,6 +399,72 @@ const VENT = (() => {
     return r;
   }
 
+  // ── 問題房間診斷：CO₂、PM2.5、浴室異味、炒菜油煙、走廊／鄰戶空氣、管道間倒灌，並試單一開關找改善 ──
+  // 門檻：CO₂ 1000 ppm、PM2.5 35 μg/m³＝環境部《室內空氣品質標準》；800 ppm＝台達面板中檔門檻；
+  // 浴室連續排風 34 m³/h（20 cfm）＝ASHRAE 62.2；異味、外來空氣占比沒有法規門檻，為本模型自訂的估算門檻
+  const ZN = ['客餐廳', '主臥', '孩子房', '書房', '浴室'];
+  function metrics(r, env) {
+    const occ = (r.scene && r.scene.occ) || [];
+    const bathI = r.net.links.findIndex(l => l.kind === 'bath');
+    const iss = [];
+    for (let i = 0; i < B; i++) {
+      const c = r.co2[i], o = occ.includes(i);
+      if (c >= 1000) iss.push({ k: 'co2' + i, z: i, lv: 2, v: c, ok: 800, t: `CO₂ ${Math.round(c)} ppm`, d: '超過環境部室內標準 1000 ppm，會悶、想睡' });
+      else if (o && c >= 800) iss.push({ k: 'co2' + i, z: i, lv: 1, v: c, ok: 800, t: `CO₂ ${Math.round(c)} ppm`, d: '偏高（台達面板 800 ppm 就升中檔）' });
+      if (r.pm[i] >= 35) iss.push({ k: 'pm' + i, z: i, lv: 2, v: r.pm[i], ok: 35, t: `PM2.5 ${Math.round(r.pm[i])}`, d: '超過環境部室內標準 35 μg/m³' });
+      if (r.pmCook && (i === L || r.pmCook[i] >= 35)) {
+        const v = r.pmCook[i];
+        if (v >= 35) iss.push({ k: 'ck' + i, z: i, lv: v >= 75 ? 2 : 1, v, ok: 35, t: `炒菜油煙 PM2.5 ${Math.round(v)}`, d: i === L ? '炒 20 分鐘後（含煙機沒抓到的部分）' : '油煙從客廳飄進來' });
+      }
+      if (r.bathRel[i] >= 0.15) iss.push({ k: 'ba' + i, z: i, lv: r.bathRel[i] >= 0.4 ? 2 : 1, v: r.bathRel[i] * 100, ok: 15, t: `浴室味 ${Math.round(r.bathRel[i] * 100)}%`, d: '浴室空氣流進來（以浴室開排風時的浴室＝100%，估算）' });
+      if (r.extF[i] >= 0.3 && (o || i === L)) iss.push({ k: 'ex' + i, z: i, lv: r.extF[i] >= 0.5 ? 2 : 1, v: r.extF[i] * 100, ok: 30, t: `走廊／鄰戶空氣 ${Math.round(r.extF[i] * 100)}%`, d: '菸味、鄰居煮菜味會跟著進來（估算）' });
+    }
+    if (r.bathRel[B] >= 2) iss.push({ k: 'bb', z: B, lv: r.bathRel[B] >= 5 ? 2 : 1, v: r.bathRel[B] * 100, ok: 150, t: `浴室味 ${Math.round(r.bathRel[B] * 100)}%`, d: '浴室換氣不足，濕氣、異味留在浴室（以開排風時＝100%，估算）' });
+    if (bathI >= 0 && r.flows[bathI] < 34) iss.push({ k: 'bf', z: B, lv: r.flows[bathI] < 15 ? 2 : 1, v: -r.flows[bathI], ok: -34, t: `浴室排風只剩 ${Math.round(r.flows[bathI])} CMH`, d: '全戶負壓把排風扇壓住，低於 ASHRAE 62.2 連續排風 34 CMH，濕氣、異味排不掉' });
+    const dPc = r.P[L] - r.P[COR];
+    if (dPc <= -10) iss.push({ k: 'sh', z: B, lv: dPc <= -30 ? 2 : 1, v: -dPc, ok: 10, t: `全戶負壓 ${dPc.toFixed(0)} Pa`, d: '管道間、排水孔、走廊的味道容易倒灌（估算）' });
+    return iss.sort((a, b) => b.lv - a.lv || b.v - a.v);
+  }
+  function diagnose(env, r) {
+    r = r || run(env);
+    const iss = metrics(r, env);
+    if (!iss.length) return { issues: [], r };
+    const save0 = Object.assign({}, cfg), U = unit();
+    const acts = [];
+    if ((U.kind === 'erv' || U.kind === 'supply')) {
+      if (cfg.speed !== 'auto') acts.push(['新風機改自動', () => { cfg.speed = 'auto'; }]);
+      const ord = SPD_ORDER[cfg.scheme] || [], top = ord[ord.length - 1];
+      if (r.speed !== top) acts.push([`新風機開到${spdName(top)}`, () => { cfg.speed = top; }]);
+    } else if (cfg.scheme === 'none' || cfg.scheme === 'cur') acts.push(['裝台達 VDB 新風（自動）', () => { cfg.scheme = 'vdb'; cfg.speed = 'auto'; }]);
+    acts.push([cfg.bath === '24h' ? '浴室排風關掉' : '浴室排風開 24h', () => { cfg.bath = cfg.bath === '24h' ? 'off' : '24h'; }]);
+    if (cfg.scheme === 'veb' && cfg.bath === '24h') { /* 已含在上一項 */ }
+    if (cfg.gap !== '2') acts.push(['門縫留 2 cm', () => { cfg.gap = '2'; }]);
+    const envs = [];
+    if (env.makeup !== 'crack') envs.push(['陽台窗開 10 cm', Object.assign({}, env, { makeup: 'crack' })]);
+    const zs = new Set(iss.map(x => x.z));
+    for (const d of env.doors || []) if (d.open && /^浴室/.test(d.name || '') && iss.some(x => x.k.startsWith('ba'))) envs.push(['浴室門關上', Object.assign({}, env, { doors: env.doors.map(x => x === d ? Object.assign({}, x, { open: false }) : x) })]);
+    for (const d of env.doors || []) if (!d.open) {
+      const zi = ZN.findIndex(n => d.name && d.name.indexOf(n) === 0);
+      if (zi > 0 && zs.has(zi)) envs.push([`${d.name.replace(/門$/, '')}門打開`, Object.assign({}, env, { doors: env.doors.map(x => x === d ? Object.assign({}, x, { open: true }) : x) })]);
+    }
+    const tries = [];
+    for (const [lab, f] of acts) { f(); try { tries.push([lab, metrics(run(env), env)]); } catch (_) { } Object.assign(cfg, save0); }
+    for (const [lab, e2] of envs) { try { tries.push([lab, metrics(run(e2), e2)]); } catch (_) { } }
+    // 每個問題：找讓它消失或改善最多、又不讓別的問題變嚴重的單一動作
+    const sev = m => m.reduce((a, x) => a + x.lv * 10 + x.v / 100, 0), s0 = sev(iss);
+    for (const x of iss) {
+      let best = null;
+      for (const [lab, m] of tries) {
+        if ((x.k === 'bf' || x.k.startsWith('ba')) && /浴室排風關/.test(lab)) continue; // 關掉排風不算解決
+        const y = m.find(q => q.k === x.k), gain = y ? x.v - y.v : x.v - x.ok + 1;
+        const worse = sev(m) > s0 + 0.5;
+        if (gain > 0.05 * Math.abs(x.v) && !worse && (!best || gain > best.gain + 1e-9 || (Math.abs(gain - best.gain) < 1e-9 && sev(m) < best.s))) best = { lab, gain, after: y, s: sev(m) };
+      }
+      if (best) x.fix = best.after ? `${best.lab} → ${best.after.t}` : `${best.lab} → 解決`;
+    }
+    return { issues: iss, r };
+  }
+
   const SOURCES = [
     ['manual', '台達 VEB150/250/350AT3 安裝及使用說明書 20240815（風量、靜壓、耗電、噪音、各檔熱交換效率、自動模式門檻、RS485、安裝限制）＋外型圖'],
     ['catalog', '台達型錄：PM2.5 過濾 ≥97%、微正壓設計（比例未載明）'],
@@ -421,7 +493,7 @@ const VENT = (() => {
   };
 
   return {
-    ZONES, NODE_NAMES, DUCTS, UNITS, VDBV, VPOS, unit, SCENES, SPD_ORDER, SOURCES, cfg, run, runAt, hoodCE, spdName,
+    ZONES, NODE_NAMES, DUCTS, UNITS, VDBV, VPOS, unit, diagnose, SCENES, SPD_ORDER, SOURCES, cfg, run, runAt, hoodCE, spdName,
     set(k, v) { if (k in cfg) { cfg[k] = v; save(); } },
     idx: { L, M, K, S, B, OUT_F, OUT_B, COR, NBR }
   };
