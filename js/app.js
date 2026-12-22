@@ -781,9 +781,9 @@ fwBtn.addEventListener('click', () => { FW.on = !FW.on; FW.t101 = 0; fwBtn.class
 
 S.traverse(o => { [].concat(o.material || []).forEach(m => { if (m.__lin) return; m.__lin = 1; if (m.color) m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear() }) });
 cam.position.set(...V.aerial.p); ctl.target.set(...V.aerial.t);
-const MAX_DPR = Math.min(devicePixelRatio || 1, LITE ? 1 : 2); let curDpr = MAX_DPR, emaMs = 16.7, slowAcc = 0, fastAcc = 0;
+const MAX_DPR = Math.min(devicePixelRatio || 1, LITE ? 1 : 2); let curDpr = MAX_DPR, emaMs = 16.7, slowAcc = 0, fastAcc = 0, camKey = 0, idleT = 0;
 function applyDpr(d) { if (Math.abs(d - R.getPixelRatio()) < 0.01) return; R.setPixelRatio(d); size(); if (typeof MM !== 'undefined') MM.dirty = true }
-function size() { const w = view.clientWidth, h = view.clientHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 62 : 45; cam.updateProjectionMatrix(); if (typeof MM !== 'undefined') MM.dirty = true }
+function size() { const w = view.clientWidth, h = view.clientHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = (() => { try { return wantFov() } catch (_) { return w < h ? 62 : 45 } })(); cam.updateProjectionMatrix();   /* 不要先跳回 62° 再慢慢轉回（原本每次調解析度就會一縮一放） */ if (typeof MM !== 'undefined') MM.dirty = true }
 const ro = new ResizeObserver(size); ro.observe(view); size();
 const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 // 第一人稱視角：拖曳方向同 Google 街景（畫面跟著手指走），雙指／滾輪只縮放
@@ -921,11 +921,17 @@ const WC = (() => {
 })();
 function loop(now) {
   const rawMs = now - last, dt = Math.min(.05, rawMs / 1000); last = now;
-  if (!HQ.on && !HQ.pano && !document.hidden && rawMs > 4 && rawMs < 120) {
-    emaMs = emaMs * .92 + rawMs * .08;
-    if (emaMs > 28) { slowAcc += dt; fastAcc = 0; if (slowAcc > 1.2 && curDpr > .85) { curDpr = Math.max(.85, Math.round((curDpr - .25) * 100) / 100); applyDpr(curDpr); slowAcc = 0; emaMs = 20 } }
-    else if (emaMs < 18) { fastAcc += dt; slowAcc = 0; if (fastAcc > 3.5 && curDpr < MAX_DPR) { curDpr = Math.min(MAX_DPR, Math.round((curDpr + .25) * 100) / 100); applyDpr(curDpr); fastAcc = 0; emaMs = 20 } }
-    else { slowAcc = 0; fastAcc = 0 }
+  /* 自動解析度：只在「鏡頭在動」時依幀率調降（拖曳順暢）；停下來 0.6 秒後回到最高解析度，靜止畫面清楚且不再來回切換 */
+  { const k = cam.position.x + cam.position.y * 3 + cam.position.z * 7 + ctl.target.x * 11 + ctl.target.y * 13 + ctl.target.z * 17 + cam.fov * 19; if (Math.abs(k - camKey) > 1e-4 || anim) { camKey = k; idleT = 0 } else idleT += dt }
+  if (!HQ.on && !HQ.pano && !document.hidden) {
+    if (idleT > .6) { if (R.getPixelRatio() !== MAX_DPR) applyDpr(MAX_DPR); slowAcc = fastAcc = 0 }
+    else if (rawMs > 4 && rawMs < 120) {
+      if (R.getPixelRatio() !== curDpr) applyDpr(curDpr);
+      emaMs = emaMs * .92 + rawMs * .08;
+      if (emaMs > 28) { slowAcc += dt; fastAcc = 0; if (slowAcc > .8 && curDpr > .85) { curDpr = Math.max(.85, Math.round((curDpr - .25) * 100) / 100); applyDpr(curDpr); slowAcc = 0; emaMs = 20 } }
+      else if (emaMs < 16) { fastAcc += dt; slowAcc = 0; if (fastAcc > 2 && curDpr < MAX_DPR) { curDpr = Math.min(MAX_DPR, Math.round((curDpr + .25) * 100) / 100); applyDpr(curDpr); fastAcc = 0; emaMs = 20 } }
+      else { slowAcc = 0; fastAcc = 0 }
+    }
   }
   if (anim) { const t = Math.min(1, (now - anim.t0) / (reduce ? 1 : (anim.dur || 1800))), e = ease(t); cam.position.lerpVectors(anim.p0, anim.p1, e); ctl.target.lerpVectors(anim.t0v, anim.t1, e); if (t >= 1) anim = null }
   WC.tick(dt); if (!WC.on) for (const c of cars) { c.s += c.dir * c.v * dt; const q = at(c.pth, c.s, c.off); c.m.position.set(q.x, SURF(q.y) + .01, q.z); c.m.rotation.y = q.ry + (c.dir < 0 ? Math.PI : 0) }
@@ -938,8 +944,10 @@ function loop(now) {
     if (dm) { SHD.is = true; MM.dirty = true }
   }
   { const fp = cam.position.distanceTo(ctl.target) < 4; ctl.rotateSpeed = fp ? -.28 / cam.zoom : 1; ctl.minDistance = fp ? .05 : 1.5; ctl.enableZoom = !fp; ctl.enablePan = !fp; FPM.on = fp }
-  { const fv = wantFov(); if (Math.abs(cam.fov - fv) > .05) { cam.fov += (fv - cam.fov) * Math.min(1, dt * 8); cam.updateProjectionMatrix() } }
+  { const fv = wantFov(); if (Math.abs(cam.fov - fv) > .05) { cam.fov = Math.abs(cam.fov - fv) < .4 ? fv : cam.fov + (fv - cam.fov) * Math.min(1, dt * 8); cam.updateProjectionMatrix() } }
   ctl.update(); if (cam.position.y < 1.5) cam.position.y = 1.5; { const d = cam.position.distanceTo(ctl.target); S.fog.near = Math.max(d * .8 + 500, cam.position.y * 40); S.fog.far = S.fog.near + 3000 + cam.position.y * 150 }
+  /* 室內白天曝光降到 0.85：白牆、白床、淺木地板原本幾乎都 ≥235 亮度糊成一片 */
+  { const ie = IG.visible && isI(curK) && !night; if (ie) { if (R.toneMappingExposure !== .85) R.toneMappingExposure = .85; loop.ie = 1 } else if (loop.ie) { R.toneMappingExposure = night ? 1.15 : 1; loop.ie = 0 } }
   if (HQ.pano) { HQ.renderPano() } else if (HQ.on && !anim) { HQ.step() } else { if (HQ.on && anim) HQ.stop(); R.shadowMap.needsUpdate = SHD.s; SHD.s = false; if (WC.on) WC.render(); else R.render(S, cam); if (IG.visible) { R.shadowMap.needsUpdate = SHD.is; SHD.is = false; R.autoClear = false; R.render(IS, cam); R.autoClear = true } miniMap() }
   if (RING.userData.fade && RING.material.opacity > 0) RING.material.opacity = Math.max(0, RING.material.opacity - dt * 1.2); if (!HQ.pano) { labels(); compass() } requestAnimationFrame(loop)
 }
