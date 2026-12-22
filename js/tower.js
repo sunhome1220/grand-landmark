@@ -24,7 +24,7 @@ const LM={
  med:new T.MeshStandardMaterial({map:medT,roughness:.15,metalness:.1}),
  scale:new T.MeshStandardMaterial({map:scaleT,roughness:.4,metalness:.5}),
  bronze:new T.MeshStandardMaterial({color:0x8a6a3a,roughness:.3,metalness:.85}),
- glass:new T.MeshStandardMaterial({color:0x2a3a44,roughness:.05,metalness:.7,transparent:true,opacity:.3,depthWrite:false}),
+ glass:fresnelGlass(new T.MeshStandardMaterial({color:0x2a3a44,roughness:.05,metalness:.4,transparent:true,opacity:.16,depthWrite:false}),{refl:1,edge:.85}),
  lattice:new T.MeshStandardMaterial({map:latT,transparent:true,roughness:.3,metalness:.6,side:T.DoubleSide,depthWrite:false}),
  desk:new T.MeshStandardMaterial({map:deskT,roughness:.4}),
  glow:new T.MeshBasicMaterial({color:0xfff0d0}),
@@ -165,7 +165,7 @@ LM.floor.map.needsUpdate=true;LM.floor.map.repeat.set(3,2.5);LM.marble.map.repea
   tAdd(new T.BoxGeometry(11,.5,4.4),M.stone,-1,RY+rh+.25,-1.25);tAdd(new T.BoxGeometry(3,2.2,2.4),M.stone,-3.5,RY+rh+1.6,-1.25)}   // 水箱
  // 頂樓公設：星空酒吧（玻璃屋）＋觀景露台
  {const RY=CORE_TOP+1.4,deck=new T.MeshStandardMaterial({color:0x8a6a4c,roughness:.8}),
-   glassW=new T.MeshStandardMaterial({color:0x9fc4d6,roughness:.05,metalness:.5,transparent:true,opacity:.22,depthWrite:false,side:T.DoubleSide}),
+   glassW=fresnelGlass(new T.MeshStandardMaterial({color:0x9fc4d6,roughness:.05,metalness:.3,transparent:true,opacity:.12,depthWrite:false,side:T.DoubleSide}),{refl:1,edge:.85}),
    blk=new T.MeshStandardMaterial({color:0x2a2a2c,roughness:.5,metalness:.4}),
    cush=new T.MeshStandardMaterial({color:0xe8e0d0,roughness:.9});
   const dk=new T.Mesh(new T.PlaneGeometry(22.5,24.5),deck);dk.rotation.x=-Math.PI/2;dk.position.set(0,RY+.02,0);dk.receiveShadow=true;tower.add(dk);
@@ -338,7 +338,7 @@ const RDY=-Math.atan2(RD[1],RD[0]);
  {const fr=[];for(let t=sB-25;t<=sB+85;t+=4){const q=at(WP,t,0);fr.push([q.x,0,q.z])}for(const o of[-21,21]){ribbon(fr,14,M.road,o,()=>.045);ROADS.push({name:'橋下平面道路',w:14,p:fr.map((q,i)=>{const a=fr[Math.max(0,i-1)],b=fr[Math.min(fr.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[2]-a[2])||1;return[q[0]-(b[2]-a[2])/l*o,0,q[2]+(b[0]-a[0])/l*o]})})}}
  {const[c,g]=cvs(128,128);g.strokeStyle='#f2f2ee';g.lineWidth=7;g.beginPath();g.arc(30,86,22,0,7);g.stroke();g.beginPath();g.arc(98,86,22,0,7);g.stroke();g.beginPath();g.moveTo(30,86);g.lineTo(56,46);g.lineTo(90,46);g.lineTo(98,86);g.moveTo(56,46);g.lineTo(64,86);g.lineTo(90,46);g.moveTo(48,36);g.lineTo(64,36);g.stroke();
   const bm=new T.MeshBasicMaterial({map:tex(c),transparent:true,depthWrite:false});for(let t=sA+20;t<sB;t+=45){if(inGap(t))continue;for(const v of[11.2]){const q=Q(t,v),q2=Q(t+1,v),geo=new T.PlaneGeometry(1.6,1.6);geo.rotateX(-Math.PI/2);const o=new T.Mesh(geo,bm),d=v>0?1:-1;o.rotation.y=Math.atan2(-(q2.x-q.x)*d,-(q2.z-q.z)*d);o.position.set(q.x,.07,q.z);S.add(o)}}}   // 機慢車道腳踏車圖示
- {const tr=new T.CylinderGeometry(.14,.2,3.4,7),cr=new T.IcosahedronGeometry(2,0),trM=new T.MeshStandardMaterial({color:0x6b5440,roughness:1});for(let t=sA+6;t<sMed;t+=11){if(inGap(t)||inGap(t+3)||inGap(t-3))continue;const q=Q(t,0);add(tr,trM,q.x,1.9,q.z);const c=add(cr,M.leaf,q.x,4.6+(t%3)*.3,q.z);c.scale.set(1,1.15,1)}}   // 分隔島行道樹
+ {const tr=new T.CylinderGeometry(.14,.2,3.4,7),cr=crownGeo('round').scale(2,2,2),trM=new T.MeshStandardMaterial({color:0x6b5440,roughness:1});for(let t=sA+6;t<sMed;t+=11){if(inGap(t)||inGap(t+3)||inGap(t-3))continue;const q=Q(t,0);add(tr,trM,q.x,1.9,q.z);const c=add(cr,LEAFV,q.x,4.6+(t%3)*.3,q.z);c.scale.set(1,1.15,1);c.rotation.y=t;c.material=LEAFV}}   // 分隔島行道樹
  window.__WPS={WP,Q,sg,sB};}
 // 退縮步道與人行道的分界：銅色收邊線
 strip(-46,46,16.95,17.1,new T.MeshStandardMaterial({color:0x9c7a45,metalness:.4,roughness:.5}),0.1);

@@ -133,12 +133,15 @@ SCHOOLS.forEach(({c:[sx,sz]})=>{
  for(let i=0;i<40;i++){const u=rnd(),w=rnd()*(1-u);const p=[0,1].map(k=>PARK[0][k]*(1-u-w)+PARK[1][k]*u+PARK[2][k]*w);if(Math.hypot(p[0]-__PARKC[0],p[1]-__PARKC[1])>7)pts.push(p)}
  for(let i=0;i<1400;i++){const x=-1300+rnd()*2800,z=-1300+rnd()*2700;if(GREENS.some(g=>inPoly(x,z,g))&&!nearRoad(x,z,4))pts.push([x,z])}
  SCHOOLS.forEach(({c:[sx,sz]})=>{for(let i=0;i<24;i++){const a=i/24*Math.PI*2;pts.push([sx+Math.cos(a)*70,sz+Math.sin(a)*70])}});
- const n=pts.length,cg=new T.SphereGeometry(1,8,6),tg=new T.CylinderGeometry(.25,.35,1,5);
- const C=new T.InstancedMesh(cg,M.leaf,n),Tr=new T.InstancedMesh(tg,M.trunk,n),o=new T.Object3D(),col=new T.Color();
- pts.forEach(([x,z],i)=>{const s=2.6+rnd()*2.2;o.position.set(x,2.2+s*.8,z);o.scale.set(s,s*1.1,s);o.updateMatrix();C.setMatrixAt(i,o.matrix);
-  col.setHSL(.26+rnd()*.06,.35+rnd()*.15,.3+rnd()*.12).convertSRGBToLinear();C.setColorAt(i,col);
-  o.position.set(x,1.5,z);o.scale.set(1,3,1);o.updateMatrix();Tr.setMatrixAt(i,o.matrix)});
- C.castShadow=true;S.add(C,Tr)}
+ /* 近處（距基地 450 m 內）用多團葉冠、圓冠／高冠兩種；遠處用單團低面數，iPhone 也負擔得起 */
+ const n=pts.length,tg=new T.CylinderGeometry(.25,.35,1,5),near=([x,z])=>Math.hypot(x-SITE.x,z-SITE.z)<450,G3={round:crownGeo('round'),tall:crownGeo('tall'),far:crownGeo('far')};
+ const kindOf=(p,i)=>near(p)?(i%3===0?'tall':'round'):'far',cnt={round:0,tall:0,far:0};pts.forEach((p,i)=>cnt[kindOf(p,i)]++);
+ const CM={};for(const k in G3){CM[k]=new T.InstancedMesh(G3[k],LEAFV,Math.max(1,cnt[k]));CM[k].count=cnt[k];CM[k].castShadow=k!=='far';cnt[k]=0}
+ const Tr=new T.InstancedMesh(tg,M.trunk,n),o=new T.Object3D(),col=new T.Color();
+ pts.forEach((p,i)=>{const[x,z]=p,k=kindOf(p,i),s=2.6+rnd()*2.2,ty=k==='tall'?1.45:1.1;o.position.set(x,2.2+s*.8*(k==='tall'?1.2:1),z);o.rotation.set(0,rnd()*6.28,0);o.scale.set(k==='tall'?s*.8:s,s*ty,k==='tall'?s*.8:s);o.updateMatrix();CM[k].setMatrixAt(cnt[k],o.matrix);
+  col.setHSL(.24+rnd()*.08,.28+rnd()*.16,.24+rnd()*.1).convertSRGBToLinear();CM[k].setColorAt(cnt[k],col);cnt[k]++;
+  o.rotation.set(0,0,0);o.position.set(x,1.5,z);o.scale.set(1,3,1);o.updateMatrix();Tr.setMatrixAt(i,o.matrix)});
+ for(const k in CM)S.add(CM[k]);S.add(Tr)}
 
 
 /* ---------- 新北大橋（環河快速道路，跨二重疏洪道）：倒 Y 型單塔對稱斜張橋，塔高 135.75 m，左右各 13 對鋼纜共 52 束 ---------- */
