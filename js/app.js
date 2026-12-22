@@ -40,8 +40,8 @@ const L = [
   ['RF 星空宴會區・品酒吧台', '', [...((p) => [p[0], p[1] + 6, p[2]])(LW(0, CORE_TOP + 4.6, -7.25))], 260],
   ['R1–R3 屋突（機房・水箱）', '', [...((p) => [p[0], p[1] + 3, p[2]])(LW(0, CORE_TOP + 1.4 + 3 * FH, -1.5))], 260],
   ['RF 前側屋頂平台（新圖未標用途）', '', [...((p) => [p[0], p[1] + 3, p[2]])(LW(0, CORE_TOP + 1.4, 6.2))], 260],
-  ['2F 健身房・保齡球・兒童遊戲區', '', [...LW(9, PH - 6, -14)], 160],
-  ['3F Sport Club・歡唱室・湯姆熊', '', [...LW(-9, PH - 1.5, -14)], 160]
+  ['2F 影音室・兒童保齡球・高爾夫', '', [...LW(9, PH - 6, -14)], 160],
+  ['3F 拳擊擂台・健身區・兒童遊戲區', '', [...LW(-9, PH - 1.5, -14)], 160]
 ].map(([t, c, p, mx]) => { const d = document.createElement('div'); d.className = 'lbl ' + c; d.textContent = t; { const g = c === 'far' ? 28 : 14, dx = c === 'far' ? 22 : 12; d.style.setProperty('--L', Math.hypot(g, dx) + 'px'); d.style.setProperty('--a', (Math.atan2(dx, g) * 180 / Math.PI) + 'deg') } hud.appendChild(d); return { d, p: new T.Vector3(...p), mx: mx || 3200, gap: c === 'road' ? 0 : c === 'far' ? 28 : 14, dx: c === 'road' ? 0 : c === 'far' ? 22 : 12, yb: c === 'yb' } });
 function roomLabels() {
   for (let i = L.length - 1; i >= 0; i--)if (L[i].room) { L[i].d.remove(); L.splice(i, 1) }
@@ -125,6 +125,7 @@ const V = {
   river: { p: [P(900, 300)[0], 90, P(900, 300)[1]], t: [sx, 50, sz] },
   entrance: { p: LW(0, 3, 44), t: LW(0, 7.5, 14) },
   lobby: { p: LW(5.6, 2, 13.5), t: LW(-1.5, 3, 4.5) },
+  get a2f() { return AMEN.view(2) }, get a3f() { return AMEN.view(3) },
   plan: { p: [sx + 120, 2300, sz + 40], t: [sx + 120, 0, sz] },
   ybv: { p: [sx + 40, 1150, sz + 620], t: [sx, 0, sz + 60] }
 };
@@ -134,7 +135,7 @@ function go(k) {
   document.querySelectorAll('#views button:not(#v-door):not(#v-udoor):not(#v-style):not(#v-din):not(#v-airmode)').forEach(b => b.classList.toggle('on', b.id === 'v-' + k));
   document.querySelectorAll('#airbar button[data-av]').forEach(b => b.classList.toggle('on', b.dataset.av === k));
   curK = k; saveV(); DIM.visible = k === 'width'; IG.visible = isI(k) || k === 'unit';   // 室內模型只在室內與住戶視野時顯示，免得從外觀看到穿出立面
-  document.getElementById('unitp').hidden = !(k === 'unit' || isI(k)); { const dh = k === 'iplan' || k === 'icook'; tower.visible = !dh; IN.ceil.visible = !dh; if (IN.shadowCeil) IN.shadowCeil.visible = dh; if (IN.sbar) IN.sbar.visible = dh; (IN.arcs || []).forEach(a => a.visible = dh); hud.classList.toggle('dh', dh) } ufc(); if (typeof applyLit === 'function') applyLit(); if (typeof DAYLIGHT !== 'undefined') DAYLIGHT.updateVisibility(isI(curK)); if (typeof AIRFLOW !== 'undefined') AIRFLOW.updateVisibility(isI(curK) || curK === 'unit'); markShadow(false, IG.visible); if (typeof MM !== 'undefined') MM.dirty = true
+  document.getElementById('unitp').hidden = !(k === 'unit' || isI(k)); { const dh = k === 'iplan' || k === 'icook', am = k === 'a2f' ? 2 : k === 'a3f' ? 3 : 0; tower.visible = !dh && !am; AMEN.show(am); IN.ceil.visible = !dh; if (IN.shadowCeil) IN.shadowCeil.visible = dh; if (IN.sbar) IN.sbar.visible = dh; (IN.arcs || []).forEach(a => a.visible = dh); hud.classList.toggle('dh', dh) } ufc(); if (typeof applyLit === 'function') applyLit(); if (typeof DAYLIGHT !== 'undefined') DAYLIGHT.updateVisibility(isI(curK)); if (typeof AIRFLOW !== 'undefined') AIRFLOW.updateVisibility(isI(curK) || curK === 'unit'); markShadow(false, IG.visible); if (typeof MM !== 'undefined') MM.dirty = true
 }
 let curK = 'hero'; const isI = k => /^i(plan|cook|\d)$/.test(k);
 function ufc() { document.getElementById('ufc').textContent = `${UF}F ${UU}：${UNITS[UU][3]}（約離地 ${Math.round(PH + (UF - 5) * FH + 1.5)} m）`; const o = document.getElementById('unitp').classList.contains('open'); document.getElementById('usum').textContent = `${UF}F ${UU}・${UNITS[UU][3].split('，')[0]} ${o ? '▴' : '▾'}` }
