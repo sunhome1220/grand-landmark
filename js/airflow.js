@@ -1416,9 +1416,12 @@ const AIRFLOW = (() => {
     const isMin = !legExpanded;
     // 問題房間：沒問題時不顯示；有問題時收合列改成紅／黃字摘要，展開後列出每項與建議
     const ZN = VENT.ZONES.map(z => z.name);
-    const issMini = ventIss.length ? `<div class="af-iss ${ventIss[0].lv > 1 ? 'r' : 'y'}">⚠ ${ventIss.slice(0, 2).map(x => `${ZN[x.z]} ${x.t}`).join('・')}${ventIss.length > 2 ? ` 等 ${ventIss.length} 項` : ''}</div>` : '';
-    const issHtml = ventIss.length ? `<div class="af-isl"><b>⚠ 問題房間（${ventIss.length}）</b>` + ventIss.map(x =>
-      `<div class="af-it ${x.lv > 1 ? 'r' : 'y'}"><span><b>${ZN[x.z]}</b> ${x.t}</span><i>${x.d}</i>${x.fix ? `<em>💡 ${x.fix}</em>` : ''}</div>`).join('') +
+    /* 同一房間的問題合併成一張卡，嚴重（紅）的房間排前面；標題寫「幾間房・幾項」 */
+    const byZ = []; ventIss.forEach(x => { let g = byZ.find(q => q.z === x.z); if (!g) byZ.push(g = { z: x.z, lv: 0, it: [] }); g.it.push(x); g.lv = Math.max(g.lv, x.lv) });
+    byZ.forEach(g => g.it.sort((a, b) => b.lv - a.lv)); byZ.sort((a, b) => b.lv - a.lv || b.it.length - a.it.length);
+    const issMini = byZ.length ? `<div class="af-iss ${byZ[0].lv > 1 ? 'r' : 'y'}">⚠ ${byZ.slice(0, 2).map(g => `${ZN[g.z]} ${g.it[0].t}${g.it.length > 1 ? ` 等 ${g.it.length} 項` : ''}`).join('・')}${byZ.length > 2 ? `｜共 ${byZ.length} 間` : ''}</div>` : '';
+    const issHtml = byZ.length ? `<div class="af-isl"><b>⚠ ${byZ.length} 間房有問題・共 ${ventIss.length} 項</b>` + byZ.map(g =>
+      `<div class="af-it ${g.lv > 1 ? 'r' : 'y'}"><span><b>${ZN[g.z]}</b></span>` + g.it.map(x => `<span>${x.lv > 1 ? '🔴' : '🟡'} ${x.t}</span><i>${x.d}</i>${x.fix ? `<em>💡 ${x.fix}</em>` : ''}`).join('') + `</div>`).join('') +
       `<div class="af-note">門檻：CO₂ 1000 ppm、PM2.5 35＝環境部室內空氣品質標準；浴室連續排風 34 CMH＝ASHRAE 62.2；異味、外來空氣為模型估算。💡＝只改一個開關重算的結果</div></div>` : '';
     el.classList.toggle('min', isMin);
     if (isMin) {
