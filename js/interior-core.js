@@ -463,7 +463,9 @@ const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sof
  // 公共梯廳（從大門往外看到的地方）：大理石地坪、天花、香檳飾板牆、電梯門與樓層標示，兩端封牆
  {const hz=4.25,x0=-12.5,x1=12.5,hw=x1-x0;box(hw,.06,2*hz,M.mMarble,0,.03,0);
   {const c=box(hw,.05,2*hz,M.mCeil,0,WH+.03,0);IG.remove(c);CG.add(c)}
-  for(let x=-10;x<=10;x+=2.5){const l=box(.5,.02,.5,M.mLed||M.mShade,x,WH-.01,0);IG.remove(l);CG.add(l)}
+  for(let x=-10;x<=10;x+=2.5)for(const z of[3.45,-3.45]){const l=box(.4,.02,.4,M.mLed||M.mShade,x,WH-.01,z);IG.remove(l);CG.add(l)}
+  for(const z of[1.4,0,-1.4]){const l=box(.4,.02,.4,M.mLed||M.mShade,1.1,WH-.01,z);IG.remove(l);CG.add(l)}
+  for(const x of[-1.6,-3.35,-5.1]){const l=box(.4,.02,.4,M.mLed||M.mShade,x,WH-.01,0);IG.remove(l);CG.add(l)}
   for(const x of[x0,x1])box(.12,WH,2*hz,M.mWall,x,WH/2,0);
   // 邊間（A1、A5、A6、A9）大門外的小梯廳：接到中央走廊
   for(const sx of[1,-1])for(const sz of[1,-1]){const cx=sx*9.45,cz=sz*5.45;box(2.4,.06,2.4,M.mMarble,cx,.03,cz);{const c=box(2.4,.05,2.4,M.mCeil,cx,WH+.03,cz);IG.remove(c);CG.add(c)}
@@ -489,11 +491,16 @@ const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sof
     for(let x=-12.25;x<=12.5;x+=.5){const ok=x<12.5&&!mine(x,sz*4.3)&&!(Math.abs(x)>8.3&&Math.abs(x)<10.6);
      if(ok&&st===null)st=x;
      if(!ok&&st!==null){box(x-st+.01,WH,.12,M.mWall,(st+x)/2-.25,WH/2,sz*4.31).userData.noShadow=1;st=null}}}}
-  // 中央核心：電梯 4 部＋樓梯間
-  box(13,WH,4.4,M.mWal,0,WH/2,0);
-  for(const sz of[1,-1])for(const x of[-4.6,-1.5,1.5,4.6]){box(1.2,2.2,.05,M.mGold,x,1.1,sz*2.23);box(.02,2.2,.06,M.mDark,x,1.1,sz*2.24);box(1.5,.1,.06,M.mGold,x,2.35,sz*2.24)}
-  for(const sz of[1,-1]){box(13.1,.08,.06,M.mGold,0,WH-.25,sz*2.23);box(.5,.5,.04,M.mDark,-6.2,1.35,sz*2.24)}   // 天花收邊、按鈕面板
-  for(const sz of[1,-1])for(const x of[-9.5,9.5]){box(.6,.9,.6,M.mCeram||M.mWhite,x,.45,sz*(hz-.5))}}   // 端景盆台
+  // 中央核心（依標準層 key plan／2F／RF 公設圖）：前後兩條短走廊（|z| 2.7–4.25）由中間縱向走道（x −0.1～2.3）接通；
+  // 548 巷側（+x）是兩座安全梯＋管道間，民治街側（−x）是電梯廳：4 部電梯分前後兩排、每排 2 部、門對門，電梯廳開口朝中間走道
+  {const cz=2.7,lx=-.1,sx=2.3,lb=1.1,le=-7.1,mW=M.mWal;
+   box(12.5-sx,WH,2*cz,mW,(12.5+sx)/2,WH/2,0);                                                   // 樓梯＋管道間量體
+   for(const z of[1.5,-1.5]){box(.05,2.1,.95,M.mDark,sx-.03,1.05,z);box(.02,.12,.3,mm('mExit',0x18a050,{emissive:0x0c6a30}),sx-.06,2.25,z)}   // 安全梯防火門＋綠色出口燈
+   for(const sz of[1,-1]){box(lx+12.5,WH,cz-lb,mW,(lx-12.5)/2,WH/2,sz*(cz+lb)/2)}                   // 前排／後排電梯井
+   box(le+12.5,WH,2*lb,mW,(le-12.5)/2,WH/2,0);                                                     // 電梯廳底端
+   for(const sz of[1,-1])for(const x of[-1.6,-4.6]){box(1.1,2.2,.05,M.mGold,x,1.1,sz*(lb-.02));box(.02,2.2,.06,M.mDark,x,1.1,sz*(lb-.03));box(1.4,.1,.06,M.mGold,x,2.33,sz*(lb-.03));box(.36,.12,.02,M.mDark,x,2.5,sz*(lb-.035))}   // 電梯門（門朝電梯廳）＋樓層顯示
+   for(const sz of[1,-1]){box(.1,.25,.02,M.mDark,-3.1,1.2,sz*(lb-.03));box(-le,.08,.06,M.mGold,le/2,WH-.25,sz*(lb-.03))}   // 叫車按鈕、天花收邊
+   for(const z of[lb,-lb])box(.14,WH,.14,M.mGold,lx-.07,WH/2,z);box(.14,.25,2*lb,M.mGold,lx-.07,2.4,0)}}   // 電梯廳門框（防火門常開，收在框內）
  // 內開大門＋電子鎖（點門或按「開大門」可開關；開門時電子鎖燈號由紅轉綠）
  {const D=P.door;UD=null;if(D){const[hx,hz]=PT(D[0],D[1]),[ex,ez]=PT(D[2],D[3]),[cx,cz]=PT(...P.c),dx=ex-hx,dz=ez-hz,L=Math.hypot(dx,dz)-.03,base=Math.atan2(-dz,dx);
   const dir=th=>[Math.cos(base+th),-Math.sin(base+th)],sg=(()=>{const[a,b]=dir(Math.PI/2);return a*(cx-hx)+b*(cz-hz)>0?1:-1})();
