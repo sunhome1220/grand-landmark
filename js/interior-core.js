@@ -497,10 +497,9 @@ const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sof
    box(12.5-sx,WH,2*cz,mW,(12.5+sx)/2,WH/2,0);                                                   // 樓梯＋管道間量體
    for(const z of[1.5,-1.5]){box(.05,2.1,.95,M.mDark,sx-.03,1.05,z);box(.02,.12,.3,mm('mExit',0x18a050,{emissive:0x0c6a30}),sx-.06,2.25,z)}   // 安全梯防火門＋綠色出口燈
    for(const sz of[1,-1]){box(lx-le,WH,cz-lb,mW,(lx+le)/2,WH/2,sz*(cz+lb)/2)}                       // 前排／後排電梯井（到 x −7.1 為止）
-   // 電梯廳底端（Sean 指正、對照標準層與 RF 圖）：是朝民治街側挑空天井的窗，窗中間有小三角凸窗；窗外是天井，不是房間
+   // 電梯廳底端（Sean 指正、對照標準層與 RF 圖）：是朝民治街側挑空天井的平窗（圖上三角形是兩扇外推窗的開啟符號，不是凸窗）；窗外是天井，不是房間
    {const mF=M.mFrame||M.mDark;box(.06,WH,2*lb,M.mGlass,le,WH/2,0);for(const z of[lb,-lb,0])box(.08,WH,.08,mF,le,WH/2,z);box(.1,.12,2*lb,mF,le,WH-.06,0);box(.1,.08,2*lb,mF,le,.04,0);
-    for(const sz of[1,-1]){const L=Math.hypot(.8,lb),g=box(L,WH-.2,.03,M.mGlass,le-.4,WH/2,sz*lb/2);g.rotation.y=-Math.atan2(-sz*lb,-.8);const f=box(L,.06,.06,mF,le-.4,WH-.15,sz*lb/2);f.rotation.y=g.rotation.y}
-    box(.1,WH,.1,mF,le-.8,WH/2,0);
+    for(const z of[lb/2,-lb/2])box(.04,.05,.9,mF,le-.02,1.1,z);   // 兩扇外推窗的橫框（平窗）
     // 天井：窗外的樓板、天花挖掉的感覺用深色井壁＋往下的陰影帶表示（示意）
     const mV=mm('mVoid',0x5d6168,{roughness:.95});box(5.2,.02,2*cz,mm('mVoidF',0x2a2d31,{roughness:1}),le-2.7,.02,0);box(.15,WH,2*cz,mV,-12.4,WH/2,0);for(const z of[cz,-cz])box(5.3,WH,.15,mV,le-2.65,WH/2,z)}
    for(const sz of[1,-1])for(const x of[-1.6,-4.6]){box(1.1,2.2,.05,M.mGold,x,1.1,sz*(lb-.02));box(.02,2.2,.06,M.mDark,x,1.1,sz*(lb-.03));box(1.4,.1,.06,M.mGold,x,2.33,sz*(lb-.03));box(.36,.12,.02,M.mDark,x,2.5,sz*(lb-.035))}   // 電梯門（門朝電梯廳）＋樓層顯示
