@@ -23,7 +23,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-22.2249">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-22.2303">
 </head>
 
 <body>
@@ -517,27 +517,27 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="data/terrain.js?v=2026-12-22.2249"></script>
-  <script src="data/geo.js?v=2026-12-22.2249"></script>
-  <script src="data/jiangcui.js?v=2026-12-22.2249"></script>
-  <script src="js/core.js?v=2026-12-22.2249"></script>
-  <script src="js/tower.js?v=2026-12-22.2249"></script>
-  <script src="js/surroundings.js?v=2026-12-22.2249"></script>
-  <script src="js/interior-plans.js?v=2026-12-22.2249"></script>
-  <script src="js/interior-core.js?v=2026-12-22.2249"></script>
-  <script src="js/daylight.js?v=2026-12-22.2249"></script>
-  <script src="js/vent.js?v=2026-12-22.2249"></script>
-  <script src="js/amenity.js?v=2026-12-22.2249"></script>
-  <script src="js/airflow.js?v=2026-12-22.2249"></script>
-  <script src="js/app.js?v=2026-12-22.2249"></script>
-  <script src="js/sunset.js?v=2026-12-22.2249"></script>
+  <script src="data/terrain.js?v=2026-12-22.2303"></script>
+  <script src="data/geo.js?v=2026-12-22.2303"></script>
+  <script src="data/jiangcui.js?v=2026-12-22.2303"></script>
+  <script src="js/core.js?v=2026-12-22.2303"></script>
+  <script src="js/tower.js?v=2026-12-22.2303"></script>
+  <script src="js/surroundings.js?v=2026-12-22.2303"></script>
+  <script src="js/interior-plans.js?v=2026-12-22.2303"></script>
+  <script src="js/interior-core.js?v=2026-12-22.2303"></script>
+  <script src="js/daylight.js?v=2026-12-22.2303"></script>
+  <script src="js/vent.js?v=2026-12-22.2303"></script>
+  <script src="js/amenity.js?v=2026-12-22.2303"></script>
+  <script src="js/airflow.js?v=2026-12-22.2303"></script>
+  <script src="js/app.js?v=2026-12-22.2303"></script>
+  <script src="js/sunset.js?v=2026-12-22.2303"></script>
   <div id="newver" hidden
     style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#b8955a;color:#1a1408;border-radius:16px;padding:9px 16px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;text-align:center">
   </div>
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版就顯示更新說明（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-22.2249', NOTE = "俯視牆線加深、標籤小巧＋四種顯示、外飾柱", box = document.getElementById('newver');
+      const VERSION = '2026-12-22.2303', NOTE = "標籤轉動45°內不重排、A7旁空隙修正", box = document.getElementById('newver');
       const show = (html, click) => { box.innerHTML = html; box.hidden = false; box.onclick = click; };
       const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       try {
