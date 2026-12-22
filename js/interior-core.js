@@ -146,7 +146,7 @@ function buildInterior(F,U){
    const A0=lr?v0:u0,B0=lr?v1:u1,ar=.17*k,A=A0+ar,B=B0-ar,span=(r,p,q,h,m,y,rd)=>lr?RR(r[0],p,r[2],q,h,m,y,rd):RR(p,r[1],q,r[3],h,m,y,rd);
    span(S(0,.24),A-.01*k,B+.01*k,.5,M.mVel,.3,.09);                                   // 靠背：只在兩側扶手之間，上緣不再超出
    for(const[p,q]of[[A0,A],[B,B0]])span(S(0,1),p,q,.38,M.mVel,.22,.08);              // 兩側圓弧扶手
-   const n=Math.max(2,Math.floor(((B-A)*s)/.75));
+   const n=Math.max(2,Math.floor(((B-A)*s)/.6));   /* 每個座位至少 60 cm */
    for(let i=0;i<n;i++){const p=A+(B-A)*i/n+.01*k,q=A+(B-A)*(i+1)/n-.01*k,r=S(.2,.98);if(lr)RR(r[0],p,r[2],q,.13,M.mVel,.33,.06);else RR(p,r[1],q,r[3],.13,M.mVel,.33,.06);
      const h=.2*k,mm=(p+q)/2,rr=S(.24,.4);if(lr)RR(rr[0],mm-h,rr[2],mm+h,.36,i%2?M.mPink:M.mLinen,.45,.08);else RR(mm-h,rr[1],mm+h,rr[3],.36,i%2?M.mPink:M.mLinen,.45,.08)}};
  const chair=(u0,v0,u1,v1,bk)=>{OB.push([u0,v0,u1,v1,null,'chair']);const[x0,z0]=PT(u0,v0),[x1,z1]=PT(u1,v1),x=(x0+x1)/2,z=(z0+z1)/2,[bx,bz]=PT(...(bk==='t'?[(u0+u1)/2,v0]:bk==='b'?[(u0+u1)/2,v1]:bk==='l'?[u0,(v0+v1)/2]:[u1,(v0+v1)/2]));
