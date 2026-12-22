@@ -68,7 +68,7 @@ const DAYLIGHT = (() => {
   function classifyGeometry() {
     if (!IN || !IN.FLRS || !IN.WINS || !IN.PT) return;
     const s = IN.s || 0.01, k = 1 / s;
-    // 標記陽台／工作陽台／花台地板
+    // 標記陽台／工作陽台／外牆凹槽地板
     for (const fl of IN.FLRS) {
       const cu = (fl.u0 + fl.u1) / 2, cv = (fl.v0 + fl.v1) / 2;
       let best = '', bd = 1e9;
@@ -79,10 +79,10 @@ const DAYLIGHT = (() => {
         if (d < bd) { bd = d; best = t; }
       }
       fl.roomName = best;
-      fl.isBalc = /陽台|花台/.test(best);
+      fl.isBalc = /陽台|外牆凹槽/.test(best);
       if (!fl.isBalc && fl.m === IM.mTileG) {
         // 雙重確認：如果這塊室外灰磚面積較小且靠近陽台標籤或邊界，標記為陽台
-        const insideOther = (IN.LB || []).some(([t0, lu, lv]) => /陽台|花台/.test(t0) && insideRect(lu, lv, fl, 4));
+        const insideOther = (IN.LB || []).some(([t0, lu, lv]) => /陽台|外牆凹槽/.test(t0) && insideRect(lu, lv, fl, 4));
         if (insideOther) fl.isBalc = true;
       }
     }
@@ -450,11 +450,11 @@ const DAYLIGHT = (() => {
       bouncePeaks.push({ x: p.x, z: p.z, lux });
     }
 
-    // 計算各房間平均 Lux（排除陽台、花台、比例尺、鞋櫃）
+    // 計算各房間平均 Lux（排除陽台、外牆凹槽、比例尺、鞋櫃）
     const rooms = [];
     for (const [t0, lu, lv] of (IN.LB || [])) {
       const name = t0.split('\n')[0].trim();
-      if (!name || /比例尺|花台|陽台|鞋櫃|＋/.test(name)) continue;
+      if (!name || /比例尺|外牆凹槽|陽台|鞋櫃|＋/.test(name)) continue;
       const disp = (typeof FAM !== 'undefined' && FAM && IN.P.r3) ? (({ '第三房': '書房', '次臥': '孩子房' })[name] || name) : name;
       let sum = 0, cnt = 0;
       const radU = 1.4 * k;

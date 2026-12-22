@@ -695,7 +695,7 @@ const AIRFLOW = (() => {
     if (u >= 262 && u <= 405 && v >= 345) return true;
     // 2. 本層 45cm 實體垂直分流隔板
     if (hasBaffle && u >= 806 && u <= 818 && v >= 78 && v <= 150 && y >= 1.38 && y <= 2.82) return true;
-    // 3. 內縮陽台內（工作陽台、主臥花台）的樓上／樓下混凝土樓板
+    // 3. 內縮陽台內（工作陽台、主臥外牆凹槽）的樓上／樓下混凝土樓板
     const inWorkBalc = u >= 812 && u < 1012 && v >= 128 && v < 400;
     const inMastBalc = u >= 262 && u < 405 && v >= 222 && v < 345;
     if (inWorkBalc || inMastBalc) {
