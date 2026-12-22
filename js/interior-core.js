@@ -69,7 +69,7 @@ const SCR=(()=>{const W=512,H=288,cv=document.createElement('canvas');cv.width=W
  tick(0);return{mat,tick}})();
 const IN={R:[],V:[]};
 
-let UD=null;let R3=(()=>{try{return localStorage.getItem('qiaolian-r3')||'bed'}catch(_){return'bed'}})(),INS=(()=>{try{return localStorage.getItem('qiaolian-ins')||'piano'}catch(_){return'piano'}})(),SLD=null,slOpen=false;if(['piano','yq','ep'].includes(R3)){INS=R3;R3='music'}let DIN=(()=>{try{return localStorage.getItem('qiaolian-dining')||((localStorage.getItem('qiaolian-plan')||'fam')==='fam'?'bar':'table')}catch(_){return'table'}})();let BARH=(()=>{try{return localStorage.getItem('qiaolian-barh')||'flat'}catch(_){return'flat'}})(),FRD=(()=>{try{return localStorage.getItem('qiaolian-frd')||'std'}catch(_){return'std'}})();let FAM=(()=>{try{return localStorage.getItem('qiaolian-plan')||'fam'}catch(_){return'fam'}})()==='fam';
+let UD=null;let R3=(()=>{try{return localStorage.getItem('qiaolian-r3')||'bed'}catch(_){return'bed'}})(),INS=(()=>{try{return localStorage.getItem('qiaolian-ins')||'piano'}catch(_){return'piano'}})(),SLD=null,slOpen=false;if(['piano','yq','ep'].includes(R3)){INS=R3;R3='music'}let DIN=(()=>{try{return localStorage.getItem('qiaolian-dining')||((localStorage.getItem('qiaolian-plan')||'fam')==='fam'?'bar4':'table')}catch(_){return'table'}})();let BARH=(()=>{try{return localStorage.getItem('qiaolian-barh')||'flat'}catch(_){return'flat'}})(),FRD=(()=>{try{return localStorage.getItem('qiaolian-frd')||'std'}catch(_){return'std'}})();let FAM=(()=>{try{return localStorage.getItem('qiaolian-plan')||'fam'}catch(_){return'fam'}})()==='fam';
 const UPLAN=(()=>{const s=.0098,X=u=>-8.3+(u-262)*s,Z=v=>-12.4+(v-128)*s,K=(p,ua,va,xa,za)=>{const s=PLANS[p].s;return(u,v)=>[xa-(u-ua)*s,za-(v-va)*s]};
  return{A7:['A2',(u,v)=>[X(u),Z(v)]],A8:['A2',(u,v)=>[-X(u),Z(v)]],A2:['A2',(u,v)=>[-X(u),-Z(v)]],A3:['A2',(u,v)=>[X(u),-Z(v)]],
   A1:['A1',K('A1',354,225,22.1,12.5)],A5:['A5',K('A5',1402,292,-22.1,12.5)],A9:['A9',K('A9',269,814,22.1,-12.5)],A6:['A6',K('A6',1378,829,-22.1,-12.5)]}})();
@@ -180,6 +180,16 @@ function buildInterior(F,U){
    if(al){RR(m-w/2,p-w/2,m+w/2,p+w/2,.1,M.mLinen,.38,.04);RR(m-w/2,pb,m+w/2,pb+bt,.46,M.mLinen,.5,.03);R(m-.02*k,p-.02*k,m+.02*k,p+.02*k,.38,M.mGold)}
    else{RR(p-w/2,m-w/2,p+w/2,m+w/2,.1,M.mLinen,.38,.04);RR(pb,m-w/2,pb+bt,m+w/2,.46,M.mLinen,.5,.03);R(p-.02*k,m-.02*k,p+.02*k,m+.02*k,.38,M.mGold)}};
  const table=(u0,v0,u1,v1,only)=>{const al=(u1-u0)>=(v1-v0),cu=(u0+u1)/2,cv=(v0+v1)/2,h=k/2;
+   if(DIN==='bar4'){LATE.push(()=>{const Lm=Math.max(1.2,Math.min(1.6,(al?u1-u0:v1-v0)*s)),Dq=.9,F=FR(...(al?[cu-Lm*h,cv-Dq*h,cu+Lm*h,cv+Dq*h]:[cu-Dq*h,cv-Lm*h,cu+Dq*h,cv+Lm*h]),al?'t':'l'),a0=F.a0,a1=F.a1,ac=F.ac;
+     /* 兩側坐吧台：90 cm 深、檯面 97 cm，兩邊各外伸 30 cm 放膝蓋，中間 30 cm 是兩面都打得開的薄櫃（放餐具、餐墊）；兩側各 2 張高腳椅＝4 人，每人 60 cm */
+     for(const a of[a0,a1-.03*k])F.B(a,a+.03*k,0,Dq,.92,M.mMarbleW,0);F.B(a0,a1,0,Dq,.05,M.mMarbleW,.92);
+     F.B(a0+.03*k,a1-.03*k,.3,.6,.1,M.mDark,0);F.B(a0+.03*k,a1-.03*k,.3,.6,.8,M.mWhite,.1);
+     for(const d of[.298,.602]){F.B(ac-.002*k,ac+.002*k,d-.002,d+.002,.7,mGap,.15);F.B(a0+.08*k,a1-.08*k,d-.006,d+.006,.012,M.mGold,.84)}
+     for(const side of[-1,1])for(let i=0;i<2;i++){const a=a0+(a1-a0)*(i+.5)/2,d=side<0?-.13:Dq+.13,[x,z]=PT(...F.pt(a,d));{const[pu,pv]=F.pt(a,d);OB.push([pu-.2*k,pv-.2*k,pu+.2*k,pv+.2*k])}
+       cyl(.19,.18,.07,M.mLinen,x,.68,z);cyl(.2,.2,.012,M.mGold,x,.64,z);cyl(.022,.03,.63,M.mGold,x,.32,z);cyl(.2,.22,.02,M.mGold,x,.01,z);
+       const ring=new T.Mesh(new T.TorusGeometry(.15,.008,6,24),M.mGold);ring.rotation.x=-Math.PI/2;ring.position.set(x,FY+.25,z);IG.add(ring);
+       const bd=side<0?-.17:Dq+.17;F.B(a-.16*k,a+.16*k,Math.min(bd,bd+side*.04),Math.max(bd,bd+side*.04),.22,M.mLinen,.74,.03)}
+     for(const e of[-.4,.4]){const[pu,pv]=F.pt(ac+e*Lm*k*.6,Dq/2);pend(pu,pv,false)}});return}
    if(DIN==='bar'){LATE.push(()=>{const sd=backOf(u0,v0,u1,v1,al?['t','b']:['l','r']),Lm=Math.max(1.2,Math.min(1.6,(al?u1-u0:v1-v0)*s)),F=FR(...(al?[cu-Lm*h,v0,cu+Lm*h,v1]:[u0,cv-Lm*h,u1,cv+Lm*h]),sd),a0=F.a0,a1=F.a1,ac=F.ac;
      // 中島吧台：靠牆側是收納櫃，另一側檯面外伸 30 cm 放三張高腳椅；大理石瀑布檯面
      F.B(a0+.03*k,a1-.03*k,0,.4,.1,M.mDark,0);F.B(a0+.03*k,a1-.03*k,0,.4,.8,M.mWhite,.1);
@@ -436,7 +446,7 @@ function buildInterior(F,U){
    {const ap=(c.t==='swing'?(c.h?-1:1):c.t==='slide'?-c.p:1),xs=ap>0?W+.16:-.16,ok=(d.a+xs*k)>d.lo+4&&(d.a+xs*k)<d.hi-4,x2=ok?xs:(ap>0?-.16:W+.16),zs=side*(tw/2+.006),mSw=M.mSw||(M.mSw=IM.M7(0xfbfbf9,{roughness:.4}));
     bx(.086,.086,.01,mSw,x2,1.2,zs);bx(.03,.04,.004,M.mPanel,x2,1.2,zs+side*.006);bx(.086,.086,.01,mSw,x2+(ap>0?.12:-.12),.3,zs);bx(.012,.024,.004,M.mDark,x2+(ap>0?.12:-.12)-.012,.3,zs+side*.006);bx(.012,.024,.004,M.mDark,x2+(ap>0?.12:-.12)+.012,.3,zs+side*.006)}   // 門把側：開關（1.2 m）＋插座（30 cm）
    dr.ap(dr.t);RDOORS.push(dr)}};
-const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sofa,ward,desk,table,tv,ctab,pend,cyl,toilet,tub,counter,fridge,washer,sink,ih,vanity,shower,cab,mm,s,lift,hcab,scab,DUSTM,ac,fold,DUST,VAC,ST:STOR,R3:FAM&&P.r3?'study':R3,FAM,INS,MEP:MEPV,MEPC,MEPB,MEPD,MEPK,setMep:g=>{mepGrp=g},IG,FY,slide:(ms,dv)=>{SLD=SLD||{t:slOpen?1:0,p:[]};const[a0,b0]=PT(0,0),[a1,b1]=PT(0,-dv);for(const m of ms)SLD.p.push({m,x:m.position.x,z:m.position.z,dx:a1-a0,dz:b1-b0})},dim:(t,u0,v0,u1,v1,u,v)=>lab(`${t}\n${((u1-u0)*s).toFixed(2)}×${((v1-v0)*s).toFixed(2)} m`,u==null?(u0+u1)/2:u,v==null?(v0+v1)/2:v),rug,plant,col,T1:Math.round(.2*k),T2:Math.round(.12*k)};
+const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sofa,ward,desk,table,tv,ctab,pend,cyl,toilet,tub,counter,fridge,washer,sink,ih,vanity,shower,cab,mm,s,lift,hcab,scab,DUSTM,ac,fold,DUST,VAC,ST:STOR,DIN,R3:FAM&&P.r3?'study':R3,FAM,INS,MEP:MEPV,MEPC,MEPB,MEPD,MEPK,setMep:g=>{mepGrp=g},IG,FY,slide:(ms,dv)=>{SLD=SLD||{t:slOpen?1:0,p:[]};const[a0,b0]=PT(0,0),[a1,b1]=PT(0,-dv);for(const m of ms)SLD.p.push({m,x:m.position.x,z:m.position.z,dx:a1-a0,dz:b1-b0})},dim:(t,u0,v0,u1,v1,u,v)=>lab(`${t}\n${((u1-u0)*s).toFixed(2)}×${((v1-v0)*s).toFixed(2)} m`,u==null?(u0+u1)/2:u,v==null?(v0+v1)/2:v),rug,plant,col,T1:Math.round(.2*k),T2:Math.round(.12*k)};
  P.build(H);for(const f of LATE)f();mkDoors();flushMG();
  // 窗戶進光：每個窗／落地門內側 0.6 m 放一盞點光，強度隨開窗面積
  {const[cx0,cz0]=PT(...P.c);WLP.forEach((l,i)=>{const w=WIN[i];l.userData.a=0;if(!w)return;const[x,z]=PT(w[0],w[1]),d=Math.hypot(cx0-x,cz0-z)||1;l.position.set(x+(cx0-x)/d*.6,FY+Math.min(w[2],1.6),z+(cz0-z)/d*.6);l.userData.a=Math.min(2.2,w[3])})}try{applyLit()}catch(_){}
