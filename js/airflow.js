@@ -1415,7 +1415,7 @@ const AIRFLOW = (() => {
       let mini = 'CO₂ 估算';
       if (ventR) {
         const occ = ventR.scene.occ.map(i => lastRooms[i]).filter(Boolean);
-        const U = VENT.UNITS[VENT.cfg.scheme];
+        const U = VENT.unit();
         mini = occ.map(r => `${r.name} ${r.ppm}`).join('・') + ` ppm｜${U.short}${ventR.speed ? ' ' + VENT.spdName(ventR.speed) : ''}${ventR.auto && ventR.speed ? '(自動)' : ''}`;
       }
       if (showCook && cookMetrics) {
@@ -1437,7 +1437,7 @@ const AIRFLOW = (() => {
     };
     let ventHtml = '';
     if (ventR) {
-      const R = ventR, U = VENT.UNITS[VENT.cfg.scheme], X = VENT.idx;
+      const R = ventR, U = VENT.unit(), X = VENT.idx;
       const sp = R.speed && U.spd[R.speed];
       const dPc = R.P[X.L] - R.P[X.COR];
       const bathI = R.net.links.findIndex(l => l.kind === 'bath');

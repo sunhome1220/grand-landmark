@@ -23,7 +23,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-22.1355">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-22.1654">
 </head>
 
 <body>
@@ -175,6 +175,10 @@
         <div class="row sub" id="ventrow" data-cats="air"><span>新風機</span>
           <div class="chips"><button data-vs="veb">台達全熱 VEB250</button><button data-vs="vdb">台達單向 VDB40</button><button
               data-vs="cur">原配置</button><button data-vs="none">不裝</button></div>
+        </div>
+        <div class="row sub" id="vposrow" data-cats="air"><span>擺法</span>
+          <div class="chips"><button data-vpos="bal">陽台吊掛</button><button data-vpos="wall">陽台壁掛</button><button
+              data-vpos="c40">天花 VDB40AG</button><button data-vpos="c36">天花 VDB36AE</button></div>
         </div>
         <div class="row sub" id="vsprow" data-cats="air"><span>風量</span>
           <div class="chips" id="vspc"></div>
@@ -475,24 +479,24 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="data/terrain.js?v=2026-12-22.1355"></script>
-  <script src="data/geo.js?v=2026-12-22.1355"></script>
-  <script src="js/core.js?v=2026-12-22.1355"></script>
-  <script src="js/tower.js?v=2026-12-22.1355"></script>
-  <script src="js/surroundings.js?v=2026-12-22.1355"></script>
-  <script src="js/interior-plans.js?v=2026-12-22.1355"></script>
-  <script src="js/interior-core.js?v=2026-12-22.1355"></script>
-  <script src="js/daylight.js?v=2026-12-22.1355"></script>
-  <script src="js/vent.js?v=2026-12-22.1355"></script>
-  <script src="js/airflow.js?v=2026-12-22.1355"></script>
-  <script src="js/app.js?v=2026-12-22.1355"></script>
+  <script src="data/terrain.js?v=2026-12-22.1654"></script>
+  <script src="data/geo.js?v=2026-12-22.1654"></script>
+  <script src="js/core.js?v=2026-12-22.1654"></script>
+  <script src="js/tower.js?v=2026-12-22.1654"></script>
+  <script src="js/surroundings.js?v=2026-12-22.1654"></script>
+  <script src="js/interior-plans.js?v=2026-12-22.1654"></script>
+  <script src="js/interior-core.js?v=2026-12-22.1654"></script>
+  <script src="js/daylight.js?v=2026-12-22.1654"></script>
+  <script src="js/vent.js?v=2026-12-22.1654"></script>
+  <script src="js/airflow.js?v=2026-12-22.1654"></script>
+  <script src="js/app.js?v=2026-12-22.1654"></script>
   <div id="newver" hidden
     style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#b8955a;color:#1a1408;border-radius:16px;padding:9px 16px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;text-align:center">
   </div>
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版就顯示更新說明（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-22.1355', NOTE = "新風預設改台達 VDB＋浴室 24h 排風；冷負荷標示改尖峰熱量", box = document.getElementById('newver');
+      const VERSION = '2026-12-22.1654', NOTE = "新風機擺法：陽台吊掛／壁掛／天花 VDB40AG／VDB36AE 可切換", box = document.getElementById('newver');
       const show = (html, click) => { box.innerHTML = html; box.hidden = false; box.onclick = click; };
       const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       try {
