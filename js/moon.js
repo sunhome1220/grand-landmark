@@ -4,7 +4,7 @@ const MOON = (() => {
   const DAY = '2027/9/15（三）', SS = 17 * 60 + 59;   // 當天日落 17:59
   /* [台灣時間（分）, 方位°, 高度°] 每 10 分鐘 */
   const TAB = [[1040,92.44,-1.37],[1050,93.43,.35],[1060,94.43,2.34],[1070,95.44,4.46],[1080,96.46,6.62],[1090,97.5,8.8],[1100,98.55,10.98],[1110,99.62,13.17],[1120,100.72,15.36],[1130,101.85,17.54],[1140,103.01,19.71],[1150,104.2,21.88],[1160,105.45,24.03],[1170,106.73,26.18],[1180,108.08,28.32],[1190,109.48,30.43],[1200,110.95,32.54],[1210,112.5,34.62],[1220,114.13,36.68],[1230,115.85,38.72],[1240,117.69,40.73],[1250,119.64,42.7],[1260,121.72,44.64],[1270,123.96,46.54],[1280,126.35,48.39],[1290,128.94,50.18],[1300,131.72,51.91],[1310,134.73,53.56],[1320,137.99,55.13]];
-  const AZ101 = 90.2, ALT101 = 2.4, rad = Math.PI / 180;
+  const AZ101 = 90.2, ALT101 = 2.4, RIDGE = 1.5, rad = Math.PI / 180;
   const PRE = [[1060, '月亮貼著 101 右側升起'], [1080, '天色轉暗、月亮在 101 右上'], [1110, '高度 13°，從窗戶看最好'], [1140, '高度 20°'], [1200, '高度 33°，要抬頭看']];
   const at = t => { let i = 0; while (i < TAB.length - 2 && TAB[i + 1][0] <= t) i++; const a = TAB[i], b = TAB[i + 1], f = (t - a[0]) / (b[0] - a[0]); return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f] };
   const hm = x => String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0');
@@ -20,20 +20,20 @@ const MOON = (() => {
     s.layers.enable(3); s.renderOrder = -1; S.add(s); return s
   }
   function place() {
-    if (!spr) spr = mk(); const [az, alt] = at(st.t), D = 4000, d = dirW(az, alt);
+    if (!spr) spr = mk(); const [az, alt] = at(st.t), D = 19000, d = dirW(az, alt);   /* 放在所有山和 101 後面，月亮低的時候才會被稜線、大樓擋住 */
     spr.position.copy(cam.position).addScaledVector(d, D); spr.scale.setScalar(D * Math.tan(.52 * rad) * 4); spr.visible = alt > -.3;
   }
   /* 鏡頭：塔的本地座標 −z＝背面（方位 129°）、−x＝民治街側（39°）；月亮方位 az 換成本地方向 */
   const lDir = az => { const a = (az - 129) * rad; return [Math.sin(a), -Math.cos(a)] };
   function camAt(lp, az, alt) { const [dx, dz] = lDir(az), up = Math.tan(Math.min(Math.max(alt - 15, -5), 20) * rad);   /* 俯仰：月低時略往下看，讓 101 和月亮落在面板上方 */ return { p: LW(...lp), t: LW(lp[0] + dx * 100, lp[1] + up * 100, lp[2] + dz * 100) } }
   function pose() { const [az, alt] = at(st.t);
-    if (st.spot === 'a7') return camAt([-2.38, PH + 19 * FH + 1.45, -12.6], az, alt);
+    if (st.spot === 'a7') return camAt([-2.55, PH + 19 * FH + 1.45, -12.6], az, alt);
     return camAt([-14.35, CORE_TOP + 1.4 + 1.6, -7], az, alt) }   /* 民治街側側翼屋頂平台後段（官方 RF 圖可到），往東看 */
   function ui() {
     const p = document.getElementById('moonp'); if (!p) return; const [az, alt] = at(st.t), dd = Math.round(az - AZ101);
     p.querySelectorAll('[data-mt]').forEach(b => b.classList.toggle('on', +b.dataset.mt === st.t)); p.querySelectorAll('[data-ms]').forEach(b => b.classList.toggle('on', b.dataset.ms === st.spot));
     const tr = document.getElementById('moon-t'); if (tr) tr.value = st.t; const pr = PRE.find(q => q[0] === st.t);
-    document.getElementById('moon-info').innerHTML = `<b>${DAY} 中秋・${hm(st.t)}</b>・月出 17:26（方位 93°，偏東）・日落 ${hm(SS)}<br>月亮方位 ${az.toFixed(0)}°・高度 ${alt.toFixed(1)}°・在 101 右邊 ${dd}°${alt < ALT101 + 1 ? '，和 101 頂端差不多高' : ''}${pr ? '<br>' + pr[1] : ''}` +
+    document.getElementById('moon-info').innerHTML = `<b>${DAY} 中秋・${hm(st.t)}</b>・月出 17:26（方位 93°，偏東）・日落 ${hm(SS)}<br>月亮方位 ${az.toFixed(0)}°・高度 ${alt.toFixed(1)}°・在 101 右邊 ${dd}°${alt < RIDGE ? '，<b>還在東邊的山後面，看不到</b>' : alt < ALT101 - .6 ? '，剛露出稜線，比 101 頂端低' : alt < ALT101 + 1 ? '，和 101 頂端差不多高' : ''}${pr ? '<br>' + pr[1] : ''}` +
       `<br><small>${st.spot === 'a7' ? '24F A7 廚房窗（窗朝東南 129°，月亮在窗面左前方約 30°；站窗右側看，才不會被外牆飾柱擋到）' : '頂樓側翼平台（民治街側，往東看）'}。月亮方位、高度、時刻為計算值（PyEphem）；月出時刻以平地無遮蔽算，東邊四獸山稜線約高 1.5°，實際約 17:35 才露臉；17:40 天還亮，18:00 後月亮才明顯。天空與雲為示意。</small>`;
   }
   function apply() { place(); ui() }
@@ -63,5 +63,5 @@ const MOON = (() => {
     }
     const vb = document.getElementById('v-moon'); if (vb) vb.addEventListener('click', () => { go2(); enter() });
   }
-  return { at, enter, exit, get state() { return st } };
+  return { at, enter, exit, get state() { return st }, get low() { return st.on && at(st.t)[1] < 4 } };
 })();

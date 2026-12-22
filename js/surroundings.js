@@ -56,6 +56,8 @@ const JN=(()=>{const D=typeof JNDATA!=='undefined'?JNDATA:{P:[],B:[]},out={label
  out.hit=(x,z,r)=>D.B.some(([,,,f])=>{let cx=0,cz=0,R=0;const n=f.length/2;for(let i=0;i<n;i++){cx+=f[2*i];cz+=f[2*i+1]}cx/=n;cz/=n;for(let i=0;i<n;i++)R=Math.max(R,Math.hypot(f[2*i]-cx,f[2*i+1]-cz));return Math.hypot(x-cx,z-cz)<R+r+4});
  return out})();
 const ANG=-Math.atan2(RD[1],RD[0]);
+/* 夜景時把不發光的面（地面、遠處樓房）調暗：借用 nightMats 的開關 */
+const dimN=(m,k)=>{const c=m.color.clone();let e=0;nightMats.push({get emissiveIntensity(){return e},set emissiveIntensity(v){e=v;m.color.copy(c).multiplyScalar(1-(1-k)*Math.min(1,v/.75))}})};
 /* ---------- 周邊一般建物（data/city.js）：實際輪廓＋樓層。560 m 內：窗格貼圖合成兩個網格，外牆顏色查不到，用一般住宅常見的米、灰、磚色示意；
    更遠：單色方塊（一次繪製），不畫窗，夜景改用燈點 ---------- */
 {const D=typeof CITYDATA!=='undefined'?CITYDATA:{N:[],F:[]};let cs=5;const cr=()=>(cs=(cs*16807)%2147483647)/2147483647,lin=h=>new T.Color(h).convertSRGBToLinear();
@@ -75,7 +77,7 @@ const ANG=-Math.atan2(RD[1],RD[0]);
  const im=new T.InstancedMesh(um,new T.MeshStandardMaterial({color:0xffffff,roughness:.9}),F.length),FC=['#d9d5cd','#cfccc5','#c6c4bf','#d2cabf','#bfc1c1'].map(lin),pts=[],pc=[],LC=[[1,.78,.47],[1,.87,.67],[.86,.9,1]];
  F.forEach(([x,z,w,d,a,h],i)=>{const t=-a*Math.PI/180,cx=Math.cos(t),sx=Math.sin(t);o.position.set(x,h/2,z);o.rotation.set(0,t,0);o.scale.set(w,h,d);o.updateMatrix();im.setMatrixAt(i,o.matrix);im.setColorAt(i,FC[(cr()*FC.length)|0]);
   for(let n=Math.min(16,Math.ceil((w+d)*h/380));n--;){const s=(cr()*4)|0,u=cr()-.5,lx=s<2?u*w:(s===2?.5:-.5)*w+(s===2?.4:-.4),lz=s<2?(s?.5:-.5)*d+(s?.4:-.4):u*d,y=2+cr()*(h-3);pts.push(x+lx*cx+lz*sx,y,z-lx*sx+lz*cx);const c=LC[(cr()*3)|0],b=.45+cr()*.55;pc.push(c[0]*b,c[1]*b,c[2]*b)}});
- im.receiveShadow=true;S.add(im);
+ im.receiveShadow=true;S.add(im);dimN(im.material,.42);dimN(M.ground,.42);
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setAttribute('color',new T.Float32BufferAttribute(pc,3));
  const pm=new T.PointsMaterial({size:2,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false}),P0=new T.Points(g,pm);P0.visible=false;S.add(P0);let ei=0;
  nightMats.push({get emissiveIntensity(){return ei},set emissiveIntensity(v){ei=v;P0.visible=v>.03;pm.opacity=Math.min(1,v*1.3)}})}   /* 跟著夜景、夕陽一起亮 */
@@ -155,8 +157,11 @@ const LMK=[];
 }
 {const city=[];for(let i=0;i<900;i++){const a=-1.1+rnd()*2.1,r=1800+rnd()*8200,x=Math.cos(a)*r,z=Math.sin(a)*r*.9;if(x<1500||inPoly(x,z,WATER))continue;
    if(Math.hypot(x-T101[0],z-T101[1])<120||Math.hypot(x-TW_D1[0],z-TW_D1[1])<130||Math.hypot(x-TW_C1[0],z-TW_C1[1])<130||LMK.some(l=>Math.hypot(x-l.x,z-l.z)<170))continue;city.push([x,z])}
+ const lp=[],lc=[];let ls=17;const lr=()=>(ls=(ls*16807)%2147483647)/2147483647;
  const cg=new T.BoxGeometry(1,1,1),im=new T.InstancedMesh(cg,new T.MeshStandardMaterial({color:0xd8d6d0,roughness:.9}),city.length),o=new T.Object3D();
- city.forEach(([x,z],i)=>{const w=25+rnd()*35,h=20+rnd()*rnd()*110;o.position.set(x,h/2,z);o.scale.set(w,h,w*.8);o.updateMatrix();im.setMatrixAt(i,o.matrix)});S.add(im);
+ city.forEach(([x,z],i)=>{const w=25+rnd()*35,h=20+rnd()*rnd()*110;o.position.set(x,h/2,z);o.scale.set(w,h,w*.8);o.updateMatrix();im.setMatrixAt(i,o.matrix);
+   for(let n=Math.min(9,Math.ceil(h/9));n--;){const q=lr()*4|0,u=lr()-.5;lp.push(x+(q<2?u:(q===2?.51:-.51))*w,3+lr()*(h-4),z+(q<2?(q?.51:-.51):u)*w*.8);const b=.35+lr()*.5;lc.push(b,b*.84,b*.6)}});S.add(im);dimN(im.material,.42);
+ {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(lp,3));g.setAttribute('color',new T.Float32BufferAttribute(lc,3));const m=new T.PointsMaterial({size:1.6,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false}),q=new T.Points(g,m);q.visible=false;S.add(q);let e=0;nightMats.push({get emissiveIntensity(){return e},set emissiveIntensity(v){e=v;q.visible=v>.03;m.opacity=Math.min(1,v*1.3)}})}   /* 台北市側遠處燈點 */
  const mt=new T.MeshStandardMaterial({color:0x6f8a78,roughness:1,flatShading:true});
  }
 /* ---------- 學校、捷運 ---------- */

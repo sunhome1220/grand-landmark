@@ -938,7 +938,7 @@ const WC = (() => {
   return {
     dis: false, get on() { return on }, get n() { return n },
     tick(dt) {
-      on = !LITE && (!IOS || /[?&]try=1/.test(location.search)) && !this.dis && !HQ.on && !HQ.pano && IG.visible && isI(curK) && !FW.on;
+      on = !LITE && (!IOS || /[?&]try=1/.test(location.search)) && !this.dis && !HQ.on && !HQ.pano && IG.visible && isI(curK) && !FW.on && !(typeof MOON !== 'undefined' && MOON.low);   /* 月亮低時要靠真實景深被山擋住，不用快取背景 */
       if (!on) { at.set(1e9, 0, 0); return }
       if (cam.position.distanceToSquared(lp) > 1e-6) still = 0; else still += dt; lp.copy(cam.position);
       if (at.x > 1e8 || key() !== sig || (cam.position.distanceTo(at) > L && still > .35 && !anim)) capture()
