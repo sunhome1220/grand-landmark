@@ -67,12 +67,12 @@ const VENT = (() => {
 
   // ── 設定（使用者切換）──
   const cfg = {
-    scheme: 'veb', speed: 'auto', scene: 'sleep', bath: '24h', gap: '1', pmOut: 15
+    scheme: 'vdb', speed: 'auto', scene: 'sleep', bath: '24h', gap: '1', pmOut: 15
   };
   try {
     const j = JSON.parse(localStorage.getItem('qiaolian-vent') || 'null');
     if (j && typeof j === 'object') for (const k of Object.keys(cfg)) if (j[k] != null && typeof j[k] === typeof cfg[k]) cfg[k] = j[k];
-    if (!UNITS[cfg.scheme]) cfg.scheme = 'veb';
+    if (!UNITS[cfg.scheme]) cfg.scheme = 'vdb';
   } catch (_) { }
   const save = () => { try { localStorage.setItem('qiaolian-vent', JSON.stringify(cfg)); } catch (_) { } };
 
