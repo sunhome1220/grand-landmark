@@ -249,3 +249,16 @@ body.deco #v-style,body.deco #v-yb,body.deco #v-night{display:none!important}   
 .ar-item p{margin:0;font-size:12.5px;line-height:1.55;color:#dbe1ea}
 .ar-item code{background:rgba(255,255,255,.1);padding:0 4px;border-radius:4px;font-size:11.5px;color:#a8dcff}
 @media (display-mode:standalone){#top{padding-top:max(10px,env(safe-area-inset-top))}#bar{padding-bottom:max(8px,env(safe-area-inset-bottom))}}
+
+/* UI 簡化（2026-12-22）：氣流分頁只先顯示氣流、開伙、煙機，進階設定收合；氣流快捷列單行可橫滑 */
+#stylep[data-cat="air"]:not(.adv) .row[data-adv]{display:none!important}
+#stylep[data-cat="air"] .row[data-adv]{order:2}
+#stylep[data-cat="air"] #advrow{order:1}
+#stylep[data-cat="air"] #decotabs{order:-1}
+#stylep:not([data-cat="air"]) #advrow{display:none!important}
+#advrow button{border-style:dashed}
+#airbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#airbar::-webkit-scrollbar{display:none}
+#airbar .exit{margin-left:0!important;order:-1}
+body:not(.fs) #v-airmode{display:none!important}
+#airbar button{flex:none}
