@@ -191,9 +191,9 @@ LM.floor.map.needsUpdate=true;LM.floor.map.repeat.set(3,2.5);LM.marble.map.repea
    tAdd(new T.CylinderGeometry(.05,.05,2.6),blk,cx,RY+1.3,-4.9);tAdd(new T.ConeGeometry(1.6,.6,8),cush,cx,RY+2.7,-4.9);
    for(const[ww,x,z,ry]of[[w,cx,cz-d/2,0],[d,x0+(x0>0?0:0),cz,Math.PI/2],[d,x1,cz,Math.PI/2]]){const g=new T.Mesh(new T.PlaneGeometry(ww,1.1),glassW);g.position.set(x,RY+.58,z);g.rotation.y=ry;tower.add(g)}}
   for(let i=0;i<10;i++){const b=new T.Mesh(new T.SphereGeometry(.09,6,4),new T.MeshBasicMaterial({color:0xffe2a0}));b.position.set(-6+i*12/9,RY+3.1+Math.sin(i/9*Math.PI)*.3,-3.3);tower.add(b)}
-  // 前側屋頂平台：舊版 RF 圖標「空中電動車道」，2026/12 新版公設圖沒有標用途，先畫成一般石材地坪（舊的電動車道留在 window.EVT，預設不顯示）
+  // 前側屋頂平台：2026/12 新版公設圖沒有標用途，Sean 指示沿用舊版 RF 圖的「空中電動車道」（window.EVT）
   {const ft=new T.Mesh(new T.PlaneGeometry(37.6,7.2),new T.MeshStandardMaterial({color:0xb9b2a5,roughness:.9}));ft.rotation.x=-Math.PI/2;ft.position.set(.3,RY+.035,6.2);ft.receiveShadow=true;tower.add(ft)}
-  {const EVG=new T.Group();EVG.visible=false;window.EVT=EVG;tower.add(EVG);const tower_=tower;{const tower=EVG;const rub=new T.MeshStandardMaterial({color:0x5d86a8,roughness:.95}),trk=new T.MeshStandardMaterial({color:0x34373c,roughness:.9}),wht=new T.MeshBasicMaterial({color:0xffffff});
+  {const EVG=new T.Group();EVG.visible=true;window.EVT=EVG;tower.add(EVG);const tower_=tower;{const tower=EVG;const rub=new T.MeshStandardMaterial({color:0x5d86a8,roughness:.95}),trk=new T.MeshStandardMaterial({color:0x34373c,roughness:.9}),wht=new T.MeshBasicMaterial({color:0xffffff});
    const fl=new T.Mesh(new T.PlaneGeometry(37.6,7.2),rub);fl.rotation.x=-Math.PI/2;fl.position.set(.3,RY+.04,6.2);tower.add(fl);   // 依官方 RF 圖：空中電動車道佔滿前半部（含兩側翼前段）
    const ov=(r0,r1,mat,y)=>{const m=new T.Mesh(new T.RingGeometry(r0,r1,64),mat);m.rotation.x=-Math.PI/2;m.scale.set(17,3.3,1);m.position.set(.3,y,6.2);tower.add(m)};
    ov(.62,1,trk,RY+.06);ov(.8,.815,wht,RY+.07);

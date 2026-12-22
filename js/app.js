@@ -40,7 +40,7 @@ const L = [
   ...YBS.map(([n, la, lo, c, d], i) => { const [x, z] = YBP[i]; return ['🚲 ' + n + '（' + c + ' 柱' + (d >= '2025' ? '，' + d + ' 新設' : '') + '）', 'yb', [x, 6, z], 1500] }),
   ['RF 星空宴會區・品酒吧台', '', [...((p) => [p[0], p[1] + 6, p[2]])(LW(0, CORE_TOP + 4.6, -7.25))], 260],
   ['R1–R3 屋突（機房・水箱）', '', [...((p) => [p[0], p[1] + 3, p[2]])(LW(0, CORE_TOP + 1.4 + 3 * FH, -1.5))], 260],
-  ['RF 前側屋頂平台（新圖未標用途）', '', [...((p) => [p[0], p[1] + 3, p[2]])(LW(0, CORE_TOP + 1.4, 6.2))], 260],
+  ['RF 空中電動車道（依原規劃圖）', '', [...((p) => [p[0], p[1] + 3, p[2]])(LW(0, CORE_TOP + 1.4, 6.2))], 260],
   ['2F 影音室・兒童保齡球・高爾夫', '', [...LW(9, PH - 6, -14)], 160],
   ['3F 拳擊擂台・健身區・兒童遊戲區', '', [...LW(-9, PH - 1.5, -14)], 160]
 ].map(([t, c, p, mx]) => { const d = document.createElement('div'); d.className = 'lbl ' + c; d.textContent = t; { const g = c === 'far' ? 28 : 14, dx = c === 'far' ? 22 : 12; d.style.setProperty('--L', Math.hypot(g, dx) + 'px'); d.style.setProperty('--a', (Math.atan2(dx, g) * 180 / Math.PI) + 'deg') } hud.appendChild(d); return { d, p: new T.Vector3(...p), mx: mx || 3200, gap: c === 'road' ? 0 : c === 'far' ? 28 : 14, dx: c === 'road' ? 0 : c === 'far' ? 22 : 12, yb: c === 'yb' } });
