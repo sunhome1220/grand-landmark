@@ -581,12 +581,13 @@ const AIRFLOW = (() => {
     airPts.geometry.attributes.color.needsUpdate = true;
   }
 
+  const airOn = () => document.body.classList.contains('airfocus');
   function isCookVisible() {
-    return typeof isI === 'function' && (isI(curK) || curK === 'unit');
+    return airOn() && typeof isI === 'function' && (isI(curK) || curK === 'unit');
   }
 
   function isRoomVisible() {
-    return typeof isI === 'function' && isI(curK);
+    return airOn() && typeof isI === 'function' && isI(curK);
   }
 
   const BASE_MS = { calm: 0, ne: 2.5, sw: 2.1, se: 2.3, nw: 1.8 };
