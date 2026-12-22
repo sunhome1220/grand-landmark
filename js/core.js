@@ -1,7 +1,10 @@
+/* 開機保護：上次載入沒撐過 15 秒（多半是 iPhone 記憶體不足被系統關掉），這次自動用輕量模式 */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const LITE=(()=>{let bad=false;try{bad=localStorage.getItem('qiaolian-boot')==='1'||/[?&]lite=1/.test(location.search);localStorage.setItem('qiaolian-boot','1');const ok=()=>{try{localStorage.removeItem('qiaolian-boot')}catch(_){}};setTimeout(ok,15000);addEventListener('pagehide',ok)}catch(_){}return bad})();
 // 核心引擎：Three.js Renderer、主場景(S)、鏡頭、控制器、基礎材質/貼圖、地理與道路工具
 const T = THREE, view = document.getElementById('view'), hud = document.getElementById('hud');
 const R = new T.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.setPixelRatio(Math.min(devicePixelRatio,LITE?1:2));
 R.outputEncoding = T.sRGBEncoding;
 R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1;
 R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
@@ -45,21 +48,24 @@ function facade(o){ // o: cols, rows, bg, glass, rail, lit
   }
   return {map:tex(c),emi:tex(e),cols:o.cols,rows:o.rows};
 }
+/* 立面材質：每種立面只建一組貼圖與材質，窗格密度改寫進各棟的 UV（原本每種尺寸 clone 一份貼圖，
+   約 3,500 份 192×384 貼圖，iPhone 一次看太多方向就會因 GPU 記憶體不足而當掉） */
 const matCache={};
-function faceMat(F,w,h,bw,fh,key,extra){
-  const k=key+'|'+Math.round(w)+'|'+Math.round(h);
-  if(matCache[k])return matCache[k];
-  const m=F.map.clone(),e=F.emi.clone();m.needsUpdate=e.needsUpdate=true;
-  m.repeat.set(w/(bw*F.cols),h/(fh*F.rows));e.repeat.copy(m.repeat);
+function faceMat(F,key,extra){
+  if(matCache[key])return matCache[key];
+  const m=F.map,e=F.emi;
   const mat=new T.MeshStandardMaterial(Object.assign({map:m,emissiveMap:e,emissive:0xffffff,emissiveIntensity:0,roughness:.55,metalness:.15},extra||{}));
   nightMats.push(mat);
-  return matCache[k]=mat;
+  return matCache[key]=mat;
 }
 const nightMats=[];
 function boxF(F,w,h,d,bw,fh,key,top,extra){
-  const fx=faceMat(F,d,h,bw,fh,key,extra),fz=faceMat(F,w,h,bw,fh,key,extra);
-  const g=new T.BoxGeometry(w,h,d);
-  return new T.Mesh(g,[fx,fx,top,top,fz,fz]);
+  const fm=faceMat(F,key,extra);
+  const g=new T.BoxGeometry(w,h,d),uv=g.attributes.uv;
+  /* BoxGeometry 面順序 +x −x +y −y +z −z，各 4 個頂點；側面依實際寬高換算窗格數 */
+  const rep=[[d,h],[d,h],null,null,[w,h],[w,h]];
+  rep.forEach((r,i)=>{if(!r)return;const rx=r[0]/(bw*F.cols),ry=r[1]/(fh*F.rows);for(let k=i*4;k<i*4+4;k++)uv.setXY(k,uv.getX(k)*rx,uv.getY(k)*ry)});
+  return new T.Mesh(g,[fm,fm,top,top,fm,fm]);
 }
 const TOWER = facade({cols:8,rows:32,bg:'#222326',glass:['#2c3036','#4f5760'],rail:'#6e6c68',pad:3,lit:.58,dim:1});
 const BLD = [

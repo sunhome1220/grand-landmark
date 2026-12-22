@@ -742,7 +742,7 @@ fwBtn.addEventListener('click', () => { FW.on = !FW.on; FW.t101 = 0; fwBtn.class
 
 S.traverse(o => { [].concat(o.material || []).forEach(m => { if (m.__lin) return; m.__lin = 1; if (m.color) m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear() }) });
 cam.position.set(...V.aerial.p); ctl.target.set(...V.aerial.t);
-const MAX_DPR = Math.min(devicePixelRatio || 1, 2); let curDpr = MAX_DPR, emaMs = 16.7, slowAcc = 0, fastAcc = 0;
+const MAX_DPR = Math.min(devicePixelRatio || 1, LITE ? 1 : 2); let curDpr = MAX_DPR, emaMs = 16.7, slowAcc = 0, fastAcc = 0;
 function applyDpr(d) { if (Math.abs(d - R.getPixelRatio()) < 0.01) return; R.setPixelRatio(d); size(); if (typeof MM !== 'undefined') MM.dirty = true }
 function size() { const w = view.clientWidth, h = view.clientHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 62 : 45; cam.updateProjectionMatrix(); if (typeof MM !== 'undefined') MM.dirty = true }
 const ro = new ResizeObserver(size); ro.observe(view); size();
@@ -852,7 +852,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 窗景快取：人在室內時，窗外的周邊（地形、街道、建物、車流）拍一次成環景背景，不再每幀重畫；
    走動超過 3 m（停下來後）、換戶、日夜、季節／時段改變才重拍。自家大樓外殼與燈光仍即時畫。 */
 const WC = (() => {
-  const L = 3, rt = new T.WebGLCubeRenderTarget(1024, { generateMipmaps: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter, encoding: T.sRGBEncoding });
+  const L = 3, rt = new T.WebGLCubeRenderTarget(IOS ? 512 : 1024, { generateMipmaps: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter, encoding: T.sRGBEncoding });
   const cc = new T.CubeCamera(.5, 15000, rt);
   const sky = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.ShaderMaterial({
     uniforms: { env: { value: rt.texture } },
@@ -872,7 +872,7 @@ const WC = (() => {
   return {
     dis: false, get on() { return on }, get n() { return n },
     tick(dt) {
-      on = !this.dis && !HQ.on && !HQ.pano && IG.visible && isI(curK) && !FW.on;
+      on = !LITE && (!IOS || /[?&]try=1/.test(location.search)) && !this.dis && !HQ.on && !HQ.pano && IG.visible && isI(curK) && !FW.on;
       if (!on) { at.set(1e9, 0, 0); return }
       if (cam.position.distanceToSquared(lp) > 1e-6) still = 0; else still += dt; lp.copy(cam.position);
       if (at.x > 1e8 || key() !== sig || (cam.position.distanceTo(at) > L && still > .35 && !anim)) capture()
@@ -905,6 +905,7 @@ function loop(now) {
   if (RING.userData.fade && RING.material.opacity > 0) RING.material.opacity = Math.max(0, RING.material.opacity - dt * 1.2); if (!HQ.pano) { labels(); compass() } requestAnimationFrame(loop)
 }
 document.getElementById('load').remove();
+if (LITE) setTimeout(() => { const b = document.getElementById('newver'); if (b) { b.innerHTML = '上次沒有開成功，這次先用輕量模式（畫質較低）。下次開啟會恢復正常。'; b.hidden = false; b.onclick = () => b.hidden = true; setTimeout(() => b.hidden = true, 8000) } }, 1500)
 requestAnimationFrame(loop);
 /* ---------- 三種模式：完整（原本全部）／裝潢（只有室內與裝潢設定）／氣流（只有氣流設定與問題提示） ----------
    網址 ?mode=deco、?mode=air 直接進 24F A7。各模式記住自己的鏡頭；裝潢↔氣流都在室內，切換時鏡頭不動。 */
