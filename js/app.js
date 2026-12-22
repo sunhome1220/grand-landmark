@@ -122,7 +122,9 @@ function IVIEWS() {
   const o = {}, big = IN.P.rad > 7, sx = -Math.sign(IN.cx), sz = -Math.sign(IN.cz);
   const por = view.clientWidth < view.clientHeight; o.iplan = por ? { p: LW(IN.cx + sx * (big ? 1.6 : 1), IN.FY + (big ? 21 : 14), IN.cz + sz * (big ? 8.5 : 6)), t: LW(IN.cx + sx * (big ? 1 : .6), IN.FY, IN.cz + sz * (big ? 3.3 : 2.4)) } : { p: LW(IN.cx + sx * (big ? 3 : 2), IN.FY + (big ? 20 : 16), IN.cz + sz * (big ? 11 : 9)), t: LW(IN.cx + sx * (big ? 1.2 : .8), IN.FY, IN.cz + sz * (big ? 4.5 : 3.5)) };
   if (IN.P && IN.P.r3) { const [px, pz] = IN.PT(770, -295), [tx, tz] = IN.PT(825, 200); o.icook = { p: LW(px, IN.FY + 2.55, pz), t: LW(tx, IN.FY + 2.15, tz) } } else o.icook = o.iplan;
-  for (let i = 0; i < 10; i++) { const w = IN.P.views[i]; o['i' + i] = w ? IV(w[1], w[2], w[3], w[4]) : o.iplan } return o
+  for (let i = 0; i < 10; i++) { const w = IN.P.views[i]; o['i' + i] = w ? IV(w[1], w[2], w[3], w[4]) : o.iplan }
+  { const s = Math.sign(IN.cz) || 1, y = IN.FY + 1.55; o.i9 = FP(LW(1.2, y, s * .55), LW(-3.4, y - .25, -s * .62)) }   /* 標準層梯廳：從走道往電梯、天井窗看 */
+  return o
 }
 const V = {
   ...IVIEWS(), bq: (() => { const [x, z] = GEO(25.016, 121.465); return RE(x, 90, z, 1.3) })(), tp: (() => { const [x, z] = GEO(25.045, 121.52); return RE(x, 90, z, 1.5) })(), xz: (() => { const [x, z] = GEO(25.061, 121.452); return RE(x, 110, z, 1.3) })(), mtn: (() => { const q = TER.peak(25.1766, 121.5222); return RE(q[0], 500, q[2], 1.4) })(), fwv: (() => { const [dx, dz] = GEO(25.0594, 121.5067); return RE(dx, 190, dz, 1.6) })(), tk: RE(TK.c.x, 230, TK.c.z, 2.4), rooftop: { p: LW(-14, CORE_TOP + 30, -30), t: LW(0, CORE_TOP, 0) }, drive: { p: [...((p) => [p[0], 9, p[1]])(__GLOCAL(-9, -46))], t: [...((p) => [p[0], 1, p[1]])(__GLOCAL(-13, -15))] },
@@ -153,13 +155,13 @@ let curK = 'hero'; const isI = k => /^i(plan|cook|\d)$/.test(k);
 function ufc() { document.getElementById('ufc').textContent = `${UF}F ${UU}：${UNITS[UU][3]}（約離地 ${Math.round(PH + (UF - 5) * FH + 1.5)} m）`; const o = document.getElementById('unitp').classList.contains('open'); document.getElementById('usum').textContent = `${UF}F ${UU}・${UNITS[UU][3].split('，')[0]} ${o ? '▴' : '▾'}` }
 function uopen(o) { const u = document.getElementById('unitp'); u.classList.toggle('open', o); document.getElementById('usum').setAttribute('aria-expanded', o); ufc() }
 document.getElementById('usum').addEventListener('click', () => uopen(!document.getElementById('unitp').classList.contains('open')));
-function ibtn() { const rn = FAM && IN.P.r3 ? { '第三房': '書房', '次臥': '孩子房' } : {}; IN.P.views.forEach((w, i) => { document.getElementById('v-i' + i).textContent = rn[w[0]] || w[0] }); for (let i = 0; i < 10; i++)document.getElementById('v-i' + i).classList.toggle('nx', !IN.P.views[i]) }
+function ibtn() { const rn = FAM && IN.P.r3 ? { '第三房': '書房', '次臥': '孩子房' } : {}; IN.P.views.forEach((w, i) => { document.getElementById('v-i' + i).textContent = rn[w[0]] || w[0] }); document.getElementById('v-i9').textContent = '梯廳'; for (let i = 0; i < 9; i++)document.getElementById('v-i' + i).classList.toggle('nx', !IN.P.views[i]) }
 let UF = 24, UU = 'A7';
 function unitView(F, U) { const [, sd, sx] = UNITS[U], fy = PH + (F - 5) * FH, [x, z] = IN.win, dn = Math.hypot(sx, 1); const p = LW(x, fy + 1.5, z), t = LW(x + sx / dn * 300, fy - 28, z + sd / dn * 300); return FP(p, t) }
 function setUnit(noGo) {
   buildInterior(UF, UU); r3ui(); drui(); Object.assign(V, IVIEWS()); roomLabels(); ibtn(); V.unit = unitView(UF, UU); document.getElementById('flsel').value = UF; document.getElementById('fl').value = UF;
   document.querySelectorAll('#unitp .ug button').forEach(b => { b.classList.toggle('on', b.dataset.u === UU); if (b.dataset.u === UU) { const g = b.parentElement; g.scrollLeft = Math.max(0, b.offsetLeft - g.offsetLeft - g.clientWidth / 2 + b.offsetWidth / 2) } });
-  ufc(); if (!noGo) go(isI(curK) ? (curK !== 'iplan' && !IN.P.views[+curK.slice(1)] ? 'iplan' : curK) : 'unit'); markShadow(false, true); if (typeof MM !== 'undefined') MM.dirty = true
+  ufc(); if (!noGo) go(isI(curK) ? (curK !== 'iplan' && curK !== 'i9' && !IN.P.views[+curK.slice(1)] ? 'iplan' : curK) : 'unit'); markShadow(false, true); if (typeof MM !== 'undefined') MM.dirty = true
 }
 V.unit = unitView(UF, UU); ibtn();
 // 房門／櫃門面板：點名稱選取，換種類與開向（立即重建，鏡頭不動），全開／全關
@@ -822,6 +824,7 @@ const FPM = { on: false };
 // 室內移動：限制在該戶範圍內，視線高度固定
 function clampIn(p) {
   if (!IG.visible || !IN.P) return p; const [a0, b0] = IN.PT(IN.P.bb[0], IN.P.bb[1]), [a1, b1] = IN.PT(IN.P.bb[2], IN.P.bb[3]);
+  if (curK === 'i9') { const l = tower.worldToLocal(p.clone()), c = (v, a, b) => Math.min(Math.max(v, a), b); l.z = c(l.z, -4.8, 4.8); l.x = c(l.x, Math.abs(l.z) > 3.3 ? -2.8 : -5, 1.25); if (l.x < 0 && Math.abs(l.z) < 3.3) l.z = c(l.z, -.55, .55); return tower.localToWorld(l) }   /* 梯廳：只在公共走道裡走 */
   const l = tower.worldToLocal(p.clone()); l.x = Math.min(Math.max(l.x, Math.min(a0, a1) + .35), Math.max(a0, a1) - .35); l.z = Math.min(Math.max(l.z, Math.min(b0, b1) + .35), Math.max(b0, b1) - .35); return tower.localToWorld(l)
 }
 const WALK = k => isI(k) || k === 'lobby' || k === 'street';
