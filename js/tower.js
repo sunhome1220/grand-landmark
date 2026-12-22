@@ -120,7 +120,17 @@ LM.floor.map.needsUpdate=true;LM.floor.map.repeat.set(3,2.5);LM.marble.map.repea
  for(const z of[12.4,-12.4]){
    for(const s of[-1,1]){pil(s*11,z,CORE_TOP+12,2);pil(s*5.5,z,CORE_TOP+8,.9);pil(s*22,z*0.86,WING_TOP+5,1.8);pil(s*16.5,z*0.86,WING_TOP+3,.9)}
  }
- for(const s of[-1,1])for(const z of[-10.5,0,10.5])tAdd(new T.BoxGeometry(1.8,WING_TOP+4-PH,1.4),M.stone,s*22.4,(WING_TOP+4+PH)/2,z);
+ /* 側面外柱：依官方 RF 公設圖，側邊中段是凹進去的挑空（沒有柱子），柱子在兩旁：大柱約 2.0×1.3 m、小柱約 1.5×1.1 m（由公設圖比例推估）；
+    頂端與屋頂欄杆同高（RF 地坪＋1.2 m，高度為推估），不再凸出 4 m 擋住頂樓視野 */
+ const SPIL=[[6.4,1.5,1.1],[3.2,2,1.3],[-3.8,2,1.3],[-7.5,1.5,1.1]],SPT=CORE_TOP+2.6;
+ for(const s of[-1,1])for(const[z,w,d]of SPIL){tAdd(new T.BoxGeometry(w,SPT-PH,d),M.stone,s*(22.2+w/2-.8),(SPT+PH)/2,z);tAdd(new T.BoxGeometry(w+.16,.22,d+.16),M.stone,s*(22.2+w/2-.8),SPT+.11,z)}
+ /* 石材分縫：屋頂看得到的那段，每 75 cm 一道深色橫縫（一個 InstancedMesh） */
+ {const jm=new T.MeshStandardMaterial({color:0x6e6455,roughness:.9}),list=[];
+  for(const s of[-1,1]){for(const[z,w,d]of SPIL)for(let y=CORE_TOP+.75;y<SPT;y+=.75)list.push([s*(22.2+w/2-.8),y,z,w+.02,d+.02]);
+   for(const z of[12.4,-12.4]){for(let y=CORE_TOP+.75;y<CORE_TOP+12;y+=.75)list.push([s*11,y,z,2.02,1.82]);for(let y=CORE_TOP+.75;y<CORE_TOP+8;y+=.75)list.push([s*5.5,y,z,.92,1.82]);
+    for(let y=CORE_TOP+.75;y<WING_TOP+5;y+=.75)list.push([s*22,y,z*.86,1.82,1.82]);for(let y=CORE_TOP+.75;y<WING_TOP+3;y+=.75)list.push([s*16.5,y,z*.86,.92,1.82])}}
+  const im=new T.InstancedMesh(new T.BoxGeometry(1,.018,1),jm,list.length),o=new T.Object3D();
+  list.forEach(([x,y,z,w,d],i)=>{o.position.set(x,y,z);o.scale.set(w,1,d);o.updateMatrix();im.setMatrixAt(i,o.matrix)});tower.add(im)}
  // 尖頂
  for(const s of[-1,1])for(const z of[12.4,-12.4]){tAdd(new T.BoxGeometry(.7,7,.7),M.stone,s*11,CORE_TOP+15.5,z);tAdd(new T.BoxGeometry(.5,4,.5),M.stone,s*22,WING_TOP+7,z*.86)}
  // 頂冠：切角框架＋垂直格柵＋金色四瓣徽飾
@@ -163,9 +173,17 @@ LM.floor.map.needsUpdate=true;LM.floor.map.repeat.set(3,2.5);LM.marble.map.repea
   tAdd(new T.BoxGeometry(12.5,.3,7.5),new T.MeshStandardMaterial({color:0xcfd8dc,roughness:.1,metalness:.6,transparent:true,opacity:.55}),0,RY+4.1,-7.25);
   for(const[w,h,x,z,ry]of[[12.5,4,0,-3.5,0],[12.5,4,0,-11,0],[7.5,4,6.25,-7.25,Math.PI/2],[7.5,4,-6.25,-7.25,Math.PI/2]]){const g=new T.Mesh(new T.PlaneGeometry(w,h),glassW);g.position.set(x,RY+2,z);g.rotation.y=ry;tower.add(g)}
   for(const x of[-6.25,-3,0,3,6.25])for(const z of[-3.5,-11])tAdd(new T.BoxGeometry(.12,4,.12),blk,x,RY+2,z);
-  tAdd(new T.BoxGeometry(7,1.1,.8),blk,0,RY+.55,-10.1);tAdd(new T.BoxGeometry(7.2,.06,1),M.gold,0,RY+1.12,-10.1);
-  for(let x=-3;x<=3;x+=1.2)tAdd(new T.CylinderGeometry(.22,.22,.75,12),cush,x,RY+.4,-9.2);
-  for(const x of[-3.6,0,3.6]){tAdd(new T.CylinderGeometry(.5,.5,.06,16),blk,x,RY+.75,-5.4);tAdd(new T.CylinderGeometry(.05,.05,.75),blk,x,RY+.38,-5.4)}
+  /* 室內配置依官方 2026/12 公設圖（Sean 提供）：①星空宴會區 長桌 10 人（548 巷側）②星光交誼區 沙發（背側民治街側）③品酒吧台（中間、靠梯廳）④男女洗手間（民治街側前角）。家具為示意 */
+  {const wd=new T.MeshStandardMaterial({color:0x4a3626,roughness:.5}),stl=new T.MeshStandardMaterial({color:0x6b6e73,roughness:.4,metalness:.6}),
+    sofa=new T.MeshStandardMaterial({color:0x3c4a5c,roughness:.95}),wc=new T.MeshStandardMaterial({color:0xd8d2c6,roughness:.7});
+   tAdd(new T.BoxGeometry(1.1,.06,4.2),wd,3.4,RY+.75,-7.3);for(const dz of[-1.7,1.7])tAdd(new T.BoxGeometry(.9,.72,.12),wd,3.4,RY+.36,-7.3+dz);   // ① 長桌 110×420
+   for(const sx of[-1,1])for(let i=0;i<5;i++){const z=-9.1+i*.9;tAdd(new T.BoxGeometry(.45,.06,.45),cush,3.4+sx*.85,RY+.46,z);tAdd(new T.BoxGeometry(.06,.5,.42),cush,3.4+sx*1.07,RY+.75,z);for(const lx of[-.18,.18])tAdd(new T.BoxGeometry(.04,.44,.04),blk,3.4+sx*.85+lx,RY+.22,z)}
+   tAdd(new T.BoxGeometry(.7,1.05,3.2),blk,-.9,RY+.53,-5.6);tAdd(new T.BoxGeometry(.85,.05,3.4),M.gold,-.9,RY+1.08,-5.6);   // ③ 品酒吧台
+   for(let i=0;i<4;i++){const z=-6.8+i*.8;tAdd(new T.CylinderGeometry(.2,.2,.07,14),cush,.0,RY+.76,z);tAdd(new T.CylinderGeometry(.03,.04,.72,8),stl,.0,RY+.36,z)}
+   tAdd(new T.BoxGeometry(.5,2.2,3.4),wd,-2.0,RY+1.1,-5.6);for(let i=0;i<4;i++)tAdd(new T.BoxGeometry(.04,.04,3.2),M.gold,-1.74,RY+.9+i*.35,-5.6);   // 酒櫃
+   tAdd(new T.BoxGeometry(3.1,3.6,2.8),wc,-4.65,RY+1.8,-4.95);tAdd(new T.BoxGeometry(.05,3.6,2.8),blk,-4.65,RY+1.8,-4.95);   // ④ 男女洗手間（不透明隔間）
+   for(const[w,d,x,z]of[[2.6,.8,-3.2,-10.4],[.8,1.8,-5.4,-9.3]])tAdd(new T.BoxGeometry(w,.42,d),sofa,x,RY+.21,z);   // ② 交誼區 L 型沙發＋茶几
+   tAdd(new T.BoxGeometry(1.1,.38,.7),M.gold,-3.4,RY+.19,-9.1);tAdd(new T.BoxGeometry(1.3,.04,.9),new T.MeshStandardMaterial({color:0xe9e4da,roughness:.3}),-3.4,RY+.4,-9.1)}
   for(const[x0,x1,z0,z1]of[[11.2,17.8,-10.4,-3.7],[-18.8,-11.2,-10.4,-3.7],[11.2,19.1,2.6,9.8],[-18.5,-11.2,2.6,9.8]])tAdd(new T.BoxGeometry(x1-x0,1.4,z1-z0),M.stone,(x0+x1)/2,CORE_TOP+.7,(z0+z1)/2);   // 側翼上墊高的平台（與核心屋頂同高）
   // 兩側屋頂平台：依官方 RF 圖在兩側翼背半部（548 巷側 x≈11.6–17.8、民治街側 x≈-9.8～-18.8，z≈-3.7～-10.4），木平台＋休閒椅、遮陽傘、玻璃欄杆
   for(const[x0,x1]of[[11.6,17.8],[-18.8,-11.4]]){const cx=(x0+x1)/2,w=x1-x0,d=6.7,cz=-7.05;const t=new T.Mesh(new T.PlaneGeometry(w,d),deck);t.rotation.x=-Math.PI/2;t.position.set(cx,RY+.03,cz);tower.add(t);
@@ -173,8 +191,9 @@ LM.floor.map.needsUpdate=true;LM.floor.map.repeat.set(3,2.5);LM.marble.map.repea
    tAdd(new T.CylinderGeometry(.05,.05,2.6),blk,cx,RY+1.3,-4.9);tAdd(new T.ConeGeometry(1.6,.6,8),cush,cx,RY+2.7,-4.9);
    for(const[ww,x,z,ry]of[[w,cx,cz-d/2,0],[d,x0+(x0>0?0:0),cz,Math.PI/2],[d,x1,cz,Math.PI/2]]){const g=new T.Mesh(new T.PlaneGeometry(ww,1.1),glassW);g.position.set(x,RY+.58,z);g.rotation.y=ry;tower.add(g)}}
   for(let i=0;i<10;i++){const b=new T.Mesh(new T.SphereGeometry(.09,6,4),new T.MeshBasicMaterial({color:0xffe2a0}));b.position.set(-6+i*12/9,RY+3.1+Math.sin(i/9*Math.PI)*.3,-3.3);tower.add(b)}
-  // 空中電動車道（兒童）
-  {const rub=new T.MeshStandardMaterial({color:0x5d86a8,roughness:.95}),trk=new T.MeshStandardMaterial({color:0x34373c,roughness:.9}),wht=new T.MeshBasicMaterial({color:0xffffff});
+  // 前側屋頂平台：舊版 RF 圖標「空中電動車道」，2026/12 新版公設圖沒有標用途，先畫成一般石材地坪（舊的電動車道留在 window.EVT，預設不顯示）
+  {const ft=new T.Mesh(new T.PlaneGeometry(37.6,7.2),new T.MeshStandardMaterial({color:0xb9b2a5,roughness:.9}));ft.rotation.x=-Math.PI/2;ft.position.set(.3,RY+.035,6.2);ft.receiveShadow=true;tower.add(ft)}
+  {const EVG=new T.Group();EVG.visible=false;window.EVT=EVG;tower.add(EVG);const tower_=tower;{const tower=EVG;const rub=new T.MeshStandardMaterial({color:0x5d86a8,roughness:.95}),trk=new T.MeshStandardMaterial({color:0x34373c,roughness:.9}),wht=new T.MeshBasicMaterial({color:0xffffff});
    const fl=new T.Mesh(new T.PlaneGeometry(37.6,7.2),rub);fl.rotation.x=-Math.PI/2;fl.position.set(.3,RY+.04,6.2);tower.add(fl);   // 依官方 RF 圖：空中電動車道佔滿前半部（含兩側翼前段）
    const ov=(r0,r1,mat,y)=>{const m=new T.Mesh(new T.RingGeometry(r0,r1,64),mat);m.rotation.x=-Math.PI/2;m.scale.set(17,3.3,1);m.position.set(.3,y,6.2);tower.add(m)};
    ov(.62,1,trk,RY+.06);ov(.8,.815,wht,RY+.07);
@@ -185,7 +204,7 @@ LM.floor.map.needsUpdate=true;LM.floor.map.repeat.set(3,2.5);LM.marble.map.repea
     const st=new T.Mesh(new T.BoxGeometry(.4,.35,.55),new T.MeshStandardMaterial({color:0x222222}));st.position.set(-.15,.65,0);car.add(st);
     for(const[wx,wz]of[[.4,.38],[.4,-.38],[-.4,.38],[-.4,-.38]]){const w=new T.Mesh(new T.CylinderGeometry(.17,.17,.12,12),new T.MeshStandardMaterial({color:0x111111}));w.rotation.x=Math.PI/2;w.position.set(wx,.17,wz);car.add(w)}
     car.position.set(x,RY,z);car.rotation.y=-Math.atan2(Math.cos(a)*3.3,-Math.sin(a)*17);tower.add(car)}
-   for(const[w,x,z,ry]of[[37.6,.3,2.6,0],[37.6,.3,9.8,0],[7.2,19.1,6.2,Math.PI/2],[7.2,-18.5,6.2,Math.PI/2]]){const f=tAdd(new T.BoxGeometry(w,.5,.08),new T.MeshStandardMaterial({color:0xf2f2f2,roughness:.5}),x,RY+.25,z);f.rotation.y=ry}}
+   }}
   // 玻璃欄杆
   const railG=new T.MeshStandardMaterial({color:0xb8955a,metalness:.8,roughness:.35});
   for(const[w,x,z,ry]of[[22.5,0,12.3,0],[22.5,0,-12.3,0],[6.2,11.3,-9.2,Math.PI/2],[6.2,-11.3,-9.2,Math.PI/2]]){const g=new T.Mesh(new T.PlaneGeometry(w,1.2),glassW);g.position.set(x,RY+.6,z);g.rotation.y=ry;tower.add(g);const r=tAdd(new T.BoxGeometry(w,.08,.1),railG,x,RY+1.22,z);r.rotation.y=ry}

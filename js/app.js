@@ -37,9 +37,9 @@ const L = [
   ['台北雙星 D1（360 m）', 'far', [TW_D1[0], 364, TW_D1[1]], 20000],
   ['台北雙星 C1（280 m）', 'far', [TW_C1[0], 284, TW_C1[1]], 20000],
   ...YBS.map(([n, la, lo, c, d], i) => { const [x, z] = YBP[i]; return ['🚲 ' + n + '（' + c + ' 柱' + (d >= '2025' ? '，' + d + ' 新設' : '') + '）', 'yb', [x, 6, z], 1500] }),
-  ['RF 星空酒吧', '', [...((p) => [p[0], p[1] + 6, p[2]])(LW(0, CORE_TOP + 4.6, -7.25))], 260],
+  ['RF 星空宴會區・品酒吧台', '', [...((p) => [p[0], p[1] + 6, p[2]])(LW(0, CORE_TOP + 4.6, -7.25))], 260],
   ['R1–R3 屋突（機房・水箱）', '', [...((p) => [p[0], p[1] + 3, p[2]])(LW(0, CORE_TOP + 1.4 + 3 * FH, -1.5))], 260],
-  ['RF 空中電動車道', '', [...((p) => [p[0], p[1] + 3, p[2]])(LW(0, CORE_TOP + 1.4, 6.2))], 260],
+  ['RF 前側屋頂平台（新圖未標用途）', '', [...((p) => [p[0], p[1] + 3, p[2]])(LW(0, CORE_TOP + 1.4, 6.2))], 260],
   ['2F 健身房・保齡球・兒童遊戲區', '', [...LW(9, PH - 6, -14)], 160],
   ['3F Sport Club・歡唱室・湯姆熊', '', [...LW(-9, PH - 1.5, -14)], 160]
 ].map(([t, c, p, mx]) => { const d = document.createElement('div'); d.className = 'lbl ' + c; d.textContent = t; { const g = c === 'far' ? 28 : 14, dx = c === 'far' ? 22 : 12; d.style.setProperty('--L', Math.hypot(g, dx) + 'px'); d.style.setProperty('--a', (Math.atan2(dx, g) * 180 / Math.PI) + 'deg') } hud.appendChild(d); return { d, p: new T.Vector3(...p), mx: mx || 3200, gap: c === 'road' ? 0 : c === 'far' ? 28 : 14, dx: c === 'road' ? 0 : c === 'far' ? 22 : 12, yb: c === 'yb' } });
@@ -84,16 +84,19 @@ const FP = (p, t) => { const P0 = new T.Vector3(...p), d = new T.Vector3(...t).s
 // 頂樓觀景站位：依官方 RF 公設圖，只站在戶外可到的地方——前半部空中電動車道邊、兩側翼背半部屋頂平台；挑目標方向那一側、走到欄杆邊
 const RFSPOT = (() => {
   const regs = [[-17.8, 18.4, 3.2, 9.4], [-10.5, 10.5, 9.4, 11.6], [12.1, 17.2, -9.8, -4.3], [-18.2, -11.9, -9.8, -4.3]], C = [];
-  for (const [x0, x1, z0, z1] of regs) for (let x = x0; x <= x1 + .01; x += 1.1)for (let z = z0; z <= z1 + .01; z += 1.1)C.push([x, z]);
+  regs.forEach(([x0, x1, z0, z1], ri) => { for (let x = x0; x <= x1 + .01; x += 1.1)for (let z = z0; z <= z1 + .01; z += 1.1)C.push([x, z, ri < 2 ? 'front' : 'wing']) });   /* front＝前側平台（新圖未標用途）、wing＝側翼屋頂平台 */
   const rc = new T.Raycaster(), o = new T.Vector3(), d = new T.Vector3(), Y = CORE_TOP + 3.0;
-  const blocked = h => h.some(x => { const m = x.object.material; return x.object.visible && !(m && m.transparent && m.opacity < .6) });
-  return (tx, tz) => {
+  const vis = o => { for (; o; o = o.parent) if (!o.visible) return false; return true };   /* 夜景洗牆光等隱藏群組裡的物件不算遮擋 */
+  const blocked = h => h.some(x => { const m = x.object.material; return vis(x.object) && !(m && m.transparent && m.opacity < .6) });
+  return (tx, tz, only) => {
     tower.updateMatrixWorld(true); const l = tower.worldToLocal(new T.Vector3(tx, 0, tz)), L = Math.hypot(l.x, l.z), dx = l.x / L, dz = l.z / L; let best = null, bs = -1e9;
-    for (const [x, z] of C) {
-      if (x * dx + z * dz < 0) continue; o.set(...LW(x, Y, z)); let free = 0, n = 0;
-      for (const ha of [-.2, -.1, 0, .1, .2]) for (const va of [-.06, 0, .05]) {
+    for (const [x, z, g] of C) {
+      if (only && g !== only) continue;
+      if (only && [[11, 12.4], [-11, 12.4], [5.5, 12.4], [-5.5, 12.4], [6.5, 11.6], [-6.5, 11.6], [22, 10.7], [-22, 10.7], [16.5, 10.7], [-16.5, 10.7]].some(([px, pz]) => { const vx = px - x, vz = pz - z, L2 = Math.hypot(vx, vz); return L2 < 5 && (vx * dx + vz * dz) / L2 > .7 })) continue;   /* 前方 45° 內 5 m 有柱子／頂冠框架就不站 */
+      if (!only && x * dx + z * dz < 0) continue; o.set(...LW(x, Y, z)); let free = 0, n = 0;
+      for (const ha of only ? [-.62, -.45, -.3, -.15, 0, .15, .3, .45, .62] : [-.2, -.1, 0, .1, .2]) for (const va of only ? [-.08, 0, .1, .25, .4] : [-.06, 0, .05]) {   /* 夕陽出圖要整個畫面都不被擋：掃更寬的角度＋上方 */
         const a = Math.atan2(dx, dz) + ha, ld = new T.Vector3(Math.sin(a), 0, Math.cos(a)), wp = new T.Vector3(...LW(x + ld.x, Y, z + ld.z)).sub(o); wp.y = 0; wp.normalize(); wp.y = va; wp.normalize();
-        rc.set(o, wp); rc.far = 45; n++; if (!blocked(rc.intersectObject(tower, true))) free++
+        rc.set(o, wp); rc.far = 45; n++; { const hs = rc.intersectObject(tower, true).filter(x => vis(x.object) && !(x.object.material && x.object.material.transparent && x.object.material.opacity < .6)); if (!hs.length) free++; else if (only) free += Math.min(.9, hs[0].distance / 40) }   /* 夕陽：遮擋物越遠越好（柱子貼在旁邊扣分最多） */
       }
       const sc = free / n + .004 * (x * dx + z * dz); if (sc > bs) { bs = sc; best = [x, z] }
     }

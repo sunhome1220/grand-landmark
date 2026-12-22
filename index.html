@@ -23,7 +23,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-22.1913">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-22.2007">
 </head>
 
 <body>
@@ -310,6 +310,7 @@
         <button id="v-i9" data-g="a7"></button>
         <button id="v-unit" data-g="vw">住戶視野</button>
         <button id="v-roof" data-g="vw">頂樓看 101</button>
+        <button id="v-sunset" data-g="vw">🌇 頂樓夕陽</button>
         <button id="v-fwv" data-g="vw">望大稻埕</button>
         <button id="v-tk" data-g="vw">望淡江大橋</button>
         <button id="v-mtn" data-g="vw">望大屯山</button>
@@ -496,28 +497,38 @@
     </div>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <div id="sunp" hidden>
+  <div class="sun-hd">🌇 頂樓夕陽<span><button id="sun-min" type="button">▾</button><button id="sun-x" type="button">✕</button></span></div>
+  <div class="chips" id="sun-pre"></div>
+  <div class="sun-row"><label>月份 <select id="sun-m"><option value="1">1 月</option><option value="2">2 月</option><option value="3">3 月</option><option value="4">4 月</option><option value="5">5 月</option><option value="6">6 月</option><option value="7">7 月</option><option value="8">8 月</option><option value="9">9 月</option><option value="10">10 月</option><option value="11">11 月</option><option value="12">12 月</option></select></label>
+   <label class="sun-tl">日落前後 <input id="sun-t" type="range" min="-40" max="30" step="5" value="-10"></label></div>
+  <div class="chips"><button data-spot="front">前側平台（待確認）</button><button data-spot="wing">側翼平台（可到）</button></div>
+  <div id="sun-info"></div>
+  <button id="sun-hq" type="button">📷 出高畫質圖</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="data/terrain.js?v=2026-12-22.1913"></script>
-  <script src="data/geo.js?v=2026-12-22.1913"></script>
-  <script src="js/core.js?v=2026-12-22.1913"></script>
-  <script src="js/tower.js?v=2026-12-22.1913"></script>
-  <script src="js/surroundings.js?v=2026-12-22.1913"></script>
-  <script src="js/interior-plans.js?v=2026-12-22.1913"></script>
-  <script src="js/interior-core.js?v=2026-12-22.1913"></script>
-  <script src="js/daylight.js?v=2026-12-22.1913"></script>
-  <script src="js/vent.js?v=2026-12-22.1913"></script>
-  <script src="js/airflow.js?v=2026-12-22.1913"></script>
-  <script src="js/app.js?v=2026-12-22.1913"></script>
+  <script src="data/terrain.js?v=2026-12-22.2007"></script>
+  <script src="data/geo.js?v=2026-12-22.2007"></script>
+  <script src="js/core.js?v=2026-12-22.2007"></script>
+  <script src="js/tower.js?v=2026-12-22.2007"></script>
+  <script src="js/surroundings.js?v=2026-12-22.2007"></script>
+  <script src="js/interior-plans.js?v=2026-12-22.2007"></script>
+  <script src="js/interior-core.js?v=2026-12-22.2007"></script>
+  <script src="js/daylight.js?v=2026-12-22.2007"></script>
+  <script src="js/vent.js?v=2026-12-22.2007"></script>
+  <script src="js/airflow.js?v=2026-12-22.2007"></script>
+  <script src="js/app.js?v=2026-12-22.2007"></script>
+  <script src="js/sunset.js?v=2026-12-22.2007"></script>
   <div id="newver" hidden
     style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#b8955a;color:#1a1408;border-radius:16px;padding:9px 16px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;text-align:center">
   </div>
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版就顯示更新說明（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-22.1913', NOTE = "吧台可選「兩側坐 4 人」（兩側各突出 30 cm）；四人餐桌在我家改成 120×80", box = document.getElementById('newver');
+      const VERSION = '2026-12-22.2007', NOTE = "頂樓依官方公設圖修正柱子與公設；新增「🌇 頂樓夕陽」選單（最佳時段、自選月份、可出高畫質圖）", box = document.getElementById('newver');
       const show = (html, click) => { box.innerHTML = html; box.hidden = false; box.onclick = click; };
       const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       try {
