@@ -798,11 +798,11 @@ const HQ = { on: false, pano: false, mode: 'multi', n: 0, N: 24, idx: 0, total: 
 document.getElementById('v-yb').addEventListener('click', e => { YB.visible = !YB.visible; e.currentTarget.classList.toggle('on', YB.visible) });
 { /* 帝景 8 號：完工模擬（實體）／虛線輪廓，記住上次的選擇 */
   const b = document.getElementById('v-d8'); let dash = false; try { dash = localStorage.getItem('qiaolian-d8') === 'dash' } catch (_) { }
-  const ap = () => { JN.d8.solid.visible = !dash; JN.d8.dash.visible = dash; b.textContent = dash ? '🏢 帝景8：虛線' : '🏢 帝景8：實體'; b.classList.toggle('on', !dash); markShadow(true, false); if (typeof MM !== 'undefined') MM.dirty = true };
+  const ap = () => { JN.d8.solid.visible = !dash; JN.d8.dash.visible = dash; JN.d8.old.visible = dash || !JN.todo.visible; b.textContent = dash ? '🏢 帝景8：虛線' : '🏢 帝景8：實體'; b.classList.toggle('on', !dash); markShadow(true, false); if (typeof MM !== 'undefined') MM.dirty = true };
   window.setD8 = v => { dash = v; try { localStorage.setItem('qiaolian-d8', dash ? 'dash' : 'solid') } catch (_) { } if (!JN.todo.visible) document.getElementById('v-jn').click(); ap() };
   b.addEventListener('click', () => setD8(!dash)); ap()
 }
-document.getElementById('v-jn').addEventListener('click', e => { JN.todo.visible = !JN.todo.visible; markShadow(true, false); e.currentTarget.classList.toggle('on', JN.todo.visible); document.body.classList.toggle('nojn', !JN.todo.visible) });
+document.getElementById('v-jn').addEventListener('click', e => { JN.todo.visible = !JN.todo.visible; JN.d8.old.visible = !JN.todo.visible || JN.d8.dash.visible; markShadow(true, false); e.currentTarget.classList.toggle('on', JN.todo.visible); document.body.classList.toggle('nojn', !JN.todo.visible) });
 fwBtn.addEventListener('click', () => { FW.on = !FW.on; FW.t101 = 0; fwBtn.classList.toggle('on', FW.on); if (FW.on && !night) document.getElementById('v-night').click() });
 
 S.traverse(o => { [].concat(o.material || []).forEach(m => { if (m.__lin) return; m.__lin = 1; if (m.color) m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear() }) });
