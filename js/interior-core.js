@@ -512,20 +512,32 @@ const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sof
    for(const sz of[1,-1]){box(.1,.25,.02,M.mDark,-3.1,1.2,sz*(lb-.03));box(-le,.08,.06,M.mGold,le/2,WH-.25,sz*(lb-.03))}   // 叫車按鈕、天花收邊
    for(const z of[lb,-lb])box(.14,WH,.14,M.mGold,lx-.07,WH/2,z);box(.14,.25,2*lb,M.mGold,lx-.07,2.4,0)}}   // 電梯廳門框（防火門常開，收在框內）
  // 內開大門＋電子鎖（點門或按「開大門」可開關；開門時電子鎖燈號由紅轉綠）
- {const D=P.door;UD=null;if(D){const[hx,hz]=PT(D[0],D[1]),[ex,ez]=PT(D[2],D[3]),[cx,cz]=PT(...P.c),dx=ex-hx,dz=ez-hz,L=Math.hypot(dx,dz)-.03,base=Math.atan2(-dz,dx);
-  const dir=th=>[Math.cos(base+th),-Math.sin(base+th)],sg=(()=>{const[a,b]=dir(Math.PI/2);return a*(cx-hx)+b*(cz-hz)>0?1:-1})();
+ /* 大門（Sean 12/22：原本太廉價；同層 8 戶都畫）：官方建材只寫耶魯電子鎖、沒寫門體，這裡依同級新成屋常見的鋼木防火門畫：
+    深胡桃木皮門片 6 cm、香檳金內嵌框線、走廊側 1.2 m 長直把手、黑玻璃電子鎖面板、門牌，古銅金屬門套 */
+ const mBr=M.mBronze||(M.mBronze=new T.MeshStandardMaterial({color:new T.Color(0x3a3129).convertSRGBToLinear(),roughness:.35,metalness:.85})),
+  mDW=M.mDoorW||(M.mDoorW=(()=>{const m=M.mWal.clone();m.color=new T.Color(0xa07a5c);m.roughness=.4;return m})()),
+  mLock=M.mLock||(M.mLock=new T.MeshStandardMaterial({color:0x0b0c0e,roughness:.15,metalness:.4}));
+ const plate=t=>{const c=document.createElement('canvas');c.width=128;c.height=64;const g=c.getContext('2d');g.fillStyle='#1d1a16';g.fillRect(0,0,128,64);g.strokeStyle='#c8a464';g.lineWidth=3;g.strokeRect(3,3,122,58);g.fillStyle='#d9b878';g.font='600 34px "Noto Sans TC",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,64,34);const x=new T.CanvasTexture(c);x.encoding=T.sRGBEncoding;return new T.MeshBasicMaterial({map:x})};
+ const frontDoor=(D,PTf,C,name,thick)=>{const[hx,hz]=PTf(D[0],D[1]),[ex,ez]=PTf(D[2],D[3]),[cx,cz]=PTf(...C),dx=ex-hx,dz=ez-hz,L=Math.hypot(dx,dz)-.03,base=Math.atan2(-dz,dx);
+  const dir=th=>[Math.cos(base+th),-Math.sin(base+th)],sg=(()=>{const[a,b]=dir(Math.PI/2);return a*(cx-hx)+b*(cz-hz)>0?1:-1})(),hs=sg;   /* hs：走廊側在門片本地 z 的正負 */
   const piv=new T.Group();piv.position.set(hx,FY,hz);piv.rotation.y=base;IG.add(piv);const leaf=new T.Group();piv.add(leaf);
   const add=(g,m,x,y,z,to=leaf)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);to.add(o);return o};
-  add(new T.BoxGeometry(L,2.08,.05),M.mWal,L/2+.015,1.04,0);
-  for(const z of[.027,-.027]){for(const[y,h]of[[.35,.02],[1.75,.02]])add(new T.BoxGeometry(L-.2,h,.006),M.mGold,L/2,y,z);
-   for(const x of[.1,L-.1])add(new T.BoxGeometry(.02,1.42,.006),M.mGold,x,1.05,z);
-   add(new T.BoxGeometry(.075,.3,.03),M.mDark,L-.13,1.12,z+Math.sign(z)*.012);                         // 電子鎖本體
-   add(new T.BoxGeometry(.05,.11,.004),new T.MeshBasicMaterial({color:0x3fa9ff}),L-.13,1.2,z+Math.sign(z)*.03); // 觸控密碼面板
-   add(new T.BoxGeometry(.16,.025,.025),M.mGold,L-.2,1.0,z+Math.sign(z)*.04)}                            // 把手
-  const led=add(new T.BoxGeometry(.015,.015,.06),new T.MeshBasicMaterial({color:0xff3b30}),L-.13,1.31,0);
-  for(const[a,b,h]of[[-.04,.0,2.14],[L+.03,L+.07,2.14]])add(new T.BoxGeometry(b-a,h,.16),M.mPanel,(a+b)/2,h/2,0,piv);   // 門框
-  add(new T.BoxGeometry(L+.11,.06,.16),M.mPanel,L/2+.015,2.13,0,piv);
-  UD={piv,leaf,s:sg,a:0,open:false,led};if(typeof setUD==="function")setUD(false)}}
+  const T0=thick||.06,H=2.08;add(new T.BoxGeometry(L,H,T0),mDW,L/2+.015,H/2,0);
+  for(const z of[T0/2+.002,-T0/2-.002]){const sz=Math.sign(z);
+   for(const[y,w]of[[.16,L-.16],[H-.16,L-.16]])add(new T.BoxGeometry(w,.012,.004),M.mGold,L/2+.015,y,z);
+   for(const x of[.095,L-.065])add(new T.BoxGeometry(.012,H-.32,.004),M.mGold,x,H/2,z);
+   add(new T.BoxGeometry(.07,.26,.012),mLock,L-.12,1.1,z+sz*.006);                                         // 電子鎖（黑玻璃）
+   add(new T.BoxGeometry(.04,.05,.002),new T.MeshBasicMaterial({color:0x3fa9ff}),L-.12,1.16,z+sz*.013);
+   if(sz===hs){for(const y of[.62,1.62])add(new T.BoxGeometry(.03,.03,.06),M.mGold,L-.22,y,z+sz*.03);add(new T.CylinderGeometry(.016,.016,1.2,12),M.mGold,L-.22,1.12,z+sz*.065);   // 走廊側長直把手
+    add(new T.CylinderGeometry(.009,.009,.01,12),mBr,L/2+.015,1.55,z+sz*.004).rotation.x=Math.PI/2;                                  // 門眼
+    if(name){const pm=add(new T.PlaneGeometry(.2,.1),plate(name),L/2+.015,1.78,z+sz*.004);if(sz<0)pm.rotation.y=Math.PI}}
+   else add(new T.BoxGeometry(.14,.022,.022),M.mGold,L-.2,1.0,z+sz*.03)}                                   // 室內側把手
+  const led=add(new T.BoxGeometry(.015,.015,T0+.01),new T.MeshBasicMaterial({color:0xff3b30}),L-.12,1.25,0);
+  for(const[a,b]of[[-.07,.0],[L+.03,L+.1]])add(new T.BoxGeometry(b-a,2.17,.2),mBr,(a+b)/2,2.17/2,0,piv);   // 古銅門套
+  add(new T.BoxGeometry(L+.17,.08,.2),mBr,L/2+.015,2.13,0,piv);
+  return{piv,leaf,s:sg,a:0,open:false,led}};
+ {const D=P.door;UD=null;if(D){UD=frontDoor(D,PT,P.c,U);if(typeof setUD==="function")setUD(false)}}
+ for(const[u2,[pk2,PT2]]of Object.entries(UPLAN)){if(u2===U)continue;const P2=PLANS[pk2];if(P2&&P2.door)frontDoor(P2.door,PT2,P2.c,u2,.2)}   // 同層其他 7 戶的大門（關著）
  const[b0,b1,b2,b3]=P.bb;{const c=R(b0,b1,b2,b3,.05,mCeilIn,WH);c.userData.isCeil=1;IG.remove(c);CG.add(c)}IN.ceil=CG;
  { /* 格局俯視：牆頂加深色壓頂（像平面圖的牆線），房間和牆分得開（Sean 12/22：一片白難以區別）；跟門扇迴旋線一起只在俯視時顯示 */
   const cs=[];IG.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.parameters)return;const g=o.geometry.parameters;if(o.material!==M.mWall&&o.material!==M.mStoneX)return;if(!(g.height>=WH-.06&&g.height<=WH+.3))return;if(Math.min(g.width,g.depth)>.5&&Math.max(g.width,g.depth)>3)return;cs.push([g.width,g.depth,o.position.x,o.position.y+g.height/2,o.position.z])});
