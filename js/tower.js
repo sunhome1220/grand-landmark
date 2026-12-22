@@ -113,10 +113,10 @@ LM.floor.map.needsUpdate=true;LM.floor.map.repeat.set(3,2.5);LM.marble.map.repea
  for(const[x,y,z,i]of[[0,7.5,8,1.6],[-4.6,4,5.5,.8],[4.5,4,6.5,.8]]){const l=new T.PointLight(0xffe2b0,i,16,1.6);l.position.set(x,y,z);tower.add(l)}
 }
 // core & wings
-{const core=boxF(TOWER,22,CORE_TOP-PH,24,5.5,FH,'tw',M.roof);core.position.set(0,(CORE_TOP+PH)/2,0);core.castShadow=core.receiveShadow=true;tower.add(core);
+{for(const[x0,x1,z0,z1]of[[-7.1,7.1,-12,12],[7.1,11,2.7,12],[7.1,11,-12,-2.7],[-11,-7.1,2.7,12],[-11,-7.1,-12,-2.7]]){const core=boxF(TOWER,x1-x0,CORE_TOP-PH,z1-z0,5.5,FH,'tw',M.roof);core.position.set((x0+x1)/2,(CORE_TOP+PH)/2,(z0+z1)/2);core.castShadow=core.receiveShadow=true;tower.add(core)}   /* 核心兩端讓出天井（電梯廳窗外，x ±7.1 以外、|z|<2.7 直通到側翼凹槽） */
  // 兩側翼中段是天井（標準層、RF 圖的打叉區；Sean 指出兩側對稱）：側翼拆成前後兩塊，中間留 z −2.2～2.0 的凹槽，外緣每層有一道樑
- for(const s of[-1,1])for(const[z0,z1]of[[2,10],[-11,-2.2]]){const w=boxF(TOWER,11,WING_TOP-PH,z1-z0,5.5,FH,'tw',M.roof);w.position.set(s*16.5,(WING_TOP+PH)/2,(z0+z1)/2);w.castShadow=w.receiveShadow=true;tower.add(w)}
- {const n=Math.round((WING_TOP-PH)/FH),bm=new T.InstancedMesh(new T.BoxGeometry(.6,.45,4.3),M.stone,2*n),o=new T.Object3D();let i=0;for(const s of[-1,1])for(let k=1;k<=n;k++){o.position.set(s*21.7,PH+k*FH-.25,-.1);o.updateMatrix();bm.setMatrixAt(i++,o.matrix)}bm.castShadow=true;tower.add(bm)}
+ for(const s of[-1,1])for(const[z0,z1]of[[2.7,10],[-11,-2.7]]){const w=boxF(TOWER,11,WING_TOP-PH,z1-z0,5.5,FH,'tw',M.roof);w.position.set(s*16.5,(WING_TOP+PH)/2,(z0+z1)/2);w.castShadow=w.receiveShadow=true;tower.add(w)}
+ {const n=Math.round((WING_TOP-PH)/FH),bm=new T.InstancedMesh(new T.BoxGeometry(.6,.45,5.4),M.stone,2*n),o=new T.Object3D();let i=0;for(const s of[-1,1])for(let k=1;k<=n;k++){o.position.set(s*21.7,PH+k*FH-.25,0);o.updateMatrix();bm.setMatrixAt(i++,o.matrix)}bm.castShadow=true;tower.add(bm)}
  // 直向飾柱 front/back
  const pil=(x,z,top,wd)=>tAdd(new T.BoxGeometry(wd||1.4,top-PH,1.8),M.stone,x,(top+PH)/2,z);
  for(const z of[12.4,-12.4]){
@@ -136,8 +136,8 @@ LM.floor.map.needsUpdate=true;LM.floor.map.repeat.set(3,2.5);LM.marble.map.repea
  // 尖頂
  for(const s of[-1,1])for(const z of[12.4,-12.4]){tAdd(new T.BoxGeometry(.7,7,.7),M.stone,s*11,CORE_TOP+15.5,z);tAdd(new T.BoxGeometry(.5,4,.5),M.stone,s*22,WING_TOP+7,z*.86)}
  // 頂冠：切角框架＋垂直格柵＋金色四瓣徽飾
- tAdd(new T.BoxGeometry(23.5,1.4,25.5),M.stone,0,CORE_TOP+.7,0);
- tAdd(new T.BoxGeometry(22,1,22.5),M.stone,0,WING_TOP+.5,-0.5);for(const s of[-1,1])for(const[z0,z1]of[[2,10.75],[-11.75,-2.2]])tAdd(new T.BoxGeometry(12,1,z1-z0),M.stone,s*17,WING_TOP+.5,(z0+z1)/2);
+ for(const[x0,x1,z0,z1]of[[-7.1,7.1,-12.75,12.75],[7.1,11.75,2.7,12.75],[7.1,11.75,-12.75,-2.7],[-11.75,-7.1,2.7,12.75],[-11.75,-7.1,-12.75,-2.7]])tAdd(new T.BoxGeometry(x1-x0,1.4,z1-z0),M.stone,(x0+x1)/2,CORE_TOP+.7,(z0+z1)/2);   // 頂板讓出兩側天井
+ for(const[x0,x1,z0,z1]of[[-7.1,7.1,-11.75,10.75],[7.1,11,2.7,10.75],[7.1,11,-11.75,-2.7],[-11,-7.1,2.7,10.75],[-11,-7.1,-11.75,-2.7]])tAdd(new T.BoxGeometry(x1-x0,1,z1-z0),M.stone,(x0+x1)/2,WING_TOP+.5,(z0+z1)/2);for(const s of[-1,1])for(const[z0,z1]of[[2.7,10.75],[-11.75,-2.7]])tAdd(new T.BoxGeometry(12,1,z1-z0),M.stone,s*17,WING_TOP+.5,(z0+z1)/2);
  const frame=(W,H,ch,t)=>{const o=[[-W/2,0],[W/2,0],[W/2,H-ch],[W/2-ch,H],[-W/2+ch,H],[-W/2,H-ch]],i=o.map(([x,y])=>[x*(W/2-t)/(W/2),t+y*(H-2*t)/H]);
    const sh=new T.Shape(o.map(p=>new T.Vector2(...p)));sh.holes.push(new T.Path(i.reverse().map(p=>new T.Vector2(...p))));return new T.ExtrudeGeometry(sh,{depth:1.3,bevelEnabled:false})};
  const fin=new T.MeshStandardMaterial({color:0x3a3a3c,roughness:.4,metalness:.6});

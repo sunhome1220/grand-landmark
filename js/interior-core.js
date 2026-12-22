@@ -463,35 +463,35 @@ const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sof
   {const o=R1(u0-.008*k,v0-.008*k,u0+3.008*k,v0+.053*k,.015,mB,WH+.04);IG.remove(o);g.add(o)}
   IG.add(g);g.visible=false;IN.sbar=g;lab('比例尺 每格 50 cm・共 3 m',u0+1.5*k,v0+.22*k,WH+.08)}
  // 公共梯廳（從大門往外看到的地方）：大理石地坪、天花、香檳飾板牆、電梯門與樓層標示，兩端封牆
- {const hz=4.25,x0=-12.5,x1=12.5,hw=x1-x0;box(hw,.06,2*hz,M.mMarble,0,.03,0);
-  {const c=box(hw,.05,2*hz,M.mCeil,0,WH+.03,0);IG.remove(c);CG.add(c)}
+ {const hz=4.25,x0=-12.5,x1=12.5,hw=x1-x0;   /* 走廊地坪／天花：民治街側 x<−7.1、|z|<2.7 是天井，不鋪 */
+  for(const[a,b,c,d]of[[-7.1,x1,-hz,hz],[x0,-7.1,2.7,hz],[x0,-7.1,-hz,-2.7]]){box(b-a,.06,d-c,M.mMarble,(a+b)/2,.03,(c+d)/2);const q=box(b-a,.05,d-c,M.mCeil,(a+b)/2,WH+.03,(c+d)/2);IG.remove(q);CG.add(q)}
   for(let x=-10;x<=10;x+=2.5)for(const z of[3.45,-3.45]){const l=box(.4,.02,.4,M.mLed||M.mShade,x,WH-.01,z);IG.remove(l);CG.add(l)}
   for(const z of[1.4,0,-1.4]){const l=box(.4,.02,.4,M.mLed||M.mShade,1.1,WH-.01,z);IG.remove(l);CG.add(l)}
   for(const x of[-1.6,-3.35,-5.1]){const l=box(.4,.02,.4,M.mLed||M.mShade,x,WH-.01,0);IG.remove(l);CG.add(l)}
-  for(const x of[x0,x1])box(.12,WH,2*hz,M.mWall,x,WH/2,0);
+  box(.12,WH,2*hz,M.mWall,x1,WH/2,0);for(const z of[1,-1])box(.12,WH,hz-2.7,M.mWall,x0,WH/2,z*(hz+2.7)/2);
   // 邊間（A1、A5、A6、A9）大門外的小梯廳：接到中央走廊
   for(const sx of[1,-1])for(const sz of[1,-1]){const cx=sx*9.45,cz=sz*5.45;box(2.4,.06,2.4,M.mMarble,cx,.03,cz);{const c=box(2.4,.05,2.4,M.mCeil,cx,WH+.03,cz);IG.remove(c);CG.add(c)}
    box(2.4,WH,.12,M.mWall,cx,WH/2,sz*6.65);box(.12,WH,2.4,M.mWall,sx*8.3,WH/2,cz)}
   // 整層樓的樓板、天花與外牆內側（自家以外的範圍）：避免從走廊或門口看出去看到天空、地面馬路
   {const[a0,b0]=PT(P.bb[0],P.bb[1]),[a1,b1]=PT(P.bb[2],P.bb[3]),ox0=Math.min(a0,a1)-.35,ox1=Math.max(a0,a1)+.35,oz0=Math.min(b0,b1)-.35,oz1=Math.max(b0,b1)+.35;
    const mine=(x,z)=>x>ox0&&x<ox1&&z>oz0&&z<oz1,mineR=(x,z)=>x>ox0+.27&&x<ox1-.27&&z>oz0+.27&&z<oz1-.27,slab=M.mPanel;   /* mineR：別戶屋頂貼齊本戶外牆（Sean：A7 和隔壁有奇怪空隙） */
-   for(const[w,d,x,z]of[[22,24,0,0],[11,21,16.5,-.5],[11,21,-16.5,-.5]]){box(w,.1,d,slab,x,-.06,z);const c=box(w,.12,d,M.mCeil,x,WH+.09,z);IG.remove(c);CG.add(c)}
+   for(const[w,d,x,z]of[[18.1,24,1.95,0],[3.9,9.3,-9.05,7.35],[3.9,9.3,-9.05,-7.35],[11,21,16.5,-.5],[11,7.3,-16.5,6.35],[11,8.3,-16.5,-6.85]]){box(w,.1,d,slab,x,-.06,z);   /* 民治街側天井（x<−7.1、|z|<2.7）不鋪樓板 */const c=box(w,.12,d,M.mCeil,x,WH+.09,z);IG.remove(c);CG.add(c)}
    // 別戶：關燈、拉上窗簾、蓋上天花（俯視時只看得到自己這戶是打開的，其他戶是一塊塊封閉的量體）
    {const mR=mm('mRoofO',0x8f8b84,{roughness:.9,emissive:0x1c1b19}),G=.5,lob=(x,z)=>Math.abs(Math.abs(x)-9.45)<1.25&&Math.abs(Math.abs(z)-5.45)<1.25,hall=(x,z)=>Math.abs(x)<12.5&&Math.abs(z)<4.32;
     /* 別戶屋頂：依排除區（本戶、走廊、小梯廳）的實際邊界切帶狀，不再用 0.5 m 格子（格子會在本戶旁留下空隙） */
-    const EX=[[ox0+.27,ox1-.27,oz0+.27,oz1-.27],[-12.5,12.5,-4.32,4.32]];for(const sx of[1,-1])for(const sz of[1,-1])EX.push([sx*9.45-1.25,sx*9.45+1.25,sz*5.45-1.25,sz*5.45+1.25]);
+    const EX=[[ox0+.27,ox1-.27,oz0+.27,oz1-.27],[-12.5,12.5,-4.32,4.32],[-23,-7.1,-2.7,2.7]];for(const sx of[1,-1])for(const sz of[1,-1])EX.push([sx*9.45-1.25,sx*9.45+1.25,sz*5.45-1.25,sz*5.45+1.25]);
     for(const[w,d,x0,z0]of[[22,24,0,0],[11,21,16.5,-.5],[11,21,-16.5,-.5]]){const xa=x0-w/2,xb=x0+w/2,za=z0-d/2,zb=z0+d/2;
      const zs=[...new Set([za,zb,...EX.flatMap(e=>[e[2],e[3]]).filter(z=>z>za&&z<zb)])].sort((p,q)=>p-q);
      for(let i=0;i<zs.length-1;i++){const z1=zs[i],z2=zs[i+1],zm=(z1+z2)/2;if(z2-z1<.01)continue;
       const cut=EX.filter(e=>zm>e[2]&&zm<e[3]).map(e=>[Math.max(xa,e[0]),Math.min(xb,e[1])]).filter(c=>c[1]>c[0]).sort((p,q)=>p[0]-q[0]);
       let x=xa;for(const[c0,c1]of[...cut,[xb,xb]]){if(c0-x>.01)box(c0-x,.14,z2-z1,mR,(x+c0)/2,WH+.1,zm).userData.noShadow=1;x=Math.max(x,c1)}}}}
-   const ring=[[-22,-11],[-11,-11],[-11,-12],[11,-12],[11,-11],[22,-11],[22,10],[11,10],[11,12],[-11,12],[-11,10],[-22,10],[-22,-11]];
+   const ring=[[-22,-11],[-11,-11],[-11,-12],[11,-12],[11,-11],[22,-11],[22,10],[11,10],[11,12],[-11,12],[-11,10],[-22,10],[-22,2.7],null,[-22,-2.7],[-22,-11]];   /* 民治街側天井開口不封牆 */
    const seg=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/.5)),hor=Math.abs(z1-z0)<1e-6;let st=null;
     for(let i=0;i<=n;i++){const t=(i+.5)/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,ok=i<n&&!mine(x,z);
      if(ok&&st===null)st=i;
      if(!ok&&st!==null){const tm=(st+i)/(2*n),len=L*(i-st)/n+.01,mx=x0+(x1-x0)*tm,mz=z0+(z1-z0)*tm;
       box(hor?len:.15,WH,hor?.15:len,M.mWall,mx,WH/2,mz).userData.noShadow=1;st=null}}};
-   for(let i=0;i<ring.length-1;i++)seg(...ring[i],...ring[i+1]);
+   for(let i=0;i<ring.length-1;i++)if(ring[i]&&ring[i+1])seg(...ring[i],...ring[i+1]);
    // 走廊兩側的分戶牆（別戶不開放），保留邊間小梯廳的開口
    for(const sz of[1,-1]){let st=null;
     for(let x=-12.25;x<=12.5;x+=.5){const ok=x<12.5&&!mine(x,sz*4.3)&&!(Math.abs(x)>8.3&&Math.abs(x)<10.6);
@@ -507,7 +507,21 @@ const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sof
    {const mF=M.mFrame||M.mDark;box(.06,WH,2*lb,M.mGlass,le,WH/2,0);for(const z of[lb,-lb,0])box(.08,WH,.08,mF,le,WH/2,z);box(.1,.12,2*lb,mF,le,WH-.06,0);box(.1,.08,2*lb,mF,le,.04,0);
     for(const z of[lb/2,-lb/2])box(.04,.05,.9,mF,le-.02,1.1,z);   // 兩扇外推窗的橫框（平窗）
     // 天井：窗外的樓板、天花挖掉的感覺用深色井壁＋往下的陰影帶表示（示意）
-    const mV=mm('mVoid',0x5d6168,{roughness:.95});box(5.2,.02,2*cz,mm('mVoidF',0x2a2d31,{roughness:1}),le-2.7,.02,0);box(.15,WH,2*cz,mV,-12.4,WH/2,0);for(const z of[cz,-cz])box(5.3,WH,.15,mV,le-2.65,WH/2,z)}
+    /* 天井（Sean 12/22 問窗外長怎樣）：依標準層 key plan 與 A5/A6 家配圖，天井約 x −7.1～−22.1、z ±2.7（頁面核心走廊位置限制；圖上約 ±3.1），往民治街側開口；
+       兩側是 A5（前）/A6（後）大戶型：靠核心段是玄關走道實牆，中段是廚房窗（台面上 1.0–2.4 m），外段是工作陽台（玻璃欄杆，後面是洗衣間門），
+       兩根結構大柱凸出；上下各畫幾層，看得出是一口直通的井。各段長度由 A6 家配圖比例換算（推估） */
+    {const VZ=cz,FL=[-4,-3,-2,-1,0,1,2,3,4,5,6],L={};const put=(m,w,h,d,x,y,z)=>{(L[m.uuid]||(L[m.uuid]={m,a:[]})).a.push([w,h,d,x,y,z])};
+     const mFa=mm('mVoidW',0xc9c1b4,{roughness:.9}),mSl=mm('mVoidS',0x8d8880,{roughness:.9}),mGw=mm('mVoidG',0x27303a,{roughness:.15,metalness:.3,emissive:0x2a1c0e}),mBk=mm('mVoidB',0x6f6a62,{roughness:.9}),mSt=M.mStoneX||mFa,mRl=M.mGlass;
+     for(const k of FL){const y0=k*FH;
+      for(const sz of[1,-1]){const z=sz*VZ;
+       put(mFa,2.9,FH,.2,-8.55,y0+FH/2,z-sz*.1);put(mFa,5,FH,.2,-12.5,y0+FH/2,z-sz*.1);                       // 核心段、玄關走道段：實牆
+       put(mFa,2.8,1.0,.2,-16.4,y0+.5,z-sz*.1);put(mFa,2.8,FH-2.4,.2,-16.4,y0+(FH+2.4)/2,z-sz*.1);put(mGw,2.8,1.4,.06,-16.4,y0+1.7,z-sz*.12);   // 廚房窗
+       put(mBk,3.3,FH,.15,-19.45,y0+FH/2,z+sz*1.2);put(mGw,1.0,2.1,.04,-19.0,y0+1.05,z+sz*1.11);put(mSl,3.3,.15,1.2,-19.45,y0+.07,z+sz*.6);put(mRl,3.3,1.1,.03,-19.45,y0+.55,z);   // 工作陽台
+       put(mSl,15,.28,.24,-14.6,y0+.02,z+sz*.02);                                                                // 樓板邊
+       for(const[cx,w]of[[-11.9,1.2],[-22.0,1.8]])put(mSt,w,FH,.6,cx,y0+FH/2,z-sz*.4)}                          // 結構大柱
+      if(k!==0){put(mFa,.2,FH,2*VZ,le-.1,y0+FH/2,0);put(mGw,.06,2.2,2.2,le-.21,y0+1.25,0)}}                     // 其他樓層的電梯廳窗
+     put(mm('mVoidF',0x3a3d42,{roughness:1}),15,.2,2*VZ,-14.6,FL[0]*FH-.1,0);                                     // 井底（往下幾層後收掉）
+     const o=new T.Object3D();for(const{m,a}of Object.values(L)){const im=new T.InstancedMesh(new T.BoxGeometry(1,1,1),m,a.length);a.forEach(([w,h,d,x,y,z],i)=>{o.position.set(x,FY+y,z);o.scale.set(w,h,d);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.userData.noShadow=1;IG.add(im)}}}
    for(const sz of[1,-1])for(const x of[-1.6,-4.6]){box(1.1,2.2,.05,M.mGold,x,1.1,sz*(lb-.02));box(.02,2.2,.06,M.mDark,x,1.1,sz*(lb-.03));box(1.4,.1,.06,M.mGold,x,2.33,sz*(lb-.03));box(.36,.12,.02,M.mDark,x,2.5,sz*(lb-.035))}   // 電梯門（門朝電梯廳）＋樓層顯示
    for(const sz of[1,-1]){box(.1,.25,.02,M.mDark,-3.1,1.2,sz*(lb-.03));box(-le,.08,.06,M.mGold,le/2,WH-.25,sz*(lb-.03))}   // 叫車按鈕、天花收邊
    for(const z of[lb,-lb])box(.14,WH,.14,M.mGold,lx-.07,WH/2,z);box(.14,.25,2*lb,M.mGold,lx-.07,2.4,0)}}   // 電梯廳門框（防火門常開，收在框內）
@@ -537,7 +551,7 @@ const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sof
   add(new T.BoxGeometry(L+.17,.08,.2),mBr,L/2+.015,2.13,0,piv);
   return{piv,leaf,s:sg,a:0,open:false,led}};
  {const D=P.door;UD=null;if(D){UD=frontDoor(D,PT,P.c,U);if(typeof setUD==="function")setUD(false)}}
- for(const[u2,[pk2,PT2]]of Object.entries(UPLAN)){if(u2===U)continue;const P2=PLANS[pk2];if(P2&&P2.door)frontDoor(P2.door,PT2,P2.c,u2,.2)}   // 同層其他 7 戶的大門（關著）
+ for(const[u2,[pk2,PT2]]of Object.entries(UPLAN)){if(u2===U)continue;const P2=PLANS[pk2];if(P2&&P2.door){const d=frontDoor(P2.door,PT2,P2.c,u2,.2),Ld=Math.hypot(...[0,1].map(i=>PT2(P2.door[2],P2.door[3])[i]-PT2(P2.door[0],P2.door[1])[i]));for(const[a,b]of[[-.75,-.07],[Ld+.07,Ld+.75]]){const w=new T.Mesh(new T.BoxGeometry(b-a,WH,.16),M.mWall);w.position.set((a+b)/2,WH/2,0);d.piv.add(w)}}}   /* 鄰戶大門兩側補一段牆，門嵌在牆上、不會浮在小梯廳中間 */   // 同層其他 7 戶的大門（關著）
  const[b0,b1,b2,b3]=P.bb;{const c=R(b0,b1,b2,b3,.05,mCeilIn,WH);c.userData.isCeil=1;IG.remove(c);CG.add(c)}IN.ceil=CG;
  { /* 格局俯視：牆頂加深色壓頂（像平面圖的牆線），房間和牆分得開（Sean 12/22：一片白難以區別）；跟門扇迴旋線一起只在俯視時顯示 */
   const cs=[];IG.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.parameters)return;const g=o.geometry.parameters;if(o.material!==M.mWall&&o.material!==M.mStoneX)return;if(!(g.height>=WH-.06&&g.height<=WH+.3))return;if(Math.min(g.width,g.depth)>.5&&Math.max(g.width,g.depth)>3)return;cs.push([g.width,g.depth,o.position.x,o.position.y+g.height/2,o.position.z])});
