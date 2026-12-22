@@ -23,7 +23,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-22.1730">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-22.1803">
 </head>
 
 <body>
@@ -34,6 +34,9 @@
       <h1>僑蓮雄鋒 完工示意</h1>
       <p>板橋江子翠・文化路二段・華江橋頭</p>
       <p id="hint">拖曳旋轉・雙指縮放；室內像 Google 街景：拖曳轉頭、點地板走過去、左上小地圖看位置</p>
+    </div>
+    <div id="modesw" role="group" aria-label="模式">
+      <button type="button" data-m="full" aria-pressed="true">🏙 完整</button><button type="button" data-m="deco" aria-pressed="false">🛋 裝潢</button><button type="button" data-m="air" aria-pressed="false">💨 氣流</button>
     </div>
     <div id="airbar" hidden role="toolbar" aria-label="氣流模擬快捷列">
       <button type="button" id="v-airexit" class="exit">✕ 退出氣流</button>
@@ -51,6 +54,7 @@
         </g>
       </svg></div>
     <div id="tog">
+      <button id="v-rel" type="button">↻ 重新整理</button>
       <button id="v-hq">📷 高畫質</button>
       <button id="v-fs" aria-label="全螢幕">⛶ 全螢幕</button>
       <button id="v-more" aria-expanded="false" aria-label="更多工具">⋯ 工具</button>
@@ -487,24 +491,24 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="data/terrain.js?v=2026-12-22.1730"></script>
-  <script src="data/geo.js?v=2026-12-22.1730"></script>
-  <script src="js/core.js?v=2026-12-22.1730"></script>
-  <script src="js/tower.js?v=2026-12-22.1730"></script>
-  <script src="js/surroundings.js?v=2026-12-22.1730"></script>
-  <script src="js/interior-plans.js?v=2026-12-22.1730"></script>
-  <script src="js/interior-core.js?v=2026-12-22.1730"></script>
-  <script src="js/daylight.js?v=2026-12-22.1730"></script>
-  <script src="js/vent.js?v=2026-12-22.1730"></script>
-  <script src="js/airflow.js?v=2026-12-22.1730"></script>
-  <script src="js/app.js?v=2026-12-22.1730"></script>
+  <script src="data/terrain.js?v=2026-12-22.1803"></script>
+  <script src="data/geo.js?v=2026-12-22.1803"></script>
+  <script src="js/core.js?v=2026-12-22.1803"></script>
+  <script src="js/tower.js?v=2026-12-22.1803"></script>
+  <script src="js/surroundings.js?v=2026-12-22.1803"></script>
+  <script src="js/interior-plans.js?v=2026-12-22.1803"></script>
+  <script src="js/interior-core.js?v=2026-12-22.1803"></script>
+  <script src="js/daylight.js?v=2026-12-22.1803"></script>
+  <script src="js/vent.js?v=2026-12-22.1803"></script>
+  <script src="js/airflow.js?v=2026-12-22.1803"></script>
+  <script src="js/app.js?v=2026-12-22.1803"></script>
   <div id="newver" hidden
     style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#b8955a;color:#1a1408;border-radius:16px;padding:9px 16px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;text-align:center">
   </div>
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版就顯示更新說明（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-22.1730', NOTE = "吸塵器自動集塵座：電視旁高櫃下段／鞋櫃左段下方可切換", box = document.getElementById('newver');
+      const VERSION = '2026-12-22.1803', NOTE = "新增模式切換（完整／裝潢／氣流）與重新整理鈕；室內窗景改快取，畫面更順", box = document.getElementById('newver');
       const show = (html, click) => { box.innerHTML = html; box.hidden = false; box.onclick = click; };
       const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       try {
@@ -517,7 +521,7 @@
           const t = await (await fetch('version.js?check=' + Date.now(), { cache: 'no-store' })).text();
           const v = (t.match(/const VERSION = '([^']+)'/) || [])[1];
           let n = ''; try { n = JSON.parse((t.match(/const NOTE = (.*);/) || [, '""'])[1]); } catch (_) { }
-          if (v && v !== VERSION) show('🔔 有新版本' + (n ? '：' + esc(n) : '') + '<br><u>點此重新整理</u>', () => location.replace(location.pathname + '?v=' + Date.now()));
+          if (v && v !== VERSION && window.__markNewVer) window.__markNewVer(v);   /* 有新版只在「重新整理」鈕上提示，不跳出來打斷 */
         } catch (_) { }
       }
       if (location.protocol.startsWith('http')) {
