@@ -284,3 +284,8 @@ body:not(.fs) #v-airmode{display:none!important}
 #airleg .af-it span{display:block;color:#fff}
 #airleg .af-it i{display:block;font-style:normal;color:#b8c0ca;font-size:10.5px}
 #airleg .af-it em{display:block;font-style:normal;color:#9fe6c9;font-size:10.5px}
+#airleg .af-tl{margin:6px 0;padding:6px 8px;border-radius:10px;background:rgba(138,106,72,.18);border:1px solid rgba(200,150,100,.35)}
+#airleg .af-tl>b{font-size:12px;color:#ffd2a6}
+#airleg .af-tlb{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:5px 0}
+#airleg .af-tlb button{font:inherit;font-size:11px;padding:3px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff}
+#airleg .af-tlb span{font-size:11px;color:#e8d8c4}

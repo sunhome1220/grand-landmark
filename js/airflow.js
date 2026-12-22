@@ -54,6 +54,8 @@ const AIRFLOW = (() => {
   let cookParticles = [], windParticles = [], spillParticles = [], downParticles = [], sideParticles = [], suckParticles = [], hoodDuctParticles = [], cookPosArr = null, cookColArr = null, hoodFlowPosArr = null, hoodFlowColArr = null, cookCfg = null, cookMetrics = null, nbrMetrics = null;
   let cookField = null;
   let ventR = null, ventIss = [], sinkPts = [];
+  // 油煙隨時間：各房均勻混合的 PM2.5 時間序列（VENT.cookTimeline），3D 用半透明煙霧盒表示，可播放
+  let cookTL = null, hazeMs = [], tlMin = null, tlPlay = false, tlClock = 0, tlLeg = 0;
 
   // 多區網路的開口位置（平面 px）
   const VPOS = {
@@ -71,7 +73,7 @@ const AIRFLOW = (() => {
       case 'xfer': return lk.b === X.M ? [[550, 632], [372, 660]] : [[550, 804], [446, 772]];
       case 'bath': return [[918, 765], null];
       case 'hood': return [[565, 268], null];
-      case 'win': return [[800, 245], null];
+      case 'win': return [lk.pos || [800, 245], null];
       case 'leak': { const k = ZID[lk.a] + '-' + lk.b; return [VPOS.leak[k] || [670, 600], null]; }
     }
     return [null, null];
@@ -1398,7 +1400,9 @@ const AIRFLOW = (() => {
     if (!el) return;
     if (!legBound) {
       legBound = true;
-      el.addEventListener('click', () => {
+      el.addEventListener('click', e => {
+        const tb = e.target.closest && e.target.closest('[data-tlp]');
+        if (tb && cookTL) { const v = tb.dataset.tlp; if (v === 'play') { if (tlMin >= cookTL.total) tlMin = 0; tlClock = (tlMin || 0) / 6; tlPlay = !tlPlay; } else { tlPlay = false; tlMin = +v; setHaze(tlMin); } updateLegend(); return; }
         legExpanded = !legExpanded;
         updateLegend();
       });
@@ -1424,7 +1428,10 @@ const AIRFLOW = (() => {
         const U = VENT.unit();
         mini = occ.map(r => `${r.name} ${r.ppm}`).join('・') + ` ppm｜${U.short}${ventR.speed ? ' ' + VENT.spdName(ventR.speed) : ''}${ventR.auto && ventR.speed ? '(自動)' : ''}`;
       }
-      if (showCook && cookMetrics) {
+      if (cookTL) {
+        const k = Math.round(tlMin == null ? cookTL.cookMin : tlMin), c = cookTL.series[k], cl = cookTL.clear[0];
+        mini = `🔥${k}分 客${Math.round(c[0])} 主${Math.round(c[1])} 書${Math.round(c[3])}${tlPlay ? ' ▶' : `・${cl == null ? '>90' : cl}分散`}`;
+      } else if (showCook && cookMetrics) {
         mini = `🔥 ${cookMetrics.floor}F 室內 ${Math.round(cookMetrics.pmIndoor)} / 進氣 ${Math.round(cookMetrics.pmIntake)} μg/m³` + (nbrMetrics ? ' +鄰' : '');
       } else if (nbrMetrics) {
         mini = `🏘 ${nbrMetrics.floor}F 鄰居進氣 +${Math.round(nbrMetrics.addPm)} μg/m³`;
@@ -1451,7 +1458,7 @@ const AIRFLOW = (() => {
       const dCls = dPc >= 0 ? 'ok' : dPc > -5 ? 'mid' : 'bad';
       const doors = R.doorInfo.filter(d => !d.open).map(d => {
         const bad = Math.abs(d.dp) > 2.5 && !(R.hoodQ > 0);
-        return `<span class="af-b ${bad ? 'low' : 'ok'}">${d.name.replace(/門$/, '')} <b>${Math.abs(d.dp).toFixed(1)} Pa</b> ${Math.round(Math.abs(d.q))} CMH${bad ? `・門縫要 ${Math.max(1, d.needCm).toFixed(1)} cm` : ''}</span>`;
+        return `<span class="af-b ${bad ? 'low' : 'ok'}">${d.name.replace(/門$/, '')} <b>${Math.abs(d.dp).toFixed(1)} Pa</b> ${Math.round(Math.abs(d.q))} CMH ${d.q >= 0 ? '←客廳' : '→客廳'}${bad ? `・門縫要 ${Math.max(1, d.needCm).toFixed(1)} cm` : ''}</span>`;
       }).join('');
       ventHtml =
         `<div class="af-vent"><b>🌀 ${U.label}${sp ? `・${VENT.spdName(R.speed)} ${Math.round(sp.q)} CMH` : R.speed === 'off' ? '・停機' : ''}${R.auto && R.speed ? '（自動）' : ''}</b>` +
@@ -1487,6 +1494,15 @@ const AIRFLOW = (() => {
         `<span class="af-b ${pCls}">負壓 <b>${cookMetrics.dP} Pa</b>（實排 ${cookMetrics.qEff} CMH）</span>` +
         `</div></div>`;
     }
+    let tlHtml = '';
+    if (cookTL) {
+      const k = Math.round(tlMin == null ? cookTL.cookMin : tlMin), c = cookTL.series[k], ZN = VENT.ZONES.map(z => z.name);
+      const cls = v => v <= 15.4 ? 'ok' : v <= 35.4 ? 'mid' : v <= 75 ? 'low' : 'bad';
+      tlHtml = `<div class="af-tl"><b>🕒 油煙隨時間（炒 ${cookTL.cookMin} 分鐘，之後關火關煙機；房內視為均勻混合）</b>` +
+        `<div class="af-tlb"><button data-tlp="play">${tlPlay ? '⏸' : '▶'} 播放 0–${cookTL.total} 分</button><button data-tlp="${cookTL.cookMin}">炒完</button><button data-tlp="30">30 分</button><button data-tlp="60">60 分</button><span>第 <b>${k}</b> 分鐘${k <= cookTL.cookMin ? '（炒菜中）' : ''}</span></div>` +
+        `<div class="af-cm">${c.map((v, i) => `<span class="af-b ${cls(v)}">${ZN[i]} <b>${Math.round(v)}</b><i class="af-ex">最高 ${Math.round(cookTL.peak[i])}・${cookTL.clear[i] === 0 ? '沒超過 35' : cookTL.clear[i] == null ? '90 分還沒散' : cookTL.clear[i] + ' 分散到 35'}</i></span>`).join('')}</div>` +
+        `<div class="af-note">PM2.5 μg/m³。產生量：大火快炒 4.5、一般煎炒 1.8、水煮 0.2 mg/min（參考 Xiang 2021 煎炒 2.3–5.1 mg/min；Lin 2019 中式菜餚 0.1–9.2 g/kg 食材）。3D 煙霧濃淡＝該房平均濃度</div></div>`;
+    }
     let nbrHtml = '';
     if (nbrMetrics) {
       const nLbl = nbrMetrics.mode === 'down'
@@ -1509,6 +1525,7 @@ const AIRFLOW = (() => {
       `<div class="af-tk"><span>450 潔淨</span><span>700 良好</span><span>950 尚可</span><span>1200 偏悶</span><span>1500+</span></div>` +
       `<div class="af-rm">${lastRooms.map(badge).join('')}</div>` +
       ventHtml +
+      tlHtml +
       cookHtml +
       nbrHtml +
       `<div class="af-note">${VENT.cfg.scheme === 'cur' ? `B導氣:${hasB ? '開' : '略'}・D次臥:${hasD ? '開' : '關'}・` : ''}多區氣流網路：各房壓力由風量平衡解出，開關房門、門窗、風扇會即時重算</div>`;
@@ -1610,7 +1627,8 @@ const AIRFLOW = (() => {
     airGroup = new T.Group();
     airGroup.visible = !hqHidden && isCookVisible();
     IG.add(airGroup);
-    try { const ve = ventEnv(); ventR = VENT.run(ve); ventIss = VENT.diagnose ? VENT.diagnose(ve, ventR).issues : []; } catch (e) { ventR = null; ventIss = []; console.warn('VENT', e); }
+    try { const ve = ventEnv(); ventR = VENT.run(ve); ventIss = VENT.diagnose ? VENT.diagnose(ve, ventR).issues : []; cookTL = ve.cookE > 0 && VENT.cookTimeline ? VENT.cookTimeline(ve, 15, 90) : null; } catch (e) { ventR = null; ventIss = []; cookTL = null; console.warn('VENT', e); }
+    buildHaze();
     const supplyPts = buildFlowField();
     buildHeatMesh();
     buildParticles(supplyPts);
@@ -1619,7 +1637,30 @@ const AIRFLOW = (() => {
     updateLegend();
   }
 
+  function hazeOp(pm) { return pm <= 15 ? 0 : Math.min(0.78, 0.42 * Math.log10(pm / 15)); }
+  function buildHaze() {
+    hazeMs = [];
+    if (!cookTL || !airGroup) return;
+    const mat = () => Object.assign(new T.MeshBasicMaterial({ color: 0x4a3626, transparent: true, opacity: 0, depthWrite: false }), { __lin: 1 });
+    VENT.ZONES.forEach((z, i) => {
+      const [x0, z0] = IN.PT(z.u0 + 3, z.v0 + 3), [x1, z1] = IN.PT(z.u1 - 3, z.v1 - 3);
+      const m = new T.Mesh(new T.BoxGeometry(Math.abs(x1 - x0), 2.3, Math.abs(z1 - z0)), mat());
+      m.position.set((x0 + x1) / 2, IN.FY + 1.2, (z0 + z1) / 2); m.renderOrder = 3; airGroup.add(m); hazeMs[i] = m;
+    });
+    if (tlMin == null || tlMin > cookTL.total) tlMin = cookTL.cookMin;
+    setHaze(tlMin);
+  }
+  function setHaze(t) {
+    if (!cookTL) return;
+    const c = cookTL.series[Math.max(0, Math.min(cookTL.total, Math.round(t)))];
+    hazeMs.forEach((m, i) => { if (m) { m.material.opacity = hazeOp(c[i]); m.visible = m.material.opacity > 0.01; } });
+  }
   function tick(dt) {
+    if (tlPlay && cookTL) {
+      tlClock += Math.min(0.1, dt); tlMin = Math.min(cookTL.total, tlClock * 6); setHaze(tlMin);   // 90 分鐘播 15 秒
+      if (tlMin >= cookTL.total) tlPlay = false;
+      tlLeg += dt; if (tlLeg > 0.25 || !tlPlay) { tlLeg = 0; updateLegend(); }
+    }
     if (!airGroup || !airGroup.visible || hqHidden) return;
     const sdt = Math.min(0.05, dt);
     if (airPts && airPts.visible && SHOW_PTS) syncBuffers(sdt);
