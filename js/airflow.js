@@ -1454,7 +1454,7 @@ const AIRFLOW = (() => {
         `<span class="af-b">新風 <b>${Math.round(R.qSup)}</b>${U.kind === 'erv' ? ` / 排 <b>${Math.round(R.qExh)}</b>` : ''} CMH</span>` +
         (bathI >= 0 ? `<span class="af-b">🚿 浴室排風 <b>${Math.round(R.flows[bathI])}</b> CMH</span>` : '') +
         `<span class="af-b ${dCls}">客廳對走廊 <b>${pc(dPc)} Pa</b>（${dPc >= 0 ? '正壓，走廊味進不來' : '負壓，會吸走廊／鄰居空氣'}）</span>` +
-        `<span class="af-b">夏季新風冷負荷 <b>${R.loadKW.toFixed(2)} kW</b></span>` +
+        `<span class="af-b">夏季尖峰新風冷負荷 <b>${R.loadKW.toFixed(2)} kW</b>（熱量，冷氣耗電約 ÷3.5）</span>` +
         (sp && sp.w ? `<span class="af-b">耗電 ${sp.w} W${sp.db ? `・${sp.db} dB` : ''}</span>` : '') +
         `</div>` +
         (doors ? `<div class="af-sub">關門時的門縫壓差（> 2.5 Pa 會有風切聲、門難開${R.hoodQ > 0 ? '；開煙機時另計' : ''}）</div><div class="af-cm">${doors}</div>` : '') +
