@@ -39,6 +39,7 @@ const MOON = (() => {
   function apply() { place(); ui() }
   function go2() { if (st.spot === 'a7') { go('i1'); setTimeout(() => { if (!st.on) return; anim = null; const q = pose(); cam.position.set(...q.p); ctl.target.set(...q.t); cam.lookAt(ctl.target) }, 1600) } else { V.moon = pose(); go('moon') } }
   function enter() {
+    if (typeof SUNSET !== 'undefined') SUNSET.exit();   /* 從頂樓夕陽直接切過來時，先還原夕陽改掉的天空 */
     st.on = true; document.getElementById('moonp').hidden = false; document.body.classList.add('moonv');
     wasNight = typeof night !== 'undefined' && night; if (!wasNight) document.getElementById('v-night').click(); apply(); watch()
   }

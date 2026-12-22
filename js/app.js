@@ -322,6 +322,7 @@ function applyStyle(k, init) {
 let night = false;
 document.getElementById('v-night').addEventListener('click', e => {
   night = !night; setTimeout(saveV); e.currentTarget.classList.toggle('on', night);
+  if (!S.background || !S.background.isColor) S.background = new T.Color();   /* 夕陽模式會把背景換掉，切夜景前補回顏色 */
   S.background.set(night ? NIGHT.sky : DAY.sky); S.fog.color.set(night ? NIGHT.fog : DAY.fog); view.style.background = night ? '#0b1424' : '#9cc7ea';
   sun.intensity = night ? .12 : 1.35; hemi.intensity = night ? .22 : .75;
   nightMats.forEach(m => m.emissiveIntensity = night ? .75 : 0); M.stone.emissiveIntensity = night ? .025 : 0; TNL.visible = night; M.gold.emissiveIntensity = night ? .8 : 0;
