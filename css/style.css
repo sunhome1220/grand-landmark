@@ -316,3 +316,19 @@ body.hqpano #bar,body.hqpano #airbar,body.hqpano #modesw,body.hqpano #tog{displa
 #hqp-zrst.sharp{border-color:#7fd99a;color:#bff3cf}
 #airleg .af-fix{margin:3px 0 2px;padding:3px 10px;border-radius:12px;border:1px solid #7fd99a;background:rgba(40,120,70,.35);color:#d9ffe6;font:600 11px "Noto Sans TC",sans-serif;cursor:pointer}
 #airleg .af-undo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:5px 8px;border-radius:8px;background:rgba(40,120,70,.25);color:#d9ffe6;font-size:11px}
+/* 氣流面板：日常開關／當下情境／設計選項（預設收合） */
+#stylep .row.grp{display:none}
+#stylep[data-cat="air"] .row.grp{display:flex;align-items:baseline;gap:8px;padding:8px 4px 3px;border:0;color:#9fd8ff;font:700 13px "Noto Sans TC",sans-serif;background:none;text-align:left;width:100%}
+#stylep .row.grp small{color:#8a96a3;font-weight:400;font-size:11px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stylep #grp-design{cursor:pointer;border-top:1px solid rgba(255,255,255,.12)!important;margin-top:4px}
+#stylep #grp-design i{font-style:normal;color:#9fd8ff}
+#stylep[data-cat="air"] #advrow{display:none!important}
+#stylep[data-cat="air"] .row[data-adv]{display:flex}
+#stylep[data-cat="air"] #airrow,#stylep[data-cat="air"] #grp-daily{order:1}
+#stylep[data-cat="air"] #grp-daily{order:2}
+#stylep[data-cat="air"] #vsprow,#stylep[data-cat="air"] #condrow,#stylep[data-cat="air"] #hoodrow,#stylep[data-cat="air"] #winrow,#stylep[data-cat="air"] #drrow,#stylep[data-cat="air"] #drsub{order:3}
+#stylep[data-cat="air"] #grp-sit{order:4}
+#stylep[data-cat="air"] #scnrow,#stylep[data-cat="air"] #cookrow,#stylep[data-cat="air"] #pmorow,#stylep[data-cat="air"] #windrow,#stylep[data-cat="air"] #nbrrow{order:5}
+#stylep[data-cat="air"] #grp-design{order:6}
+#stylep[data-cat="air"] #ventrow,#stylep[data-cat="air"] #vposrow,#stylep[data-cat="air"] #boutrow,#stylep[data-cat="air"] #gaprow,#stylep[data-cat="air"] #meprow,#stylep[data-cat="air"] #mepsub,#stylep[data-cat="air"] #ductrow{order:7}
+#stylep[data-cat="air"]:not(.dopen) #ventrow,#stylep[data-cat="air"]:not(.dopen) #vposrow,#stylep[data-cat="air"]:not(.dopen) #gaprow,#stylep[data-cat="air"]:not(.dopen) #boutrow,#stylep[data-cat="air"]:not(.dopen) #meprow,#stylep[data-cat="air"]:not(.dopen) #mepsub,#stylep[data-cat="air"]:not(.dopen) #ductrow{display:none!important}

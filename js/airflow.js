@@ -411,7 +411,14 @@ const AIRFLOW = (() => {
       if (isBeamC) ductPaths.push({ pts: [[665, 315, 2.54], [758, 255, 2.54], [758, 118, 2.54]], col: [1.0, 0.34, 0.28], n: 24, spd: 0.36 });
       else ductPaths.push({ pts: [[665, 315, 2.54], [758, 255, 2.54], [758, 215, 2.54], [708, 215, 2.56], [708, 118, 2.56]], col: [1.0, 0.34, 0.28], n: 28, spd: 0.34 });
     }
-    if (VENT.cfg.bath === '24h') ductPaths.push({ pts: [[918, 765, 2.68], [918, 142, 2.68]], col: [0.95, 0.62, 0.24], n: 22, spd: 0.22 });
+    /* 浴室排風：吸入口在浴室天花（918,765，與現有排風口同位），排到外牆（現有暗管，推估）或管道間（浴室左上角）；粒子數與速度跟著實際排風量 */
+    { const bi = R ? R.net.links.findIndex(l => l.kind === 'bath') : -1, q = bi >= 0 ? Math.max(0, R.flows[bi]) : 0;
+      if (q > 1) {
+        const pc = [0.72, 0.5, 1.0], n = Math.round(6 + q / 5), spd = 0.1 + q / 700;
+        ductPaths.push({ pts: [[812, 872, 0.15], [850, 840, 1.2], [905, 780, 2.3], [918, 765, 2.7]], col: [0.82, 0.68, 1.0], n: Math.round(4 + q / 10), spd: spd * 1.3 });
+        ductPaths.push(VENT.cfg.bout !== 'shaft' ? { pts: [[918, 765, 2.7], [918, 142, 2.68]], col: pc, n: n + 10, spd } : { pts: [[918, 765, 2.7], [848, 735, 2.7], [848, 732, 3.25]], col: pc, n, spd });
+      } }
+
 
     return supplyPts;
   }
@@ -1471,7 +1478,7 @@ const AIRFLOW = (() => {
         (R.auto && R.why.length ? `<div class="af-why">🤖 ${R.why.join('；')}</div>` : '') +
         `<div class="af-cm">` +
         `<span class="af-b">新風 <b>${Math.round(R.qSup)}</b>${U.kind === 'erv' ? ` / 排 <b>${Math.round(R.qExh)}</b>` : ''} CMH</span>` +
-        (bathI >= 0 ? `<span class="af-b">🚿 浴室排風 <b>${Math.round(R.flows[bathI])}</b> CMH</span>` : '') +
+        (bathI >= 0 ? `<span class="af-b">🚿 浴室排風 <b>${Math.round(R.flows[bathI])}</b> CMH・排到${VENT.cfg.bout === 'shaft' ? '管道間' : '外牆'}（推估）</span>` : `<span class="af-b">🚿 浴室排風 關</span>`) + (showerH ? `<span class="af-b">🛁 洗澡 10 分鐘後浴室濕度 <b>${showerH.pk}%</b>，${showerH.dry == null ? '4 小時內降不到 70%' : `約 <b>${showerH.dry} 分鐘</b>降到 70%`}（估算）</span>` : '') +
         `<span class="af-b ${dCls}">客廳對走廊 <b>${pc(dPc)} Pa</b>（${dPc >= 0 ? '正壓，走廊味進不來' : '負壓，會吸走廊／鄰居空氣'}）</span>` +
         `<span class="af-b">夏季尖峰新風冷負荷 <b>${R.loadKW.toFixed(2)} kW</b>（熱量，冷氣耗電約 ÷3.5）</span>` +
         (sp && sp.w ? `<span class="af-b">耗電 ${sp.w} W${sp.db ? `・${sp.db} dB` : ''}</span>` : '') +
@@ -1640,8 +1647,44 @@ const AIRFLOW = (() => {
     buildParticles(supplyPts);
     buildCookParticles();
     buildEnvGhost();
+    buildBath();
     updateLegend();
   }
+
+  /* 浴室排風機（點它切換 關／24h／加強）、浴室異味霧（紫）、洗澡後濕度估算 */
+  let bathMs = [], showerH = null;
+  function buildBath() {
+    bathMs = []; showerH = null; if (!airGroup || !ventR) return;
+    const mode = VENT.cfg.bath, [gx, gz] = IN.PT(918, 765), y = IN.FY + 2.745;
+    const g = new T.Group(), mW = new T.MeshStandardMaterial({ color: 0xf2f2f0, roughness: .5 }), mD = new T.MeshBasicMaterial({ color: 0x3a3d44 });
+    const led = new T.MeshBasicMaterial({ color: mode === 'off' ? 0x777777 : mode === 'boost' ? 0x3aa8ff : 0x47d16a });
+    g.add(new T.Mesh(new T.BoxGeometry(.3, .02, .3), mW));
+    for (let i = -2; i <= 2; i++) { const sl = new T.Mesh(new T.BoxGeometry(.24, .005, .022), mD); sl.position.set(0, -.012, i * .05); g.add(sl) }
+    const l = new T.Mesh(new T.BoxGeometry(.04, .006, .012), led); l.position.set(.11, -.013, .13); g.add(l);
+    g.position.set(gx, y, gz); g.traverse(o => { o.userData.bathFan = 1 }); airGroup.add(g);
+    /* 異味霧：以「浴室開排風時的浴室」＝1 */
+    const rel = ventR.bathRel || [];
+    VENT.ZONES.forEach((z, i) => {
+      const op = i === VENT.idx.B ? Math.min(.42, Math.max(0, rel[i] - .8) * .09) : Math.min(.3, Math.max(0, rel[i] - .1) * .55);
+      if (op < .02) return;
+      const [x0, z0] = IN.PT(z.u0 + 3, z.v0 + 3), [x1, z1] = IN.PT(z.u1 - 3, z.v1 - 3);
+      const m = new T.Mesh(new T.BoxGeometry(Math.abs(x1 - x0), 2.2, Math.abs(z1 - z0)), Object.assign(new T.MeshBasicMaterial({ color: 0x8a5cc8, transparent: true, opacity: op, depthWrite: false }), { __lin: 1 }));
+      m.position.set((x0 + x1) / 2, IN.FY + 1.15, (z0 + z1) / 2); m.renderOrder = 3; airGroup.add(m); bathMs.push(m);
+    });
+    /* 洗澡 10 分鐘（散濕 300 g，另有約 150 g 水留在地板、毛巾、牆面再慢慢蒸發；皆為假設），25°C、平常 RH 60%：
+       逐分鐘算浴室濕度；超過飽和的部分凝結到牆面。開門時門口混合以 60 CMH 估 */
+    const bi = ventR.net.links.findIndex(k => k.kind === 'bath'), q = bi >= 0 ? Math.max(0, ventR.flows[bi]) : 0;
+    const bd = (ventEnv().doors || []).find(d => /^浴室/.test(d.name)), ex = q + (bd && bd.open ? 60 : 5) + 3, V = VENT.ZONES[VENT.idx.B].V || 8.3;
+    const Cs = 23, C0 = .6 * Cs; let C = C0, W = 0, pk = C0, dry = null;
+    for (let t = 1; t <= 240; t++) {
+      if (t === 10) W += 150;
+      const G = t <= 10 ? 30 : 0, E = t > 10 ? Math.min(W, .4 * Math.max(0, Cs - C)) : 0; W -= E;
+      C += (G + E) / V - ex / 60 / V * (C - C0); if (C > Cs) { W += (C - Cs) * V; C = Cs }
+      pk = Math.max(pk, C); if (t > 10 && dry == null && C / Cs < .7) dry = t - 10;
+    }
+    showerH = { pk: Math.round(pk / Cs * 100), dry, q: Math.round(q) };
+  }
+  function bathFanCycle() { const nx = ({ off: '24h', '24h': 'boost', boost: 'off' })[VENT.cfg.bath] || '24h'; setVent('bath', nx); if (typeof ventUI === 'function') ventUI(); }
 
   function hazeOp(pm) { return pm <= 15 ? 0 : Math.min(0.78, 0.42 * Math.log10(pm / 15)); }
   function buildHaze() {
@@ -1811,6 +1854,7 @@ const AIRFLOW = (() => {
     onRebuild: solve,
     scheduleSolve,
     tick,
+    bathFanCycle,
     updateVisibility,
     setPts,
     setHeat,
