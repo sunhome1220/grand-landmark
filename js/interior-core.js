@@ -90,7 +90,7 @@ function buildInterior(F,U){
  const[pk,PT]=UPLAN[U],P=PLANS[pk],s=P.s,k=1/s,FY=PH+(F-5)*FH,WH=2.8,M=IM,R0=[];
  let mepGrp=null;
  const mCeilIn=M.mCeilIn||(M.mCeilIn=M.mCeil.clone());
- if(!M.mStoneX)M.mStoneX=new T.MeshStandardMaterial({color:new T.Color(0xcfc0a2).convertSRGBToLinear(),roughness:.75});   /* 外牆石材（花台旁結構柱、外飾柱） */
+ if(!M.mStoneX)M.mStoneX=new T.MeshStandardMaterial({color:new T.Color(0xcfc0a2),roughness:.75});   /* 顏色由後面的材質掃描統一轉線性，這裡不要先轉（會變土黃） */ /* 外牆石材（外牆凹槽旁結構柱、外飾柱） */
  mCeilIn.color.copy(M.mCeil.color);if(mCeilIn.emissive&&M.mCeil.emissive){mCeilIn.emissive.copy(M.mCeil.emissive);mCeilIn.emissiveIntensity=M.mCeil.emissiveIntensity}
  mCeilIn.roughness=M.mCeil.roughness;mCeilIn.__lin=M.mCeil.__lin;
  const MEPV=document.body.classList.contains('airfocus')?MEP:'off';   /* 風管與透視天花只在氣流模擬（airfocus）時出現，平常看裝潢不受干擾（Sean 2026/12/22 選） */
@@ -315,10 +315,10 @@ function buildInterior(F,U){
      else{const n=Math.max(1,Math.round(H/.36));for(let j=1;j<n;j++)B2(F,a0,a1,.02,D-.03,.018,mat,y0+H*j/n);
        for(let j=0;j<n;j++){const yb=y0+H*j/n+.02,gp=H/n-.06;if(gp<.1)continue;let a=a0+.02*k;while(a<a1-.06*k){if(rnd()<.3){a+=.06*k;continue}const t=(.03+rnd()*.12)*k,hh=Math.min(gp,.1+rnd()*.2),dd=.12+rnd()*Math.max(.02,D-.3);B2(F,a,Math.min(a+t,a1-.01*k),.04,.04+dd,hh,CL[(rnd()*CL.length)|0],yb);a+=t+.015*k}}}}};
  // 櫃門設定：平開／推拉（存 localStorage），開關狀態跨重建保留
- const near=(u,v,any)=>{let b=null,bd=1e9;for(const[t0,a,c]of LB){const t=t0.split('\n')[0];if(/比例尺|花台/.test(t)||(!any&&/鞋櫃|＋/.test(t)))continue;const d=Math.hypot(a-u,c-v);if(d<bd){bd=d;b=t}}if(FAM&&P.r3&&b)b=({'第三房':'書房','次臥':'孩子房'})[b]||b;return b||''};
+ const near=(u,v,any)=>{let b=null,bd=1e9;for(const[t0,a,c]of LB){const t=t0.split('\n')[0];if(/比例尺|外牆凹槽/.test(t)||(!any&&/鞋櫃|＋/.test(t)))continue;const d=Math.hypot(a-u,c-v);if(d<bd){bd=d;b=t}}if(FAM&&P.r3&&b)b=({'第三房':'書房','次臥':'孩子房'})[b]||b;return b||''};
  // 房名：找「看得到」（中間沒有牆）的最近房名標籤
  const nameAt=(u,v,any)=>{const cross=(a,b,c,d)=>WL.some(([o,p,b0,b1])=>{if(o==='h'){if((b-p)*(d-p)>=0)return false;const x=a+(c-a)*(p-b)/(d-b);return x>b0+1&&x<b1-1}if((a-p)*(c-p)>=0)return false;const y=b+(d-b)*(p-a)/(c-a);return y>b0+1&&y<b1-1});
-   let b='',bd=1e9;for(const[t0,a,c]of LB){const t=t0.split('\n')[0];if(/比例尺|花台/.test(t)||(!any&&/鞋櫃|＋/.test(t)))continue;const d=Math.hypot(a-u,c-v);if(d<bd&&!cross(u,v,a,c)){bd=d;b=t}}
+   let b='',bd=1e9;for(const[t0,a,c]of LB){const t=t0.split('\n')[0];if(/比例尺|外牆凹槽/.test(t)||(!any&&/鞋櫃|＋/.test(t)))continue;const d=Math.hypot(a-u,c-v);if(d<bd&&!cross(u,v,a,c)){bd=d;b=t}}
    if(FAM&&P.r3&&b)b=({'第三房':'書房','次臥':'孩子房'})[b]||b;return b};
  const mkCB=(u0,v0,u1,v1,kind,t0)=>{const key=`${pk}:c${Math.round(u0)}_${Math.round(v0)}`,rn=near((u0+u1)/2,(v0+v1)/2,1),rm=/鞋櫃/.test(rn)?rn:(nameAt((u0+u1)/2,(v0+v1)/2)||rn),c=DCFG[key]||{};
    let name=/玄關|鞋櫃/.test(rm)?'鞋櫃':rm+kind;const same=CABS.filter(x=>x.base===name).length;const cb={key,base:name,name:same?name+(same+1):name,ty:c.t||t0,t0,open:!!DST[key],t:DST[key]?1:0,L:[],ap(t){for(const f of this.L)f(t)}};CABS.push(cb);return cb};
@@ -485,7 +485,11 @@ const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sof
      for(let i=0;i<zs.length-1;i++){const z1=zs[i],z2=zs[i+1],zm=(z1+z2)/2;if(z2-z1<.01)continue;
       const cut=EX.filter(e=>zm>e[2]&&zm<e[3]).map(e=>[Math.max(xa,e[0]),Math.min(xb,e[1])]).filter(c=>c[1]>c[0]).sort((p,q)=>p[0]-q[0]);
       let x=xa;for(const[c0,c1]of[...cut,[xb,xb]]){if(c0-x>.01)box(c0-x,.14,z2-z1,mR,(x+c0)/2,WH+.1,zm).userData.noShadow=1;x=Math.max(x,c1)}}}}
-   const ring=[[-22,-11],[-11,-11],[-11,-12],[11,-12],[11,-11],[22,-11],[22,10],[11,10],[11,12],[-11,12],[-11,10],[-22,10],[-22,2.7],null,[-22,-2.7],[-22,-11]];   /* 民治街側天井開口不封牆 */
+   /* 民治街側天井開口不封牆；|x| 6.9–10.95 是大戶型陽台＋中間戶主臥外凹槽，外牆退到 |z| 10.3（A6 家配圖），不是平的封牆 */
+   const ring=[[-22,-11],[-10.95,-11],[-10.95,-10.3],[-6.9,-10.3],[-6.9,-12],[6.9,-12],[6.9,-10.3],[10.95,-10.3],[10.95,-11],[22,-11],[22,10],[10.95,10],[10.95,10.3],[6.9,10.3],[6.9,12],[-6.9,12],[-6.9,10.3],[-10.95,10.3],[-10.95,10],[-22,10],[-22,2.7],null,[-22,-2.7],[-22,-11]];
+   for(const sx of[1,-1])for(const sz of[1,-1]){const X=sx*9.65,Z=sz*10.3;if(mine(X,Z-sz*.4))continue;   /* 鄰戶（大戶型）陽台：落地窗、玻璃欄杆、分戶短牆 */
+    box(2.2,2.25,.04,mm('mNbGl',0x27303a,{roughness:.15,metalness:.3}),X,1.13,Z+sz*.09).userData.noShadow=1;box(2.6,1.2,.03,M.mGlass,X,.6,sz*11.95).userData.noShadow=1;
+    if(!mine(sx*8.1,sz*9.9))box(.14,WH,.7,M.mWall,sx*8.3,WH/2,sz*10.65).userData.noShadow=1}
    const seg=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/.5)),hor=Math.abs(z1-z0)<1e-6;let st=null;
     for(let i=0;i<=n;i++){const t=(i+.5)/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,ok=i<n&&!mine(x,z);
      if(ok&&st===null)st=i;
