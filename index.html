@@ -23,7 +23,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-22.1837">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-22.1855">
 </head>
 
 <body>
@@ -163,6 +163,9 @@
         <div class="row" id="heatrow" data-cats="light"><span>採光</span>
           <div class="chips"><button id="v-heat">☀️ 採光熱力圖 (Lux)</button></div>
         </div>
+        <div class="row grp" id="grp-daily" data-cats="air">⚡ 日常開關<small>住進去後每天會動的</small></div>
+        <div class="row grp" id="grp-sit" data-cats="air">🎬 當下情境<small>開伙、睡覺、室外空氣、風向</small></div>
+        <button type="button" class="row grp" id="grp-design" data-cats="air" aria-expanded="false">🛠 設計選項<small id="grp-dsum"></small><i>▸</i></button>
         <div class="row" id="meprow" data-adv data-cats="air"><span>管線</span>
           <div class="chips"><button data-mep="xray">🌀 新風管線（透視）</button><button
               data-mep="cover">包天花（看出風口）</button><button data-mep="off">關閉</button></div>
@@ -191,7 +194,7 @@
           <div class="chips"><button data-scn="sleep">😴 睡覺</button><button data-scn="work">💻 白天書房</button><button
               data-scn="eve">🛋 傍晚客廳</button></div>
         </div>
-        <div class="row sub" id="condrow" data-cats="air"><span>條件</span>
+        <div class="row sub" id="condrow" data-cats="air"><span>排風</span>
           <div class="chips"><button data-bath="toggle">🚿 浴室排風 24h</button><button data-makeup="toggle">🪟 陽台窗 關</button></div>
         </div>
         <div class="row sub" id="winrow" data-cats="air"><span>小窗</span>
@@ -210,6 +213,9 @@
               data-hood="mid">中 550</button><button data-hood="high">強 850</button></div>
         </div>
         <div class="row" id="advrow" data-cats="air"><span></span><div class="chips"><button type="button" id="v-adv">⚙ 進階：管線施工・門縫・鄰居・風向・房門 ▾</button></div></div>
+        <div class="row sub" id="boutrow" data-cats="air"><span>浴排出口</span>
+          <div class="chips"><button data-bout="wall">外牆（推估）</button><button data-bout="shaft">管道間</button></div>
+        </div>
         <div class="row sub" id="gaprow" data-adv data-cats="air"><span>門縫</span>
           <div class="chips"><button data-gap="1">標準 1 cm</button><button data-gap="2">加大 2 cm</button><button data-gap="grille">門上通氣百葉</button></div>
         </div>
@@ -491,24 +497,24 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="data/terrain.js?v=2026-12-22.1837"></script>
-  <script src="data/geo.js?v=2026-12-22.1837"></script>
-  <script src="js/core.js?v=2026-12-22.1837"></script>
-  <script src="js/tower.js?v=2026-12-22.1837"></script>
-  <script src="js/surroundings.js?v=2026-12-22.1837"></script>
-  <script src="js/interior-plans.js?v=2026-12-22.1837"></script>
-  <script src="js/interior-core.js?v=2026-12-22.1837"></script>
-  <script src="js/daylight.js?v=2026-12-22.1837"></script>
-  <script src="js/vent.js?v=2026-12-22.1837"></script>
-  <script src="js/airflow.js?v=2026-12-22.1837"></script>
-  <script src="js/app.js?v=2026-12-22.1837"></script>
+  <script src="data/terrain.js?v=2026-12-22.1855"></script>
+  <script src="data/geo.js?v=2026-12-22.1855"></script>
+  <script src="js/core.js?v=2026-12-22.1855"></script>
+  <script src="js/tower.js?v=2026-12-22.1855"></script>
+  <script src="js/surroundings.js?v=2026-12-22.1855"></script>
+  <script src="js/interior-plans.js?v=2026-12-22.1855"></script>
+  <script src="js/interior-core.js?v=2026-12-22.1855"></script>
+  <script src="js/daylight.js?v=2026-12-22.1855"></script>
+  <script src="js/vent.js?v=2026-12-22.1855"></script>
+  <script src="js/airflow.js?v=2026-12-22.1855"></script>
+  <script src="js/app.js?v=2026-12-22.1855"></script>
   <div id="newver" hidden
     style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#b8955a;color:#1a1408;border-radius:16px;padding:9px 16px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;text-align:center">
   </div>
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版就顯示更新說明（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-22.1837', NOTE = "360° 環景放大後自動重算清晰畫面；氣流問題提示給組合解法、可一鍵套用", box = document.getElementById('newver');
+      const VERSION = '2026-12-22.1855', NOTE = "氣流面板分開關類／設計類；浴室排風可點開關、看得到排氣與洗澡濕度；建議解法先給不用改設計的；水槽、浴缸改成真的凹下去", box = document.getElementById('newver');
       const show = (html, click) => { box.innerHTML = html; box.hidden = false; box.onclick = click; };
       const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       try {

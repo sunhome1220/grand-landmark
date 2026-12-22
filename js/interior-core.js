@@ -213,7 +213,7 @@ function buildInterior(F,U){
  // 櫃門／冰箱門前方的開門空間（給動線檢查用）
  const fz=(F,dep,lab)=>{const a=F.pt(F.a0,F.dep+.02),b=F.pt(F.a1,F.dep+dep);FZ.push([...nrm([a[0],a[1],b[0],b[1]]),lab])};
  const mm=(n,c,o)=>M[n]||(M[n]=IM.M7(c,o));
- const mIH=mm('mIH',0x0c0c0e,{roughness:.08,metalness:.35}),mIHr=mm('mIHr3',0xb8bcc2,{roughness:.4,emissive:0x3a3a3a,side:T.DoubleSide}),mLedC=mm('mLedC',0x9fd3ff,{emissive:0x5fb0ff,side:T.DoubleSide}),mSinkIn=mm('mSinkIn',0x9a9ea3,{metalness:.55,roughness:.35}),
+ const mIH=mm('mIH',0x0c0c0e,{roughness:.08,metalness:.35}),mIHr=mm('mIHr3',0xb8bcc2,{roughness:.4,emissive:0x3a3a3a,side:T.DoubleSide}),mLedC=mm('mLedC',0x9fd3ff,{emissive:0x5fb0ff,side:T.DoubleSide}),mSinkIn=mm('mSinkIn',0x9a9ea3,{metalness:.55,roughness:.35}),mSinkBasin=mm('mSinkBasin',0xa4a8ad,{metalness:.5,roughness:.32,side:T.BackSide}),mDrain=mm('mDrain',0x1a1b1d,{roughness:.6}),mTubIn=mm('mTubIn',0xf4f2ee,{roughness:.25,side:T.BackSide}),
    mOven=mm('mOven',0x151518,{roughness:.12,metalness:.3}),mFrg=mm('mFrg',0xd9d2c5,{roughness:.5,metalness:.25}),mGap=mm('mGap',0x2a2826,{roughness:.9}),mLedB=mm('mLedB',0x9fd3ff,{emissive:0x5fb0ff}),
    mWhiteDS=M.mWhiteDS||(M.mWhiteDS=Object.assign(M.mWhite.clone(),{side:T.DoubleSide}));
  const wall=(u0,v0,u1,v1,t,ops)=>{if(ops){const lo=v0===v1?Math.min(u0,u1):Math.min(v0,v1),hi=v0===v1?Math.max(u0,u1):Math.max(v0,v1),need=.8*k;ops=ops.map(o=>{if(o[2]>0||o[3]>2.2||o[1]-o[0]>=need)return o;const c=(o[0]+o[1])/2;let a=c-need/2,b=c+need/2;if(a<lo+2){b+=lo+2-a;a=lo+2}if(b>hi-2){a-=b-(hi-2);b=hi-2}return[Math.max(lo+2,a),b,o[2],o[3]]});for(const o of ops)if(o[2]===0&&o[3]<=2.45)DW.push({hor:v0===v1,c:v0===v1?v0:u0,a:o[0],b:o[1],h:o[3],t,lo,hi})}   // 室內門淨寬至少 80 cm；落地開口記下來裝房門
@@ -237,15 +237,18 @@ function buildInterior(F,U){
  LATE.push(()=>{for(const c of CNT){const F=FR(...c,cside(c)),L=Math.abs(F.a1-F.a0)*s,n=Math.max(1,Math.round(L/.6)),D=F.dep;
    for(let i=1;i<n;i++){const a=F.a0+(F.a1-F.a0)*i/n;F.B(a-.002*k,a+.002*k,D,D+.004,.74,mGap,.12)}
    F.B(F.a0+.01*k,F.a1-.01*k,D,D+.012,.012,M.mGold,.84)}});
- const sink=(u0,v0,u1,v1)=>LATE.push(()=>{const c=inCnt(u0,v0,u1,v1),sd=c?cside(c):backOf(u0,v0,u1,v1),cr=c||[u0,v0,u1,v1],F=FR(...cr,sd),G2=FR(u0,v0,u1,v1,sd);
+ const sink=(u0,v0,u1,v1)=>{const cc=inCnt(u0,v0,u1,v1);if(cc&&cc.holes)cc.holes.push([u0+2.5,v0+2.5,u1-2.5,v1-2.5]);LATE.push(()=>{const c=inCnt(u0,v0,u1,v1),sd=c?cside(c):backOf(u0,v0,u1,v1),cr=c||[u0,v0,u1,v1],F=FR(...cr,sd),G2=FR(u0,v0,u1,v1,sd);
    const d0=(sd==='t'?v0-cr[1]:sd==='b'?cr[3]-v1:sd==='l'?u0-cr[0]:cr[2]-u1)*s,d1=d0+G2.dep,a0=G2.a0,a1=G2.a1,w=.025*k;
    F.B(a0,a1,d0,d0+.025,.012,M.mSteel,.92);F.B(a0,a1,d1-.025,d1,.012,M.mSteel,.92);F.B(a0,a0+w,d0,d1,.012,M.mSteel,.92);F.B(a1-w,a1,d0,d1,.012,M.mSteel,.92);
-   F.B(a0+w,a1-w,d0+.025,d1-.025,.004,mSinkIn,.922);F.Y((a0+a1)/2+(a1-a0)*.2,(d0+d1)/2,.03,.03,.004,M.mSteel,.928);
+   {/* 下凹不鏽鋼槽：深 20 cm、圓角內壁（BackSide 圓角盒＝只看得到內面），槽底排水孔 */
+    const[hx0,hz0]=PT(u0+2.5,v0+2.5),[hx1,hz1]=PT(u1-2.5,v1-2.5),bw=Math.abs(hx1-hx0),bdp=Math.abs(hz1-hz0),bx=(hx0+hx1)/2,bz=(hz0+hz1)/2;
+    const bm=new T.Mesh(new T.RoundedBoxGeometry(bw,.2,bdp,3,Math.min(.035,bw/4,bdp/4)),mSinkBasin);bm.position.set(bx,FY+.82,bz);IG.add(bm);
+    const dx=(a0+a1)/2+(a1-a0)*.2,[ex,ez]=PT(...F.pt(dx,(d0+d1)/2));cyl(.045,.045,.006,M.mSteel,ex,.721,ez);cyl(.03,.03,.004,mDrain,ex,.724,ez);cyl(.008,.008,.006,M.mSteel,ex,.726,ez)}
    const fa=(a0+a1)/2,fd=Math.max(.03,d0-.04);F.Y(fa,fd,.028,.03,.04,M.mSteel,.94);F.Y(fa,fd,.015,.015,.34,M.mSteel,1.09);
    F.B(fa-.012*k,fa+.012*k,fd,fd+.24,.024,M.mSteel,1.25);F.Y(fa,fd+.23,.016,.014,.08,M.mSteel,1.21);F.B(fa+.03*k,fa+.13*k,fd-.01,fd+.01,.016,M.mSteel,1.02);
    // Bosch 洗碗機（3、4 房配備）：放水槽旁、遠離爐台那側
    if(c){const L=Math.abs(F.a1-F.a0),dir=(c.ih!=null&&Math.abs(c.ih-F.a0)<Math.abs(c.ih-F.a1))?1:-1,st=dir>0?a1+.02*k:a0-.02*k,en=st+dir*.6*k;
-     if((dir>0?en<=Math.max(F.a0,F.a1):en>=Math.min(F.a0,F.a1))){const D=F.dep;F.B(st,en,D,D+.02,.7,M.mWhite,.12);F.B(st,en,D+.02,D+.03,.06,M.mSteel,.82);F.B(st+dir*.08*k,en-dir*.08*k,D+.02,D+.045,.018,M.mSteel,.72);F.B(st+dir*.04*k,st+dir*.06*k,D+.03,D+.032,.012,mLedB,.845)}}});
+     if((dir>0?en<=Math.max(F.a0,F.a1):en>=Math.min(F.a0,F.a1))){const D=F.dep;F.B(st,en,D,D+.02,.7,M.mWhite,.12);F.B(st,en,D+.02,D+.03,.06,M.mSteel,.82);F.B(st+dir*.08*k,en-dir*.08*k,D+.02,D+.045,.018,M.mSteel,.72);F.B(st+dir*.04*k,st+dir*.06*k,D+.03,D+.032,.012,mLedB,.845)}}})};
  const ih=(u0,v0,u1,v1)=>{const c0=inCnt(u0,v0,u1,v1);if(c0)c0.ih=null;LATE.push(()=>{const c=inCnt(u0,v0,u1,v1),sd=c?cside(c):backOf(u0,v0,u1,v1),cr=c||[u0,v0,u1,v1],F=FR(...cr,sd),G2=FR(u0,v0,u1,v1,sd);
    const d0=(sd==='t'?v0-cr[1]:sd==='b'?cr[3]-v1:sd==='l'?u0-cr[0]:cr[2]-u1)*s,d1=d0+G2.dep,a0=G2.a0,a1=G2.a1,ac=(a0+a1)/2,W=Math.abs(a1-a0)*s;if(c)c.ih=ac;
    // Savgo IH 爐：黑色微晶玻璃面板＋加熱圈＋前緣觸控列
@@ -376,9 +379,18 @@ function buildInterior(F,U){
  // 吊櫃（離地 y0–y1，靠牆那面為背）：挖空櫃體＋可開門片
  const hcab=(u0,v0,u1,v1,y0,y1,sd,name)=>LATE.push(()=>{const F=FR(u0,v0,u1,v1,sd||backOf(u0,v0,u1,v1)),cb=mkCB(u0,v0,u1,v1,'吊櫃','swing');if(name)cb.name=cb.base=name;hollow(F,y0,y1,M.mLac);cdoors(F,y0,y1,.45,cb,M.mLac)});
  const shower=(u0,v0,u1,v1,sd0)=>LATE.push(()=>{const sd=sd0||backOf(u0,v0,u1,v1),F=FR(u0,v0,u1,v1,sd),ac=F.ac,dc=F.dep/2;
-   F.B(ac-.012*k,ac+.012*k,0,dc,.02,M.mSteel,2.15);F.Y(ac,dc,.14,.14,.015,M.mSteel,2.12);F.Y(ac+.25*k,.02,.012,.012,1.1,M.mSteel,.95);F.Y(ac+.25*k,.06,.035,.03,.12,M.mSteel,1.45);F.B(ac-.08*k,ac+.12*k,0,.05,.06,M.mSteel,1.05)});
- const tub=(u0,v0,u1,v1)=>{R(u0,v0,u1,v1,.55,M.mWhite);R(u0+.08*k,v0+.08*k,u1-.08*k,v1-.08*k,.02,M.mWater,.55)};
- const counter=(u0,v0,u1,v1)=>{CNT.push([u0,v0,u1,v1]);R(u0,v0,u1,v1,.1,M.mDark,0);R(u0,v0,u1,v1,.78,M.mWhite,.1);R(u0,v0,u1,v1,.04,M.mQuartz,.88)};
+   F.B(ac-.012*k,ac+.012*k,0,dc,.02,M.mSteel,2.15);F.Y(ac,dc,.14,.14,.015,M.mSteel,2.12);F.Y(ac+.25*k,.02,.012,.012,1.1,M.mSteel,.95);F.Y(ac+.25*k,.06,.035,.03,.12,M.mSteel,1.45);F.B(ac-.08*k,ac+.12*k,0,.05,.06,M.mSteel,1.05);F.B(ac-.3*k,ac+.3*k,.05,.12,.004,M.mSteel,.001);F.B(ac-.28*k,ac+.28*k,.07,.1,.002,mDrain,.005)});
+ const tub=(u0,v0,u1,v1)=>{const e=.08*k,i=[u0+e,v0+e,u1-e,v1-e];R(u0,v0,u1,v1,.14,M.mWhite);
+   R(u0,v0,u1,i[1],.41,M.mWhite,.14);R(u0,i[3],u1,v1,.41,M.mWhite,.14);R(u0,i[1],i[0],i[3],.41,M.mWhite,.14);R(i[2],i[1],u1,i[3],.41,M.mWhite,.14);
+   /* 浴缸內槽：深約 40 cm、圓角（BackSide 圓角盒），槽底排水孔在靠牆端 */
+   const[x0,z0]=PT(i[0],i[1]),[x1,z1]=PT(i[2],i[3]),w=Math.abs(x1-x0),d=Math.abs(z1-z0),m=new T.Mesh(new T.RoundedBoxGeometry(w,.42,d,3,Math.min(.1,w/4,d/4)),mTubIn);m.position.set((x0+x1)/2,FY+.35,(z0+z1)/2);IG.add(m);
+   const lu=(u1-u0)>(v1-v0),[px,pz]=PT(lu?i[0]+.14*k:(u0+u1)/2,lu?(v0+v1)/2:i[1]+.14*k);cyl(.035,.035,.005,M.mSteel,px,.142,pz);cyl(.022,.022,.004,mDrain,px,.145,pz)};
+ const counter=(u0,v0,u1,v1)=>{const c=[u0,v0,u1,v1];c.holes=[];CNT.push(c);R(u0,v0,u1,v1,.1,M.mDark,0);R(u0,v0,u1,v1,.58,M.mWhite,.1);
+  /* 水槽開孔：檯面與櫃體上段挖掉，水槽在 LATE 裡畫成下凹槽體 */
+  LATE.unshift(()=>{let P2=[c.slice()];for(const h of c.holes){const nx=[];for(const r of P2){if(h[0]>=r[2]||h[2]<=r[0]||h[1]>=r[3]||h[3]<=r[1]){nx.push(r);continue}
+     if(h[1]>r[1])nx.push([r[0],r[1],r[2],h[1]]);if(h[3]<r[3])nx.push([r[0],h[3],r[2],r[3]]);const y0=Math.max(r[1],h[1]),y1=Math.min(r[3],h[3]);
+     if(h[0]>r[0])nx.push([r[0],y0,h[0],y1]);if(h[2]<r[2])nx.push([h[2],y0,r[2],y1])}P2=nx}
+   for(const r of P2){R(r[0],r[1],r[2],r[3],.2,M.mWhite,.68);R(r[0],r[1],r[2],r[3],.04,M.mQuartz,.88)}})};
  const washer=(u0,v0,u1,v1)=>R(u0,v0,u1,v1,.85,M.mWhite);
  const rug=(u0,v0,u1,v1)=>RR(u0,v0,u1,v1,.014,M.mWool,.062,.006);
  const plant=(u,v)=>{const[x,z]=PT(u,v);if(P.views.some(w=>{const[a,b]=PT(w[1],w[2]);return Math.hypot(a-x,b-z)<1.6}))return;   // 視角鏡頭旁的植栽不放，免得擋住畫面

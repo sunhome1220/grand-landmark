@@ -81,7 +81,7 @@ const VENT = (() => {
 
   // ── 設定（使用者切換）──
   const cfg = {
-    scheme: 'vdb', speed: 'auto', scene: 'sleep', bath: '24h', gap: '1', pmOut: 15, vpos: 'bal', win: '', winGap: '2'
+    scheme: 'vdb', speed: 'auto', scene: 'sleep', bath: '24h', gap: '1', pmOut: 15, vpos: 'bal', win: '', winGap: '2', bout: 'wall'
   };
   try {
     const j = JSON.parse(localStorage.getItem('qiaolian-vent') || 'null');
@@ -472,12 +472,12 @@ const VENT = (() => {
     if (!iss.length) return { issues: [], r };
     const save0 = Object.assign({}, cfg), U = unit();
     /* 每個動作＝一組設定差異（cfg 新風／浴扇／窗；env 煙機、陽台門、房門），可以組合、套用、復原 */
-    const acts = [], A = (lab, c, e) => acts.push({ lab, c: c || {}, e: e || {} });
+    const acts = [], A = (lab, c, e, dz) => acts.push({ lab, c: c || {}, e: e || {}, dz: !!dz });
     if ((U.kind === 'erv' || U.kind === 'supply')) {
       if (cfg.speed !== 'auto') A('新風機改自動', { speed: 'auto' });
       const ord = SPD_ORDER[cfg.scheme] || [], top = ord[ord.length - 1];
       if (r.speed !== top) A(`新風機開到${spdName(top)}`, { speed: top });
-    } else if (cfg.scheme === 'none' || cfg.scheme === 'cur') A('裝台達 VDB 新風（自動）', { scheme: 'vdb', speed: 'auto' });
+    } else if (cfg.scheme === 'none' || cfg.scheme === 'cur') A('裝台達 VDB 新風（自動）', { scheme: 'vdb', speed: 'auto' }, null, 1);
     if (cfg.bath === 'off') A('浴室排風開 24h', { bath: '24h' });
     else A('浴室排風關掉', { bath: 'off' });
     if (cfg.bath !== 'boost') A('浴室排風加強到 150', { bath: 'boost' });
@@ -485,7 +485,7 @@ const VENT = (() => {
     const zs = new Set(iss.map(x => x.z)); if (ck) zs.add(L);
     for (const z of zs) { const k = zw[z]; if (k && !wins.includes(k)) A(`開${wn[k]} ${cfg.winGap === '10' ? 10 : 2} cm`, { win: wins.concat(k).join(',') }); }
     if (wins.length && cfg.winGap !== '10') A('窗開到 10 cm', { winGap: '10' });
-    if (cfg.gap !== '2') A('門縫留 2 cm', { gap: '2' });
+    if (cfg.gap !== '2') A('門縫留 2 cm', { gap: '2' }, null, 1);
     if (env.makeup !== 'crack') A('陽台門開 10 cm', null, { makeup: 'crack' });
     const HT = env.hoodTbl || {}, hs = env.hoodSpd;
     if (ck && HT[hs] != null) for (const k of ['mid', 'high']) if (HT[k] > HT[hs]) A(`煙機開到${HT.names ? HT.names[k] : k}`, null, { hoodSpd: k, hoodQ: HT[k] });
@@ -500,7 +500,10 @@ const VENT = (() => {
     const conflict = set => { const ks = set.flatMap(a => Object.keys(a.c).concat(Object.keys(a.e).filter(k => k !== 'hoodQ'))); return new Set(ks).size < ks.length };
     for (const x of iss) {
       let best = null;
-      const consider = (set, m) => { if (!ok(x, set)) return; const { y, g } = gainOf(x, m), worse = sev(m) > s0 + 0.5; if (g > 0.05 * Math.abs(x.v) && !worse && (!best || (!best.y && !y && set.length < best.set.length) || (best.y && !y) || (best.y && y && g > best.g + 1e-9))) best = { set, g, y, s: sev(m) } };
+      /* 排序：能解決的優先；再來只動日常開關的優先（改設計排後面）；同樣能解決時動作少的優先，都解決不了時改善多的優先 */
+      const rank = (y, set, g) => [y ? 1 : 0, set.some(a => a.dz) ? 1 : 0, y ? -g : set.length];
+      const better = (a, b) => { for (let i = 0; i < a.length; i++) { if (a[i] < b[i] - 1e-9) return true; if (a[i] > b[i] + 1e-9) return false } return false };
+      const consider = (set, m) => { if (!ok(x, set)) return; const { y, g } = gainOf(x, m), worse = sev(m) > s0 + 0.5; if (g > 0.05 * Math.abs(x.v) && !worse) { const rk = rank(y, set, g); if (!best || better(rk, best.rk)) best = { set, g, y, s: sev(m), rk } } };
       for (const [set, m] of tries) consider(set, m);
       /* 單一開關解決不了：從改善最多的幾個動作試兩、三個的組合 */
       if (!best || best.y) {
@@ -512,7 +515,7 @@ const VENT = (() => {
       }
       if (best) {
         const lab = best.set.map(a => a.lab).join('＋');
-        x.fix = best.y ? `${lab} → ${best.y.t}（這樣最低，仍未達標）` : `${lab} → 解決`;
+        x.fix = (best.set.some(a => a.dz) ? '（要改設計）' : '') + (best.y ? `${lab} → ${best.y.t}（這樣最低，仍未達標）` : `${lab} → 解決`);
         x.fixSet = { lab, c: Object.assign({}, ...best.set.map(a => a.c)), e: Object.assign({}, ...best.set.map(a => a.e)) };
       }
     }
