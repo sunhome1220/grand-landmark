@@ -24,6 +24,7 @@ const files = [
   'js/interior-plans.js',
   'js/interior-core.js',
   'js/daylight.js',
+  'js/vent.js',
   'js/airflow.js',
   'js/app.js',
 ];

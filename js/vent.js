@@ -1,0 +1,407 @@
+// A2/A3/A7/A8 新風／排風「多區氣流網路」模型（CONTAM 式）
+// 每個房間是一個均勻混合的區（節點），房門縫、門洞、外牆滲漏、陽台窗是「開口」（冪次律 Q = C·ΔP^n），
+// 新風機、浴室排風扇、抽油煙機是「風扇」（依風壓—風量曲線）。以牛頓法解出各區壓力，使每一區進出風量相等（質量守恆），
+// 再用各開口的實際風量解 CO₂、PM2.5、走廊／鄰居空氣占比的穩態（及炒菜 20 分鐘的暫態）。
+// 數值來源分三類：catalog＝台達型錄、lit＝研究文獻／法規、assume＝本模型假設（見 VENT.SOURCES）。
+const VENT = (() => {
+  const RHO = 1.2, G = 9.81, H_CEIL = 2.6;
+  const ORI = (A, Cd = 0.6) => Cd * A * Math.sqrt(2 / RHO) * 3600; // 孔口：Q(m³/h) = C·ΔP^0.5
+
+  // ── 區（平面 px 範圍與房名，1 px ≈ 0.98 cm）──
+  const ZONES = [
+    { id: 'L', name: '客餐廳', u0: 530, v0: 135, u1: 810, v1: 955 },
+    { id: 'M', name: '主臥', u0: 275, v0: 350, u1: 518, v1: 715 },
+    { id: 'K', name: '孩子房', u0: 815, v0: 405, u1: 1008, v1: 708 },
+    { id: 'S', name: '書房', u0: 275, v0: 725, u1: 518, v1: 945 },
+    { id: 'B', name: '浴室', u0: 815, v0: 715, u1: 1008, v1: 908 }
+  ];
+  const S_PX = 0.0098;
+  for (const z of ZONES) { z.A = (z.u1 - z.u0) * (z.v1 - z.v0) * S_PX * S_PX; z.V = z.A * H_CEIL; }
+  ZONES[4].A -= 0.55; ZONES[4].V = ZONES[4].A * H_CEIL; // 浴室扣管道間
+  const NZ = ZONES.length, L = 0, M = 1, K = 2, S = 3, B = 4;
+  // 邊界節點（壓力固定）
+  const OUT_F = 5, OUT_B = 6, COR = 7, NBR = 8;
+  const NODE_NAMES = ['客餐廳', '主臥', '孩子房', '書房', '浴室', '室外(外牆)', '工作陽台', '公共走廊', '鄰戶'];
+  const VTOT = ZONES.reduce((a, z) => a + z.V, 0);
+
+  // ── 機型（台達型錄 VEB／VDB；手冊未讀到前，曲線斜率為假設）──
+  const UNITS = {
+    veb: {
+      // 台達 VEB 安裝及使用說明書（20240815）：強 250 m³/h／125 Pa／98 W／37 dB、中 145／95／50／35、弱 95／60／30／26；
+      // 全熱交換效率（冷房）強 62%、中 66%、弱 67%；最少 4 個 4" 送風口；不可從油煙多的廚房回風；外牆兩風口相距 1.5 m 以上
+      label: '台達 VEB250AT3 全熱交換', short: 'VEB250', kind: 'erv',
+      spd: { L: { q: 95, esp: 60, w: 30, db: 26, eff: 0.67 }, M: { q: 145, esp: 95, w: 50, db: 35, eff: 0.66 }, H: { q: 250, esp: 125, w: 98, db: 37, eff: 0.62 } },
+      eff: 0.62, filt: 0.97, size: '1088×620×218 mm，28 kg，Ø145 風口×4，檢修口 600×600',
+      sup: { M: 0.34, K: 0.22, S: 0.20, L: 0.24 }, exh: { L: 1 }, exhRatio: 0.9
+    },
+    vdb: {
+      // 台達 VDB 安裝與操作說明書（202312）：陽台型 VDB40AFXT2-F 強 350／弱 260、靜音低 180 m³/h（±10%），
+      // 53／28／12 W，RS485 可連續調到 350；機外靜壓手冊未列 → 沿用舊型錄 VDB40AFXT-F 最大 280 Pa（假設）
+      label: '台達 VDB40AFXT2-F 單向淨化新風（陽台型）', short: 'VDB40', kind: 'supply',
+      spd: { Q: { q: 180, esp: 280, w: 12, db: 0 }, L: { q: 260, esp: 280, w: 28, db: 0 }, H: { q: 350, esp: 280, w: 53, db: 0 } },
+      eff: 0, filt: 0.97, size: '302×446 mm 安裝孔距、10 kg、最多 5 個 4" 出風口',
+      sup: { M: 0.34, K: 0.22, S: 0.20, L: 0.24 }, exh: {}
+    },
+    cur: { label: '原配置（陽台進氣 250＋A/B 導氣＋C 外排）', short: '原配置', kind: 'cur', spd: { H: { q: 250, esp: 100, w: 0, db: 0 } }, eff: 0, filt: 0.9 },
+    none: { label: '不裝新風機', short: '無新風', kind: 'none', spd: {}, eff: 0, filt: 0 }
+  };
+  const SPD_ORDER = { veb: ['off', 'L', 'M', 'H'], vdb: ['off', 'Q', 'L', 'H'], cur: ['H'], none: [] };
+
+  // ── 人員 CO₂ 產生量（L/h）：Persily & de Jonge 2017（成人坐姿約 18、睡眠約 12，國中生略低）──
+  const SCENES = {
+    sleep: { label: '睡覺', gen: { M: 24, K: 10 }, occ: [M, K] },
+    work: { label: '白天書房工作', gen: { S: 18 }, occ: [S] },
+    eve: { label: '傍晚全家客廳', gen: { L: 52 }, occ: [L] }
+  };
+
+  // 抽油煙機前爐口捕集率（沿用原模型 LBNL Delp & Singer 2012 整理值）
+  const CE_PTS = [[0, 0], [300, 0.32], [550, 0.68], [850, 0.88]];
+  const hoodCE = q => {
+    if (q <= 0) return 0;
+    for (let i = 1; i < CE_PTS.length; i++) if (q <= CE_PTS[i][0]) {
+      const [q0, c0] = CE_PTS[i - 1], [q1, c1] = CE_PTS[i];
+      return c0 + (c1 - c0) * (q - q0) / (q1 - q0);
+    }
+    return 0.88;
+  };
+
+  // ── 設定（使用者切換）──
+  const cfg = {
+    scheme: 'veb', speed: 'auto', scene: 'sleep', bath: '24h', gap: '1', pmOut: 15
+  };
+  try {
+    const j = JSON.parse(localStorage.getItem('qiaolian-vent') || 'null');
+    if (j && typeof j === 'object') for (const k of Object.keys(cfg)) if (j[k] != null && typeof j[k] === typeof cfg[k]) cfg[k] = j[k];
+    if (!UNITS[cfg.scheme]) cfg.scheme = 'veb';
+  } catch (_) { }
+  const save = () => { try { localStorage.setItem('qiaolian-vent', JSON.stringify(cfg)); } catch (_) { } };
+
+  // ── 網路組裝 ──
+  // env: { doors:[{name,open,t}], wind:'ne'|..., vMs, F, hoodQ:名義風量, cookE: mg/min, makeup:'closed'|'crack' }
+  function build(env, speedKey) {
+    const links = [];
+    const pl = (a, b, C, n, kind, label, extra) => links.push(Object.assign({ a, b, C, n, kind, label }, extra || {}));
+    const fan = (a, b, curve, kind, label, extra) => links.push(Object.assign({ a, b, fan: curve, kind, label }, extra || {}));
+
+    // 外殼滲漏：ACH50 = 4（BSC BA-1506 公寓實測 1.2–14，常見 2–5；假設）
+    const ACH50 = 4, nL = 0.65;
+    const Ctot = ACH50 * VTOT / Math.pow(50, nL);
+    const ext = [[L, 0.5], [M, 0.35], [K, 0.15]];           // 外牆（孩子房經工作陽台）
+    const cor = [[L, 0.7], [S, 0.2], [B, 0.1]];             // 大門與走廊側牆
+    const nbr = [[M, 0.25], [S, 0.25], [K, 0.25], [B, 0.25]]; // 分戶牆、樓板
+    for (const [z, f] of ext) pl(z, z === K ? OUT_B : OUT_F, Ctot * 0.5 * f, nL, 'leak', '外牆滲漏');
+    for (const [z, f] of cor) pl(z, COR, Ctot * 0.25 * f, nL, 'leak', '走廊側滲漏');
+    for (const [z, f] of nbr) pl(z, NBR, Ctot * 0.25 * f, nL, 'leak', '鄰戶側滲漏');
+
+    // 陽台窗（廚房旁玻璃門開 10 cm 縫 × 2.0 m）
+    if (env.makeup === 'crack') pl(L, OUT_B, ORI(0.10 * 2.0), 0.5, 'win', '陽台窗');
+
+    // 房門
+    const gapCm = cfg.gap === '2' ? 2 : 1, grille = cfg.gap === 'grille';
+    const zoneOfDoor = nm => /主臥/.test(nm) ? M : /孩子|次臥/.test(nm) ? K : /書房|第三房|琴/.test(nm) ? S : /浴/.test(nm) ? B : -1;
+    const doors = (env.doors && env.doors.length) ? env.doors : [
+      { name: '主臥', open: false, t: 'slide' }, { name: '孩子房', open: false, t: 'slide' },
+      { name: '書房', open: false, t: 'slide' }, { name: '浴室', open: false, t: 'swing' }];
+    const seen = new Set();
+    for (const d of doors) {
+      const z = zoneOfDoor(d.name || ''); if (z < 0 || seen.has(z)) continue; seen.add(z);
+      const open = d.open || d.t === 'none';
+      if (open) { pl(L, z, ORI(0.8 * 2.0), 0.5, 'door', d.name + '門', { zone: z, open: true }); continue; }
+      // 關門：門下縫 ×0.8 m＋四周縫（平開約 0.002 m²、拉門約 0.008 m²，假設）＋通氣百葉 0.03 m²
+      const A = gapCm / 100 * 0.8 + (d.t === 'slide' ? 0.008 : 0.002) + (grille ? 0.03 : 0);
+      pl(L, z, ORI(A), 0.5, 'door', d.name + '門', { zone: z, open: false, area: A });
+    }
+    for (const z of [M, K, S, B]) if (!seen.has(z)) pl(L, z, ORI(0.8 * 2.0), 0.5, 'door', ZONES[z].name + '門洞', { zone: z, open: true });
+
+    // 浴室排風扇（型號未知：假設 0 Pa 時 80 CMH、最大靜壓 70 Pa 線性曲線）
+    if (cfg.bath === '24h') fan(B, OUT_F, dp => 80 * (1 - dp / 70), 'bath', '浴室排風扇');
+
+    // 抽油煙機（名義風量為裝機後 0 Pa 風量；最大靜壓 300 Pa 假設）
+    if (env.hoodQ > 0) { const q0 = env.hoodQ; fan(L, OUT_F, dp => q0 * (1 - dp / 300), 'hood', '抽油煙機'); }
+
+    // 新風機
+    const U = UNITS[cfg.scheme];
+    let sp = null;
+    if (U.kind === 'erv' || U.kind === 'supply') {
+      sp = speedKey && U.spd[speedKey] ? U.spd[speedKey] : null;
+      if (sp) {
+        // 型錄寫「微正壓設計」但沒寫比例：排風取送風的 90%（假設，待手冊）
+        // 機外靜壓曲線：在型錄額定點（q, esp）附近，室內多 1 Pa 風量少 q/(2·esp)（斜率為假設，待手冊 P-Q 曲線）
+        const curve = (q, esp) => dp => q * Math.min(1.15, 1 - dp / (2 * esp)); // 低背壓時風量最多 +15%（假設）
+        for (const [zid, f] of Object.entries(U.sup)) {
+          const z = ZONES.findIndex(x => x.id === zid);
+          fan(OUT_B, z, curve(sp.q * f, sp.esp), 'sup', '新風→' + ZONES[z].name, { zone: z, filt: U.filt });
+        }
+        for (const [zid, f] of Object.entries(U.exh || {})) {
+          const z = ZONES.findIndex(x => x.id === zid);
+          fan(z, OUT_B, curve(sp.q * f * (U.exhRatio || 1), sp.esp), 'exh', ZONES[z].name + '→排氣', { zone: z });
+        }
+      }
+    } else if (U.kind === 'cur') {
+      // 原配置：陽台進氣 250（D 開時 55 分到孩子房）、A/B 室內導氣 130、C 外排 250（皆假設最大靜壓 150 Pa）
+      const hasD = typeof MEPD !== 'undefined' && MEPD === 'on', hasB = typeof MEPB === 'undefined' || MEPB === 'on';
+      const c = q => dp => q * (1 - dp / 150);
+      fan(OUT_B, L, c(hasD ? 195 : 250), 'sup', '新風→客餐廳', { zone: L, filt: U.filt });
+      if (hasD) fan(OUT_B, K, c(55), 'sup', '新風→孩子房', { zone: K, filt: U.filt });
+      fan(L, M, c(130), 'xfer', 'A 導氣→主臥', { zone: M });
+      if (hasB) fan(L, S, c(130), 'xfer', 'B 導氣→書房', { zone: S });
+      fan(L, OUT_F, c(250), 'exh', 'C 外排', { zone: L });
+      sp = U.spd.H;
+    }
+
+    // 邊界壓力：風壓（SE 立面單面開窗）＋煙囪效應（中性帶假設在 18F，熱壓係數 0.6）
+    const vMs = env.vMs || 0;
+    const cpF = { se: 0.5, nw: -0.3, ne: -0.5, sw: -0.5, calm: 0 }[env.wind || 'calm'] || 0;
+    const pw = 0.5 * RHO * vMs * vMs;
+    const dT = env.wind === 'ne' ? 5 : env.wind === 'sw' ? -6 : 0; // 冬天室內較暖、夏天冷氣房較冷
+    const h = ((env.F || 24) - 18) * 3.2;
+    const pStack = 0.6 * RHO * G * h * dT / 290;
+    const Pb = new Float64Array(9);
+    Pb[OUT_F] = pw * cpF; Pb[OUT_B] = pw * cpF * 0.8; Pb[COR] = pStack; Pb[NBR] = pStack * 0.5;
+    return { links, Pb, sp, U, pw, pStack };
+  }
+
+  function flowOf(lk, P) {
+    const dp = P[lk.a] - P[lk.b];
+    if (lk.fan) return Math.max(0, lk.fan(-dp)); // 風扇：a→b，風扇壓升 = P_b − P_a
+    const ad = Math.abs(dp), eps = 1e-3;
+    if (ad < eps) return lk.C * Math.pow(eps, lk.n - 1) * dp; // 近零壓差線性化
+    return lk.C * Math.sign(dp) * Math.pow(ad, lk.n);
+  }
+
+  // d(流量)/d(P_a − P_b)
+  function dFlow(lk, P) {
+    const dp = P[lk.a] - P[lk.b];
+    if (lk.fan) { const h = 1e-3, q = lk.fan(-dp); if (q <= 0) return 0; return (lk.fan(-dp - h) - lk.fan(-dp + h)) / (2 * h); }
+    const ad = Math.abs(dp), eps = 1e-3;
+    if (ad < eps) return lk.C * Math.pow(eps, lk.n - 1);
+    return lk.n * lk.C * Math.pow(ad, lk.n - 1);
+  }
+
+  // 牛頓法（解析 Jacobian＋回溯）解各區壓力，使每區淨流入 = 0
+  function solvePressures(net) {
+    const P = new Float64Array(9); for (let i = NZ; i < 9; i++) P[i] = net.Pb[i];
+    const resid = () => {
+      const r = new Float64Array(NZ);
+      for (const lk of net.links) { const q = flowOf(lk, P); if (lk.a < NZ) r[lk.a] -= q; if (lk.b < NZ) r[lk.b] += q; }
+      return r;
+    };
+    const norm = r => Math.max(...Array.from(r, Math.abs));
+    let r = resid(), it = 0;
+    for (; it < 300; it++) {
+      const nr = norm(r);
+      if (nr < 1e-7) break;
+      const J = Array.from({ length: NZ }, () => new Array(NZ).fill(0));
+      for (const lk of net.links) {
+        const g = dFlow(lk, P); // q 對 P_a 的偏導 = g、對 P_b = −g；r_a −= q、r_b += q
+        if (lk.a < NZ) { J[lk.a][lk.a] -= g; if (lk.b < NZ) J[lk.a][lk.b] += g; }
+        if (lk.b < NZ) { J[lk.b][lk.b] -= g; if (lk.a < NZ) J[lk.b][lk.a] += g; }
+      }
+      const dx = lin(J, Array.from(r, v => -v));
+      if (!dx) break;
+      let lam = 1;
+      const P0 = P.slice(0, NZ);
+      for (let k = 0; k < 40; k++) {
+        for (let i = 0; i < NZ; i++) P[i] = P0[i] + lam * Math.max(-50, Math.min(50, dx[i]));
+        const rn = resid();
+        if (norm(rn) < nr || k === 39) { r = rn; break; }
+        lam *= 0.5;
+      }
+    }
+    return { P, iters: it, err: norm(r) };
+  }
+
+  function lin(A0, b0) {
+    const n = b0.length, A = A0.map(r => r.slice()), b = b0.slice();
+    for (let c = 0; c < n; c++) {
+      let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+      if (Math.abs(A[p][c]) < 1e-14) return null;
+      [A[c], A[p]] = [A[p], A[c]];[b[c], b[p]] = [b[p], b[c]];
+      for (let r = c + 1; r < n; r++) { const f = A[r][c] / A[c][c]; for (let k = c; k < n; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; }
+    }
+    const x = new Array(n).fill(0);
+    for (let r = n - 1; r >= 0; r--) { let s = b[r]; for (let k = r + 1; k < n; k++) s -= A[r][k] * x[k]; x[r] = s / A[r][r]; }
+    return x;
+  }
+
+  // 污染物質量平衡：V dC/dt = Σ流入·C_來源 + 源 − (Σ流出 + 沉降·V)·C
+  // 開著的門另加溫差雙向對流交換（ΔT 0.5 K：Q = Cd/3·W·√(gH³ΔT/T) ≈ 200 CMH，假設）
+  function species(net, flows, bc, src, opt) {
+    const A = Array.from({ length: NZ }, () => new Array(NZ).fill(0)), rhs = new Array(NZ).fill(0);
+    const kdep = opt.kdep || 0;
+    for (let i = 0; i < NZ; i++) A[i][i] += kdep * ZONES[i].V;
+    net.links.forEach((lk, idx) => {
+      const q = flows[idx]; if (Math.abs(q) < 1e-9) return;
+      const from = q > 0 ? lk.a : lk.b, to = q > 0 ? lk.b : lk.a, Q = Math.abs(q);
+      if (from < NZ) A[from][from] += Q;
+      if (to < NZ) {
+        if (from < NZ) A[to][from] -= Q;
+        else {
+          let c = bc[from];
+          if (lk.kind === 'sup') c *= (1 - (opt.filt ? lk.filt || 0 : 0));
+          else if (lk.kind === 'leak' && from <= OUT_B) c *= (opt.pen != null ? opt.pen : 1);
+          rhs[to] += Q * c;
+        }
+      }
+    });
+    // 開門 200 CMH、關門門縫 5 CMH 雙向交換；外殼滲漏另有風擾動造成的雙向交換（等效 0.3 Pa，全戶約 0.14 次/h）（假設）
+    net.links.forEach(lk => {
+      if (lk.kind === 'door') {
+        const EX = lk.open ? 200 : 5;
+        A[lk.a][lk.a] += EX; A[lk.b][lk.b] += EX; A[lk.a][lk.b] -= EX; A[lk.b][lk.a] -= EX;
+      } else if (lk.kind === 'leak') {
+        const E = lk.C * Math.pow(0.3, lk.n);
+        let c = bc[lk.b]; if (lk.b <= OUT_B) c *= (opt.pen != null ? opt.pen : 1);
+        A[lk.a][lk.a] += E; rhs[lk.a] += E * c;
+      }
+    });
+    for (let i = 0; i < NZ; i++) rhs[i] += src[i] || 0;
+    return { A, rhs };
+  }
+
+  // 主求解（給定風量檔位）
+  function runAt(env, speedKey) {
+    const net = build(env, speedKey);
+    const ps = solvePressures(net);
+    const flows = net.links.map(lk => flowOf(lk, ps.P));
+    // 質量守恆檢查
+    const bal = new Array(NZ).fill(0); let bnd = 0;
+    net.links.forEach((lk, i) => { const q = flows[i]; if (lk.a < NZ) bal[lk.a] -= q; else bnd -= q; if (lk.b < NZ) bal[lk.b] += q; else bnd += q; });
+    const sc = SCENES[cfg.scene] || SCENES.sleep;
+    // CO₂（ppm）：室外 420、走廊 550、鄰戶 700（假設）
+    const gen = ZONES.map(z => (sc.gen[z.id] || 0) * 1000);
+    const bcC = new Array(9).fill(0); bcC[OUT_F] = bcC[OUT_B] = 420; bcC[COR] = 550; bcC[NBR] = 700;
+    const c1 = species(net, flows, bcC, gen, {});
+    const co2 = lin(c1.A, c1.rhs) || new Array(NZ).fill(420);
+    // 走廊／鄰戶空氣占比（異味、菸味、鄰居油煙的指標）
+    const bcT = new Array(9).fill(0); bcT[COR] = 1; bcT[NBR] = 1;
+    const c2 = species(net, flows, bcT, [], {});
+    const extF = lin(c2.A, c2.rhs) || new Array(NZ).fill(0);
+    // PM2.5（μg/m³）：外牆滲透率 0.8、沉降 0.2/h、走廊鄰戶 = 室外×0.6（假設）、新風濾網 97%（型錄）
+    const pmO = cfg.pmOut;
+    const bcP = new Array(9).fill(0); bcP[OUT_F] = bcP[OUT_B] = pmO; bcP[COR] = bcP[NBR] = pmO * 0.6;
+    const c3 = species(net, flows, bcP, [], { filt: true, pen: 0.8, kdep: 0.2 });
+    const pm = lin(c3.A, c3.rhs) || new Array(NZ).fill(pmO);
+    // 開伙：炒菜 20 分鐘後的客餐廳 PM2.5（隱式尾拉法，起點＝上面穩態）
+    const hoodI = net.links.findIndex(lk => lk.kind === 'hood');
+    const hoodQ = hoodI >= 0 ? flows[hoodI] : 0, ce = hoodCE(hoodQ);
+    let pmCook = null;
+    if (env.cookE > 0) {
+      const src = new Array(NZ).fill(0); src[L] = env.cookE * 60 * 1000 * (1 - ce);
+      const c4 = species(net, flows, bcP, src, { filt: true, pen: 0.8, kdep: 0.2 });
+      let C = pm.slice(); const dt = 1 / 120; // 30 秒
+      for (let t = 0; t < 40; t++) {
+        const AA = c4.A.map((r, i) => r.map((v, j) => v + (i === j ? ZONES[i].V / dt : 0)));
+        const bb = c4.rhs.map((v, i) => v + ZONES[i].V / dt * C[i]);
+        C = lin(AA, bb) || C;
+      }
+      pmCook = C;
+    }
+    // 夏季新風冷負荷：室外 33°C/60% → 室內 26°C/55% 焓差約 26 kJ/kg（台北夏季設計條件，假設）
+    let qOut = 0, qSup = 0, qExh = 0;
+    net.links.forEach((lk, i) => {
+      const q = flows[i];
+      if (lk.kind === 'sup') qSup += q;
+      else if (lk.kind === 'exh' && net.U.kind === 'erv') qExh += q;
+      else if ((lk.b === OUT_F || lk.b === OUT_B) && q < 0 && lk.kind !== 'hood') qOut += -q; // 外牆／陽台窗滲入
+    });
+    const rec = ((net.sp && net.sp.eff) || net.U.eff) * Math.min(qSup, qExh);
+    const loadKW = RHO * (qOut + qSup - rec) * 26 / 3600;
+    // 房門壓差與建議門縫（ΔP ≤ 2.5 Pa 所需開口）
+    const doorInfo = [];
+    net.links.forEach((lk, i) => {
+      if (lk.kind !== 'door') return;
+      const dp = ps.P[lk.b] - ps.P[lk.a];
+      const Q = Math.abs(flows[i]);
+      const need = Q / 3600 / (0.6 * Math.sqrt(2 * 2.5 / RHO));
+      doorInfo.push({ zone: lk.zone, name: lk.label, open: !!lk.open, dp, q: flows[i], area: lk.area || 0, needCm: lk.open ? 0 : Math.max(0, (need - (lk.area - (cfg.gap === '2' ? 0.016 : 0.008))) / 0.8 * 100) });
+      // needCm：門縫以外的縫隙不變時，讓 ΔP ≤ 2.5 Pa 所需的門下縫（cm）
+    });
+    return {
+      net, P: ps.P, iters: ps.iters, err: ps.err, flows, bal, bnd, co2, extF, pm, pmCook, hoodQ, ce,
+      qOut, qSup, qExh, loadKW, doorInfo, speed: speedKey, sp: net.sp, scene: sc
+    };
+  }
+
+  // 自動控制。台達智能面板 VFRU-ERVT-03SS 原生「自動模式」（手冊 P.11）：CO₂ ≥1100 或 PM2.5 ≥70 → 強；800–1099／35–69 → 中；
+  // 600–799／<35 → 弱；<600 且 PM2.5 <35 → 停機。但它只看面板（通常在客廳）一顆感測器，也不知道室外空品、煙機、陽台窗。
+  // 本模擬的「自動」＝經 RS485 由智慧家庭控制：沿用台達門檻，但看「有人那幾間」的最高 CO₂，再加：
+  //   開煙機 → 強（補風、減少負壓）；陽台窗開且沒開伙 → 最低檔；室外 PM2.5 再差也不停機（濾網 97%，正壓還能擋住未過濾的滲入）。
+  function autoPick(env) {
+    const order = SPD_ORDER[cfg.scheme] || [];
+    if (!order.length) return { key: null, why: [] };
+    if (cfg.scheme === 'cur') return { key: 'H', why: ['原配置無分檔，固定運轉'] };
+    const why = [];
+    const occMax = r => Math.max(...r.scene.occ.map(i => r.co2[i]));
+    const lvCO2 = c => c >= 1100 ? 3 : c >= 800 ? 2 : c >= 600 ? 1 : 0;
+    const lvPM = p => p >= 70 ? 3 : p >= 35 ? 2 : 0;
+    const map = cfg.scheme === 'vdb' ? ['off', 'Q', 'L', 'H'] : ['off', 'L', 'M', 'H'];
+    const want = r => Math.max(lvCO2(occMax(r)), lvPM(r.pm[L]));
+    // 找最低的穩定檔位：在該檔運轉的穩態下，感測值不會再要求升檔
+    let lv = 0, r = runAt(env, null);
+    for (; lv < 3; lv++) {
+      const w = want(r); if (w <= lv) break;
+      why.push(`${spdName(map[lv])}時 CO₂ 會到 ${Math.round(occMax(r))}${r.pm[L] >= 35 ? `、PM2.5 ${Math.round(r.pm[L])}` : ''} → 升檔`);
+      r = runAt(env, map[lv + 1]);
+    }
+    if (why.length) why.push(`${spdName(map[lv])}檔穩定在 CO₂ ${Math.round(occMax(r))}`);
+    if (env.hoodQ > 0) { lv = 3; why.push('偵測到抽油煙機 → 強檔補風'); }
+    else if (env.makeup === 'crack' && lv > 1) { lv = 1; why.push('陽台窗開著 → 降到最低檔'); }
+    if (!why.length) why.push(`CO₂ ${Math.round(occMax(r))} ppm < 600 → 停機`);
+    // 對照：原生面板只看客廳一顆感測器
+    if (cfg.scheme === 'veb') {
+      let nl = 0, rn = runAt(env, null);
+      for (; nl < 3; nl++) { const w = Math.max(lvCO2(rn.co2[L]), lvPM(rn.pm[L])); if (w <= nl) break; rn = runAt(env, map[nl + 1]); }
+      if (nl !== lv) why.push(`（台達面板原生自動只看客廳：會停在${spdName(map[nl])}，${SCENES[cfg.scene].occ.map(i => ZONES[i].name).join('、')} CO₂ ${SCENES[cfg.scene].occ.map(i => Math.round(rn.co2[i])).join('／')}）`);
+    }
+    return { key: map[lv], why };
+  }
+  const spdName = k => ({ off: '關', Q: '靜音', L: '弱', M: '中', H: '強' }[k] || k);
+
+  function run(env) {
+    const U = UNITS[cfg.scheme];
+    let key = null, why = [];
+    if (U.kind === 'erv' || U.kind === 'supply') {
+      if (cfg.speed === 'auto') { const a = autoPick(env); key = a.key; why = a.why; }
+      else if (cfg.speed === 'off') key = 'off';
+      else key = U.spd[cfg.speed] ? cfg.speed : (U.kind === 'supply' ? 'L' : 'M');
+    } else if (U.kind === 'cur') key = 'H';
+    const r = runAt(env, key === 'off' ? null : key);
+    r.speed = key; r.why = why; r.auto = cfg.speed === 'auto';
+    return r;
+  }
+
+  const SOURCES = [
+    ['manual', '台達 VEB150/250/350AT3 安裝及使用說明書 20240815（風量、靜壓、耗電、噪音、各檔熱交換效率、自動模式門檻、RS485、安裝限制）＋外型圖'],
+    ['catalog', '台達型錄：PM2.5 過濾 ≥97%、微正壓設計（比例未載明）'],
+    ['manual', '台達 VDB 安裝與操作說明書 202312（風量、耗電、RS485、出風口數、安裝限制）'],
+    ['lit', 'CO₂ 產生量：Persily & de Jonge 2017（Indoor Air）'],
+    ['lit', '公寓氣密度：BSC BA-1506（1.2–14 ACH50，常見 2–5）→ 模型取 4'],
+    ['lit', '煙機捕集率：LBNL Delp & Singer 2012'],
+    ['assume', '浴室排風扇 80 CMH／最大 70 Pa、煙機最大靜壓 300 Pa、新風機額定點附近曲線斜率'],
+    ['assume', '門縫面積、開門雙向對流 200 CMH、關門門縫交換 5 CMH、外殼風擾動交換、外牆 PM2.5 滲透 0.8、沉降 0.2/h、走廊 CO₂ 550／鄰戶 700 ppm'],
+    ['assume', '煙囪效應中性帶 18F、熱壓係數 0.6；冬季室內外溫差 5 K、夏季 −6 K']
+  ];
+
+  // 新方案風管路徑（平面 px）：主機在廚房天花（VEB）或工作陽台（VDB 陽台型），外氣／排氣口在工作陽台牆 u812
+  const DUCTS = {
+    sup: [
+      [[840, 370], [812, 370], [790, 370], [790, 330]],
+      [[790, 330], [790, 560], [690, 560]],
+      [[790, 470], [812, 470], [950, 470]],
+      [[790, 560], [790, 688], [520, 688], [372, 688], [372, 560]],
+      [[790, 688], [790, 772], [520, 772], [400, 772], [400, 800]]
+    ],
+    exh: [
+      [[775, 862], [800, 862], [800, 345]],
+      [[760, 290], [760, 180], [840, 180]]
+    ]
+  };
+
+  return {
+    ZONES, NODE_NAMES, DUCTS, UNITS, SCENES, SPD_ORDER, SOURCES, cfg, run, runAt, hoodCE, spdName,
+    set(k, v) { if (k in cfg) { cfg[k] = v; save(); } },
+    idx: { L, M, K, S, B, OUT_F, OUT_B, COR, NBR }
+  };
+})();
+if (typeof module !== 'undefined') module.exports = VENT;

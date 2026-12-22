@@ -23,7 +23,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-22.1225">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-22.1312">
 </head>
 
 <body>
@@ -172,16 +172,35 @@
           <div class="chips"><button id="v-air">💨 動態氣流粒子</button><button id="v-airh">🌡 換氣死角熱力圖</button><button
               id="v-airref" type="button">📚 研究數據出處</button></div>
         </div>
+        <div class="row sub" id="ventrow" data-cats="air"><span>新風機</span>
+          <div class="chips"><button data-vs="veb">台達全熱 VEB250</button><button data-vs="vdb">台達單向 VDB40</button><button
+              data-vs="cur">原配置</button><button data-vs="none">不裝</button></div>
+        </div>
+        <div class="row sub" id="vsprow" data-cats="air"><span>風量</span>
+          <div class="chips" id="vspc"></div>
+        </div>
+        <div class="row sub" id="scnrow" data-cats="air"><span>情境</span>
+          <div class="chips"><button data-scn="sleep">😴 睡覺</button><button data-scn="work">💻 白天書房</button><button
+              data-scn="eve">🛋 傍晚客廳</button></div>
+        </div>
+        <div class="row sub" id="condrow" data-cats="air"><span>條件</span>
+          <div class="chips"><button data-bath="toggle">🚿 浴室排風 24h</button><button data-makeup="toggle">🪟 陽台窗 關</button></div>
+        </div>
+        <div class="row sub" id="pmorow" data-cats="air"><span>室外PM</span>
+          <div class="chips"><label class="vrng"><input type="range" id="v-pmo" min="5" max="150" step="5" value="15"><b id="v-pmov">15</b></label></div>
+        </div>
         <div class="row sub" id="cookrow" data-cats="air"><span>開伙</span>
           <div class="chips"><button data-cmode="off">未開伙</button><button data-cmode="boil">水煮清蒸</button><button
               data-cmode="pan">一般煎炒</button><button data-cmode="stir">大火快炒</button></div>
         </div>
         <div class="row sub" id="hoodrow" data-cats="air"><span>煙機</span>
           <div class="chips"><button data-hood="off">關</button><button data-hood="low">弱 300</button><button
-              data-hood="mid">中 550</button><button data-hood="high">強 850</button><button data-makeup="toggle">🚪
-              緊閉負壓</button></div>
+              data-hood="mid">中 550</button><button data-hood="high">強 850</button></div>
         </div>
-        <div class="row" id="advrow" data-cats="air"><span></span><div class="chips"><button type="button" id="v-adv">⚙ 進階：管線施工・鄰居・風向・房門 ▾</button></div></div>
+        <div class="row" id="advrow" data-cats="air"><span></span><div class="chips"><button type="button" id="v-adv">⚙ 進階：管線施工・門縫・鄰居・風向・房門 ▾</button></div></div>
+        <div class="row sub" id="gaprow" data-adv data-cats="air"><span>門縫</span>
+          <div class="chips"><button data-gap="1">標準 1 cm</button><button data-gap="2">加大 2 cm</button><button data-gap="grille">門上通氣百葉</button></div>
+        </div>
         <div class="row sub" id="nbrrow" data-adv data-cats="air"><span>鄰居</span>
           <div class="chips"><button data-nbr="off">不模擬</button><button data-nbr="down">🟣 樓下開伙</button><button
               data-nbr="side">🟣 隔壁開伙</button><button data-nbr="both">樓下＋隔壁</button></div>
@@ -405,10 +424,18 @@
   <div id="airref-m" hidden role="dialog" aria-modal="true" aria-labelledby="airref-t">
     <div class="a2m-card arm-card">
       <div class="a2m-hd">
-        <b id="airref-t">📚 開伙油煙模擬：研究數據與假設</b>
+        <b id="airref-t">📚 氣流模擬：研究數據、手冊與假設</b>
         <button id="airref-x" type="button" aria-label="關閉出處說明">✕</button>
       </div>
       <div class="a2m-body arm-body">
+        <div class="ar-item">
+          <b>0. 新風機與多區氣流網路（新）</b>
+          <p>每個房間是一個均勻混合區，以牛頓法解出各區壓力，使每區進出風量相等（質量守恆，誤差 &lt; 0.0001 CMH）。房門縫、門洞、外牆滲漏、陽台窗用冪次律 <code>Q = C·ΔP^n</code>，新風機、浴室排風扇、抽油煙機用風壓—風量曲線；再以各開口實際風量解 CO₂、PM2.5、走廊／鄰戶空氣占比。</p>
+          <p><b>台達手冊（已讀）</b>：VEB250AT3 強 250／中 145／弱 95 m³/h，機外靜壓 125／95／60 Pa，98／50／30 W，37／35／26 dB，全熱交換效率（冷房）62／66／67%；機體 1088×620×218 mm、檢修口 600×600；最少 4 個 4" 送風口；外牆兩風口相距 ≥1.5 m；不可從油煙多的廚房回風；智能面板自動模式 CO₂ ≥1100 強、800–1099 中、600–799 弱、&lt;600 停機（PM2.5 ≥70 強、35–69 中）；RS485 可接智慧家庭。VDB40AFXT2-F（陽台型）強 350／弱 260／靜音低 180 m³/h，RS485，最多 5 個 4" 出風口，不可裝在烹調區上方。</p>
+          <p><b>文獻</b>：CO₂ 產生量 Persily &amp; de Jonge 2017（成人坐姿約 18 L/h、睡眠約 12 L/h）；公寓氣密度 BSC BA-1506（1.2–14 ACH50）。</p>
+          <p><b>假設（待實測）</b>：全戶 ACH50 = 4；浴室排風扇 0 Pa 時 80 CMH、最大 70 Pa；煙機最大靜壓 300 Pa；新風機額定點附近曲線斜率；VEB 排風取送風 90%（型錄寫「微正壓」未給比例）；門縫 1 cm、拉門四周另 0.008 m²；開門雙向交換 200 CMH、關門 5 CMH；外牆 PM2.5 滲透 0.8、沉降 0.2/h；走廊 CO₂ 550、鄰戶 700 ppm；煙囪效應中性帶 18F；夏季焓差 26 kJ/kg。</p>
+          <p><b>適用範圍</b>：穩態（人在房內約 1 小時以上）與炒菜 20 分鐘；不含房內局部氣流死角的 CFD、窗戶全開的單面通風紊流與人員進出開門。</p>
+        </div>
         <div class="ar-item">
           <b>1. 烹調 PM₂.₅ 排放率（mg/min）</b>
           <p>參考 Chen, Zhao &amp; Zhao（<i>ES&amp;T</i>）、Buonanno et al.、He et al. 室內烹調研究：水煮清蒸約 <code>0.1–0.3</code>（模型採
@@ -436,7 +463,7 @@
           <b>5. 樓層高度風速剖面與 2/3 停滯點效應</b>
           <p>參考台灣《建築物耐風設計規範》與 <b>ASCE 7</b> 大氣邊界層指數律（市區 <code>α ≈ 0.25</code>）：24F（~80 m）平均風速約為 5F（~18 m）之 <code>1.45×</code>（風壓約 <code>2.1×</code>），35F 約 <code>1.59×</code>。35 層高樓迎風面於約 <b>2/3 高度（22F–25F）</b>形成正壓停滯帶，以下傾向<b>下洗氣流</b>、以上傾向<b>上飄氣流</b>；切換樓層滑桿即會即時重算。</p>
         </div>
-        <p class="a2-tip">※ 本 3D 為 2D 簡化流場＋質量守恆示意模擬（外氣背景 15、室內背景 12 μg/m³），僅供評估設計方向與操作差異，非現場儀器實測或專業 3D CFD。</p>
+        <p class="a2-tip">※ 房間之間的風量、壓差、CO₂、PM2.5 由多區氣流網路計算；房內的粒子與熱力圖是依這些風量畫出的 2D 示意流場。僅供比較設計與操作差異，非現場實測或專業 3D CFD。</p>
       </div>
       <div class="a2m-act">
         <button id="airref-ok" type="button" class="pri">關閉</button>
@@ -448,23 +475,24 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="data/terrain.js?v=2026-12-22.1225"></script>
-  <script src="data/geo.js?v=2026-12-22.1225"></script>
-  <script src="js/core.js?v=2026-12-22.1225"></script>
-  <script src="js/tower.js?v=2026-12-22.1225"></script>
-  <script src="js/surroundings.js?v=2026-12-22.1225"></script>
-  <script src="js/interior-plans.js?v=2026-12-22.1225"></script>
-  <script src="js/interior-core.js?v=2026-12-22.1225"></script>
-  <script src="js/daylight.js?v=2026-12-22.1225"></script>
-  <script src="js/airflow.js?v=2026-12-22.1225"></script>
-  <script src="js/app.js?v=2026-12-22.1225"></script>
+  <script src="data/terrain.js?v=2026-12-22.1312"></script>
+  <script src="data/geo.js?v=2026-12-22.1312"></script>
+  <script src="js/core.js?v=2026-12-22.1312"></script>
+  <script src="js/tower.js?v=2026-12-22.1312"></script>
+  <script src="js/surroundings.js?v=2026-12-22.1312"></script>
+  <script src="js/interior-plans.js?v=2026-12-22.1312"></script>
+  <script src="js/interior-core.js?v=2026-12-22.1312"></script>
+  <script src="js/daylight.js?v=2026-12-22.1312"></script>
+  <script src="js/vent.js?v=2026-12-22.1312"></script>
+  <script src="js/airflow.js?v=2026-12-22.1312"></script>
+  <script src="js/app.js?v=2026-12-22.1312"></script>
   <div id="newver" hidden
     style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#b8955a;color:#1a1408;border-radius:16px;padding:9px 16px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;text-align:center">
   </div>
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版就顯示更新說明（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-22.1225', NOTE = "介面簡化：氣流設定分基本／進階、移除重複按鈕", box = document.getElementById('newver');
+      const VERSION = '2026-12-22.1312', NOTE = "新風模擬：多區氣流網路＋台達 VEB/VDB 方案＋自動控制", box = document.getElementById('newver');
       const show = (html, click) => { box.innerHTML = html; box.hidden = false; box.onclick = click; };
       const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       try {

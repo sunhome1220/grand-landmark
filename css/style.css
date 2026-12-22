@@ -262,3 +262,15 @@ body.deco #v-style,body.deco #v-yb,body.deco #v-night{display:none!important}   
 #airbar .exit{margin-left:0!important;order:-1}
 body:not(.fs) #v-airmode{display:none!important}
 #airbar button{flex:none}
+#airleg:not(.min){max-height:52svh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#airleg.min .af-vent{display:none}
+#airleg .af-vent{margin-top:6px;padding-top:5px;border-top:1px solid rgba(142,216,255,.25);display:flex;flex-direction:column;gap:4px}
+#airleg .af-vent>b{font-size:11.5px;color:#8ed8ff}
+#airleg .af-vent .af-cm{display:flex;flex-wrap:wrap;gap:4px}
+#airleg .af-why{font-size:10.5px;color:#cfe8ff;background:rgba(142,216,255,.1);border-radius:7px;padding:3px 6px}
+#airleg .af-sub{font-size:10px;color:#b8c0ca}
+#airleg .af-ex{font-style:normal;font-size:9.5px;margin-left:4px;color:#b8c0ca}
+#airleg .af-ex.hi{color:#f0c4ff}
+.vrng{display:flex;align-items:center;gap:8px;font-size:12px}
+.vrng input{width:min(220px,52vw);accent-color:#2d96f0}
+.vrng b{min-width:52px}

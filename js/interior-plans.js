@@ -385,6 +385,8 @@ function buildA2Mep(H){
  beam(530,122,812,144,2.40,2.80);   // 廚房外牆樑（C 獨立穿樑 4"）
  beam(804,150,820,400,2.40,2.80);   // 廚房／工作陽台牆樑（陽台進氣過牆 4"）
 
+ const VS=(typeof VENT!=='undefined')?VENT.cfg.scheme:'cur';
+ if(VS==='cur'){
  // 2. 🔵 陽台進氣新風（250 CMH）
  if(!isGuide){
   hood(824,355,2.54,mBlue);
@@ -447,6 +449,25 @@ function buildA2Mep(H){
   for(const e of[-1,1]){const fr=addMesh(new T.CylinderGeometry(.08,.08,.02,16),mYel,dc.clone().addScaledVector(dd,e*.075),gDuct,true);fr.quaternion.setFromUnitVectors(UP,dd)}
   arrow(748,215,716,215,2.64,mRed)}
 
+ }else if(VS==='veb'||VS==='vdb'){
+ // 2'. 台達新風機（VEB 全熱交換：廚房天花；VDB 陽台型：工作陽台）＋四路送風（Ø150 主幹、4" 支管）
+  const isE=VS==='veb',D=VENT.DUCTS,U=VENT.UNITS[VS],q0=isE?U.spd.M.q:U.spd.L.q;
+  if(isE)fanBox(772,330,2.56,63,111,.22,mBlue,'mMepVEB','VEB250 全熱交換','#124e91');
+  else fanBox(850,330,2.42,36,47,.30,mBlue,'mMepVDB','VDB40 陽台型','#124e91');
+  D.sup.forEach((pth,i)=>{const r=i<2?.075:.052,pp=pth.map(([u,v])=>[u,v,2.52]);if(!isE&&i===0)pp[0]=[850,370,2.42];pipe(pp,r,mBlue)});
+  hood(824,370,2.52,mBlue);sleeve(812,370,2.52,'u');sleeve(812,470,2.52,'u');sleeve(520,688,2.52,'u');sleeve(520,772,2.52,'u');
+  for(const[u,v]of[[690,560],[950,470],[372,560],[400,800]])grille(u,v,2.57,30,30,'ceil');
+  arrow(790,400,790,450,2.62,mBlue);arrow(760,560,720,560,2.62,mBlue);arrow(860,470,910,470,2.62,mBlue);arrow(470,688,420,688,2.62,mBlue);arrow(470,772,430,772,2.62,mBlue);
+  if(isE){D.exh.forEach(pth=>pipe(pth.map(([u,v])=>[u,v,2.44]),.052,mRed));
+   grille(775,862,2.57,30,30,'ceil');sleeve(812,180,2.44,'u');hood(824,180,2.44,mRed);
+   arrow(800,820,800,780,2.52,mRed);arrow(800,180,830,180,2.52,mRed)}
+  if(MEP==='xray'){
+   lab(isE?'🔵 VEB250 全熱交換機\n厚 218 mm・下方留檢修口':'🔵 VDB40 陽台型新風機\n陽台側留濾網檢修空間',isE?772:850,isE?330:330,2.78);
+   lab('🔵 外氣口（陽台）',830,392,2.66);
+   if(isE)lab('🔴 排氣口（距外氣口 1.9 m）',830,160,2.66);
+   const sp=U.sup;lab(`🔵 主臥 ${Math.round(q0*sp.M)}`,372,600,2.70);lab(`🔵 孩子房 ${Math.round(q0*sp.K)}`,930,500,2.70);lab(`🔵 書房 ${Math.round(q0*sp.S)}`,400,830,2.70);lab(`🔵 客廳 ${Math.round(q0*sp.L)}`,690,590,2.70);
+   if(isE)lab(`🔴 回風口 ${Math.round(q0*.9)}（浴室門外走道）`,760,880,2.70)}
+ }
  // 6. ⚫ 既有排氣管線（抽油煙機黑管＋浴室 RC 暗管）
  pipe([[565,255,1.67],[565,255,2.56],[708,255,2.56],[708,122,2.56]],.066,mBlkX);
  arrow(605,255,665,255,2.66,mYel);arrow(708,222,708,160,2.66,mYel);
@@ -485,8 +506,8 @@ function buildA2Mep(H){
   const pl=new T.Mesh(new T.BoxGeometry(.086,.086,.014),mSwW);tag(pl,false);grp.add(pl);
   for(const i of[-1,0,1]){const bt=new T.Mesh(new T.BoxGeometry(.02,.042,.006),mVentIn);bt.position.set(i*.024,0,.009);tag(bt,false);grp.add(bt)}
   const ld=new T.Mesh(new T.BoxGeometry(.012,.006,.004),mLedOn);ld.position.set(0,.032,.010);tag(ld,false);grp.add(ld)};
- wallSw(514,518,dirUV(514,518,495,518));
- if(MEPB==='on')wallSw(514,805,dirUV(514,805,495,805));
+ if(VS==='cur'){wallSw(514,518,dirUV(514,518,495,518));
+ if(MEPB==='on')wallSw(514,805,dirUV(514,805,495,805))}
  // 客廳茶几手持遙控器
  {const rg=new T.Group();rg.position.copy(p3(690,648,.445));rg.rotation.y=.35;gVis.add(rg);
   const bd=new T.Mesh(new T.BoxGeometry(.045,.012,.13),mSwW);tag(bd,false);rg.add(bd);
@@ -495,7 +516,7 @@ function buildA2Mep(H){
   for(let r=0;r<2;r++)for(const x of[-.01,.01]){const bt=new T.Mesh(new T.BoxGeometry(.01,.004,.01),mLedOn);bt.position.set(x,.007,.014+r*.02);tag(bt,false);rg.add(bt)}}
 
  // 8. 俯視標籤（僅透視模式顯示）
- if(MEP==='xray'){
+ if(MEP==='xray'&&VS==='cur'){
   lab('🔵 過牆套管 4"',818,355,2.64);
   lab('🔵 進氣 250 CMH',790,535,2.70);
   lab('🔵 A 130 CMH\n穿樑 4"',520,688,2.70);
@@ -503,7 +524,8 @@ function buildA2Mep(H){
   if(MEPD==='on')lab('💠 D 次臥支管\n（選配）',852,595,2.70);
   if(MEPC==='beam')lab('🔴 C 外排 250 CMH\n穿樑 4"',758,175,2.70);
   else lab('🔴 C 共管＋逆止閥\n250 CMH',730,215,2.70);
-  if(isGuide){lab('🛡 45cm 分流隔板\n＋45° 斜噴導流',748,90,2.76);lab('🔵 遠角低位進氣\n(1.6m)',975,320,1.92)}
+  if(isGuide){lab('🛡 45cm 分流隔板\n＋45° 斜噴導流',748,90,2.76);lab('🔵 遠角低位進氣\n(1.6m)',975,320,1.92)}}
+ if(MEP==='xray'){
   lab('⚫ 抽油煙機排煙管',638,255,2.74);
   lab('⚫ 浴室 RC 暗管',918,540,2.76)}
 }
