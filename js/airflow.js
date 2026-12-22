@@ -103,7 +103,7 @@ const AIRFLOW = (() => {
     const doors = (typeof RDOORS !== 'undefined' ? RDOORS : []).map(d => ({ name: d.base || d.name || '', open: !!d.open, t: d.c ? d.c.t : 'swing' }));
     const cooking = COOK_MODE !== 'off';
     const hs = HOOD_SPDS[HOOD_SPD] || HOOD_SPDS.high;
-    return { doors, wind: WIND, vMs: fp.vMs, F: fp.F, hoodQ: cooking ? hs.qNom : 0, cookE: cooking ? (COOK_MODES[COOK_MODE] || {}).E || 0 : 0, makeup: MAKEUP };
+    return { doors, wind: WIND, vMs: fp.vMs, F: fp.F, hoodQ: cooking ? hs.qNom : 0, hoodSpd: HOOD_SPD, hoodTbl: { off: 0, low: HOOD_SPDS.low.qNom, mid: HOOD_SPDS.mid.qNom, high: HOOD_SPDS.high.qNom, names: { mid: '中', high: '強' } }, cookE: cooking ? (COOK_MODES[COOK_MODE] || {}).E || 0 : 0, makeup: MAKEUP };
   }
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -1401,6 +1401,8 @@ const AIRFLOW = (() => {
     if (!legBound) {
       legBound = true;
       el.addEventListener('click', e => {
+        const fb = e.target.closest && e.target.closest('[data-fix]');
+        if (fb) { e.stopPropagation(); applyFix(fb.dataset.fix); return; }
         const tb = e.target.closest && e.target.closest('[data-tlp]');
         if (tb && cookTL) { const v = tb.dataset.tlp; if (v === 'play') { if (tlMin >= cookTL.total) tlMin = 0; tlClock = (tlMin || 0) / 6; tlPlay = !tlPlay; } else { tlPlay = false; tlMin = +v; setHaze(tlMin); } updateLegend(); return; }
         legExpanded = !legExpanded;
@@ -1420,9 +1422,10 @@ const AIRFLOW = (() => {
     const byZ = []; ventIss.forEach(x => { let g = byZ.find(q => q.z === x.z); if (!g) byZ.push(g = { z: x.z, lv: 0, it: [] }); g.it.push(x); g.lv = Math.max(g.lv, x.lv) });
     byZ.forEach(g => g.it.sort((a, b) => b.lv - a.lv)); byZ.sort((a, b) => b.lv - a.lv || b.it.length - a.it.length);
     const issMini = byZ.length ? `<div class="af-iss ${byZ[0].lv > 1 ? 'r' : 'y'}">⚠ ${byZ.slice(0, 2).map(g => `${ZN[g.z]} ${g.it[0].t}${g.it.length > 1 ? ` 等 ${g.it.length} 項` : ''}`).join('・')}${byZ.length > 2 ? `｜共 ${byZ.length} 間` : ''}</div>` : '';
-    const issHtml = byZ.length ? `<div class="af-isl"><b>⚠ ${byZ.length} 間房有問題・共 ${ventIss.length} 項</b>` + byZ.map(g =>
-      `<div class="af-it ${g.lv > 1 ? 'r' : 'y'}"><span><b>${ZN[g.z]}</b></span>` + g.it.map(x => `<span>${x.lv > 1 ? '🔴' : '🟡'} ${x.t}</span><i>${x.d}</i>${x.fix ? `<em>💡 ${x.fix}</em>` : ''}`).join('') + `</div>`).join('') +
-      `<div class="af-note">門檻：CO₂ 1000 ppm、PM2.5 35＝環境部室內空氣品質標準；浴室連續排風 34 CMH＝ASHRAE 62.2；異味、外來空氣為模型估算。💡＝只改一個開關重算的結果</div></div>` : '';
+    const undoHtml = fixUndo ? `<div class="af-undo"><span>已套用：${fixUndo.lab}</span><button type="button" class="af-fix" data-fix="undo">↩ 復原</button></div>` : '';
+    const issHtml = undoHtml + (byZ.length ? `<div class="af-isl"><b>⚠ ${byZ.length} 間房有問題・共 ${ventIss.length} 項</b>` + byZ.map(g =>
+      `<div class="af-it ${g.lv > 1 ? 'r' : 'y'}"><span><b>${ZN[g.z]}</b></span>` + g.it.map(x => `<span>${x.lv > 1 ? '🔴' : '🟡'} ${x.t}</span><i>${x.d}</i>${x.fix ? `<em>💡 ${x.fix}</em>${x.fixSet ? `<button type="button" class="af-fix" data-fix="${ventIss.indexOf(x)}">套用這組</button>` : ''}` : ''}`).join('') + `</div>`).join('') +
+      `<div class="af-note">門檻：CO₂ 1000 ppm、PM2.5 35＝環境部室內空氣品質標準；浴室連續排風 34 CMH＝ASHRAE 62.2；異味、外來空氣為模型估算。💡＝改一到三個開關重算的最佳結果，「套用」後可復原</div></div>` : '');
     el.classList.toggle('min', isMin);
     if (isMin) {
       let mini = 'CO₂ 估算';
@@ -1668,6 +1671,28 @@ const AIRFLOW = (() => {
     const sdt = Math.min(0.05, dt);
     if (airPts && airPts.visible && SHOW_PTS) syncBuffers(sdt);
     if (cookPts && cookPts.visible && hasAnyCook()) syncCookBuffers(sdt);
+  }
+
+  /* 一鍵套用問題提示的建議組合，記下原狀可復原 */
+  let fixUndo = null;
+  function snapState() { return { cfg: Object.assign({}, VENT.cfg), hood: HOOD_SPD, makeup: MAKEUP, doors: (typeof RDOORS !== 'undefined' ? RDOORS : []).map(d => [d, !!d.open]) }; }
+  function putState(st) {
+    for (const k of Object.keys(st.cfg)) if (VENT.cfg[k] !== st.cfg[k]) VENT.set(k, st.cfg[k]);
+    HOOD_SPD = st.hood; MAKEUP = st.makeup; try { localStorage.setItem('qiaolian-hood', HOOD_SPD); localStorage.setItem('qiaolian-makeup', MAKEUP); } catch (_) { }
+    for (const [d, o] of st.doors) if (!!d.open !== o && typeof togDC === 'function') togDC(d);
+  }
+  function applyFix(id) {
+    const g0 = VENT.cfg.scheme + VENT.cfg.vpos;
+    if (id === 'undo') { if (fixUndo) { const st = fixUndo.st; fixUndo = null; putState(st); } }
+    else {
+      const x = ventIss[+id]; if (!x || !x.fixSet) return; const fs = x.fixSet, before = snapState(), st = snapState();
+      Object.assign(st.cfg, fs.c); if (fs.e.hoodSpd) st.hood = fs.e.hoodSpd; if (fs.e.makeup) st.makeup = fs.e.makeup;
+      if (fs.e.door) st.doors = st.doors.map(([d, o]) => [d, (d.base || d.name || '') === fs.e.door[0] ? fs.e.door[1] : o]);
+      putState(st); fixUndo = { st: before, lab: fs.lab };
+    }
+    if (typeof rebuildKeep === 'function' && VENT.cfg.scheme + VENT.cfg.vpos !== g0) rebuildKeep();
+    if (typeof ventUI === 'function') ventUI(); if (typeof r3ui === 'function') r3ui(); if (typeof drui === 'function') drui();
+    rebuildCook();
   }
 
   function updateVisibility(inInterior) {

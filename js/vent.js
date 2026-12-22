@@ -433,18 +433,22 @@ const VENT = (() => {
   // 門檻：CO₂ 1000 ppm、PM2.5 35 μg/m³＝環境部《室內空氣品質標準》；800 ppm＝台達面板中檔門檻；
   // 浴室連續排風 34 m³/h（20 cfm）＝ASHRAE 62.2；異味、外來空氣占比沒有法規門檻，為本模型自訂的估算門檻
   const ZN = ['客餐廳', '主臥', '孩子房', '書房', '浴室'];
-  function metrics(r, env) {
+  function metrics(r, env, tl) {
     const occ = (r.scene && r.scene.occ) || [];
     const bathI = r.net.links.findIndex(l => l.kind === 'bath');
     const iss = [];
     for (let i = 0; i < B; i++) {
       const c = r.co2[i], o = occ.includes(i);
-      if (c >= 1000) iss.push({ k: 'co2' + i, z: i, lv: 2, v: c, ok: 800, t: `CO₂ ${Math.round(c)} ppm`, d: '超過環境部室內標準 1000 ppm，會悶、想睡' });
+      if (c >= 1000) iss.push({ k: 'co2' + i, z: i, lv: 2, v: c, ok: 800, t: `CO₂ ${Math.round(c)} ppm`, d: '超過環境部室內標準（8 小時平均 1000 ppm），會悶、想睡' });
       else if (o && c >= 800) iss.push({ k: 'co2' + i, z: i, lv: 1, v: c, ok: 800, t: `CO₂ ${Math.round(c)} ppm`, d: '偏高（台達面板 800 ppm 就升中檔）' });
-      if (r.pm[i] >= 35) iss.push({ k: 'pm' + i, z: i, lv: 2, v: r.pm[i], ok: 35, t: `PM2.5 ${Math.round(r.pm[i])}`, d: '超過環境部室內標準 35 μg/m³' });
-      if (r.pmCook && (i === L || r.pmCook[i] >= 35)) {
-        const v = r.pmCook[i];
-        if (v >= 35) iss.push({ k: 'ck' + i, z: i, lv: v >= 75 ? 2 : 1, v, ok: 35, t: `炒菜油煙 PM2.5 ${Math.round(v)}`, d: i === L ? '炒 20 分鐘後（含煙機沒抓到的部分）' : '油煙從客廳飄進來' });
+      /* PM2.5 標準是 24 小時平均 35 μg/m³：平常（不開伙）的濃度直接比；炒菜用逐分鐘曲線換算成一天平均（一天開伙 2 次），短暫高峰另外提醒 */
+      const pb = tl ? tl.base[i] : r.pm[i];
+      if (pb >= 35) iss.push({ k: 'pm' + i, z: i, lv: 2, v: pb, ok: 35, t: `PM2.5 ${Math.round(pb)}`, d: '平常（不開伙）就超過環境部室內標準（24 小時平均 35 μg/m³），多半是室外空污進來' });
+      if (tl) {
+        const pk = tl.peak[i]; let ex = 0; for (let t = 1; t <= tl.total; t++) ex += Math.max(0, tl.series[t][i] - tl.base[i]);
+        const avg = pb + 2 * ex / 1440, cl = tl.clear[i];
+        if (avg >= 35) iss.push({ k: 'ck' + i, z: i, lv: 2, v: pk, avg, ok: 35, t: `炒菜油煙：一天平均 PM2.5 ${Math.round(avg)}`, d: `高峰 ${Math.round(pk)}，${cl == null ? '90 分鐘內降不回 35' : `約 ${cl} 分鐘降回 35`}；以一天開伙 2 次換算，超過 24 小時標準 35` });
+        else if (pk >= 35) iss.push({ k: 'ck' + i, z: i, lv: 1, v: pk, avg, ok: 35, t: `炒菜高峰 PM2.5 ${Math.round(pk)}`, d: `短暫高峰，${cl == null ? '90 分鐘內降不回 35' : `約 ${cl} 分鐘降回 35`}；一天平均約 ${Math.round(avg)}，沒超過 24 小時標準` + (i === L ? '' : '（油煙從客廳飄進來）') });
       }
       if (r.bathRel[i] >= 0.15) iss.push({ k: 'ba' + i, z: i, lv: r.bathRel[i] >= 0.4 ? 2 : 1, v: r.bathRel[i] * 100, ok: 15, t: `浴室味 ${Math.round(r.bathRel[i] * 100)}%`, d: '浴室空氣流進來（以浴室開排風時的浴室＝100%，估算）' });
       if (r.extF[i] >= 0.3 && (o || i === L)) iss.push({ k: 'ex' + i, z: i, lv: r.extF[i] >= 0.5 ? 2 : 1, v: r.extF[i] * 100, ok: 30, t: `走廊／鄰戶空氣 ${Math.round(r.extF[i] * 100)}%`, d: '菸味、鄰居煮菜味會跟著進來（估算）' });
@@ -463,45 +467,54 @@ const VENT = (() => {
   }
   function diagnose(env, r) {
     r = r || run(env);
-    const iss = metrics(r, env);
+    const ck = env.cookE > 0, TL = e => (e.cookE > 0 ? cookTimeline(e, 15, 90) : null);
+    const iss = metrics(r, env, TL(env));
     if (!iss.length) return { issues: [], r };
     const save0 = Object.assign({}, cfg), U = unit();
-    const acts = [];
+    /* 每個動作＝一組設定差異（cfg 新風／浴扇／窗；env 煙機、陽台門、房門），可以組合、套用、復原 */
+    const acts = [], A = (lab, c, e) => acts.push({ lab, c: c || {}, e: e || {} });
     if ((U.kind === 'erv' || U.kind === 'supply')) {
-      if (cfg.speed !== 'auto') acts.push(['新風機改自動', () => { cfg.speed = 'auto'; }]);
+      if (cfg.speed !== 'auto') A('新風機改自動', { speed: 'auto' });
       const ord = SPD_ORDER[cfg.scheme] || [], top = ord[ord.length - 1];
-      if (r.speed !== top) acts.push([`新風機開到${spdName(top)}`, () => { cfg.speed = top; }]);
-    } else if (cfg.scheme === 'none' || cfg.scheme === 'cur') acts.push(['裝台達 VDB 新風（自動）', () => { cfg.scheme = 'vdb'; cfg.speed = 'auto'; }]);
-    if (cfg.bath === 'off') acts.push(['浴室排風開 24h', () => { cfg.bath = '24h'; }]);
-    else acts.push(['浴室排風關掉', () => { cfg.bath = 'off'; }]);
-    if (cfg.bath !== 'boost') acts.push(['浴室排風加強到 150', () => { cfg.bath = 'boost'; }]);
+      if (r.speed !== top) A(`新風機開到${spdName(top)}`, { speed: top });
+    } else if (cfg.scheme === 'none' || cfg.scheme === 'cur') A('裝台達 VDB 新風（自動）', { scheme: 'vdb', speed: 'auto' });
+    if (cfg.bath === 'off') A('浴室排風開 24h', { bath: '24h' });
+    else A('浴室排風關掉', { bath: 'off' });
+    if (cfg.bath !== 'boost') A('浴室排風加強到 150', { bath: 'boost' });
     const wins = (cfg.win || '').split(',').filter(Boolean), zw = { 1: 'M', 2: 'K', 0: 'Lk' }, wn = { M: '主臥窗', K: '孩子房窗', Lk: '廚房窗' };
-    for (const z of new Set(iss.map(x => x.z))) { const k = zw[z]; if (k && !wins.includes(k)) acts.push([`開${wn[k]} ${cfg.winGap === '10' ? 10 : 2} cm`, () => { cfg.win = wins.concat(k).join(','); }]); }
-    if (wins.length && cfg.winGap !== '10') acts.push(['窗開到 10 cm', () => { cfg.winGap = '10'; }]);
-    if (cfg.scheme === 'veb' && cfg.bath === '24h') { /* 已含在上一項 */ }
-    if (cfg.gap !== '2') acts.push(['門縫留 2 cm', () => { cfg.gap = '2'; }]);
-    const envs = [];
-    if (env.makeup !== 'crack') envs.push(['陽台窗開 10 cm', Object.assign({}, env, { makeup: 'crack' })]);
-    const zs = new Set(iss.map(x => x.z));
-    for (const d of env.doors || []) if (d.open && /^浴室/.test(d.name || '') && iss.some(x => x.k.startsWith('ba'))) envs.push(['浴室門關上', Object.assign({}, env, { doors: env.doors.map(x => x === d ? Object.assign({}, x, { open: false }) : x) })]);
-    for (const d of env.doors || []) if (!d.open) {
-      const zi = ZN.findIndex(n => d.name && d.name.indexOf(n) === 0);
-      if (zi > 0 && zs.has(zi)) envs.push([`${d.name.replace(/門$/, '')}門打開`, Object.assign({}, env, { doors: env.doors.map(x => x === d ? Object.assign({}, x, { open: true }) : x) })]);
-    }
-    const tries = [];
-    for (const [lab, f] of acts) { f(); try { tries.push([lab, metrics(run(env), env)]); } catch (_) { } Object.assign(cfg, save0); }
-    for (const [lab, e2] of envs) { try { tries.push([lab, metrics(run(e2), e2)]); } catch (_) { } }
-    // 每個問題：找讓它消失或改善最多、又不讓別的問題變嚴重的單一動作
+    const zs = new Set(iss.map(x => x.z)); if (ck) zs.add(L);
+    for (const z of zs) { const k = zw[z]; if (k && !wins.includes(k)) A(`開${wn[k]} ${cfg.winGap === '10' ? 10 : 2} cm`, { win: wins.concat(k).join(',') }); }
+    if (wins.length && cfg.winGap !== '10') A('窗開到 10 cm', { winGap: '10' });
+    if (cfg.gap !== '2') A('門縫留 2 cm', { gap: '2' });
+    if (env.makeup !== 'crack') A('陽台門開 10 cm', null, { makeup: 'crack' });
+    const HT = env.hoodTbl || {}, hs = env.hoodSpd;
+    if (ck && HT[hs] != null) for (const k of ['mid', 'high']) if (HT[k] > HT[hs]) A(`煙機開到${HT.names ? HT.names[k] : k}`, null, { hoodSpd: k, hoodQ: HT[k] });
+    for (const d of env.doors || []) if (d.open && /^浴室/.test(d.name || '') && iss.some(x => x.k.startsWith('ba'))) A('浴室門關上', null, { door: [d.name, false] });
+    for (const d of env.doors || []) if (!d.open) { const zi = ZN.findIndex(n => d.name && d.name.indexOf(n) === 0); if (zi > 0 && zs.has(zi)) A(`${d.name.replace(/門$/, '')}門打開`, null, { door: [d.name, true] }); }
+    const envOf = es => { let e2 = Object.assign({}, env); for (const e of es) { if (e.makeup) e2.makeup = e.makeup; if (e.hoodQ != null) { e2.hoodQ = e.hoodQ; e2.hoodSpd = e.hoodSpd } if (e.door) e2.doors = e2.doors.map(x => x.name === e.door[0] ? Object.assign({}, x, { open: e.door[1] }) : x) } return e2 };
+    const evalSet = set => { set.forEach(a => Object.assign(cfg, a.c)); const e2 = envOf(set.map(a => a.e)); let m = null; try { m = metrics(run(e2), e2, TL(e2)) } catch (_) { } Object.assign(cfg, save0); return m };
     const sev = m => m.reduce((a, x) => a + x.lv * 10 + x.v / 100, 0), s0 = sev(iss);
+    const tries = acts.map(a => [[a], evalSet([a])]).filter(t => t[1]);
+    const gainOf = (x, m) => { const y = m.find(q => q.k === x.k); return { y, g: y ? x.v - y.v : x.v - x.ok + 1 } };
+    const ok = (x, set) => !((x.k === 'bf' || x.k.startsWith('ba')) && set.some(a => /浴室排風關/.test(a.lab)));   // 關掉排風不算解決
+    const conflict = set => { const ks = set.flatMap(a => Object.keys(a.c).concat(Object.keys(a.e).filter(k => k !== 'hoodQ'))); return new Set(ks).size < ks.length };
     for (const x of iss) {
       let best = null;
-      for (const [lab, m] of tries) {
-        if ((x.k === 'bf' || x.k.startsWith('ba')) && /浴室排風關/.test(lab)) continue; // 關掉排風不算解決
-        const y = m.find(q => q.k === x.k), gain = y ? x.v - y.v : x.v - x.ok + 1;
-        const worse = sev(m) > s0 + 0.5;
-        if (gain > 0.05 * Math.abs(x.v) && !worse && (!best || gain > best.gain + 1e-9 || (Math.abs(gain - best.gain) < 1e-9 && sev(m) < best.s))) best = { lab, gain, after: y, s: sev(m) };
+      const consider = (set, m) => { if (!ok(x, set)) return; const { y, g } = gainOf(x, m), worse = sev(m) > s0 + 0.5; if (g > 0.05 * Math.abs(x.v) && !worse && (!best || (!best.y && !y && set.length < best.set.length) || (best.y && !y) || (best.y && y && g > best.g + 1e-9))) best = { set, g, y, s: sev(m) } };
+      for (const [set, m] of tries) consider(set, m);
+      /* 單一開關解決不了：從改善最多的幾個動作試兩、三個的組合 */
+      if (!best || best.y) {
+        const top = tries.filter(([set]) => ok(x, set)).map(([set, m]) => [set[0], gainOf(x, m).g]).filter(t => t[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 6).map(t => t[0]);
+        for (let i = 0; i < top.length; i++) for (let j = i + 1; j < top.length; j++) {
+          const p = [top[i], top[j]]; if (conflict(p)) continue; const m = evalSet(p); if (m) consider(p, m);
+          for (let k = j + 1; k < top.length; k++) { const q = p.concat(top[k]); if (conflict(q)) continue; const m3 = evalSet(q); if (m3) consider(q, m3) }
+        }
       }
-      if (best) x.fix = best.after ? `${best.lab} → ${best.after.t}` : `${best.lab} → 解決`;
+      if (best) {
+        const lab = best.set.map(a => a.lab).join('＋');
+        x.fix = best.y ? `${lab} → ${best.y.t}（這樣最低，仍未達標）` : `${lab} → 解決`;
+        x.fixSet = { lab, c: Object.assign({}, ...best.set.map(a => a.c)), e: Object.assign({}, ...best.set.map(a => a.e)) };
+      }
     }
     return { issues: iss, r };
   }
