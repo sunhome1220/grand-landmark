@@ -355,3 +355,14 @@ body.deco #top{padding-top:calc(8px + env(safe-area-inset-top,0px))}
 body.nojn .lbl.jn{display:none!important}
 .lbl.jn,.lbl.jnb{background:rgba(22,26,32,.74);color:#fff;padding:2px 8px;border-radius:10px;font-size:11px}
 .lbl.jn{border:1px dashed rgba(160,205,240,.9);color:#d8ecff}
+
+/* 房間標籤小巧版（Sean 12/22）：房名一行、尺寸小一號，四種顯示 */
+.lbl.room{white-space:nowrap;font-size:11px;line-height:1.15;padding:2px 7px 3px;border-radius:8px;background:rgba(184,149,90,.9);box-shadow:0 1px 3px rgba(0,0,0,.25);letter-spacing:.02em}
+.lbl.room b{display:block;font-weight:700}
+.lbl.room i{display:block;font-style:normal;font-weight:500;font-size:9.5px;opacity:.78;margin-top:1px}
+.lbl.room.sb{background:rgba(20,22,26,.72);color:#f3e6cc;font-weight:500}.lbl.room.sb b{font-weight:500;font-size:10px}
+body.lb-name .lbl.room i{display:none}
+body.lb-dim .lbl.room:not(.sb) b{display:none}
+body.lb-dim .lbl.room i{font-size:10px;opacity:1;margin:0}
+body.lb-dim .lbl.room.nd:not(.sb){display:none!important}
+body.lb-off .lbl.room:not(.sb){display:none!important}
