@@ -23,7 +23,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-22.0929">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-22.1137">
 </head>
 
 <body>
@@ -448,23 +448,23 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="data/terrain.js?v=2026-12-22.0929"></script>
-  <script src="data/geo.js?v=2026-12-22.0929"></script>
-  <script src="js/core.js?v=2026-12-22.0929"></script>
-  <script src="js/tower.js?v=2026-12-22.0929"></script>
-  <script src="js/surroundings.js?v=2026-12-22.0929"></script>
-  <script src="js/interior-plans.js?v=2026-12-22.0929"></script>
-  <script src="js/interior-core.js?v=2026-12-22.0929"></script>
-  <script src="js/daylight.js?v=2026-12-22.0929"></script>
-  <script src="js/airflow.js?v=2026-12-22.0929"></script>
-  <script src="js/app.js?v=2026-12-22.0929"></script>
+  <script src="data/terrain.js?v=2026-12-22.1137"></script>
+  <script src="data/geo.js?v=2026-12-22.1137"></script>
+  <script src="js/core.js?v=2026-12-22.1137"></script>
+  <script src="js/tower.js?v=2026-12-22.1137"></script>
+  <script src="js/surroundings.js?v=2026-12-22.1137"></script>
+  <script src="js/interior-plans.js?v=2026-12-22.1137"></script>
+  <script src="js/interior-core.js?v=2026-12-22.1137"></script>
+  <script src="js/daylight.js?v=2026-12-22.1137"></script>
+  <script src="js/airflow.js?v=2026-12-22.1137"></script>
+  <script src="js/app.js?v=2026-12-22.1137"></script>
   <div id="newver" hidden
     style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#b8955a;color:#1a1408;border-radius:16px;padding:9px 16px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;text-align:center">
   </div>
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版就顯示更新說明（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-22.0929', NOTE = "修正逸散油煙誤被新風紅管吸走問題，改以獨立透視粒子層與半透明黑管完整呈現爐台→抽油煙機→黑管排煙路徑", box = document.getElementById('newver');
+      const VERSION = '2026-12-22.1137', NOTE = "修正：機電標籤被當成房名（採光清單、櫃門名稱）、採光與氣流圖例重疊", box = document.getElementById('newver');
       const show = (html, click) => { box.innerHTML = html; box.hidden = false; box.onclick = click; };
       const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       try {

@@ -876,3 +876,21 @@ requestAnimationFrame(loop);
   const k = sv && V[sv.k] ? sv.k : 'hero', t = sv && document.querySelector(`#tabs button[data-tab="${sv.t}"]`) ? sv.t : 'ext';
   setTimeout(() => { tab(t); go(k); if (sv && sv.n && !night) document.getElementById('v-night').click() }, 700)
 }
+
+// 採光圖例與氣流圖例同時顯示時，氣流圖例依採光圖例實際高度往上疊，不互相蓋住（原本固定 bottom:214px，房間標籤換行變高時會重疊）
+(() => {
+  const L = document.getElementById('luxleg'), A = document.getElementById('airleg');
+  if (!L || !A) return;
+  const shown = el => !el.hidden && getComputedStyle(el).display !== 'none';
+  const fit = () => {
+    if (shown(L) && shown(A) && !document.body.classList.contains('airfocus')) {
+      A.style.bottom = (parseFloat(getComputedStyle(L).bottom) + L.offsetHeight + 8) + 'px';
+    } else A.style.bottom = '';
+  };
+  if (window.ResizeObserver) { const ro = new ResizeObserver(fit); ro.observe(L); ro.observe(A); }
+  const mo = new MutationObserver(fit);
+  mo.observe(L, { attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
+  mo.observe(A, { attributes: true, attributeFilter: ['hidden', 'class'] });
+  mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  fit();
+})();

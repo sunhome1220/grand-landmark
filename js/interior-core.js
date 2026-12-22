@@ -123,7 +123,7 @@ function buildInterior(F,U){
    if(hor){const z=z0+Math.sign(cz-z0)*off,xa=Math.min(x0,x1),xb=Math.max(x0,x1);for(const x of[xa+cw/2-.05,xb-cw/2+.05])wavy(cw,x,z,0);box(L+.2,.03,.04,M.mGold,(xa+xb)/2,2.6,z)}
    else{const x=x0+Math.sign(cx-x0)*off,za=Math.min(z0,z1),zb=Math.max(z0,z1);for(const z of[za+cw/2-.05,zb-cw/2+.05])wavy(cw,x,z,Math.PI/2);box(.04,.03,L+.2,M.mGold,x,2.6,(za+zb)/2)}};
  const G=(u0,v0,u1,v1,t,ops)=>{wall(u0,v0,u1,v1,t,ops);for(const[a,b,y0,y1]of ops){if(v0===v1){glass(a,v0,b,v0,y0,y1);curt(a,v0,b,v0,t)}else{glass(u0,a,u0,b,y0,y1);curt(u0,a,u0,b,t)}}};
- const lab=(t,u,v,y)=>{LB.push([t,u,v]);const[x,z]=PT(u,v);R0.push([t,x,z,y])};
+ const lab=(t,u,v,y)=>{if(!/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(t))LB.push([t,u,v]);/* 機電標籤（🔵🔴⚫💠🛡 開頭）只顯示，不當房名：避免採光房間清單、房門命名抓到風管 */const[x,z]=PT(u,v);R0.push([t,x,z,y])};
  const col=(u0,v0,u1,v1)=>R(u0,v0,u1,v1,WH,M.mWall);
  // 依床頭方向切出一段（公尺）
  const sl=(u0,v0,u1,v1,hd,d0,d1,ins=0)=>{const i=ins*k;return hd==='l'?[u0+d0*k,v0+i,u0+d1*k,v1-i]:hd==='r'?[u1-d1*k,v0+i,u1-d0*k,v1-i]:hd==='t'?[u0+i,v0+d0*k,u1-i,v0+d1*k]:[u0+i,v1-d1*k,u1-i,v1-d0*k]};
