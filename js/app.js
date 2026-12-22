@@ -505,40 +505,59 @@ const HQ = { on: false, pano: false, mode: 'multi', n: 0, N: 24, idx: 0, total: 
     panoShow.uniforms.uF0.value = panoFaces[0].texture; panoShow.uniforms.uF1.value = panoFaces[1].texture; panoShow.uniforms.uF2.value = panoFaces[2].texture;
     panoShow.uniforms.uF3.value = panoFaces[3].texture; panoShow.uniforms.uF4.value = panoFaces[4].texture; panoShow.uniforms.uF5.value = panoFaces[5].texture;
     panoShow.uniforms.uHalfTexel.value = 0.5 / faceSz;
-    HQ.pano = true; ctl.enabled = false; mmEl.style.visibility = 'hidden'; hud.style.visibility = 'hidden'; hqPanoEl.hidden = false;
+    HQ.pano = true; document.body.classList.add('hqpano'); ctl.enabled = false; mmEl.style.visibility = 'hidden'; hud.style.visibility = 'hidden'; hqPanoEl.hidden = false;
     btn.classList.add('on'); btn.textContent = '✕ 退出環景'
   };
   HQ.exitPano = () => {
-    if (!HQ.pano) return; HQ.pano = false; hqPanoEl.hidden = true; panoPts.clear(); panoD0 = 0; panoLast = null;
+    if (!HQ.pano) return; HQ.pano = false; hqPanoEl.hidden = true; focFree(); document.body.classList.remove('hqpano'); panoPts.clear(); panoD0 = 0; panoLast = null;
     btn.classList.remove('on'); btn.textContent = '📷 高畫質'; disposePanoFaces();
     ctl.enabled = true; mmEl.style.visibility = ''; hud.style.visibility = '';
     const dist = Math.max(0.3, cam.position.distanceTo(ctl.target)), cp = Math.cos(panoPitch);
     const dir = new T.Vector3(Math.sin(panoYaw) * cp, Math.sin(panoPitch), -Math.cos(panoYaw) * cp);
     ctl.target.copy(cam.position).addScaledVector(dir, dist); cam.zoom = Math.max(0.8, Math.min(5, panoZoom)); cam.updateProjectionMatrix(); applyDpr(curDpr); markShadow(true, true)
   };
+  const foc = { key: '', t: 0, n: 0, N: PANO_SAMPLES, rts: null, w: 0, h: 0, lit: false };
+  const focCam = new T.PerspectiveCamera(45, 1, .08, 20000);
+  const focKey = () => [panoYaw.toFixed(4), panoPitch.toFixed(4), panoZoom.toFixed(3), view.clientWidth, view.clientHeight].join('|');
+  const mkRts = (w, h) => { const o = { minFilter: T.LinearFilter, magFilter: T.LinearFilter, wrapS: T.ClampToEdgeWrapping, wrapT: T.ClampToEdgeWrapping, encoding: T.sRGBEncoding }; return [0, 1, 2].map(() => new T.WebGLRenderTarget(w, h, o)) };
+  const focSetup = (w, h) => { if (!foc.rts || foc.w !== w || foc.h !== h) { if (foc.rts) foc.rts.forEach(r => r.dispose()); foc.rts = mkRts(w, h); foc.w = w; foc.h = h } };
+  const focFree = () => { if (foc.lit) { restoreScene(); foc.lit = false } if (foc.rts) foc.rts.forEach(r => r.dispose()); foc.rts = null; foc.n = 0; foc.key = ''; foc.w = foc.h = 0 };
+  const focSample = (rts, w, h, n) => {
+    const [ju, jv] = q2(n); applyLightJitter(n); const cp = Math.cos(panoPitch), c = focCam;
+    c.position.copy(camSaved.p); c.up.set(0, 1, 0); c.lookAt(camSaved.p.x + Math.sin(panoYaw) * cp, camSaved.p.y + Math.sin(panoPitch), camSaved.p.z - Math.cos(panoYaw) * cp);
+    c.fov = 2 * Math.atan(Math.tan(panoBaseFov * Math.PI / 360) / panoZoom) * 180 / Math.PI; c.aspect = w / h; c.near = cam.near; c.far = cam.far; c.setViewOffset(w, h, ju - .5, jv - .5, w, h); c.updateProjectionMatrix(); c.updateMatrixWorld(true);
+    R.setRenderTarget(rts[2]); R.clear(); R.shadowMap.needsUpdate = true; R.render(S, c); if (IG.visible) { R.autoClear = false; R.shadowMap.needsUpdate = true; R.render(IS, c); R.autoClear = true }
+    quad.material = blend; blend.uniforms.a.value = rts[n % 2].texture; blend.uniforms.b.value = rts[2].texture; blend.uniforms.w.value = 1 / (n + 1); R.setRenderTarget(rts[(n + 1) % 2]); R.render(qs, qc)
+  };
+  /* 「拍下這個角度」：照目前角度重算，解析度為螢幕的 2 倍（iPhone 長邊上限 2048、電腦 4096） */
+  const snapSharp = () => {
+    const v = R.getDrawingBufferSize(new T.Vector2()), cap = IOS ? 2048 : 4096, sc = Math.min(2, cap / Math.max(v.x, v.y)), w = Math.round(v.x * sc), h = Math.round(v.y * sc);
+    const rts = mkRts(w, h); prepLights(); for (let n = 0; n < PANO_SAMPLES; n++) focSample(rts, w, h, n); restoreScene();
+    const out = rts[PANO_SAMPLES % 2], px = new Uint8Array(w * h * 4); R.readRenderTargetPixels(out, 0, 0, w, h, px); R.setRenderTarget(null); rts.forEach(r => r.dispose());
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'), im = g.createImageData(w, h);
+    for (let y = 0; y < h; y++) im.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
+    for (let i = 3; i < im.data.length; i += 4) im.data[i] = 255; g.putImageData(im, 0, 0); return cv
+  };
   HQ.renderPano = () => {
     const cp = Math.cos(panoPitch), sp = Math.sin(panoPitch), sy = Math.sin(panoYaw), cy = Math.cos(panoYaw);
     panoShow.uniforms.uFwd.value.set(sy * cp, sp, -cy * cp); panoShow.uniforms.uRight.value.set(cy, 0, sy); panoShow.uniforms.uUp.value.set(-sy * sp, cp, cy * sp);
     panoShow.uniforms.uAspect.value = view.clientWidth / Math.max(1, view.clientHeight);
     panoShow.uniforms.uTanHalf.value = Math.tan(panoBaseFov * Math.PI / 360) / panoZoom;
-    R.setRenderTarget(null); quad.material = panoShow; R.render(qs, qc);
+    /* 停下來 0.35 秒後，用目前方向與放大倍率直接重算一張（相機抖動＋光源抖動累積），不再只是把環景貼圖拉大 */
+    const k = focKey(); if (k !== foc.key) { foc.key = k; foc.t = performance.now(); if (foc.n) { foc.n = 0; if (foc.lit) { restoreScene(); foc.lit = false } } }
+    const v = R.getDrawingBufferSize(new T.Vector2());
+    if (panoPts.size === 0 && performance.now() - foc.t > 350 && foc.n < foc.N) {
+      if (!foc.lit) { prepLights(); foc.lit = true } focSetup(v.x, v.y);
+      const t0 = performance.now(); while (foc.n < foc.N && performance.now() - t0 < 24) focSample(foc.rts, v.x, v.y, foc.n++);
+      if (foc.n >= foc.N) { restoreScene(); foc.lit = false }
+    }
+    R.setRenderTarget(null);
+    if (foc.n >= 3) { quad.material = show; show.uniforms.a.value = foc.rts[foc.n % 2].texture } else quad.material = panoShow;
+    R.render(qs, qc);
+    hqpZRst.classList.toggle('sharp', foc.n >= foc.N);
     needle.setAttribute('transform', `rotate(${-panoYaw * 180 / Math.PI})`)
   };
-  HQ.start = () => {
-    if (HQ.pano) HQ.exitPano(); if (HQ.on) HQ.stop(); closeHqPreview(); anim = null; applyDpr(MAX_DPR); cam.fov = wantFov(); cam.updateProjectionMatrix();
-    HQ.mode = (FPM.on || curK === 'lobby') ? 'pano' : 'multi';
-    camSaved = { p: cam.position.clone(), t: ctl.target.clone(), fov: cam.fov, zoom: cam.zoom };
-    saved = [sun.position.clone(), IG.visible]; meshSaved = []; base = []; isunSaved = null; bakedShots = [];
-    if (HQ.mode === 'pano') {
-      disposePanoFaces(); mk(faceSz, faceSz);
-      const fo = { minFilter: T.LinearFilter, magFilter: T.LinearFilter, wrapS: T.ClampToEdgeWrapping, wrapT: T.ClampToEdgeWrapping, encoding: T.sRGBEncoding };
-      panoFaces = [...Array(6)].map(() => new T.WebGLRenderTarget(faceSz, faceSz, fo));
-      HQ.idx = 0; HQ.n = 0; HQ.N = PANO_SAMPLES; HQ.total = 6; hqpLbl.textContent = '📷 高畫質 360° 環景渲染中（1/6 面）'
-    }
-    else {
-      const v = R.getDrawingBufferSize(new T.Vector2()); mk(v.x, v.y);
-      HQ.idx = 0; HQ.n = 0; HQ.N = MULTI_SAMPLES; HQ.total = MULTI_DEGS.length; hqpLbl.textContent = `📷 高畫質多角度渲染中（1/${HQ.total} 張）`
-    }
+  const prepLights = () => {
     if (IG.visible) {
       if (typeof AIRFLOW !== 'undefined') AIRFLOW.setHqHidden(true);
       IG.traverse(o => {
@@ -555,6 +574,23 @@ const HQ = { on: false, pano: false, mode: 'multi', n: 0, N: 24, idx: 0, total: 
       for (const l of activeWlp) { const prev = { pos: l.position.clone(), cast: l.castShadow, sz: l.shadow.mapSize.x, win: l.userData.win }; l.castShadow = true; l.visible = true; setShadowSize(l, 512); l.shadow.bias = -.003; l.shadow.camera.near = .15; l.shadow.camera.far = 9; base.push({ l, kind: 'wlp', prev }) }
       for (const l of activeIlt) { const prev = { pos: l.position.clone(), cast: l.castShadow, sz: l.shadow.mapSize.x }; l.castShadow = true; l.visible = true; setShadowSize(l, 512); l.shadow.bias = -.003; l.shadow.camera.near = .1; l.shadow.camera.far = 9; base.push({ l, kind: 'ilt', prev }) }
     }
+  };
+  HQ.start = () => {
+    if (HQ.pano) HQ.exitPano(); if (HQ.on) HQ.stop(); closeHqPreview(); anim = null; applyDpr(MAX_DPR); cam.fov = wantFov(); cam.updateProjectionMatrix();
+    HQ.mode = (FPM.on || curK === 'lobby') ? 'pano' : 'multi';
+    camSaved = { p: cam.position.clone(), t: ctl.target.clone(), fov: cam.fov, zoom: cam.zoom };
+    saved = [sun.position.clone(), IG.visible]; meshSaved = []; base = []; isunSaved = null; bakedShots = [];
+    if (HQ.mode === 'pano') {
+      disposePanoFaces(); mk(faceSz, faceSz);
+      const fo = { minFilter: T.LinearFilter, magFilter: T.LinearFilter, wrapS: T.ClampToEdgeWrapping, wrapT: T.ClampToEdgeWrapping, encoding: T.sRGBEncoding };
+      panoFaces = [...Array(6)].map(() => new T.WebGLRenderTarget(faceSz, faceSz, fo));
+      HQ.idx = 0; HQ.n = 0; HQ.N = PANO_SAMPLES; HQ.total = 6; hqpLbl.textContent = '📷 高畫質 360° 環景渲染中（1/6 面）'
+    }
+    else {
+      const v = R.getDrawingBufferSize(new T.Vector2()); mk(v.x, v.y);
+      HQ.idx = 0; HQ.n = 0; HQ.N = MULTI_SAMPLES; HQ.total = MULTI_DEGS.length; hqpLbl.textContent = `📷 高畫質多角度渲染中（1/${HQ.total} 張）`
+    }
+    prepLights();
     HQ.on = true; btn.classList.add('on'); btn.textContent = '渲染中 0%'; hqpPct.textContent = '0%'; hqpFill.style.width = '0%'; hqProg.hidden = false; ctl.enabled = false; mmEl.style.visibility = 'hidden'
   };
   HQ.stop = () => {
@@ -608,7 +644,7 @@ const HQ = { on: false, pano: false, mode: 'multi', n: 0, N: 24, idx: 0, total: 
   hqpZOut.addEventListener('click', () => setPanoZoom(panoZoom / 1.25));
   hqpZRst.addEventListener('click', () => setPanoZoom(1));
   hqpZIn.addEventListener('click', () => setPanoZoom(panoZoom * 1.25));
-  hqpSnap.addEventListener('click', () => { if (!HQ.pano) return; HQ.renderPano(); const srcCv = R.domElement, snap = document.createElement('canvas'); snap.width = srcCv.width; snap.height = srcCv.height; snap.getContext('2d').drawImage(srcCv, 0, 0); openHqPreview([{ canvas: snap, w: snap.width, h: snap.height, deg: null, degLabel: '360° 環景' }], 0) });
+  hqpSnap.addEventListener('click', () => { if (!HQ.pano) return; const t = hqpSnap.textContent; hqpSnap.textContent = '⏳ 重新計算中…'; hqpSnap.disabled = true; setTimeout(() => { let cv = null; try { cv = snapSharp() } catch (e) { console.warn('snap', e) } hqpSnap.textContent = t; hqpSnap.disabled = false; foc.key = ''; if (cv) openHqPreview([{ canvas: cv, w: cv.width, h: cv.height, deg: null, degLabel: '目前角度・' + cv.width + '×' + cv.height }], 0) }, 60) });
   hqPanoEl.addEventListener('pointerdown', e => {
     if (e.target.closest('.hqp-bar')) return; hqPanoEl.setPointerCapture(e.pointerId); panoPts.set(e.pointerId, [e.clientX, e.clientY]);
     if (panoPts.size === 1) { panoLast = [e.clientX, e.clientY]; hqPanoEl.classList.add('drag') }

@@ -312,3 +312,7 @@ body.airfocus #tog{top:90px}
 /* 氣流：圖例展開時不長到右上按鈕區；快捷列右緣淡出，看得出可以左右滑 */
 body.airfocus #airleg{max-height:calc(100% - 210px);overflow-y:auto;overscroll-behavior:contain}
 #airbar{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);padding-right:22px}
+body.hqpano #bar,body.hqpano #airbar,body.hqpano #modesw,body.hqpano #tog{display:none!important}
+#hqp-zrst.sharp{border-color:#7fd99a;color:#bff3cf}
+#airleg .af-fix{margin:3px 0 2px;padding:3px 10px;border-radius:12px;border:1px solid #7fd99a;background:rgba(40,120,70,.35);color:#d9ffe6;font:600 11px "Noto Sans TC",sans-serif;cursor:pointer}
+#airleg .af-undo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:5px 8px;border-radius:8px;background:rgba(40,120,70,.25);color:#d9ffe6;font-size:11px}
