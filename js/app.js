@@ -46,7 +46,7 @@ const L = [
 ].map(([t, c, p, mx]) => { const d = document.createElement('div'); d.className = 'lbl ' + c; d.textContent = t; { const g = c === 'far' ? 28 : 14, dx = c === 'far' ? 22 : 12; d.style.setProperty('--L', Math.hypot(g, dx) + 'px'); d.style.setProperty('--a', (Math.atan2(dx, g) * 180 / Math.PI) + 'deg') } hud.appendChild(d); return { d, p: new T.Vector3(...p), mx: mx || 3200, gap: c === 'road' ? 0 : c === 'far' ? 28 : 14, dx: c === 'road' ? 0 : c === 'far' ? 22 : 12, yb: c === 'yb' } });
 function roomLabels() {
   for (let i = L.length - 1; i >= 0; i--)if (L[i].room) { L[i].d.remove(); L.splice(i, 1) }
-  for (const [t, x, z, y] of IN.R) { const d = document.createElement('div'); d.className = 'lbl room'; d.textContent = t; d.style.setProperty('--L', Math.hypot(14, 12) + 'px'); d.style.setProperty('--a', (Math.atan2(12, 14) * 180 / Math.PI) + 'deg'); hud.appendChild(d); L.push({ d, p: new T.Vector3(...LW(x, IN.FY + (y == null ? .4 : y), z)), mx: 80, gap: 14, dx: 12, room: 1, pri: /\n|比例尺/.test(t) ? 1 : 0 }) }
+  for (const [t, x, z, y] of IN.R) { const d = document.createElement('div'); d.className = 'lbl room'; { const [n, m] = t.split('\n'); const bn = document.createElement('b'); bn.textContent = n; d.appendChild(bn); if (m) { const im = document.createElement('i'); im.textContent = m; d.appendChild(im) } else d.classList.add('nd'); if (/比例尺/.test(n)) d.classList.add('sb') } d.style.setProperty('--L', Math.hypot(10, 8) + 'px'); d.style.setProperty('--a', (Math.atan2(8, 10) * 180 / Math.PI) + 'deg'); hud.appendChild(d); L.push({ d, p: new T.Vector3(...LW(x, IN.FY + (y == null ? .4 : y), z)), mx: 80, gap: 10, dx: 8, room: 1, pri: /\n|比例尺/.test(t) ? 1 : 0 }) }
 }
 roomLabels();
 const v3 = new T.Vector3();
@@ -326,6 +326,9 @@ const fwBtn = document.getElementById('v-fw');
 // 室內燈光：時段（沿用夜景開關）＋室內燈 全開／氛圍燈（間接照明、暖色低亮）／關燈（只剩窗外天光或夜色）
 // 室內第一人稱的視角寬度（水平視角：標準 60°、廣角 80°、超廣角 100°），預設廣角
 let FOVK = (() => { try { return localStorage.getItem('qiaolian-fov') || 'wide' } catch (_) { return 'wide' } })(); const FOVH = { std: 60, wide: 80, ultra: 100 };
+let LBM = (() => { try { return localStorage.getItem('qiaolian-lbm') || 'all' } catch (_) { return 'all' } })();
+function lbmUI() { document.body.classList.remove('lb-name', 'lb-dim', 'lb-off'); if (LBM !== 'all') document.body.classList.add('lb-' + LBM); document.querySelectorAll('#stylep button[data-lbm]').forEach(b => b.classList.toggle('on', b.dataset.lbm === LBM)) }
+document.getElementById('stylep').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.lbm) { LBM = b.dataset.lbm; try { localStorage.setItem('qiaolian-lbm', LBM) } catch (_) { } lbmUI() } }); lbmUI();
 function fovUI() { document.querySelectorAll('#stylep button[data-fv]').forEach(b => b.classList.toggle('on', b.dataset.fv === FOVK)) }
 document.getElementById('stylep').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.fv) { FOVK = b.dataset.fv; try { localStorage.setItem('qiaolian-fov', FOVK) } catch (_) { } fovUI() } }); fovUI();
 function wantFov() { const w = view.clientWidth, h = view.clientHeight; if (IG.visible && isI(curK) && curK !== 'iplan' && curK !== 'icook' && FPM.on) { const hf = FOVH[FOVK] * Math.PI / 180; return Math.min(115, 2 * Math.atan(Math.tan(hf / 2) / (w / h)) * 180 / Math.PI) } return w < h ? 62 : 45 }

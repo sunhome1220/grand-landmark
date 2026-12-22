@@ -89,6 +89,7 @@ function buildInterior(F,U){
  const[pk,PT]=UPLAN[U],P=PLANS[pk],s=P.s,k=1/s,FY=PH+(F-5)*FH,WH=2.8,M=IM,R0=[];
  let mepGrp=null;
  const mCeilIn=M.mCeilIn||(M.mCeilIn=M.mCeil.clone());
+ if(!M.mStoneX)M.mStoneX=new T.MeshStandardMaterial({color:new T.Color(0xcfc0a2).convertSRGBToLinear(),roughness:.75});   /* 外牆石材（花台旁結構柱、外飾柱） */
  mCeilIn.color.copy(M.mCeil.color);if(mCeilIn.emissive&&M.mCeil.emissive){mCeilIn.emissive.copy(M.mCeil.emissive);mCeilIn.emissiveIntensity=M.mCeil.emissiveIntensity}
  mCeilIn.roughness=M.mCeil.roughness;mCeilIn.__lin=M.mCeil.__lin;
  const MEPV=document.body.classList.contains('airfocus')?MEP:'off';   /* 風管與透視天花只在氣流模擬（airfocus）時出現，平常看裝潢不受干擾（Sean 2026/12/22 選） */
@@ -475,7 +476,7 @@ const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sof
    const mine=(x,z)=>x>ox0&&x<ox1&&z>oz0&&z<oz1,slab=M.mPanel;
    for(const[w,d,x,z]of[[22,24,0,0],[11,21,16.5,-.5],[11,21,-16.5,-.5]]){box(w,.1,d,slab,x,-.06,z);const c=box(w,.12,d,M.mCeil,x,WH+.09,z);IG.remove(c);CG.add(c)}
    // 別戶：關燈、拉上窗簾、蓋上天花（俯視時只看得到自己這戶是打開的，其他戶是一塊塊封閉的量體）
-   {const mR=mm('mRoofO',0xd9d5ce,{roughness:.9,emissive:0x3a3834}),G=.5,lob=(x,z)=>Math.abs(Math.abs(x)-9.45)<1.25&&Math.abs(Math.abs(z)-5.45)<1.25,hall=(x,z)=>Math.abs(x)<12.5&&Math.abs(z)<4.32;
+   {const mR=mm('mRoofO',0x8f8b84,{roughness:.9,emissive:0x1c1b19}),G=.5,lob=(x,z)=>Math.abs(Math.abs(x)-9.45)<1.25&&Math.abs(Math.abs(z)-5.45)<1.25,hall=(x,z)=>Math.abs(x)<12.5&&Math.abs(z)<4.32;
     for(const[w,d,x0,z0]of[[22,24,0,0],[11,21,16.5,-.5],[11,21,-16.5,-.5]])for(let z=z0-d/2+G/2;z<z0+d/2;z+=G){let st=null;
      for(let x=x0-w/2+G/2;x<=x0+w/2+G/2;x+=G){const ok=x<x0+w/2&&!mine(x,z)&&!hall(x,z)&&!lob(x,z);
       if(ok&&st===null)st=x;if(!ok&&st!==null){box(x-st,.14,G+.005,mR,(st+x)/2-G/2,WH+.1,z).userData.noShadow=1;st=null}}}}
@@ -521,6 +522,15 @@ const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sof
   add(new T.BoxGeometry(L+.11,.06,.16),M.mPanel,L/2+.015,2.13,0,piv);
   UD={piv,leaf,s:sg,a:0,open:false,led};if(typeof setUD==="function")setUD(false)}}
  const[b0,b1,b2,b3]=P.bb;{const c=R(b0,b1,b2,b3,.05,mCeilIn,WH);c.userData.isCeil=1;IG.remove(c);CG.add(c)}IN.ceil=CG;
+ { /* 格局俯視：牆頂加深色壓頂（像平面圖的牆線），房間和牆分得開（Sean 12/22：一片白難以區別）；跟門扇迴旋線一起只在俯視時顯示 */
+  const cs=[];IG.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.parameters)return;const g=o.geometry.parameters;if(o.material!==M.mWall&&o.material!==M.mStoneX)return;if(!(g.height>=WH-.06&&g.height<=WH+.3))return;if(Math.min(g.width,g.depth)>.5&&Math.max(g.width,g.depth)>3)return;cs.push([g.width,g.depth,o.position.x,o.position.y+g.height/2,o.position.z])});
+  if(cs.length){const im=new T.InstancedMesh(new T.BoxGeometry(1,.03,1),new T.MeshBasicMaterial({color:0x34363b}),cs.length),d=new T.Object3D();cs.forEach(([w,dd,x,y,z],i)=>{d.position.set(x,y+.02,z);d.scale.set(w+.01,1,dd+.01);d.updateMatrix();im.setMatrixAt(i,d.matrix)});im.visible=false;IG.add(im);ARCS.push(im)}}
+ { /* 外牆直向飾柱（Sean 12/22：室內也要看到建築外部的柱子）：依 tower.js 位置，只畫本戶外牆線以外的部分，上下各延伸一層 */
+  const mS=M.mStoneX;
+  const[xa,za]=PT(b0,b1),[xb,zb]=PT(b2,b3),ux0=Math.min(xa,xb),ux1=Math.max(xa,xb),sg=Math.sign(za+zb)||1,uf=Math.max(Math.abs(za),Math.abs(zb));
+  const PL=[];for(const s of[-1,1])PL.push([s*11,12.4,2],[s*5.5,12.4,.9],[s*22,12.4*.86,1.8],[s*16.5,12.4*.86,.9]);
+  for(const[x,zc,w]of PL){if(x+w/2<ux0-4||x-w/2>ux1+4)continue;const zi=Math.max(zc-.9,uf+.01),zo=zc+.9;if(zo<=zi)continue;
+   const o=new T.Mesh(new T.BoxGeometry(w-.02,3*FH,zo-zi),mS);o.position.set(x,FY+FH/2,sg*(zi+zo)/2);o.castShadow=true;IG.add(o)}}
  // 俯視格局時隱藏可見天花板，改用隱形遮光代理片避免太陽從正上方直接灌進無窗房
  {const[sx0,sz0]=PT(b0,b1),[sx1,sz1]=PT(b2,b3),sw=Math.abs(sx1-sx0),sd=Math.abs(sz1-sz0);
   const sc=new T.Mesh(new T.BoxGeometry(sw,.04,sd),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:T.DoubleSide}));
