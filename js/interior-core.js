@@ -29,10 +29,10 @@ const IM=(()=>{const M7=(c,o={})=>new T.MeshStandardMaterial(Object.assign({colo
   mMarble:tm(marble('#ece7df','#857e75','#c9bfb1',22),.8,{roughness:.18}),mTileG:tm(marble('#e2e0dc','#7d7a76','#c9c5bf',22),.6,{roughness:.22}),mTileB:tm(marble('#dcd8d2','#a8a39c','#bdb7ae',8),.45,{roughness:.5}),
   mMarbleW:tm(marble('#f6f4f0','#8f8a84',null,18),1.4,{roughness:.15}),
   mWhite:M7(0xfbfaf7,{roughness:.35}),mFab:M7(0xefe7da,{roughness:1}),mFabG:M7(0x23315c,{roughness:1}),mDark:M7(0x26272b,{roughness:.3,metalness:.3}),mRug:M7(0x9ea6ae,{roughness:1}),
-  mGlass:fresnelGlass(new T.MeshStandardMaterial({color:0xcfe3ee,transparent:true,opacity:.1,roughness:.03,metalness:.15,depthWrite:false,side:T.DoubleSide}),{refl:.55,edge:.7}),mFrame:M7(0x3a3a3c,{metalness:.5,roughness:.4}),
+  mGlass:fresnelGlass(new T.MeshStandardMaterial({color:0xcfe3ee,transparent:true,opacity:.1,roughness:.03,metalness:.15,depthWrite:false,side:T.DoubleSide}),{refl:.55,edge:.7}),mFrame:M7(0x3a3a3c,{metalness:.5,roughness:.4}),mWinF:M7(0xe9e5da,{roughness:.45}),
   mPlant:M7(0x5a7d4c,{roughness:.8}),mPink:M7(0xd9a7a0),mDoor:M7(0xa98761),mSteel:M7(0xd8dadc,{metalness:.4,roughness:.3}),mWater:M7(0xbfe0ea,{roughness:.1}),mCeil:M7(0xfdfcfa,{side:T.DoubleSide,emissive:0x3a3835}),
   mUph:M7(0xdacfbd,{roughness:.95}),mUph2:M7(0xcdbfa9,{roughness:.95}),mVel2:M7(0xc8b8a0,{roughness:.9}),mLeath2:M7(0x9b6b45,{roughness:.42,side:T.DoubleSide}),mThrow:M7(0x8e877e,{roughness:1}),mGold:M7(0xc9a35d,{metalness:.65,roughness:.3,emissive:0x2a1f0a}),
-  mLac:M7(0xebe5db,{roughness:.3}),mPanel:M7(0xe2d9ca,{roughness:.6}),mQuartz:M7(0x46474b,{roughness:.25}),mCurt:M7(0xdcd5ca,{roughness:1}),mCurtD:M7(0xd8d0c3,{roughness:1,side:T.DoubleSide}),mMirror:M7(0xf4f7f8,{metalness:.55,roughness:.04}),
+  mLac:M7(0xebe5db,{roughness:.3}),mPanel:M7(0xe2d9ca,{roughness:.6}),mQuartz:M7(0x74726c,{roughness:.25}),mCurt:M7(0xdcd5ca,{roughness:1}),mCurtD:M7(0xd8d0c3,{roughness:1,side:T.DoubleSide}),mMirror:M7(0xf4f7f8,{metalness:.55,roughness:.04}),
   mLed:new T.MeshBasicMaterial({color:0xfff1d2}),
   mWal:tm(veneer(26,38,34),.6,{roughness:.45}),mOak:tm(veneer(34,34,62),.6,{roughness:.5}),
   mLinen:tm(noise('#f3f0ea',18,1),.35,{roughness:1}),mLinenG:tm(noise('#9a948b',22,1),.35,{roughness:1}),mWool:tm(noise('#a3aab1',30,0),.5,{roughness:1}),
@@ -119,7 +119,7 @@ function buildInterior(F,U){
      if(y0===0){const e=.012*k,mB=M.mBase||(M.mBase=IM.M7(0xf3f1ec,{roughness:.5}));if(hor){R1(p,v0-t/2-e,q,v0-t/2,.08,mB,0);R1(p,v0+t/2,q,v0+t/2+e,.08,mB,0)}else{R1(u0-t/2-e,p,u0-t/2,q,.08,mB,0);R1(u0+t/2,p,u0+t/2+e,q,.08,mB,0)}}}};   // 踢腳板 8 cm
  const WIN=[];const glass=(u0,v0,u1,v1,y0,y1)=>{{const h=v0===v1;GL.push([h,h?v0:u0,Math.min(h?u0:v0,h?u1:v1),Math.max(h?u0:v0,h?u1:v1),y0])}const[x0,z0]=PT(u0,v0),[x1,z1]=PT(u1,v1),hor=v0===v1,L=hor?Math.abs(x1-x0):Math.abs(z1-z0);WIN.push([(u0+u1)/2,(v0+v1)/2,(y0+y1)/2,L*(y1-y0)]);WINS.push({u0,v0,u1,v1,y0,y1,hor,L,H:y1-y0,area:L*(y1-y0)});
    const g=new T.Mesh(new T.PlaneGeometry(L,y1-y0),M.mGlass);g.position.set((x0+x1)/2,FY+(y0+y1)/2,(z0+z1)/2);if(!hor)g.rotation.y=Math.PI/2;IG.add(g);
-   const f=(w,h,d,x,y,z)=>box(w,h,d,M.mFrame,x,y,z);if(hor){f(L,.05,.06,(x0+x1)/2,y0,z0);f(L,.05,.06,(x0+x1)/2,y1,z0);f(.05,y1-y0,.06,x0,(y0+y1)/2,z0);f(.05,y1-y0,.06,x1,(y0+y1)/2,z0)}
+   const f=(w,h,d,x,y,z)=>box(w,h,d,M.mWinF,x,y,z);/* 窗框米白（樣品屋照片） */if(hor){f(L,.05,.06,(x0+x1)/2,y0,z0);f(L,.05,.06,(x0+x1)/2,y1,z0);f(.05,y1-y0,.06,x0,(y0+y1)/2,z0);f(.05,y1-y0,.06,x1,(y0+y1)/2,z0)}
    else{f(.06,.05,L,x0,y0,(z0+z1)/2);f(.06,.05,L,x0,y1,(z0+z1)/2);f(.06,y1-y0,.05,x0,(y0+y1)/2,z0);f(.06,y1-y0,.05,x0,(y0+y1)/2,z1)}};
  const WAVY=(()=>{let g=null;return()=>{if(g)return g;g=new T.PlaneGeometry(1,2.55,16,1);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin((p.getX(i)+.5)*Math.PI*5)*.035);g.computeVertexNormals();g.userData.keep=1;return g}})();
  const wavy=(w,x,z,ry)=>{const o=new T.Mesh(WAVY(),M.mCurtD);o.scale.x=w;o.position.set(x,FY+1.3,z);o.rotation.y=ry;IG.add(o)};
@@ -249,14 +249,16 @@ function buildInterior(F,U){
  LATE.push(()=>{for(const c of CNT){const F=FR(...c,cside(c)),L=Math.abs(F.a1-F.a0)*s,n=Math.max(1,Math.round(L/.6)),D=F.dep;
    for(let i=1;i<n;i++){const a=F.a0+(F.a1-F.a0)*i/n;F.B(a-.002*k,a+.002*k,D,D+.004,.74,mGap,.12)}
    F.B(F.a0+.01*k,F.a1-.01*k,D,D+.012,.012,M.mGold,.84)}});
- const sink=(u0,v0,u1,v1)=>{const cc=inCnt(u0,v0,u1,v1);if(cc&&cc.holes)cc.holes.push([u0+2.5,v0+2.5,u1-2.5,v1-2.5]);LATE.push(()=>{const c=inCnt(u0,v0,u1,v1),sd=c?cside(c):backOf(u0,v0,u1,v1),cr=c||[u0,v0,u1,v1],F=FR(...cr,sd),G2=FR(u0,v0,u1,v1,sd);
+ /* o（選用，水槽靠牆側在 v0）：led＝後緣平台寬、tap＝主龍頭 u、dw＝飲水機龍頭 u（Sean 樣品屋實量 69 cm＋評估位置） */
+ const sink=(u0,v0,u1,v1,o)=>{const hv=v0+(o?o.led:2.5),cc=inCnt(u0,v0,u1,v1);if(cc&&cc.holes)cc.holes.push([u0+2.5,hv,u1-2.5,v1-2.5]);LATE.push(()=>{const c=inCnt(u0,v0,u1,v1),sd=c?cside(c):backOf(u0,v0,u1,v1),cr=c||[u0,v0,u1,v1],F=FR(...cr,sd),G2=FR(u0,v0,u1,v1,sd);
    const d0=(sd==='t'?v0-cr[1]:sd==='b'?cr[3]-v1:sd==='l'?u0-cr[0]:cr[2]-u1)*s,d1=d0+G2.dep,a0=G2.a0,a1=G2.a1,w=.025*k;
    F.B(a0,a1,d0,d0+.025,.012,M.mSteel,.92);F.B(a0,a1,d1-.025,d1,.012,M.mSteel,.92);F.B(a0,a0+w,d0,d1,.012,M.mSteel,.92);F.B(a1-w,a1,d0,d1,.012,M.mSteel,.92);
    {/* 下凹不鏽鋼槽：深 20 cm、圓角內壁（BackSide 圓角盒＝只看得到內面），槽底排水孔 */
-    const[hx0,hz0]=PT(u0+2.5,v0+2.5),[hx1,hz1]=PT(u1-2.5,v1-2.5),bw=Math.abs(hx1-hx0),bdp=Math.abs(hz1-hz0),bx=(hx0+hx1)/2,bz=(hz0+hz1)/2;
+    const[hx0,hz0]=PT(u0+2.5,hv),[hx1,hz1]=PT(u1-2.5,v1-2.5),bw=Math.abs(hx1-hx0),bdp=Math.abs(hz1-hz0),bx=(hx0+hx1)/2,bz=(hz0+hz1)/2;
     const bm=new T.Mesh(new T.RoundedBoxGeometry(bw,.2,bdp,3,Math.min(.035,bw/4,bdp/4)),mSinkBasin);bm.position.set(bx,FY+.82,bz);IG.add(bm);
     const dx=(a0+a1)/2+(a1-a0)*.2,[ex,ez]=PT(...F.pt(dx,(d0+d1)/2));cyl(.045,.045,.006,M.mSteel,ex,.721,ez);cyl(.03,.03,.004,mDrain,ex,.724,ez);cyl(.008,.008,.006,M.mSteel,ex,.726,ez)}
-   const fa=(a0+a1)/2,fd=Math.max(.03,d0-.04);F.Y(fa,fd,.028,.03,.04,M.mSteel,.94);F.Y(fa,fd,.015,.015,.34,M.mSteel,1.09);
+   if(o){F.B(a0,a1,d0,d0+(hv-v0)*s,.012,M.mSteel,.92);const wa=o.dw,wd=d0+.032;F.Y(wa,wd,.024,.024,.02,M.mSteel,.942);F.Y(wa,wd,.011,.011,.24,M.mSteel,1.07);F.B(wa-.009*k,wa+.009*k,wd,wd+.16,.018,M.mSteel,1.18);F.Y(wa,wd+.155,.009,.008,.03,M.mSteel,1.17);F.B(wa+.02*k,wa+.05*k,wd-.006,wd+.006,.01,M.mGold,.99)}
+   const fa=o?o.tap:(a0+a1)/2,fd=o?d0+.032:Math.max(.03,d0-.04);F.Y(fa,fd,.028,.03,.04,M.mSteel,.94);F.Y(fa,fd,.015,.015,.34,M.mSteel,1.09);
    F.B(fa-.012*k,fa+.012*k,fd,fd+.24,.024,M.mSteel,1.25);F.Y(fa,fd+.23,.016,.014,.08,M.mSteel,1.21);F.B(fa+.03*k,fa+.13*k,fd-.01,fd+.01,.016,M.mSteel,1.02);
    // Bosch 洗碗機（3、4 房配備）：放水槽旁、遠離爐台那側
    if(c){const L=Math.abs(F.a1-F.a0),dir=(c.ih!=null&&Math.abs(c.ih-F.a0)<Math.abs(c.ih-F.a1))?1:-1,st=dir>0?a1+.02*k:a0-.02*k,en=st+dir*.6*k;
@@ -402,7 +404,7 @@ function buildInterior(F,U){
   LATE.unshift(()=>{let P2=[c.slice()];for(const h of c.holes){const nx=[];for(const r of P2){if(h[0]>=r[2]||h[2]<=r[0]||h[1]>=r[3]||h[3]<=r[1]){nx.push(r);continue}
      if(h[1]>r[1])nx.push([r[0],r[1],r[2],h[1]]);if(h[3]<r[3])nx.push([r[0],h[3],r[2],r[3]]);const y0=Math.max(r[1],h[1]),y1=Math.min(r[3],h[3]);
      if(h[0]>r[0])nx.push([r[0],y0,h[0],y1]);if(h[2]<r[2])nx.push([h[2],y0,r[2],y1])}P2=nx}
-   for(const r of P2){R(r[0],r[1],r[2],r[3],.2,M.mWhite,.68);R(r[0],r[1],r[2],r[3],.04,M.mQuartz,.88)}})};
+   for(const r of P2){R(r[0],r[1],r[2],r[3],.18,M.mWhite,.68);R(r[0],r[1],r[2],r[3],.06,M.mQuartz,.86)}})};
  const washer=(u0,v0,u1,v1)=>R(u0,v0,u1,v1,.85,M.mWhite);
  const rug=(u0,v0,u1,v1)=>RR(u0,v0,u1,v1,.014,M.mWool,.062,.006);
  const plant=(u,v)=>{const[x,z]=PT(u,v);if(P.views.some(w=>{const[a,b]=PT(w[1],w[2]);return Math.hypot(a-x,b-z)<1.6}))return;   // 視角鏡頭旁的植栽不放，免得擋住畫面

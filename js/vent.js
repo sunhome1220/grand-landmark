@@ -113,7 +113,7 @@ const VENT = (() => {
     // （CIBSE AM10 單側通風：風 Q≈0.025·A·v、溫差 Q≈Cd·A/3·√(g·h·ΔT/T)，室內外溫差取 2 K，窗口風速取樓層風速 ×0.5、陽台 ×0.3）
     const vM = env.vMs || 3;
     const winX = (A, h, vloc) => (0.025 * A * vloc + 0.6 * A / 3 * Math.sqrt(G * h * 2 / 295)) * 3600;
-    const WIN = { M: [M, OUT_F, 1.11, '主臥窗（朝外牆凹槽）', [340, 352], 0.5], K: [K, OUT_B, 1.3, '孩子房窗（朝工作陽台）', [865, 408], 0.3], Lk: [L, OUT_F, 1.0, '廚房窗（水槽上方）', [700, 140], 0.5] };
+    const WIN = { M: [M, OUT_F, 1.11, '主臥窗（朝外牆凹槽）', [340, 352], 0.5], K: [K, OUT_B, 1.3, '孩子房窗（朝工作陽台）', [865, 408], 0.3], Lk: [L, OUT_F, 1.25, '廚房窗（水槽上方）', [700, 140], 0.5] };
     const gW = (cfg.winGap === '10' ? 10 : 2) / 100;
     for (const k of (cfg.win || '').split(',').filter(Boolean)) {
       const w = WIN[k]; if (!w) continue; const A = gW * w[2];
