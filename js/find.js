@@ -63,11 +63,11 @@ const FIND = (() => {
   /* ---- 視角 ---- */
   function outside(i) {
     build(); const por = view.clientWidth < view.clientHeight, wd = Math.max(...i.b.map(([f]) => Math.max(...f.map((v, k) => k % 2 ? Math.abs(v - i.z) : Math.abs(v - i.x))))), park = i.k === 'p';
-    const R = park ? Math.max(120, wd * (por ? 3.4 : 2.4)) : Math.max(i.h * (por ? 2.35 : 2), wd * (por ? 4.2 : 2.6), 60) + 25, y = park ? R * .75 : i.h * .8 + 14, ty = park ? 0 : i.h * .5;
+    const R = park ? Math.max(120, wd * (por ? 3.4 : 2.4)) : Math.max(i.h * (por ? 2.1 : 2), wd * (por ? 4.2 : 2.6), 60) + 25, y = park ? R * .75 : i.h * .8 + 14, ty = park ? 0 : i.h * .5;
     let b = null; for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12, px = i.x + Math.sin(a) * R, pz = i.z - Math.cos(a) * R; let s = 0;
       for (const q of park ? [1] : [.15, .45, .75, .95]) { const h1 = i.h * q; for (let r = wd + 18; r < R; r += 9) { const g = grid.get(key(i.x + Math.sin(a) * r, i.z - Math.cos(a) * r)); if (g && g > h1 + (y - h1) * r / R) { s += q > .5 ? 3 : 1; break } } }
       const g0 = grid.get(key(px, pz)); if (g0 && g0 > y - 6) s += 8; s += .5 * Math.abs(Math.sin((a - 3.6) / 2)); if (!b || s < b.s) b = { s, px, pz } }   /* 沒差時偏好從西南側看，背景是河和台北 */
-    return lift({ p: [b.px, y, b.pz], t: [i.x, ty, i.z], zoom: 1 }, por ? .43 : .48)
+    return lift({ p: [b.px, y, b.pz], t: [i.x, ty, i.z], zoom: 1 }, por ? .45 : .48)
   }
   /* 把目標往上移，避開下方面板：k＝目標在畫面的高度（0 上緣、.5 正中） */
   const lift = (q, k) => { const [x, y, z] = q.p, dx = q.t[0] - x, dz = q.t[2] - z, L = Math.hypot(dx, dz), half = Math.atan(Math.tan(cam.fov * Math.PI / 360) / q.zoom), a = Math.atan2(q.t[1] - y, L) - Math.atan((1 - 2 * k) * Math.tan(half)); q.t = [q.t[0], y + Math.tan(a) * L, q.t[2]]; return q };
@@ -76,8 +76,8 @@ const FIND = (() => {
     if (v === 'out') { q = outside(i); msg = [i.s, i.k === 'p' ? '' : `高約 ${Math.round(i.h)} m`, dist(i)].filter(Boolean).join('・') }
     else {
       analyse(i);
-      if (v === 'riv') { const r = i.r, e = eye(r.f, r.h, r.a), dx = Math.sin(r.a), dz = -Math.cos(r.a); q = FP(e, [e[0] + dx * 100, e[1] - 5, e[2] + dz * 100]); q.zoom = 1; lift(q, .38); msg = r.v < .12 ? '周圍的樓擋住了，這個方向只看得到一點點或看不到河面' : `朝${CD8(r.a)}，河面${r.v > 2.2 ? '開闊' : r.v > .8 ? '看得到一段' : '只露出一小段'}` }
-      else { const c = i.c.find(o => o.n === n) || [...i.c].sort((a, b) => (b.s > .3) - (a.s > .3) || CT.findIndex(t => t[0] === a.n) - CT.findIndex(t => t[0] === b.n))[0]; st.tgt = c.n; const far = Math.hypot(c.x - c.e[0], c.z - c.e[2]); q = FP(c.e, [c.x, c.h * .45, c.z]); q.zoom = Math.max(1, Math.min(2.4, far / 3200)); lift(q, .4); msg = `看${c.n} ${(far / 1000).toFixed(1)} km，${c.s > .75 ? '幾乎沒有遮擋' : c.s > .3 ? '看得到上半部' : c.s > .04 ? '只露出頂端' : '被前面的樓擋住'}` }
+      if (v === 'riv') { const r = i.r, e = eye(r.f, r.h, r.a), dx = Math.sin(r.a), dz = -Math.cos(r.a); q = FP(e, [e[0] + dx * 100, e[1] - 5, e[2] + dz * 100]); q.zoom = 1; lift(q, .4); msg = r.v < .12 ? '周圍的樓擋住了，這個方向只看得到一點點或看不到河面' : `朝${CD8(r.a)}，河面${r.v > 2.2 ? '開闊' : r.v > .8 ? '看得到一段' : '只露出一小段'}` }
+      else { const c = i.c.find(o => o.n === n) || [...i.c].sort((a, b) => (b.s > .3) - (a.s > .3) || CT.findIndex(t => t[0] === a.n) - CT.findIndex(t => t[0] === b.n))[0]; st.tgt = c.n; const far = Math.hypot(c.x - c.e[0], c.z - c.e[2]); q = FP(c.e, [c.x, c.h * .45, c.z]); q.zoom = Math.max(1, Math.min(2.4, far / 3200)); lift(q, .4); msg = `${(far / 1000).toFixed(1)} km，${c.s > .75 ? '幾乎沒有遮擋' : c.s > .3 ? '看得到上半部' : c.s > .04 ? '只露出頂端' : '被前面的樓擋住'}` }
       msg += '（模擬，樓高為推估）'
     }
     if (typeof closeTogM === 'function') closeTogM(); V.bld = q; go('bld'); if (mk) mk.visible = v === 'out'; if (lab) { lab.mx = v === 'out' ? 1e9 : 0 }
@@ -97,13 +97,14 @@ const FIND = (() => {
   }
   function open() { if (typeof closeTogM === 'function') closeTogM(); if (MODE !== 'full') setMode('full'); if (curT === 'a7') tab('nbh'); fp.hidden = false; inp.value = ''; list(); inp.focus({ preventScroll: true }) }
   function pick(i) { fp.hidden = true; inp.blur(); if (typeof MYHOME !== 'undefined' && MYHOME.state.on) MYHOME.exit(); if (/興建|預售|規劃/.test(i.s) && !JN.todo.visible && i.k !== 'p') $('v-jn').click(); st.cur = i; mark(i); show('out'); follow() }
+  /* 按 ✕ 只收起卡片與金框，鏡頭留在原地（Sean 2026/12/23） */
   function close() { unmark(); st.cur = null; bp.hidden = true }
   /* 面板跟著視角顯示：切到別的視角就收起，金框保留到按 ✕ */
-  function follow() { if (!st.cur) return; requestAnimationFrame(follow); const on = curK === 'bld'; if (bp.hidden === on) bp.hidden = !on; if (on) { const a = $('usum').getBoundingClientRect(), b = view.getBoundingClientRect(), y = Math.round(b.bottom - (a.height ? a.top : b.bottom - 60) + 8) + 'px'; if (bp.style.bottom !== y) bp.style.bottom = y } else if (mk && !mk.visible) { mk.visible = true; if (lab) lab.mx = 1e9 } }
+  function follow() { if (!st.cur) return; requestAnimationFrame(follow); sheetPos(bp, 'bld'); if (curK !== 'bld' && mk && !mk.visible) { mk.visible = true; if (lab) lab.mx = 1e9 } }
   view.appendChild(bp); view.appendChild(fp);
   $('v-find').addEventListener('click', () => { if (fp.hidden) open(); else fp.hidden = true }); $('find-x').addEventListener('click', () => { fp.hidden = true; inp.blur() });
   inp.addEventListener('input', list); inp.addEventListener('keydown', e => { if (e.isComposing) return; if (e.key === 'Enter') { const r = search(inp.value)[0]; if (r) pick(r) } else if (e.key === 'Escape') fp.hidden = true });
   for (const e of [fp, bp]) for (const t of ['pointerdown', 'wheel', 'touchstart']) e.addEventListener(t, q => q.stopPropagation(), { passive: true });
-  bp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.bv) show(b.dataset.bv); else if (b.dataset.bt) show('city', b.dataset.bt); else if (b.id === 'bld-x') { close(); go('aerial') } else if (b.id === 'bld-f') open() });
+  bp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.bv) show(b.dataset.bv); else if (b.dataset.bt) show('city', b.dataset.bt); else if (b.id === 'bld-x') { close(); sheetOff = true; sheetSync() } else if (b.id === 'bld-f') open() });
   return { items, search, pick, show, get state() { return st } }
 })();

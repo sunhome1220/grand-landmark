@@ -152,10 +152,24 @@ function go(k) {
   const v = V[k]; cam.zoom = v.zoom || 1; cam.updateProjectionMatrix(); anim = { t0: performance.now(), p0: cam.position.clone(), t0v: ctl.target.clone(), p1: new T.Vector3(...v.p), t1: new T.Vector3(...v.t) };
   document.querySelectorAll('#views button:not(#v-door):not(#v-udoor):not(#v-style):not(#v-din):not(#v-airmode)').forEach(b => b.classList.toggle('on', b.id === 'v-' + k));
   document.querySelectorAll('#airbar button[data-av]').forEach(b => b.classList.toggle('on', b.dataset.av === k));
-  curK = k; saveV(); DIM.visible = k === 'width'; IG.visible = isI(k) || k === 'unit';   // 室內模型只在室內與住戶視野時顯示，免得從外觀看到穿出立面
-  document.getElementById('unitp').hidden = !(k === 'unit' || isI(k)); { const dh = k === 'iplan' || k === 'icook', am = k === 'a1f' ? 1 : k === 'a2f' ? 2 : k === 'a3f' ? 3 : 0; tower.visible = !dh && !am; AMEN.show(am); if (k === 'ybv' && !YB.visible) document.getElementById('v-yb').click(); IN.ceil.visible = !dh; if (IN.shadowCeil) IN.shadowCeil.visible = dh; if (IN.sbar) IN.sbar.visible = dh; (IN.arcs || []).forEach(a => a.visible = dh); hud.classList.toggle('dh', dh) } ufc(); if (typeof applyLit === 'function') applyLit(); if (typeof DAYLIGHT !== 'undefined') DAYLIGHT.updateVisibility(isI(curK)); if (typeof AIRFLOW !== 'undefined') AIRFLOW.updateVisibility(isI(curK) || curK === 'unit'); markShadow(false, IG.visible); if (typeof MM !== 'undefined') MM.dirty = true
+  curK = k; sheetOff = false; sheetSync(); titleFor(k); saveV(); DIM.visible = k === 'width'; IG.visible = isI(k) || k === 'unit';   // 室內模型只在室內與住戶視野時顯示，免得從外觀看到穿出立面
+  if (!(k === 'unit' || k === 'home' || isI(k))) document.getElementById('unitp').classList.remove('open'); { const dh = k === 'iplan' || k === 'icook', am = k === 'a1f' ? 1 : k === 'a2f' ? 2 : k === 'a3f' ? 3 : 0; tower.visible = !dh && !am; AMEN.show(am); if (k === 'ybv' && !YB.visible) document.getElementById('v-yb').click(); IN.ceil.visible = !dh; if (IN.shadowCeil) IN.shadowCeil.visible = dh; if (IN.sbar) IN.sbar.visible = dh; (IN.arcs || []).forEach(a => a.visible = dh); hud.classList.toggle('dh', dh) } ufc(); if (typeof applyLit === 'function') applyLit(); if (typeof DAYLIGHT !== 'undefined') DAYLIGHT.updateVisibility(isI(curK)); if (typeof AIRFLOW !== 'undefined') AIRFLOW.updateVisibility(isI(curK) || curK === 'unit'); markShadow(false, IG.visible); if (typeof MM !== 'undefined') MM.dirty = true
 }
-let curK = 'hero'; const isI = k => /^i(plan|cook|\d)$/.test(k);
+let curK = 'hero';
+/* 建案／找我家的資訊面板＝底部卡片：開著時取代戶別與視角兩列，只留分頁列；點分頁就收起卡片（Sean 2026/12/23 版面優化） */
+let sheetOff = false;
+function sheetSync() { document.body.classList.toggle('sheet', !sheetOff && (curK === 'home' || curK === 'bld')); document.body.classList.toggle('shome', !sheetOff && curK === 'home'); }
+/* 左上文字（Sean 2026/12/23：適時顯示、隱藏或變動）：首頁顯示建案名，動手轉畫面後淡出；換視角時改顯示視角名稱與朝向，4 秒後淡出；底部卡片已有名稱時不顯示 */
+const TTL = { e: document.getElementById('top'), h: document.querySelector('#top h1'), s: document.querySelector('#top p'), t: 0 }; TTL.h0 = TTL.h.textContent; TTL.s0 = TTL.s.textContent;
+function titleFor(k) {
+  clearTimeout(TTL.t); const card = k === 'home' || k === 'bld', b = document.getElementById('v-' + k), v = V[k];
+  if (k === 'hero') { TTL.h.textContent = TTL.h0; TTL.s.textContent = TTL.s0 }
+  else if (b && !card) { const dx = v.t[0] - v.p[0], dz = v.t[2] - v.p[2], down = (v.p[1] - v.t[1]) / (Math.hypot(dx, dz) + .01); TTL.h.textContent = b.textContent.trim(); TTL.s.textContent = down > 1.5 ? '俯視' : '朝' + ['北', '東北', '東', '東南', '南', '西南', '西', '西北'][Math.round(((Math.atan2(dx, -dz) * 180 / Math.PI + 360) % 360) / 45) % 8] }
+  TTL.e.classList.toggle('tfade', card || !b && k !== 'hero'); if (k !== 'hero') TTL.t = setTimeout(() => TTL.e.classList.add('tfade'), 4000)
+}
+view.addEventListener('pointerdown', e => { if (curK === 'hero' && e.target.tagName === 'CANVAS') { clearTimeout(TTL.t); TTL.t = setTimeout(() => TTL.e.classList.add('tfade'), 600) } });
+function sheetPos(p, k) { const on = curK === k && !sheetOff; if (p.hidden === on) p.hidden = !on; if (!on) return; const u = document.getElementById('unitp').getBoundingClientRect(), a = u.height ? u : document.getElementById('tabs').getBoundingClientRect(), y = Math.round(view.getBoundingClientRect().bottom - a.top + 7) + 'px'; if (p.style.bottom !== y) p.style.bottom = y }
+const isI = k => /^i(plan|cook|\d)$/.test(k);
 function ufc() { document.getElementById('ufc').textContent = `${UF}F ${UU}：${UNITS[UU][3]}（約離地 ${Math.round(PH + (UF - 5) * FH + 1.5)} m）`; const o = document.getElementById('unitp').classList.contains('open'); document.getElementById('usum').textContent = `${UF}F ${UU}・${UNITS[UU][3].split('，')[0]} ${o ? '▴' : '▾'}` }
 function uopen(o) { const u = document.getElementById('unitp'); u.classList.toggle('open', o); document.getElementById('usum').setAttribute('aria-expanded', o); ufc() }
 document.getElementById('usum').addEventListener('click', () => uopen(!document.getElementById('unitp').classList.contains('open')));
@@ -226,7 +240,7 @@ let SPH = null; function decoMode(on) {
   if (on) { document.getElementById('decoslot').appendChild(sp); sp.hidden = false } else { SPH[0].insertBefore(sp, SPH[1]); sp.hidden = true; document.getElementById('v-style').classList.remove('on') }
   requestAnimationFrame(() => size())
 }
-let FS = false; function setFS(f) { FS = f; document.body.classList.toggle('fs', f); const b = document.getElementById('v-fs'); b.textContent = f ? '✕ 結束全螢幕' : '⛶ 全螢幕'; b.classList.toggle('on', f); if (f) window.scrollTo(0, 0); decoMode(curT === 'a7' && !f); requestAnimationFrame(() => size()) }
+let FS = false; function setFS(f) { FS = f; document.body.classList.toggle('fs', f); const b = document.getElementById('v-fs'); b.querySelector('span').textContent = f ? '結束全螢幕' : '全螢幕'; b.setAttribute('aria-label', f ? '結束全螢幕' : '全螢幕'); b.classList.toggle('on', f); if (f) window.scrollTo(0, 0); decoMode(curT === 'a7' && !f); requestAnimationFrame(() => size()) }
 document.getElementById('v-fs').addEventListener('click', () => setFS(!FS));
 document.getElementById('decoh').addEventListener('click', () => { const d = document.getElementById('deco'), c = d.classList.toggle('col'); document.body.classList.toggle('dcol', c); const h = document.getElementById('decoh'); h.setAttribute('aria-expanded', !c); h.querySelector('i').textContent = c ? '▴ 展開' : '▾ 收合'; requestAnimationFrame(() => size()) });
 function closeTogM() { const tm = document.getElementById('togm'), vm = document.getElementById('v-more'); if (tm) tm.hidden = true; if (vm) { vm.setAttribute('aria-expanded', 'false'); vm.classList.remove('on') } }
@@ -281,8 +295,8 @@ function setCat(cat) {
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !arm.hidden) closeRef() });
   }
 }
-function tab(t) { curT = t; decoMode(t === 'a7' && !FS); if (t === 'a7' && typeof isI === 'function' && !isI(curK)) setTimeout(() => go('iplan'), 0); setAirFocus(t === 'a7' && decoCat === 'air'); document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); document.querySelectorAll('#views button').forEach(b => b.classList.toggle('hide', !b.dataset.g.split(' ').includes(t))); document.getElementById('views').scrollLeft = 0 }
-document.querySelectorAll('#tabs button[data-tab]').forEach(b => b.addEventListener('click', () => tab(b.dataset.tab))); tab('ext');
+function tab(t) { curT = t; document.body.dataset.tab = t; decoMode(t === 'a7' && !FS); if (t === 'a7' && typeof isI === 'function' && !isI(curK)) setTimeout(() => go('iplan'), 0); setAirFocus(t === 'a7' && decoCat === 'air'); document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); document.querySelectorAll('#views button').forEach(b => b.classList.toggle('hide', !b.dataset.g.split(' ').includes(t))); document.getElementById('views').scrollLeft = 0 }
+document.querySelectorAll('#tabs button[data-tab]').forEach(b => b.addEventListener('click', () => { sheetOff = true; sheetSync(); tab(b.dataset.tab) })); tab('ext');
 Object.keys(V).forEach(k => { const el = document.getElementById('v-' + k); if (el) el.addEventListener('click', () => { go(k); if (k === 'lobby') setDoor(true) }) });
 function setUD(o) { if (!UD) return; UD.open = o; UD.led.material.color.set(o ? 0x34c759 : 0xff3b30); const b = document.getElementById('v-udoor'); b.textContent = o ? '關大門' : '開大門'; b.classList.toggle('on', o); markShadow(false, true); if (typeof MM !== 'undefined') MM.dirty = true }
 let doorOpen = false, doorA = 0; const doorBtn = document.getElementById('v-door');
@@ -536,7 +550,7 @@ const HQ = { on: false, pano: false, mode: 'multi', n: 0, N: 24, idx: 0, total: 
   };
   HQ.exitPano = () => {
     if (!HQ.pano) return; HQ.pano = false; hqPanoEl.hidden = true; focFree(); document.body.classList.remove('hqpano'); panoPts.clear(); panoD0 = 0; panoLast = null;
-    btn.classList.remove('on'); btn.textContent = '📷 高畫質'; disposePanoFaces();
+    btn.classList.remove('on');  disposePanoFaces();
     ctl.enabled = true; mmEl.style.visibility = ''; hud.style.visibility = '';
     const dist = Math.max(0.3, cam.position.distanceTo(ctl.target)), cp = Math.cos(panoPitch);
     const dir = new T.Vector3(Math.sin(panoYaw) * cp, Math.sin(panoPitch), -Math.cos(panoYaw) * cp);
@@ -620,7 +634,7 @@ const HQ = { on: false, pano: false, mode: 'multi', n: 0, N: 24, idx: 0, total: 
     HQ.on = true; btn.classList.add('on'); btn.textContent = '渲染中 0%'; hqpPct.textContent = '0%'; hqpFill.style.width = '0%'; hqProg.hidden = false; ctl.enabled = false; mmEl.style.visibility = 'hidden'
   };
   HQ.stop = () => {
-    if (!HQ.on) return; HQ.on = false; btn.classList.remove('on'); btn.textContent = '📷 高畫質'; hqProg.hidden = true; ctl.enabled = true; mmEl.style.visibility = '';
+    if (!HQ.on) return; HQ.on = false; btn.classList.remove('on');  hqProg.hidden = true; ctl.enabled = true; mmEl.style.visibility = '';
     if (HQ.mode === 'pano') disposePanoFaces(); bakedShots = []; restoreScene(); camSaved = null; applyDpr(curDpr); markShadow(true, true)
   };
   HQ.step = () => {
@@ -1060,7 +1074,7 @@ document.getElementById('modesw').addEventListener('click', e => { const b = e.t
 {
   const rb = document.getElementById('v-rel'), ver = (typeof VERSION_TAG === 'string' && VERSION_TAG) || (document.querySelector('script[src*="app.js?v="]') || { src: '' }).src.split('v=')[1] || '';
   const vtxt = ver.replace(/^\d{4}-(\d\d)-(\d\d)\.(\d\d)(\d\d)$/, (_, m, d, h, i) => `${+m}/${+d} ${h}:${i}`);
-  const lbl = n => { rb.textContent = '↻'; rb.setAttribute('aria-label', n ? '有新版，點此更新' : '重新整理'); /* Sean 12/22：簡化、不寫時間；有新版時變紅 */ rb.classList.toggle('new', !!n); rb.title = '目前版本 ' + ver + (n ? '；新版 ' + n : '') };
+  const lbl = n => { rb.setAttribute('aria-label', n ? '有新版，點此更新' : '重新整理'); /* Sean 12/22：簡化、不寫時間；有新版時變紅 */ rb.classList.toggle('new', !!n); rb.title = '目前版本 ' + ver + (n ? '；新版 ' + n : '') };
   lbl(''); window.__markNewVer = v => lbl(v);
   rb.addEventListener('click', async () => {
     rb.disabled = true; rb.classList.add('spin');
