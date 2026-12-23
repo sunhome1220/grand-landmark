@@ -1,54 +1,72 @@
 // 帝景 8 號都更案（江子翠段第三崁小段 148-12 地號等 17 筆）完工模擬：依 2024/9 都更計畫書
-// 量體與高度＝圖 11-10、11-21、表 11-2；外牆＝圖 12-2；樹木與綠地＝圖 12-10、12-11（34 株）。尚在審議，細部比例為目測
+// 量體與高度＝圖 11-10、11-21、表 11-2；外牆＝圖 12-2、12-3、11-26；樹木與綠地＝圖 12-10、12-11（34 株）。尚在審議，細部比例為目測
 {
   const G = new T.Group(); G.position.set(8.2, 0, 6.3);   /* 位置照都更計畫書圖 5-4、11-10 換算，不跟著雄鋒走 */
   G.rotation.copy(tower.rotation); G.scale.copy(tower.scale); JN.d8.solid.add(G);
   /* 座標沿用本案大樓：x＝＋548 巷側、K＝大樓背後的距離（26 巷方向），畫的時候 z＝−K */
-  const X0 = -24.5, X1 = 12.7, K0 = 66, K1 = 84.7, W = X1 - X0, DP = K1 - K0, cx = (X0 + X1) / 2, ck = (K0 + K1) / 2, FH8 = 3.2, B0 = 10.6, H8 = 81.4, NF8 = 22;
+  const X0 = -24.5, X1 = 12.7, K0 = 66, K1 = 84.7, W = X1 - X0, DP = K1 - K0, cx = (X0 + X1) / 2, ck = (K0 + K1) / 2, FH8 = 3.2, H8 = 81.4;
+  const FL = n => 4.6 + FH8 * (n - 2);                                              // 圖 12-1 各層樓板：2F＝4.6、25F＝78.2、屋頂 81.4
   const o = { pos: [], nor: [], col: [] }, C = h => JNF.col(h), box = (x, y, k, w, h, d, c) => JNF.obox(o, x, y, -k, 1, 0, w, h, d, C(c));
-  const CR = '#d8ccb6', CR2 = '#c9bca5', BR = '#7a4e33', GY = '#6d6a68', RL = '#8fb0cc', DK = '#45413f';
-  /* 內縮的牆體：窗格貼圖，夜裡會亮 */
+  /* 圖 12-2 材質：淺色二丁掛、深色二丁掛、褐色鋁包板、深藍玻璃（日照會提亮，這裡取較深的值） */
+  const CR = '#cbbfa5', JT = '#9a8f77', BR = '#664631', GY = '#52575f', GL = '#4e6784', DK = '#403d3f', FR = '#77797c';
+  /* 內縮的牆體：深色牆、深藍窗，樓層線對齊實際樓板；夜裡窗會亮 */
   {
-    const p = [[], [], []], q = [[X0 + 1.4, K0 + 1.4], [X1 - 1.4, K0 + 1.4], [X1 - 1.4, K1 - 1.4], [X0 + 1.4, K1 - 1.4]].flatMap(([x, k]) => [x, -k]); JN.prism(q, H8, FH8, p[0], p[1], p[2]);
-    const [t, te] = JN.facTex('#4d4946', '#5a5552', '#263645'), m = new T.MeshStandardMaterial({ map: t, emissiveMap: te, emissive: 0xffffff, emissiveIntensity: 0, roughness: .6 }); nightMats.push(m);
-    const b = new T.Mesh(JN.mk(p[0], p[1], p[2]), m); b.castShadow = b.receiveShadow = true; G.add(b)
+    const p = [[], [], []], q = [[X0 + 1.4, K0 + 1.4], [X1 - 1.4, K0 + 1.4], [X1 - 1.4, K1 - 1.4], [X0 + 1.4, K1 - 1.4]].flatMap(([x, k]) => [x, -k]); JN.prism(q, H8 + 1.8, FH8, p[0], p[1], p[2]);
+    const [t, te] = JN.facTex('#2c2b2e', '#353336', '#16233f'), m = new T.MeshStandardMaterial({ map: t, emissiveMap: te, emissive: 0xffffff, emissiveIntensity: 0, roughness: .5 }); nightMats.push(m);
+    const b = new T.Mesh(JN.mk(p[0], p[1], p[2]), m); b.position.y = -1.8; b.castShadow = b.receiveShadow = true; G.add(b)
   }
-  /* 長邊：由角落往中央的開間 [種類, 寬]；pier 直柱、win 窗、balc 陽台 */
-  const HALF = [['pier', 1.5], ['win', 2], ['pier', 1], ['balc', 3.9], ['pier', 1.2], ['win2', 1.8], ['pier', 1.4], ['mid', 5.3], ['pier', .5]];
-  for (const [kf, s] of [[K0, 1], [K1, -1]]) for (const side of [-1, 1]) {
-    let a = W / 2; const at = d => kf + s * d;                                     // d＝從外緣往內的深度
-    for (const [ty, w] of HALF) {
-      const x = cx + side * (a - w / 2); a -= w;
-      if (ty === 'pier') { const h = H8 + (w > .6 ? 1 : 0); box(x, h / 2, at(.8), w, h, 1.6, CR); continue }
-      for (let f = 0; f <= NF8; f++) {
-        const y = B0 + f * FH8; if (y > H8 - .1) break;
-        if (ty === 'win') box(x, y + .45, at(.95), w, 1.05, .7, CR2);
-        else if (ty === 'win2') box(x, y + .5, at(1), w, 1, .6, GY);
-        else {
-          const cream = ty === 'mid' && f % 4 === 3;                               // 中央陽台每四層一道淺色橫帶
-          box(x, y, at(.55), w, cream ? .95 : .6, 1.1, cream ? CR : BR); box(x, y + .95, at(.12), w, .95, .07, RL);
-        }
+  /* 一個立面＝由一端排到另一端的開間 [種類, 寬]。put(t, y, 深, 寬, 高, 厚, 色)：t 沿牆、深＝外緣到構件中心 */
+  const face = (put, bays, top) => {
+    let a = 0; for (const [ty, w, u] of bays) {
+      const t = a + w / 2; a += w;
+      if (ty === 'pier' || ty === 'dark') {
+        const c = ty === 'pier' ? CR : DK, h = u || top; put(t, h / 2, .75, w, h, 1.5, c);
+        if (ty === 'pier') { for (let n = 2; n < 26; n++) put(t, FL(n) - .2, .74, w + .02, .06, 1.52, JT); if (w > .95) for (const e of [-.16, .16]) put(t + e, 3.9, -.03, .1, 2.2, .1, '#d9dadb') }
+        continue
       }
-      for (const y of [4.4, 7.4]) box(x, y, at(.6), w, .8, 1, ty === 'win2' ? GY : y < 5 ? BR : CR2);
+      if (ty === 'slot') { for (let n = 2; n < 26; n++) put(t, FL(n) - .65, 1.2, w, .95, .3, GY); continue }
+      for (let n = 2; n < 26; n++) {
+        const y = FL(n) - .65, g = FL(n) + .4, base = n < 4;
+        if (ty === 'win') { put(t, y, .5, w, .95, 1, n === 2 ? BR : base ? GY : CR); put(t, g, 1.15, w, 1.1, .1, GY); put(t, FL(n) + 1.35, 1.25, .07, 1.9, .08, FR); continue }
+        if (ty === 'win2') put(t, y, .5, w, .95, 1, n === 2 ? BR : n % 2 ? GY : CR);
+        else if (ty === 'core') put(t, y, n % 4 === 2 && n > 2 ? .5 : .9, w, .95, 1, n % 4 === 2 && n > 2 ? CR : DK);
+        else put(t, y, .5, w, .95, 1, ty === 'mid' && (n % 4 === 2 && n > 2 || n === 3) ? CR : base && n === 3 ? GY : BR);
+        if (n === 25 && ty === 'mid') continue;
+        if (ty === 'wall') { put(t, FL(n) + .95, 1.15, w, 2.3, .12, GY); put(t - w * .32, FL(n) + 1.3, 1.07, 1.1, 1.3, .06, '#1b2946'); for (const e of [.02, .3]) put(t + w * e, FL(n) + 1.5, 1.07, .42, .8, .06, '#1b2946') }
+        else if (ty === 'balc') { put(t - w * .33, FL(n) + .95, 1.05, w * .34, 2.3, .1, GY); put(t - w * .33, FL(n) + 1.25, .98, w * .26, 1.4, .06, '#1b2946'); put(t + w * .17, g, .1, w * .66, 1.15, .06, GL) }
+        else if (ty !== 'core') put(t, g, .1, w, 1.15, .06, GL);
+        else put(t - w * .2, FL(n) + 1.3, 1.36, 1.3, 1.2, .1, '#1b2946')
+      }
     }
-  }
-  /* 短邊：直柱＋每層淺色窗台的格子 */
-  for (const [xf, s] of [[X0, 1], [X1, -1]]) {
-    for (const [k, w] of [[K0 + 1.6 + .5, 1], [K0 + 5.2, .9], [ck - 1.7, 1], [ck + 1.7, 1], [K1 - 5.2, .9], [K1 - 2.1, 1]]) box(xf + s * .7, (H8 + 1) / 2, k, 1.4, H8 + 1, w, CR);
-    for (let f = 0; f <= NF8; f++) { const y = B0 + f * FH8; if (y > H8 - .1) break; box(xf + s * 1, y + .4, ck, .8, 1, DP - 3.2, f % 1 ? GY : CR2) }
-    for (const y of [4.4, 7.4]) box(xf + s * 1, y, ck, .8, .8, DP - 3.2, CR2)
-  }
-  /* 橫向線腳：基座頂、24 樓、女兒牆 */
+  };
+  /* 女兒牆 82.7、兩側段 84.2、中央頂冠 86.1：由圖 12-3 立面量得 */
+  const PT = 82.7, ST = 84.2, CT8 = 86.1, along = (kf, s, from, d) => (t, y, dp, w, h, th, c) => box(from + d * t, y, kf + s * dp, w, h, th, c), side = (xf, s) => (t, y, dp, w, h, th, c) => box(xf + s * dp, y, K0 + t, th, h, w, c);
+  /* 8 巷側（朝雄鋒），由車道端往 548 巷 */
+  const front = along(K0, 1, X0, 1);
+  face(front, [['pier', 1.17], ['win', 1.86], ['pier', .85], ['balc', 4.36], ['pier', .85, ST], ['win2', 1.75], ['pier', 1.01, CT8], ['mid', 6.22], ['pier', 1.22, CT8], ['mid', 5.81], ['pier', 1.2, CT8], ['win2', 2.2], ['pier', .8, ST], ['wall', 4.4], ['pier', .8], ['win', 1.5], ['pier', 1.2]], PT);
+  /* 26 巷側（圖 11-26）：中央是深色服務核，每四層一道淺色橫帶 */
+  const back = along(K1, -1, X1, -1), HB = [['pier', 1.2], ['win', 1.9], ['pier', .8], ['balc', 4.4], ['pier', .9, ST], ['win2', 1.9], ['pier', 1, ST]];
+  face(back, [...HB, ['core', 5.4], ['dark', 1.6, H8 + 6.1], ['core', 6], ...HB.slice().reverse()], PT);
+  /* 短邊：車道端照圖 12-2；548 巷端只有平面圖，中央畫成陽台 */
+  const E8 = [['pier', 1.4], ['win', 2.55], ['pier', 1], ['slot', 1.25], ['pier', 1.85]];
+  face(side(X0, 1), [...E8, ['win2', 2.6], ...E8.slice().reverse()], PT);
+  face(side(X1, -1), [['pier', 1.4], ['win', 3.1], ['pier', 1], ['mid', 3.3], ['pier', 1.1], ['mid', 3.3], ['pier', 1], ['win', 3.1], ['pier', 1.4]], PT);
+  /* 橫向線腳：4F 樓板下、25F 樓板下；女兒牆壓頂 */
   const ring = (y, h, out, c) => { const t = 1.2; for (const k of [K0 - out + t / 2, K1 + out - t / 2]) box(cx, y, k, W + 2 * out, h, t, c); for (const x of [X0 - out + t / 2, X1 + out - t / 2]) box(x, y, ck, t, h, DP + 2 * out - 2 * t, c) };
-  ring(B0 - .5, .9, .3, CR); ring(B0 + .1, .3, .5, CR); ring(H8 - 6.6, .8, .3, CR); ring(H8 - 6, .3, .55, CR); ring(H8 + 1, .8, .25, CR); ring(H8 + 1.5, .25, .5, CR);
+  for (const y of [10.25, 77.4]) { ring(y, .9, .15, CR); ring(y + .1, .06, .17, JT); ring(y + .5, .22, .38, CR) }
+  const cap = (put, t0, t1, y, hb) => { const w = t1 - t0, t = (t0 + t1) / 2; put(t, y - hb / 2, .7, w, hb, 1.4, CR); put(t, y - .42, .68, w + .06, .05, 1.46, JT); put(t, y + .1, .65, w + .5, .24, 1.9, CR) };
+  cap(front, 0, 8.24, PT, .9); cap(front, 29.3, 37.2, PT, .9); cap(front, 7.9, 11.4, ST, 1.4); cap(front, 25.8, 29.5, ST, 1.4); cap(front, 10.6, 26.5, CT8, 1.9);
+  cap(back, 0, 9.3, PT, .9); cap(back, 27.9, 37.2, PT, .9); cap(back, 9, 12.4, ST, 1.4); cap(back, 24.8, 28.2, ST, 1.4);
+  for (const f of [side(X0, 1), side(X1, -1)]) cap(f, 0, DP, PT, .9);
+  /* 頂冠：25F 到頂的細柱、屋頂線的深色欄板；中央一個倒梯形收頭 */
+  for (const t of [13.95, 16, 21, 23.2]) front(t, (77.6 + CT8) / 2, .55, .5, CT8 - 77.6, 1, CR);
+  front(18.6, 81.5, 1.1, 14, 1.1, .2, GY); for (const t of [9.95, 27.4]) front(t, 81.3, .5, 2.2, .9, 1, CR); front(18.68, CT8 - .9, -.06, .7, 1.5, .2, CR);
+  for (const f of [front, back]) for (const t of [6, 31.5]) f(t, 81.2, 1, 4.4, 1.4, .3, GY);
   box(cx, H8 + .05, ck, W - 2.8, .2, DP - 2.8, '#a8a49b');
-  /* 頂冠：中央兩段升高的鏤空框架，後面是屋突 */
-  for (const k of [K0 + .8, K1 - .8]) for (const [hw, h] of [[10.2, 4.2], [7.6, 8.6]]) {
-    box(cx, H8 + h, k, hw * 2, 1, 1.5, CR); box(cx, H8 + h + .6, k, hw * 2 + .7, .25, 2, CR); const n = hw > 8 ? 1 : 7;
-    for (let i = 0; i <= n; i++) box(cx - hw + .5 + (2 * hw - 1) * i / n, H8 + h / 2, k, i === 0 || i === n ? 1 : .6, h, 1.3, CR)
-  }
-  for (const sx of [-1, 1]) { box(cx + sx * 7.1, H8 + 8.6, ck, 1, 1, DP - 3, CR); box(cx + sx * 9.7, H8 + 4.2, ck, 1, .9, DP - 3, CR) }
-  box(cx, H8 + 4, ck, 11, 8, 8.5, DK); box(cx, H8 + 8.1, ck, 11.6, .3, 9.1, CR2);
+  /* 屋突三層共 9 m：位置照圖 11-24，深色磚；由 548 巷端量 */
+  const ph = (t0, t1, k0, k1, y0, y1, c = DK) => box(X1 - (t0 + t1) / 2, (y0 + y1) / 2, K0 + (k0 + k1) / 2, t1 - t0, y1 - y0, k1 - k0, c);
+  ph(11, 18.7, 3.4, 11.2, H8, H8 + 9); ph(13.2, 18.2, 11.2, 18.2, H8, H8 + 9); ph(18.2, 21.2, 11.2, 16.3, H8, H8 + 9); ph(18.2, 26.3, 11, 18.2, H8, H8 + 3.2);
+  for (const y of [3.2, 6.1]) ph(10.85, 18.85, 3.25, 11.3, H8 + y - .3, H8 + y, '#4a4749'); ph(10.8, 18.9, 3.2, 11.3, H8 + 8.8, H8 + 9.05, '#4a4749');
   /* 地面：鋪面、車道、植栽槽 */
   const site = (x0, x1, k0, k1, y, c, h = .06) => box((x0 + x1) / 2, y, (k0 + k1) / 2, Math.abs(x1 - x0), h, k1 - k0, c), PV = '#c3beb4', PV2 = '#aaa3a0';
   site(-22.6, 1, 41, 62.5, .09, PV); site(-34.8, 20.5, 62.5, 88.6, .09, PV); site(-38.3, -34.8, 62.5, 88.6, .08, '#77777a');   // 4 m 通路
