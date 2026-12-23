@@ -74,8 +74,8 @@ function labels() {
   cam.getWorldDirection(camDir);
   const cand = [];
   for (const l of L) {
-    v3.copy(l.p).project(cam);
-    const vis = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1 && cam.position.distanceTo(l.p) < l.mx && !l.occ && !(l.blk && curK === 'bld') && !(l.yb && (!YB.visible || document.body.classList.contains('deco') || (IG.visible && isI(curK))));
+    const near = cam.position.distanceToSquared(l.p) < l.mx * l.mx && !l.occ; if (near) v3.copy(l.p).project(cam);   /* 太遠的先剔除，不必投影 */
+    const vis = near && v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1 && !(l.blk && curK === 'bld') && !(l.yb && (!YB.visible || document.body.classList.contains('deco') || (IG.visible && isI(curK))));
     if (!vis) { l.d.style.display = 'none'; continue }
     l.sx = (v3.x * .5 + .5) * w; l.sy = (-v3.y * .5 + .5) * h; l.dist = cam.position.distanceTo(l.p); cand.push(l)
   }
