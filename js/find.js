@@ -19,11 +19,13 @@ const FIND = (() => {
   JN.labels.forEach(l => { if (l[1] === 'pk') add(l[0].replace('🌳 ', ''), '公園', 'p', [[sq(l[2][0], l[2][2], l[3] > 4000 ? 260 : 70), 6]]) });
   { const [x, z] = P(318, 718); add('捷運江子翠站', '板南線', 'p', [[sq(x, z, 20), 8]]) }
   /* ---- 搜尋：忽略大小寫、空白、括號，常見異體字視為相同 ---- */
-  const VAR = { 壕: '濠', 滙: '匯', 臺: '台', 豊: '豐', 寀: '彩', 寶: '宝', 珍: '珍', 垣: '峘', 恒: '恆', 瀚: '翰', 蘊: '藴', 樺: '華', 号: '號' };
+  const VAR = { 壕: '濠', 滙: '匯', 臺: '台', 豊: '豐', 寀: '彩', 寶: '宝', 珍: '珍', 垣: '峘', 恒: '恆', 瀚: '翰', 蘊: '藴', 樺: '華', 号: '號', 儷: '麗', 緹: '堤' };
   const nz = t => [...t.normalize('NFKC').toLowerCase().replace(/[\s()（）・·,，.。\-_]/g, '')].map(c => VAR[c] || c).join('').replace(/九泰/g, '久泰');
   items.forEach(i => { i.q = nz(i.n + i.a) });
   const sub = (q, t) => { let k = 0; for (const c of t) if (c === q[k]) k++; return k === q.length };
   const search = t => { const q = nz(t); if (!q) return items.filter(i => i.k === 'b').sort((a, b) => a.d - b.d); const r = []; for (const i of items) { const p = i.q.indexOf(q), s = p === 0 ? 0 : p > 0 ? 1 : q.length > 1 && sub(q, i.q) ? 2 : -1; if (s >= 0) r.push([s, i]) } return r.sort((a, b) => a[0] - b[0] || a[1].d - b[1].d).map(v => v[1]) };
+  /* 找不到時：列出只差一兩個字的案名（Sean 2026/12/23：「麗緹珍寶」找不到）。算查詢字和名稱中任一段的最少差異字數 */
+  const near = t => { const q = [...nz(t)], n = q.length, mx = n < 2 ? 0 : n < 4 ? 1 : 2; if (!mx) return []; const r = []; for (const i of items) { const w = [...i.q]; let p = Array(w.length + 1).fill(0); for (let a = 1; a <= n; a++) { const c = [a]; for (let b = 1; b <= w.length; b++) c[b] = Math.min(p[b] + 1, c[b - 1] + 1, p[b - 1] + (q[a - 1] === w[b - 1] ? 0 : 1)); p = c } const d = Math.min(...p); if (d <= mx) r.push([d, i]) } return r.sort((a, b) => a[0] - b[0] || a[1].d - b[1].d).slice(0, 8).map(v => v[1]) };
   const dir8 = i => ['北', '東北', '東', '東南', '南', '西南', '西', '西北'][Math.round(((Math.atan2(i.x - SITE.x, -(i.z - SITE.z)) * 180 / Math.PI + 360) % 360) / 45) % 8];
   const dist = i => i.d < 25 ? '' : `雄鋒${dir8(i)}方 ` + (i.d < 1000 ? Math.round(i.d / 10) * 10 + ' m' : (i.d / 1000).toFixed(1) + ' km');
   /* ---- 高度格網：15 m 一格，記最高的樓 ---- */
@@ -217,7 +219,8 @@ const FIND = (() => {
   const histSave = v => { hist = v; try { localStorage.setItem(HK, JSON.stringify(hist)) } catch (_) { } };
   const head = (t, clr) => { const d = document.createElement('div'); d.className = 'find-s'; d.textContent = t; if (clr) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '清除'; b.addEventListener('click', () => { histSave([]); list() }); d.appendChild(b) } ls.appendChild(d) };
   function list() {
-    const r0 = search(inp.value).slice(0, 80), rec = nz(inp.value) ? [] : hist.map(n => items.find(i => i.n === n)), r = [...rec, ...r0.filter(i => !rec.includes(i))]; ls.textContent = '';
+    let r0 = search(inp.value).slice(0, 80); const nr = !r0.length; if (nr) r0 = near(inp.value); const rec = nz(inp.value) ? [] : hist.map(n => items.find(i => i.n === n)), r = [...rec, ...r0.filter(i => !rec.includes(i))]; ls.textContent = '';
+    if (nr && r.length) { const p = document.createElement('p'); p.textContent = '沒有完全相符的，你要找的可能是：'; ls.appendChild(p) }
     if (!r.length) { const p = document.createElement('p'); p.textContent = '找不到。可以只打一兩個字，例如「新濠」「帝景」「101」。'; ls.appendChild(p); return }
     r.forEach((i, k) => { if (rec.length && k === 0) head('最近搜尋', true); if (rec.length && k === rec.length) head('全部建案（由近到遠）'); const b = document.createElement('button'), a = document.createElement('b'), s = document.createElement('span'); b.type = 'button'; a.textContent = i.n; s.textContent = [i.s, dist(i)].filter(Boolean).join('・'); b.append(a, s); b.addEventListener('click', () => pick(i)); ls.appendChild(b) }); ls.scrollTop = 0
   }
@@ -236,7 +239,7 @@ const FIND = (() => {
   function follow() { if (!st.cur) { raf = 0; if (rail || room || gone) indoorOff(); $('bldmin').hidden = true; return } requestAnimationFrame(follow); if (room && st.cur === items[0] && tower.visible) tower.visible = false; sheetPos(bp, 'bld'); { const m = $('bldmin'), h = st.cur === items[0] || !bp.hidden; if (m.hidden !== h) m.hidden = h } if (curK !== 'bld' && (rail || room || gone)) indoor(); if (curK !== 'bld' && mk && !mk.visible) { mk.visible = true; if (lab) lab.mx = 1e9 } }
   view.appendChild(bp); view.appendChild(fp);
   $('v-find').addEventListener('click', () => { if (fp.hidden) open(); else fp.hidden = true }); $('find-x').addEventListener('click', () => { fp.hidden = true; inp.blur() });
-  inp.addEventListener('input', list); inp.addEventListener('keydown', e => { if (e.isComposing) return; if (e.key === 'Enter') { const r = search(inp.value)[0]; if (r) pick(r) } else if (e.key === 'Escape') fp.hidden = true });
+  inp.addEventListener('input', list); inp.addEventListener('keydown', e => { if (e.isComposing) return; if (e.key === 'Enter') { const r = search(inp.value)[0] || near(inp.value)[0]; if (r) pick(r) } else if (e.key === 'Escape') fp.hidden = true });
   for (const e of [fp, bp]) for (const t of ['pointerdown', 'wheel', 'touchstart']) e.addEventListener(t, q => q.stopPropagation(), { passive: true });
   bp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.bv) show(b.dataset.bv); else if (b.dataset.ob) obs(+b.dataset.ob, OB.d); else if (b.dataset.od) obs(OB.f, +b.dataset.od); else if (b.id === 'bw-dn' || b.id === 'bw-up') { W.f += b.id === 'bw-up' ? 1 : -1; winGo(true) } else if (b.dataset.wd) { W.fi = +b.dataset.wd; winGo(false) } else if (b.dataset.bt) show('city', b.dataset.bt); else if (b.id === 'bld-x') { if (st.cur === items[0]) close(); sheetOff = true; sheetSync() } else if (b.id === 'bld-f') open() });
   $('bw-s').addEventListener('input', e => { W.f = +e.target.value; winGo(true) }); $('bw-f').addEventListener('change', e => { W.f = +e.target.value; winGo(true) });
