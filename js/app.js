@@ -1021,7 +1021,7 @@ function loop(now) {
     }
   }
   if (anim) { const t = Math.min(1, (now - anim.t0) / (reduce ? 1 : (anim.dur || 1800))), e = ease(t); cam.position.lerpVectors(anim.p0, anim.p1, e); ctl.target.lerpVectors(anim.t0v, anim.t1, e); if (t >= 1) anim = null }
-  WC.tick(dt); if (!WC.on) for (const c of cars) { c.s += c.dir * c.v * dt; const q = at(c.pth, c.s, c.off); c.m.position.set(q.x, SURF(q.y) + .01, q.z); c.m.rotation.y = q.ry + (c.dir < 0 ? Math.PI : 0) }
+  CITYNEAR.tick(); WC.tick(dt); if (!WC.on) for (const c of cars) { c.s += c.dir * c.v * dt; const q = at(c.pth, c.s, c.off); c.m.position.set(q.x, SURF(q.y) + .01, q.z); c.m.rotation.y = q.ry + (c.dir < 0 ? Math.PI : 0) }
   GLASSU.sync(); if (!WC.on) FW.tick(dt); if (IG.visible) SCR.tick(now); if (IG.visible && (isI(curK) || curK === 'unit') && !HQ.on && !HQ.pano && typeof AIRFLOW !== 'undefined') AIRFLOW.tick(dt); if (night) { const h = (now / 6000) % 1; NB.cab.material.color.setHSL(h, .9, .6); NB.pyM.emissive.setHSL((h + .5) % 1, .8, .5) }
   { const da = doorA; doorA += ((doorOpen ? 1.35 : 0) - doorA) * Math.min(1, dt * 3); if (Math.abs(doorA - da) > .0005) SHD.s = true; DOORS.forEach(d => d.piv.rotation.y = -d.s * doorA) }
   if (SLD) { const st = SLD.t; SLD.t += ((slOpen ? 1 : 0) - SLD.t) * Math.min(1, dt * 3); if (Math.abs(SLD.t - st) > .0005) SHD.s = true; for (const q of SLD.p) { q.m.position.x = q.x + q.dx * SLD.t; q.m.position.z = q.z + q.dz * SLD.t } }
