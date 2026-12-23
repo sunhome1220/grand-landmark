@@ -131,6 +131,7 @@ const FIND = (() => {
   const fp = $('findp'), bp = $('bldp'), inp = $('find-q'), ls = $('find-l');
   function ui(msg) {
     const i = st.cur; $('bld-t').textContent = '📍 ' + i.n; { const w = st.view === 'win', p = w ? winInfo(i) : [msg]; $('bld-info').textContent = p.join('\n') } bp.querySelectorAll('[data-bv]').forEach(b => { b.classList.toggle('on', b.dataset.bv === st.view); b.hidden = i.k === 'p' && b.dataset.bv !== 'out' || b.dataset.bv === 'win' && !i.b[0][2] });
+    bp.querySelector('.chips').hidden = i.k === 'p';   /* 學校、公園只有外觀，不用切換列 */
     $('bld-w').hidden = $('bw-n').hidden = st.view !== 'win'; if (st.view === 'win') winUi(i);
     const t = $('bld-c'); t.textContent = ''; t.hidden = st.view !== 'city'; if (st.view === 'city') i.c.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c.n + (c.s > .04 ? '' : '（擋住）'); b.dataset.bt = c.n; b.classList.toggle('on', c.n === st.tgt); t.appendChild(b) })
   }
@@ -152,16 +153,22 @@ const FIND = (() => {
     r.forEach((i, k) => { if (rec.length && k === 0) head('最近搜尋', true); if (rec.length && k === rec.length) head('全部建案（由近到遠）'); const b = document.createElement('button'), a = document.createElement('b'), s = document.createElement('span'); b.type = 'button'; a.textContent = i.n; s.textContent = [i.s, dist(i)].filter(Boolean).join('・'); b.append(a, s); b.addEventListener('click', () => pick(i)); ls.appendChild(b) }); ls.scrollTop = 0
   }
   function open() { if (typeof closeTogM === 'function') closeTogM(); if (MODE !== 'full') setMode('full'); if (curT === 'a7') tab('nbh'); fp.hidden = false; inp.value = ''; list(); inp.focus({ preventScroll: true }) }
-  function pick(i) { fp.hidden = true; inp.blur(); if (typeof MYHOME !== 'undefined' && MYHOME.state.on) MYHOME.exit(); if (/興建|預售|規劃/.test(i.s) && !JN.todo.visible && i.k !== 'p') $('v-jn').click(); st.cur = i; histSave([i.n, ...hist.filter(n => n !== i.n)].slice(0, 8)); mark(i); show('out'); follow() }
+  function pick(i) { fp.hidden = true; inp.blur(); if (typeof MYHOME !== 'undefined' && MYHOME.state.on) MYHOME.exit(); if (/興建|預售|規劃/.test(i.s) && !JN.todo.visible && i.k !== 'p') $('v-jn').click(); st.cur = i; histSave([i.n, ...hist.filter(n => n !== i.n)].slice(0, 8)); other(); mark(i); show('out'); if (!raf) { raf = 1; follow() } }
   /* 按 ✕ 只收起卡片與金框，鏡頭留在原地（Sean 2026/12/23） */
-  function close() { unmark(); st.cur = null; bp.hidden = true }
+  function close() { unmark(); st.cur = null; bp.hidden = true; other() }
+  /* 看其他建案時用簡單介面（Sean 2026/12/23）：只留建案卡，雄鋒專屬的模式、分頁、戶別、下方資料都收起來；按「回僑蓮雄鋒」才恢復。
+     這時按 ✕ 是把卡片縮成一顆小標籤 */
+  function other() { const on = !!st.cur && st.cur !== items[0]; if (document.body.classList.contains('other') !== on) { document.body.classList.toggle('other', on); if (on) window.scrollTo(0, 0); requestAnimationFrame(() => size()) } $('bldmin-t').textContent = st.cur ? st.cur.n : '' }
+  $('backb').addEventListener('click', () => { close(); fp.hidden = true; for (const l of L) l.blk = false; tab('ext'); go('hero') });
+  $('bldmin').addEventListener('click', () => { if (curK === 'bld') { sheetOff = false; sheetSync() } else show(st.view) });
   /* 面板跟著視角顯示：切到別的視角就收起，金框保留到按 ✕ */
-  function follow() { if (!st.cur) return; requestAnimationFrame(follow); sheetPos(bp, 'bld'); if (curK !== 'bld' && mk && !mk.visible) { mk.visible = true; if (lab) lab.mx = 1e9 } }
+  let raf = 0;
+  function follow() { if (!st.cur) { raf = 0; $('bldmin').hidden = true; return } requestAnimationFrame(follow); sheetPos(bp, 'bld'); { const m = $('bldmin'), h = st.cur === items[0] || !bp.hidden; if (m.hidden !== h) m.hidden = h } if (curK !== 'bld' && mk && !mk.visible) { mk.visible = true; if (lab) lab.mx = 1e9 } }
   view.appendChild(bp); view.appendChild(fp);
   $('v-find').addEventListener('click', () => { if (fp.hidden) open(); else fp.hidden = true }); $('find-x').addEventListener('click', () => { fp.hidden = true; inp.blur() });
   inp.addEventListener('input', list); inp.addEventListener('keydown', e => { if (e.isComposing) return; if (e.key === 'Enter') { const r = search(inp.value)[0]; if (r) pick(r) } else if (e.key === 'Escape') fp.hidden = true });
   for (const e of [fp, bp]) for (const t of ['pointerdown', 'wheel', 'touchstart']) e.addEventListener(t, q => q.stopPropagation(), { passive: true });
-  bp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.bv) show(b.dataset.bv); else if (b.id === 'bw-dn' || b.id === 'bw-up') { W.f += b.id === 'bw-up' ? 1 : -1; winGo(true) } else if (b.dataset.wd) { W.fi = +b.dataset.wd; winGo(false) } else if (b.dataset.bt) show('city', b.dataset.bt); else if (b.id === 'bld-x') { close(); sheetOff = true; sheetSync() } else if (b.id === 'bld-f') open() });
+  bp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.bv) show(b.dataset.bv); else if (b.id === 'bw-dn' || b.id === 'bw-up') { W.f += b.id === 'bw-up' ? 1 : -1; winGo(true) } else if (b.dataset.wd) { W.fi = +b.dataset.wd; winGo(false) } else if (b.dataset.bt) show('city', b.dataset.bt); else if (b.id === 'bld-x') { if (st.cur === items[0]) close(); sheetOff = true; sheetSync() } else if (b.id === 'bld-f') open() });
   $('bw-s').addEventListener('input', e => { W.f = +e.target.value; winGo(true) }); $('bw-f').addEventListener('change', e => { W.f = +e.target.value; winGo(true) });
   $('bw-b').addEventListener('change', e => { const i = st.cur, a = i.w[W.bi][W.fi].a; W.bi = +e.target.value; const n = i.w[W.bi]; W.fi = n.reduce((m, w, k) => Math.cos(w.a - a) > Math.cos(n[m].a - a) ? k : m, 0); winGo(false) });
   return { items, search, pick, show, W, get state() { return st } }

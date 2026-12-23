@@ -498,3 +498,11 @@ body:not(.shome):not([data-tab=vw]):not([data-tab=a7]) #unitp{display:none!impor
 .bw-r #bw-d button{width:auto;height:36px;border-radius:18px;padding:0 12px;font-size:13.5px}.bw-r #bw-d button.on{background:rgba(255,194,61,.18);color:#ffd57a;border-color:#ffc23d}
 #find-l .find-s{display:flex;justify-content:space-between;align-items:center;min-height:32px;padding:4px 8px 0;font-size:12px;color:#ffd9a0}
 #find-l .find-s button{width:auto;align-items:center;min-height:32px;border:0;padding:0 6px;font-size:12.5px;color:#b9bec7}
+/* 看其他建案：簡單介面 */
+#backb{display:none;position:absolute;left:10px;top:8px;z-index:13;height:40px;padding:0 16px 0 12px;border-radius:20px;border:1px solid rgba(255,255,255,.28);background:rgba(14,18,24,.72);color:#fff;font:600 14px "Noto Sans TC",sans-serif;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);margin-top:calc(env(safe-area-inset-top,0px) + var(--st,0px))}
+body.other #backb{display:block}
+#bldmin{position:absolute;left:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:12;height:44px;padding:0 16px;border-radius:22px;border:1px solid #ffc23d;background:rgba(16,20,26,.88);color:#fff;font:600 14px "Noto Sans TC",sans-serif;cursor:pointer}
+#bldmin[hidden],body:not(.other) #bldmin,body.hqpano #backb,body.hqpano #bldmin{display:none!important}
+body.other #modesw,body.other #bar,body.other main,body.other #deco,body.other #top h1,body.other #top p{display:none!important}
+body.other #view{height:100dvh!important;max-height:none}
+body.other #v-fs{display:none}
