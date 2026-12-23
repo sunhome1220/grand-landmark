@@ -23,8 +23,8 @@ const SUNSET = (() => {
   /* 日落時刻（太陽上緣碰到海平面地平線，高度 −0.833°） */
   function sunsetMin(m, d) { let a = 960, b = 1200; for (let i = 0; i < 30; i++) { const c = (a + b) / 2; if (solar(m, d, c).geo > -.833) a = c; else b = c } return (a + b) / 2 }
   const hm = x => { x = Math.round(x); return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0') };
-  /* 方位對照（由本案頂樓量起，見 tools 與記憶：觀音山硬漢嶺 335°、板信雙子星 209°、101 90°） */
-  const MARKS = [['板信雙子星', 208.8], ['觀音山', 335.3], ['新北大橋', 24.4]];
+  /* 方位對照（由本案頂樓量起，見 tools 與記憶：觀音山硬漢嶺 335.8°、板信雙子星 209°、101 90°） */
+  const MARKS = [['板信雙子星', 208.8], ['觀音山', 335.8], ['新北大橋', 24.4]];
   const near = az => MARKS.filter(([, a]) => Math.abs(((a - az + 540) % 360) - 180) < 45).map(([n, a]) => `${n} 在${((a - az + 540) % 360) - 180 > 0 ? '右' : '左'} ${Math.abs(Math.round(((a - az + 540) % 360) - 180))}°`);
   const PRESETS = [
     { k: 'sum', m: 6, d: 21, lab: '夏至前後', why: '日落最晚、最偏西北，觀音山稜線進到畫面右側' },

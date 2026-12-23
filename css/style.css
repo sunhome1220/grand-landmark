@@ -352,7 +352,7 @@ body.sunset .lbl:not(.far){display:none!important}
 #modesw,#airbar,#tog,#compass{margin-top:env(safe-area-inset-top,0px)}
 #top{padding-top:calc(48px + env(safe-area-inset-top,0px))}
 body.deco #top{padding-top:calc(8px + env(safe-area-inset-top,0px))}
-body.nojn .lbl.jn{display:none!important}
+body.nojn .lbl.jn,body.nod8 .lbl.jd8{display:none!important}
 .lbl.jn,.lbl.jnb{background:rgba(22,26,32,.74);color:#fff;padding:2px 8px;border-radius:10px;font-size:11px}
 .lbl.jn{border:1px dashed rgba(160,205,240,.9);color:#d8ecff}
 
