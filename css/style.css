@@ -333,7 +333,7 @@ body.hqpano #bar,body.hqpano #airbar,body.hqpano #modesw,body.hqpano #tog{displa
 #stylep[data-cat="air"] #ventrow,#stylep[data-cat="air"] #vposrow,#stylep[data-cat="air"] #boutrow,#stylep[data-cat="air"] #gaprow,#stylep[data-cat="air"] #meprow,#stylep[data-cat="air"] #mepsub,#stylep[data-cat="air"] #ductrow{order:7}
 #stylep[data-cat="air"]:not(.dopen) #ventrow,#stylep[data-cat="air"]:not(.dopen) #vposrow,#stylep[data-cat="air"]:not(.dopen) #gaprow,#stylep[data-cat="air"]:not(.dopen) #boutrow,#stylep[data-cat="air"]:not(.dopen) #meprow,#stylep[data-cat="air"]:not(.dopen) #mepsub,#stylep[data-cat="air"]:not(.dopen) #ductrow{display:none!important}
 /* 頂樓夕陽面板 */
-#sunp,#moonp,#homep{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 64px);z-index:30;max-width:460px;margin:0 auto;background:rgba(18,20,28,.86);color:#f3ead9;border-radius:14px;padding:10px 12px;font-size:13px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#sunp,#moonp,#homep,#bldp{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 64px);z-index:30;max-width:460px;margin:0 auto;background:rgba(18,20,28,.86);color:#f3ead9;border-radius:14px;padding:10px 12px;font-size:13px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #sunp .sun-hd{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:6px}
 #sunp .sun-hd button{background:none;border:0;color:#f3ead9;font-size:16px}
 #sunp .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
@@ -423,3 +423,23 @@ body.homev .lbl{display:none!important}
 .lbl.main:not(.room){background:linear-gradient(#cdaa6c,#b8955a);color:#1a1408;font-size:13.5px;font-weight:700;padding:3px 13px;border-radius:14px;border-color:rgba(255,240,205,.75)}
 .lbl.main:not(.room)::after{border-color:#b8955a}
 .lbl.road{font-size:11.5px;font-weight:600;letter-spacing:.04em}
+#bldp .sun-hd{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:6px}
+#bldp .sun-hd button{background:none;border:0;color:#f3ead9;font-size:16px;min-width:36px;min-height:32px}
+#bldp .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+#bldp .chips button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#f3ead9;border-radius:14px;padding:6px 11px;font-size:12.5px}
+#bldp .chips button.on{background:#ffc23d;color:#1a1608;border-color:#ffc23d}
+/* 搜尋建案 */
+#bldp .chips[hidden],#bldp button[hidden]{display:none}#bldp .chips button{min-height:36px}
+.lbl.hit:not(.room):not(.road){background:linear-gradient(#ffd674,#ffc23d);color:#1a1608;font-size:13px;font-weight:700;padding:3px 12px;border-radius:14px;z-index:3}
+#findp{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:40;max-width:460px;margin:0 auto;max-height:min(52%,420px);display:flex;flex-direction:column;background:rgba(18,20,28,.95);color:#f3ead9;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.45);overflow:hidden}
+#findp[hidden]{display:none}
+.find-h{display:flex;gap:4px;padding:10px 6px 8px 12px}
+#find-q{flex:1;min-height:42px;font:500 16px "Noto Sans TC",sans-serif;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;outline-offset:1px}
+#find-q::placeholder{color:rgba(255,255,255,.62)}
+#find-x{width:44px;border:0;background:none;color:#f3ead9;font-size:17px;cursor:pointer}
+#find-l{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 8px 8px}
+#find-l button{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:10px;min-height:44px;padding:9px 8px;border:0;border-top:1px solid rgba(255,255,255,.09);background:none;color:#fff;text-align:left;font:500 14.5px/1.4 "Noto Sans TC",sans-serif;cursor:pointer}
+#find-l button span{flex:none;font-size:12px;font-weight:400;color:#b9bec7}
+#find-l p{margin:6px 8px 10px;font-size:13.5px;color:#cfd4db}
+body.airfocus #v-find,body.deco #v-find,body.sunset #bldp,body.moonv #bldp{display:none!important}
+#bldp #bld-c{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#bldp #bld-c button{flex:none}

@@ -23,7 +23,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-23.1316">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-23.1329">
 </head>
 
 <body>
@@ -55,6 +55,7 @@
       </svg></div>
     <div id="tog">
       <button id="v-rel" type="button" aria-label="重新整理">↻</button>
+      <button id="v-find" type="button" aria-label="搜尋建案、地標">🔍 搜尋</button>
       <button id="v-hq">📷 高畫質</button>
       <button id="v-fs" aria-label="全螢幕">⛶ 全螢幕</button>
       <button id="v-more" aria-expanded="false" aria-label="更多工具">⋯ 工具</button>
@@ -519,6 +520,16 @@
   <div id="sun-info"></div>
   <button id="sun-hq" type="button">📷 出高畫質圖</button>
 </div>
+<div id="findp" hidden role="search">
+  <div class="find-h"><input id="find-q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="建案、地標、學校、公園" aria-label="搜尋建案、地標、學校、公園"><button id="find-x" type="button" aria-label="關閉搜尋">✕</button></div>
+  <div id="find-l"></div>
+</div>
+<div id="bldp" hidden>
+  <div class="sun-hd"><span id="bld-t"></span><span><button id="bld-f" type="button" aria-label="搜尋其他">🔍</button><button id="bld-x" type="button" aria-label="關閉">✕</button></span></div>
+  <div class="chips"><button data-bv="out" type="button">外觀</button><button data-bv="riv" type="button">頂樓河景</button><button data-bv="city" type="button">頂樓市景</button></div>
+  <div class="chips" id="bld-c" hidden></div>
+  <div id="bld-info"></div>
+</div>
 <div id="homep" hidden>
   <div class="sun-hd"><span id="home-t">🏠 找我家</span><button id="home-x" type="button" aria-label="關閉">✕</button></div>
   <div class="chips"><button data-hv="far">看整棟</button><button data-hv="near">靠近外牆</button><button data-hv="gnd">樓下抬頭看</button><button id="home-in" type="button">從這戶看出去</button></div>
@@ -536,34 +547,35 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="data/terrain.js?v=2026-12-23.1316"></script>
-  <script src="data/peaks.js?v=2026-12-23.1316"></script>
-  <script src="data/geo.js?v=2026-12-23.1316"></script>
-  <script src="data/jiangcui.js?v=2026-12-23.1316"></script>
-  <script src="data/city.js?v=2026-12-23.1316"></script>
-  <script src="data/cityfar.js?v=2026-12-23.1316"></script>
-  <script src="data/jngreen.js?v=2026-12-23.1316"></script>
-  <script src="data/futuretw.js?v=2026-12-23.1316"></script>
-  <script src="js/core.js?v=2026-12-23.1316"></script>
-  <script src="js/tower.js?v=2026-12-23.1316"></script>
-  <script src="js/facades.js?v=2026-12-23.1316"></script>
-  <script src="js/surroundings.js?v=2026-12-23.1316"></script>
-  <script src="js/dijing8.js?v=2026-12-23.1316"></script>
-  <script src="js/greenery.js?v=2026-12-23.1316"></script>
-  <script src="js/campus.js?v=2026-12-23.1316"></script>
-  <script src="js/cityfar.js?v=2026-12-23.1316"></script>
-  <script src="js/futuretw.js?v=2026-12-23.1316"></script>
-  <script src="js/oldtowers.js?v=2026-12-23.1316"></script>
-  <script src="js/interior-plans.js?v=2026-12-23.1316"></script>
-  <script src="js/interior-core.js?v=2026-12-23.1316"></script>
-  <script src="js/daylight.js?v=2026-12-23.1316"></script>
-  <script src="js/vent.js?v=2026-12-23.1316"></script>
-  <script src="js/amenity.js?v=2026-12-23.1316"></script>
-  <script src="js/airflow.js?v=2026-12-23.1316"></script>
-  <script src="js/app.js?v=2026-12-23.1316"></script>
-  <script src="js/sunset.js?v=2026-12-23.1316"></script>
-  <script src="js/moon.js?v=2026-12-23.1316"></script>
-  <script src="js/myhome.js?v=2026-12-23.1316"></script>
+  <script src="data/terrain.js?v=2026-12-23.1329"></script>
+  <script src="data/peaks.js?v=2026-12-23.1329"></script>
+  <script src="data/geo.js?v=2026-12-23.1329"></script>
+  <script src="data/jiangcui.js?v=2026-12-23.1329"></script>
+  <script src="data/city.js?v=2026-12-23.1329"></script>
+  <script src="data/cityfar.js?v=2026-12-23.1329"></script>
+  <script src="data/jngreen.js?v=2026-12-23.1329"></script>
+  <script src="data/futuretw.js?v=2026-12-23.1329"></script>
+  <script src="js/core.js?v=2026-12-23.1329"></script>
+  <script src="js/tower.js?v=2026-12-23.1329"></script>
+  <script src="js/facades.js?v=2026-12-23.1329"></script>
+  <script src="js/surroundings.js?v=2026-12-23.1329"></script>
+  <script src="js/dijing8.js?v=2026-12-23.1329"></script>
+  <script src="js/greenery.js?v=2026-12-23.1329"></script>
+  <script src="js/campus.js?v=2026-12-23.1329"></script>
+  <script src="js/cityfar.js?v=2026-12-23.1329"></script>
+  <script src="js/futuretw.js?v=2026-12-23.1329"></script>
+  <script src="js/oldtowers.js?v=2026-12-23.1329"></script>
+  <script src="js/interior-plans.js?v=2026-12-23.1329"></script>
+  <script src="js/interior-core.js?v=2026-12-23.1329"></script>
+  <script src="js/daylight.js?v=2026-12-23.1329"></script>
+  <script src="js/vent.js?v=2026-12-23.1329"></script>
+  <script src="js/amenity.js?v=2026-12-23.1329"></script>
+  <script src="js/airflow.js?v=2026-12-23.1329"></script>
+  <script src="js/app.js?v=2026-12-23.1329"></script>
+  <script src="js/sunset.js?v=2026-12-23.1329"></script>
+  <script src="js/moon.js?v=2026-12-23.1329"></script>
+  <script src="js/myhome.js?v=2026-12-23.1329"></script>
+  <script src="js/find.js?v=2026-12-23.1329"></script>
   <div id="clog" hidden role="dialog" aria-labelledby="clog-t">
     <div class="clog-h"><b id="clog-t"></b><button id="clog-x" type="button" aria-label="關閉">✕</button></div>
     <div id="clog-l"></div>
@@ -575,7 +587,7 @@
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版時「重新整理」鈕變紅（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-23.1316', NOTE = "三重、蘆洲、新莊補上城市輪廓；河面與新北大都會公園、附近河濱公園照實際形狀；江翠國小、文聖國小等校園重畫；新濠一川照官方外觀；標籤統一樣式", box = document.getElementById('newver');
+      const VERSION = '2026-12-23.1329', NOTE = "新增「🔍 搜尋」：輸入建案、地標、學校或公園名稱就飛過去並用金框標示，還能切換外觀、頂樓河景、頂樓市景", box = document.getElementById('newver');
       try {
         const seen = localStorage.getItem('qiaolian-seen-ver');
         if (seen && seen !== VERSION) window.__seenVer = seen;   /* js/changelog.js 依此列出最近幾次更新 */
@@ -595,8 +607,8 @@
       }
     })();
   </script>
-  <script src="data/changelog.js?v=2026-12-23.1316"></script>
-  <script src="js/changelog.js?v=2026-12-23.1316"></script>
+  <script src="data/changelog.js?v=2026-12-23.1329"></script>
+  <script src="js/changelog.js?v=2026-12-23.1329"></script>
 </body>
 
 </html>
