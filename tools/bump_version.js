@@ -20,6 +20,7 @@ const files = [
   'data/peaks.js',
   'data/geo.js',
   'data/jiangcui.js',
+  'data/floors.js',
   'data/city.js',
   'data/cityfar.js',
   'data/jngreen.js',
