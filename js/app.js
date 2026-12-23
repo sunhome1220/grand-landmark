@@ -47,12 +47,12 @@ function roomLabels() {
 }
 roomLabels();
 const v3 = new T.Vector3();
-let lf = 0; const occRay = new T.Raycaster(), occDir = new T.Vector3(), lastOccPos = new T.Vector3(1e9, 1e9, 1e9); let lastOccVis = null;
+let lf = 0, lf2 = false; const occRay = new T.Raycaster(), occDir = new T.Vector3(), lastOccPos = new T.Vector3(1e9, 1e9, 1e9); let lastOccVis = null;
 function occl() { const dh = hud.classList.contains('dh'); for (const l of L) { if (!tower.visible || (l.yb && !YB.visible) || (l.room && !dh)) { l.occ = false; continue } const d = cam.position.distanceTo(l.p); occDir.subVectors(l.p, cam.position).normalize(); occRay.set(cam.position, occDir); occRay.far = d - 3; l.occ = occRay.intersectObject(tower, true).some(h => !h.object.material.transparent && h.object.material.side !== T.DoubleSide) } }
 let TBX = null, LK = null, UIR = null; const camDir = new T.Vector3();
 function labels() {
   const w = view.clientWidth, h = view.clientHeight; const inside = (Math.hypot(cam.position.x - SITE.x, cam.position.z - SITE.z) < 22 && cam.position.y < 12) || (tower.visible && cam.position.distanceTo(IN.C) < IN.P.rad); hud.style.display = inside ? 'none' : ''; if (inside || hud.classList.contains('m2')) return;
-  if (++lf % 12 === 1 && (cam.position.distanceToSquared(lastOccPos) > .25 || tower.visible !== lastOccVis)) { lastOccPos.copy(cam.position); lastOccVis = tower.visible; occl() }
+  if ((++lf % 12 === 1 || cam.position.distanceToSquared(lastOccPos) > 2500) && (cam.position.distanceToSquared(lastOccPos) > .25 || tower.visible !== lastOccVis)) { lastOccPos.copy(cam.position); lastOccVis = tower.visible; occl(); lf2 = true }
   cam.getWorldDirection(camDir);
   const cand = [];
   for (const l of L) {
@@ -63,6 +63,11 @@ function labels() {
   }
   // 標籤避讓：主建案優先，其次由近到遠；與已放置的標籤重疊就先隱藏
   cand.sort((a, b) => (b.d.classList.contains('main') - a.d.classList.contains('main')) || ((b.pri | 0) - (a.pri | 0)) || a.dist - b.dist);
+  /* 後方標籤別穿透前方的建築（Sean 2026/12/23）：錨點被樓擋住，或標籤框會蓋在更近的樓上，就不顯示。正在看的那棟（📍）不套用 */
+  if (typeof FIND !== 'undefined' && FIND.hidden && (lf2 || LK === null || cand.some(l => l.bh === undefined))) { lf2 = false; const c = cam.position;
+    for (const l of cand) { if (l.room || l.pri === 9 || l.d.classList.contains('main') && l.dist < 500) { l.bh = false; continue } const e = /jn|main|far|sch/.test(l.d.className) ? 32 : 8; l.bh = FIND.hidden(c.x, c.y, c.z, l.p.x, l.p.y, l.p.z, e, l.p);
+      if (!l.bh) for (const k of [-.4, 0, .4]) { v3.set((l.sx + l.dx + k * (l.W || 60)) / w * 2 - 1, 1 - (l.sy - l.gap - 3) / h * 2, .5).unproject(cam).sub(c); const H = Math.hypot(v3.x, v3.z), R = Math.hypot(l.p.x - c.x, l.p.z - c.z); if (H < 1e-6) continue; v3.multiplyScalar(R / H); if (FIND.hidden(c.x, c.y, c.z, c.x + v3.x, c.y + v3.y, c.z + v3.z, Math.max(e, R * .06), l.p)) { l.bh = true; break } } } }
+  for (let i = cand.length; i--;) if (cand[i].bh) { cand[i].d.style.display = 'none'; cand.splice(i, 1) }
   const placed = [];
   /* 介面避讓（Sean 2026/12/23）：標題、模式切換、右上按鈕、下方控制列的範圍不放標籤 */
   if (!UIR || lf % 20 === 1) { const v = view.getBoundingClientRect(); UIR = []; for (const q of ['#top h1', '#top p', '#modesw', '#compass', '#tog>button', '#togm', '#bar', '#mmap', '#bldp', '#homep', '#backb', '#bldmin']) for (const e of document.querySelectorAll(q)) { const b = e.getBoundingClientRect(); if (b.width && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > .05) { let x1 = b.right; if (/^#top/.test(q)) { const g = document.createRange(); g.selectNodeContents(e); x1 = Math.min(x1, g.getBoundingClientRect().right) } UIR.push([b.left - v.left, b.top - v.top, x1 - v.left, b.bottom - v.top]) } } const m = document.getElementById('compass').getBoundingClientRect(); if (m.height && m.top - v.top > 20) UIR.push([0, 0, w, m.top - v.top - 4]) }   /* 狀態列與它下方的模糊區也不放標籤 */
@@ -1021,7 +1026,7 @@ function loop(now) {
     }
   }
   if (anim) { const t = Math.min(1, (now - anim.t0) / (reduce ? 1 : (anim.dur || 1800))), e = ease(t); cam.position.lerpVectors(anim.p0, anim.p1, e); ctl.target.lerpVectors(anim.t0v, anim.t1, e); if (t >= 1) anim = null }
-  CITYNEAR.tick(); WC.tick(dt); if (!WC.on) for (const c of cars) { c.s += c.dir * c.v * dt; const q = at(c.pth, c.s, c.off); c.m.position.set(q.x, SURF(q.y) + .01, q.z); c.m.rotation.y = q.ry + (c.dir < 0 ? Math.PI : 0) }
+  CITYNEAR.tick(); WHST.tick(); WC.tick(dt); if (!WC.on) for (const c of cars) { c.s += c.dir * c.v * dt; const q = at(c.pth, c.s, c.off); c.m.position.set(q.x, SURF(q.y) + .01, q.z); c.m.rotation.y = q.ry + (c.dir < 0 ? Math.PI : 0) }
   GLASSU.sync(); if (!WC.on) FW.tick(dt); if (IG.visible) SCR.tick(now); if (IG.visible && (isI(curK) || curK === 'unit') && !HQ.on && !HQ.pano && typeof AIRFLOW !== 'undefined') AIRFLOW.tick(dt); if (night) { const h = (now / 6000) % 1; NB.cab.material.color.setHSL(h, .9, .6); NB.pyM.emissive.setHSL((h + .5) % 1, .8, .5) }
   { const da = doorA; doorA += ((doorOpen ? 1.35 : 0) - doorA) * Math.min(1, dt * 3); if (Math.abs(doorA - da) > .0005) SHD.s = true; DOORS.forEach(d => d.piv.rotation.y = -d.s * doorA) }
   if (SLD) { const st = SLD.t; SLD.t += ((slOpen ? 1 : 0) - SLD.t) * Math.min(1, dt * 3); if (Math.abs(SLD.t - st) > .0005) SHD.s = true; for (const q of SLD.p) { q.m.position.x = q.x + q.dx * SLD.t; q.m.position.z = q.z + q.dz * SLD.t } }

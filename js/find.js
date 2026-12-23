@@ -19,21 +19,40 @@ const FIND = (() => {
   JN.labels.forEach(l => { if (l[1] === 'pk') add(l[0].replace('🌳 ', ''), '公園', 'p', [[sq(l[2][0], l[2][2], l[3] > 4000 ? 260 : 70), 6]]) });
   { const [x, z] = P(318, 718); add('捷運江子翠站', '板南線', 'p', [[sq(x, z, 20), 8]]) }
   /* ---- 搜尋：忽略大小寫、空白、括號，常見異體字視為相同 ---- */
-  const VAR = { 壕: '濠', 滙: '匯', 臺: '台', 豊: '豐', 寀: '彩', 寶: '宝', 珍: '珍', 垣: '峘', 恒: '恆', 瀚: '翰', 蘊: '藴', 樺: '華', 号: '號' };
+  const VAR = { 壕: '濠', 滙: '匯', 臺: '台', 豊: '豐', 寀: '彩', 寶: '宝', 珍: '珍', 垣: '峘', 恒: '恆', 瀚: '翰', 蘊: '藴', 樺: '華', 号: '號', 儷: '麗', 緹: '堤' };
   const nz = t => [...t.normalize('NFKC').toLowerCase().replace(/[\s()（）・·,，.。\-_]/g, '')].map(c => VAR[c] || c).join('').replace(/九泰/g, '久泰');
   items.forEach(i => { i.q = nz(i.n + i.a) });
   const sub = (q, t) => { let k = 0; for (const c of t) if (c === q[k]) k++; return k === q.length };
   const search = t => { const q = nz(t); if (!q) return items.filter(i => i.k === 'b').sort((a, b) => a.d - b.d); const r = []; for (const i of items) { const p = i.q.indexOf(q), s = p === 0 ? 0 : p > 0 ? 1 : q.length > 1 && sub(q, i.q) ? 2 : -1; if (s >= 0) r.push([s, i]) } return r.sort((a, b) => a[0] - b[0] || a[1].d - b[1].d).map(v => v[1]) };
+  /* 找不到時：列出只差一兩個字的案名（Sean 2026/12/23：「麗緹珍寶」找不到）。算查詢字和名稱中任一段的最少差異字數 */
+  const near = t => { const q = [...nz(t)], n = q.length, mx = n < 2 ? 0 : n < 4 ? 1 : 2; if (!mx) return []; const r = []; for (const i of items) { const w = [...i.q]; let p = Array(w.length + 1).fill(0); for (let a = 1; a <= n; a++) { const c = [a]; for (let b = 1; b <= w.length; b++) c[b] = Math.min(p[b] + 1, c[b - 1] + 1, p[b - 1] + (q[a - 1] === w[b - 1] ? 0 : 1)); p = c } const d = Math.min(...p); if (d <= mx) r.push([d, i]) } return r.sort((a, b) => a[0] - b[0] || a[1].d - b[1].d).slice(0, 8).map(v => v[1]) };
   const dir8 = i => ['北', '東北', '東', '東南', '南', '西南', '西', '西北'][Math.round(((Math.atan2(i.x - SITE.x, -(i.z - SITE.z)) * 180 / Math.PI + 360) % 360) / 45) % 8];
   const dist = i => i.d < 25 ? '' : `雄鋒${dir8(i)}方 ` + (i.d < 1000 ? Math.round(i.d / 10) * 10 + ' m' : (i.d / 1000).toFixed(1) + ' km');
   /* ---- 高度格網：15 m 一格，記最高的樓 ---- */
   const CS = 15, key = (x, z) => (Math.floor(x / CS) + 4096) * 8192 + Math.floor(z / CS) + 4096; let grid = null, own = null, box = [], pol = [], gk = '', self = null;
   const put = (x, z, h, f) => { const k = key(x, z); if (h > (grid.get(k) || 0)) { grid.set(k, h); if (f) own.set(k, f); else own.delete(k) } };
   const gh = (x, z) => { const k = key(x, z); return self && own.get(k) === self ? 0 : grid.get(k) };   /* self＝自己這棟，從窗戶往外看時不算遮擋 */
-  const poly = (f, h) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; const q = []; for (let i = 0; i < f.length; i += 2) { a = Math.min(a, f[i]); c = Math.max(c, f[i]); b = Math.min(b, f[i + 1]); d = Math.max(d, f[i + 1]); q.push([f[i], f[i + 1]]); put(f[i], f[i + 1], h, f) } pol.push([(a + c) / 2, (b + d) / 2, Math.hypot(c - a, d - b) / 2, f, h]); for (let x = a + 3; x < c; x += 7) for (let z = b + 3; z < d; z += 7) if (inPoly(x, z, q)) put(x, z, h, f) };
-  const rect = (x, z, w, d, a, h) => { if (Math.abs(x) < 2800 && Math.abs(z) < 2800) box.push([x, z, w, d, a, h]); const c = Math.cos(a), s = Math.sin(a), n = Math.ceil(w / 12), m = Math.ceil(d / 12); for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const u = (i / n - .5) * w, v = (j / m - .5) * d; put(x + u * c - v * s, z + u * s + v * c, h) } };
+  /* ---- 標籤遮擋（Sean 2026/12/23：「後方標籤別穿透前方的建築」）：每棟的實際輪廓放進 60 m 格子，從鏡頭到標籤拉一條線，中間有樓就算擋住 ---- */
+  const CL = 60; let cel = null, xyIn = false, stamp = 0; const reg = (e, a, b, c, d) => { for (let i = Math.floor(a / CL); i <= Math.floor(c / CL); i++) for (let j = Math.floor(b / CL); j <= Math.floor(d / CL); j++) { const k = i * 4096 + j, q = cel.get(k); if (q) q.push(e); else cel.set(k, [e]) } };
+  const regR = (x, z, w, d, a, h) => { const R = Math.hypot(w, d) / 2; reg({ x, z, w: w / 2, d: d / 2, c: Math.cos(a), s: Math.sin(a), h, n: 0 }, x - R, z - R, x + R, z + R) };
+  /* 水平線段 (ox,oz)→(px,pz) 進出這棟的位置（0–1），沒碰到回傳 null */
+  const cross = (e, ox, oz, px, pz) => {
+    let t0 = 0, t1 = 1; if (!e.f) { const X = ox - e.x, Z = oz - e.z, D = px - ox, E = pz - oz; for (const [o, d, r] of [[X * e.c + Z * e.s, D * e.c + E * e.s, e.w], [-X * e.s + Z * e.c, -D * e.s + E * e.c, e.d]]) { if (Math.abs(d) < 1e-9) { if (Math.abs(o) > r) return null; continue } let a = (-r - o) / d, b = (r - o) / d; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 >= t1) return null } return [t0, t1] }
+    const f = e.f, dx = px - ox, dz = pz - oz; let a = 9, b = -9; for (let i = 0; i < f.length; i += 2) { const j = (i + 2) % f.length, ex = f[j] - f[i], ez = f[j + 1] - f[i + 1], q = dx * ez - dz * ex; if (Math.abs(q) < 1e-9) continue; const wx = f[i] - ox, wz = f[i + 1] - oz, t = (wx * ez - wz * ex) / q, u = (wx * dz - wz * dx) / q; if (u < 0 || u > 1 || t < 0 || t > 1) continue; a = Math.min(a, t); b = Math.max(b, t) } return b < a ? null : a === b ? inP(f, ox, oz) ? [0, a] : [a, 1] : [a, b]
+  };
+  /* end：終點前多少公尺內的樓不算（標籤自己那棟） */
+  function hidden(ox, oy, oz, px, py, pz, end, own) {
+    const has = (e, x, z) => { if (e.f) return inP(e.f, x, z); const X = x - e.x, Z = z - e.z; return Math.abs(X * e.c + Z * e.s) <= e.w && Math.abs(-X * e.s + Z * e.c) <= e.d };
+    build(); if (!xyIn && typeof CITYXY !== 'undefined') { xyIn = true; const b = atob(CITYXY.B), v = new DataView(Uint8Array.from(b, c => c.charCodeAt(0)).buffer); for (let i = 0; i < b.length; i += 8) regR(v.getInt16(i, true), v.getInt16(i + 2, true), v.getUint8(i + 4), v.getUint8(i + 5), v.getUint8(i + 6) * Math.PI / 180, v.getUint8(i + 7)) }
+    const dx = px - ox, dz = pz - oz, dy = py - oy, L = Math.hypot(dx, dz); if (L < 1) return false; stamp++; let T1 = Math.min(1 - end / L, 14000 / L), T0 = 0; if (dy > 0) T1 = Math.min(T1, (300 - oy) / dy); else if (dy < 0) T0 = Math.max(0, (300 - oy) / dy); if (T1 <= T0) return false;
+    let x = ox + dx * T0, z = oz + dz * T0, i = Math.floor(x / CL), j = Math.floor(z / CL); const sx = dx > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1, ax = Math.abs(CL / (dx || 1e-9)), az = Math.abs(CL / (dz || 1e-9)); let tx = T0 + ((dx > 0 ? (i + 1) * CL - x : x - i * CL)) / Math.abs(dx || 1e-9), tz = T0 + ((dz > 0 ? (j + 1) * CL - z : z - j * CL)) / Math.abs(dz || 1e-9), t = T0;
+    while (t < T1) { const q = cel.get(i * 4096 + j); if (q) for (const e of q) { if (e.n === stamp) continue; e.n = stamp; const c = cross(e, ox, oz, px, pz); if (!c || c[0] > T1 || c[0] <= 0 && oy < e.h + 4) continue;   /* 人就在這棟裡面或屋頂上時不算 */ if (Math.min(oy + dy * c[0], oy + dy * Math.min(c[1], T1)) < e.h - .5 && !(own && has(e, own.x, own.z))) return true } if (tx < tz) { t = tx; tx += ax; i += sx } else { t = tz; tz += az; j += sz } } return false
+  }
+  const inP = (f, x, z) => { let r = false; for (let i = 0, j = f.length - 2; i < f.length; j = i, i += 2) if (f[i + 1] > z !== f[j + 1] > z && x < (f[j] - f[i]) * (z - f[i + 1]) / (f[j + 1] - f[i + 1]) + f[i]) r = !r; return r };
+  const poly = (f, h) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; const q = []; for (let i = 0; i < f.length; i += 2) { a = Math.min(a, f[i]); c = Math.max(c, f[i]); b = Math.min(b, f[i + 1]); d = Math.max(d, f[i + 1]); q.push([f[i], f[i + 1]]); put(f[i], f[i + 1], h, f) } pol.push([(a + c) / 2, (b + d) / 2, Math.hypot(c - a, d - b) / 2, f, h]); reg({ f, h, n: 0 }, a, b, c, d); for (let x = a + 3; x < c; x += 7) for (let z = b + 3; z < d; z += 7) if (inPoly(x, z, q)) put(x, z, h, f) };
+  const rect = (x, z, w, d, a, h) => { if (Math.abs(x) < 2800 && Math.abs(z) < 2800) box.push([x, z, w, d, a, h]); regR(x, z, w, d, a, h); const c = Math.cos(a), s = Math.sin(a), n = Math.ceil(w / 12), m = Math.ceil(d / 12); for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const u = (i / n - .5) * w, v = (j / m - .5) * d; put(x + u * c - v * s, z + u * s + v * c, h) } };
   function build() {
-    const k = [JN.todo.visible, JN.d8.solid.visible].join(); if (grid && gk === k) return; gk = k; grid = new Map(); own = new Map(); box = []; pol = [];
+    const k = [JN.todo.visible, JN.d8.solid.visible].join(); if (grid && gk === k) return; gk = k; grid = new Map(); own = new Map(); box = []; pol = []; cel = new Map(); xyIn = false;
     CITYDATA.N.forEach(q => poly(q.slice(2), q[0])); CITYDATA.F.forEach(q => rect(q[0], q[1], q[2], q[3], q[4] * Math.PI / 180, q[5]));
     const b = atob(CITYFAR.B), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); const v = new DataView(u.buffer); for (let i = 0; i < u.length; i += 8) rect(v.getInt16(i, true), v.getInt16(i + 2, true), u[i + 4], u[i + 5], u[i + 6] * Math.PI / 180, u[i + 7]);
     const todo = s => s !== '已完工'; D.B.forEach(q => { const p = D.P[q[0]]; if (/^帝景8號/.test(p[0]) ? JN.d8.solid.visible : JN.todo.visible || !todo(p[1])) poly(q[3], q[1] + (/^帝景8號/.test(p[0]) ? 9 : 4)) });   /* 資料樓高不含屋突：帝景8 計畫書寫屋突 9 m，其他抓 4 m */
@@ -217,7 +236,8 @@ const FIND = (() => {
   const histSave = v => { hist = v; try { localStorage.setItem(HK, JSON.stringify(hist)) } catch (_) { } };
   const head = (t, clr) => { const d = document.createElement('div'); d.className = 'find-s'; d.textContent = t; if (clr) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '清除'; b.addEventListener('click', () => { histSave([]); list() }); d.appendChild(b) } ls.appendChild(d) };
   function list() {
-    const r0 = search(inp.value).slice(0, 80), rec = nz(inp.value) ? [] : hist.map(n => items.find(i => i.n === n)), r = [...rec, ...r0.filter(i => !rec.includes(i))]; ls.textContent = '';
+    let r0 = search(inp.value).slice(0, 80); const nr = !r0.length; if (nr) r0 = near(inp.value); const rec = nz(inp.value) ? [] : hist.map(n => items.find(i => i.n === n)), r = [...rec, ...r0.filter(i => !rec.includes(i))]; ls.textContent = '';
+    if (nr && r.length) { const p = document.createElement('p'); p.textContent = '沒有完全相符的，你要找的可能是：'; ls.appendChild(p) }
     if (!r.length) { const p = document.createElement('p'); p.textContent = '找不到。可以只打一兩個字，例如「新濠」「帝景」「101」。'; ls.appendChild(p); return }
     r.forEach((i, k) => { if (rec.length && k === 0) head('最近搜尋', true); if (rec.length && k === rec.length) head('全部建案（由近到遠）'); const b = document.createElement('button'), a = document.createElement('b'), s = document.createElement('span'); b.type = 'button'; a.textContent = i.n; s.textContent = [i.s, dist(i)].filter(Boolean).join('・'); b.append(a, s); b.addEventListener('click', () => pick(i)); ls.appendChild(b) }); ls.scrollTop = 0
   }
@@ -236,7 +256,7 @@ const FIND = (() => {
   function follow() { if (!st.cur) { raf = 0; if (rail || room || gone) indoorOff(); $('bldmin').hidden = true; return } requestAnimationFrame(follow); if (room && st.cur === items[0] && tower.visible) tower.visible = false; sheetPos(bp, 'bld'); { const m = $('bldmin'), h = st.cur === items[0] || !bp.hidden; if (m.hidden !== h) m.hidden = h } if (curK !== 'bld' && (rail || room || gone)) indoor(); if (curK !== 'bld' && mk && !mk.visible) { mk.visible = true; if (lab) lab.mx = 1e9 } }
   view.appendChild(bp); view.appendChild(fp);
   $('v-find').addEventListener('click', () => { if (fp.hidden) open(); else fp.hidden = true }); $('find-x').addEventListener('click', () => { fp.hidden = true; inp.blur() });
-  inp.addEventListener('input', list); inp.addEventListener('keydown', e => { if (e.isComposing) return; if (e.key === 'Enter') { const r = search(inp.value)[0]; if (r) pick(r) } else if (e.key === 'Escape') fp.hidden = true });
+  inp.addEventListener('input', list); inp.addEventListener('keydown', e => { if (e.isComposing) return; if (e.key === 'Enter') { const r = search(inp.value)[0] || near(inp.value)[0]; if (r) pick(r) } else if (e.key === 'Escape') fp.hidden = true });
   for (const e of [fp, bp]) for (const t of ['pointerdown', 'wheel', 'touchstart']) e.addEventListener(t, q => q.stopPropagation(), { passive: true });
   bp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.bv) show(b.dataset.bv); else if (b.dataset.ob) obs(+b.dataset.ob, OB.d); else if (b.dataset.od) obs(OB.f, +b.dataset.od); else if (b.id === 'bw-dn' || b.id === 'bw-up') { W.f += b.id === 'bw-up' ? 1 : -1; winGo(true) } else if (b.dataset.wd) { W.fi = +b.dataset.wd; winGo(false) } else if (b.dataset.bt) show('city', b.dataset.bt); else if (b.id === 'bld-x') { if (st.cur === items[0]) close(); sheetOff = true; sheetSync() } else if (b.id === 'bld-f') open() });
   $('bw-s').addEventListener('input', e => { W.f = +e.target.value; winGo(true) }); $('bw-f').addEventListener('change', e => { W.f = +e.target.value; winGo(true) });
@@ -271,5 +291,5 @@ const FIND = (() => {
   { const l = L.find(l => l.d.classList.contains('main')); if (l) l.mx = 22000 }   /* 從 101 也看得到雄鋒的標籤 */
   $('v-obs').addEventListener('click', () => { pick(T101I); CITYNEAR.load().catch(() => { }); obs(91, 0) });
   setTimeout(() => CITYNEAR.load().catch(() => { }), 5000);
-  return { ofLabel, hasView, code, restore, title, items, search, pick, show, W, get state() { return st } }
+  return { hidden, ofLabel, hasView, code, restore, title, items, search, pick, show, W, get state() { return st } }
 })();
