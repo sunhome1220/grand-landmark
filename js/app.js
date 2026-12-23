@@ -9,7 +9,7 @@ const L = [
   ['公立托嬰中心（公益設施，3 層）', '', [...((p) => [p[0], 15, p[1]])(__GLOCAL(-26.6, -20.1))], 180],
   ['民治街8巷', 'road', [...((p) => [p[0], 2, p[1]])(SW(20, 67))], 400],
   ['4 米退縮人行步道', '', [...((p) => [p[0], 4, p[1]])(SW(-38, 19))], 350],
-  ['文化路二段', 'road', [P(380, 690)[0], 2, P(380, 690)[1]]],
+  ['文化路二段', 'road', [-363, 2, 379]],
   ['華江橋', 'road', [P(720, 413)[0], 24, P(720, 413)[1]]],
   ['往台北市萬華區', 'far', [P(1130, 416)[0], 14, P(1130, 416)[1]]],
   ['新店溪', 'water', [P(890, 560)[0], 4, P(890, 560)[1]]],
@@ -135,6 +135,7 @@ function IVIEWS() {
   if (IN.P && IN.P.r3) { const [px, pz] = IN.PT(770, -295), [tx, tz] = IN.PT(825, 200); o.icook = { p: LW(px, IN.FY + 2.55, pz), t: LW(tx, IN.FY + 2.15, tz) } } else o.icook = o.iplan;
   for (let i = 0; i < 10; i++) { const w = IN.P.views[i]; o['i' + i] = w ? IV(w[1], w[2], w[3], w[4]) : o.iplan }
   { const s = Math.sign(IN.cz) || 1, y = IN.FY + 1.55; o.i9 = FP(LW(1.2, y, s * .55), LW(-3.4, y - .25, -s * .62)) }   /* 標準層梯廳：從走道往電梯、天井窗看 */
+  o.iroom = o.iplan;   /* 點平面圖標籤時才算（js/find.js room2） */
   return o
 }
 const V = {
@@ -179,7 +180,7 @@ function titleFor(k) {
 }
 view.addEventListener('pointerdown', e => { if (curK === 'hero' && e.target.tagName === 'CANVAS') { clearTimeout(TTL.t); TTL.t = setTimeout(() => TTL.e.classList.add('tfade'), 600) } });
 function sheetPos(p, k) { const on = curK === k && !sheetOff; if (p.hidden === on) p.hidden = !on; if (!on) return; const u = document.getElementById('unitp').getBoundingClientRect(), a = u.height ? u : document.getElementById('tabs').getBoundingClientRect(), y = a.height ? Math.round(view.getBoundingClientRect().bottom - a.top + 7) + 'px' : 'calc(10px + env(safe-area-inset-bottom, 0px))'; if (p.style.bottom !== y) p.style.bottom = y }
-const isI = k => /^i(plan|cook|\d)$/.test(k);
+const isI = k => /^i(plan|cook|room|\d)$/.test(k);
 function ufc() { document.getElementById('ufc').textContent = `${UF}F ${UU}：${UNITS[UU][3]}（約離地 ${Math.round(PH + (UF - 5) * FH + 1.5)} m）`; const o = document.getElementById('unitp').classList.contains('open'); document.getElementById('usum').textContent = `${UF}F ${UU}・${UNITS[UU][3].split('，')[0]} ${o ? '▴' : '▾'}` }
 function uopen(o) { const u = document.getElementById('unitp'); u.classList.toggle('open', o); document.getElementById('usum').setAttribute('aria-expanded', o); ufc() }
 document.getElementById('usum').addEventListener('click', () => uopen(!document.getElementById('unitp').classList.contains('open')));
@@ -348,7 +349,7 @@ function applyStyle(k, init) {
   const ray = new T.Raycaster(), m = new T.Vector2(); let d0 = null;
   R.domElement.addEventListener('pointerdown', e => { d0 = [e.clientX, e.clientY] });
   R.domElement.addEventListener('pointerup', e => {
-    if (!d0 || Math.hypot(e.clientX - d0[0], e.clientY - d0[1]) > 6) return; const r = R.domElement.getBoundingClientRect(); m.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(m, cam);
+    if (e.lbl || !d0 || Math.hypot(e.clientX - d0[0], e.clientY - d0[1]) > 6) return; const r = R.domElement.getBoundingClientRect(); m.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(m, cam);
     if (ray.intersectObjects(DOORS.map(d => d.piv), true).length) setDoor(!doorOpen);
     if (UD && IG.visible && ray.intersectObject(UD.leaf, true).length) setUD(!UD.open)
   })
@@ -933,7 +934,7 @@ function showRing(pt, stay) { RING.position.set(pt.x, pt.y + .02, pt.z); RING.ma
     if (h && h.face && Math.abs(h.face.normal.clone().transformDirection(h.object.matrixWorld).y) > .7 && h.point.y < cam.position.y - .8) showRing(h.point, true); else RING.material.opacity = 0
   });
   el.addEventListener('pointerup', e => {
-    const now = performance.now(); if (!e.isPrimary) return;
+    const now = performance.now(); if (!e.isPrimary || e.lbl) return;
     if (!dn || multi || Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) > 10 || now - dn[2] > 350) { multi = false; lt = 0; return }
     if (IG.visible && isI(curK) && !inMM(e.clientX, e.clientY)) { const h = pick(e.clientX, e.clientY, [IG])[0]; let o = h && h.object, q = null; if (o && o.userData.bathFan && typeof AIRFLOW !== 'undefined') { AIRFLOW.bathFanCycle(); return } for (; o && !q; o = o.parent)q = o.userData && (o.userData.dr || o.userData.cb); if (q) { togDC(q); return } }   // 點房門／櫃門：開關
     if (FPM.on && WALK(curK)) { tap(e.clientX, e.clientY); return }                     // 室內：點一下就走
