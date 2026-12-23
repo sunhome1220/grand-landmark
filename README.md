@@ -28,4 +28,5 @@ python -m http.server 8000
 node tools/bump_version.js 2026-xx-xx.xxxx "更新說明"
 # 或
 NOTE="更新說明" bash tools/sync.sh
+# NOTE 會自動加進 data/changelog.js（頁面的「更新紀錄」），請用一句白話寫這次多了什麼
 ```

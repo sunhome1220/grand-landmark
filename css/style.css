@@ -394,3 +394,18 @@ body.moonv .lbl:not(.far){display:none!important}
 #hometag{position:absolute;z-index:6;transform:translate(-50%,calc(-100% - 8px));white-space:nowrap;pointer-events:none;background:#ffc23d;color:#1a1608;font-weight:700;font-size:13px;padding:4px 10px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 #hometag.bk{background:rgba(24,26,32,.8);color:#ffd98a}
 body.homev .lbl{display:none!important}
+
+/* 更新紀錄：手機從下方升起，寬螢幕固定在右下 */
+#clog{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9998;max-width:440px;max-height:min(62vh,560px);margin-left:auto;display:flex;flex-direction:column;background:#161a21;color:#eef0f3;border:1px solid rgba(184,149,90,.55);border-radius:18px;box-shadow:0 10px 34px rgba(0,0,0,.5);overflow:hidden}
+#clog[hidden],#clog [hidden]{display:none!important}
+.clog-h{display:flex;align-items:center;justify-content:space-between;padding:8px 6px 6px 16px;font-size:16px}
+#clog-x{width:44px;height:44px;border:0;background:none;color:#cfd4db;font-size:17px;cursor:pointer}
+#clog-l{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px 10px}
+#clog-l h4,#clog-l summary{margin:0;padding:9px 0 5px;font-size:13.5px;font-weight:700;color:#d9b77c}
+#clog-l summary{min-height:44px;box-sizing:border-box;padding:12px 0;cursor:pointer;border-top:1px solid rgba(255,255,255,.09)}
+#clog-l summary i{float:right;font-style:normal;font-weight:400;font-size:12.5px;color:#9aa2ad}
+#clog-l ul{list-style:none;margin:0;padding:0 0 4px}
+#clog-l li{display:flex;gap:10px;padding:5px 0;font-size:14.5px;line-height:1.5}
+#clog-l time{flex:none;width:40px;font-size:12.5px;line-height:1.75;color:#9aa2ad;font-variant-numeric:tabular-nums}
+#clog-l li b{display:inline-block;margin-right:6px;padding:0 6px;border-radius:7px;background:#b8955a;color:#1a1408;font-size:11.5px;line-height:1.6}
+#clog-all{flex:none;min-height:46px;border:0;border-top:1px solid rgba(255,255,255,.12);background:none;color:#d9b77c;font-size:14.5px;font-weight:600;cursor:pointer}

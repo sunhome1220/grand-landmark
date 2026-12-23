@@ -41,6 +41,7 @@ const files = [
   'js/moon.js',
   'js/myhome.js',
   'js/amenity.js',
+  'js/changelog.js',
 ];
 
 const indexPath = path.join(dir, 'index.html');
@@ -76,6 +77,21 @@ const verContent = [
   '',
 ].join('\n');
 fs.writeFileSync(verPath, verContent, 'utf8');
+
+// 更新紀錄：把這次的 NOTE 加到 data/changelog.js 最前面（說明沒變＝同一次發布重跑，只更新版本號）
+// 不列入 files，避免自己改自己造成 HASH 每次都不同
+const logPath = path.join(dir, 'data/changelog.js');
+if (note && fs.existsSync(logPath)) {
+  const src = fs.readFileSync(logPath, 'utf8');
+  const head = 'const CHANGELOG = [\n';
+  const at = src.indexOf(head) + head.length;
+  if (at < head.length) throw new Error('data/changelog.js 找不到 CHANGELOG 開頭');
+  const end = src.indexOf('\n', at);
+  const top = JSON.parse(src.slice(at, end).trim().replace(/,$/, ''));
+  const line = `  ${JSON.stringify({ v: ver, t: note })},`;
+  const rest = top.t === note || top.v === ver ? src.slice(end) : '\n' + src.slice(at);
+  fs.writeFileSync(logPath, src.slice(0, at) + line + rest, 'utf8');
+}
 
 const updatedHtml = rawHtml
   .replace(/((?:css|data|js)\/[a-zA-Z0-9_.-]+)\?v=[0-9.-]+/g, `$1?v=${ver}`)
