@@ -436,6 +436,8 @@ body.homev .lbl{display:none!important}
 #find-q{flex:1;min-height:42px;font:500 16px "Noto Sans TC",sans-serif;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;outline-offset:1px}
 #find-q::placeholder{color:rgba(255,255,255,.62)}
 #find-x{width:44px;border:0;background:none;color:#f3ead9;font-size:17px;cursor:pointer}
+#find-a{display:flex;flex:none;gap:6px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none}#find-a[hidden]{display:none}
+#find-a button{flex:none;min-height:34px;padding:0 13px;border:1px solid rgba(255,255,255,.2);border-radius:17px;background:none;color:#e6e3dc;font:500 13px/1 "Noto Sans TC",sans-serif;cursor:pointer}#find-a button.on{background:#ffd9a0;border-color:#ffd9a0;color:#1a1c24}
 #find-l{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 8px 8px}
 #find-l button{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:10px;min-height:44px;padding:9px 8px;border:0;border-top:1px solid rgba(255,255,255,.09);background:none;color:#fff;text-align:left;font:500 14.5px/1.4 "Noto Sans TC",sans-serif;cursor:pointer}
 #find-l button span{flex:none;font-size:12px;font-weight:400;color:#b9bec7}

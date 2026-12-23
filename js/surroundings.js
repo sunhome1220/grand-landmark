@@ -65,7 +65,10 @@ JN.sm.forEach(m=>dimN(m,.42));
 {const AT=[[-958,2357,34],[-740,1210,62],[-1346,2456,46],[-1127,2426,70],[-1410,2531,34],[-1287,2223,66],[3900,-1300,36],[2504,-683,26],[2583,-551,34]],out=(x,z)=>!AT.some(p=>Math.hypot(x-p[0],z-p[1])<p[2])&&Math.hypot(x-2540,z+620)>430&&Math.hypot(x+760,z-1230)>400;   /* 萬華 430 m 內、新巨蛋周邊 400 m 內改用實際輪廓（data/citywh.js、citybq.js） */
  CITYDATA.N=CITYDATA.N.filter(q=>out(...JNF.cent(q.slice(2))));CITYDATA.F=CITYDATA.F.filter(q=>out(q[0],q[1]));
  const b=atob(CITYFAR.B),v=new DataView(Uint8Array.from(b,c=>c.charCodeAt(0)).buffer);let q='';for(let i=0;i<b.length;i+=8)if(out(v.getInt16(i,true),v.getInt16(i+2,true)))q+=b.substr(i,8);CITYFAR.B=btoa(q);CITYDATA.N.push(...CITYWH.N,...CITYBQ.N)}
-{const inS=(x,z)=>CITYFAR.C.some(c=>{const r=c.g[0],q=[];if(Math.hypot(x-c.c[0],z-c.c[1])>260)return false;for(let i=0;i<r.length;i+=2)q.push([r[i],r[i+1]]);return inPoly(x,z,q)}),D={N:CITYDATA.N.filter(q=>!inS(...JNF.cent(q.slice(2)))),F:CITYDATA.F.filter(q=>!inS(q[0],q[1]))};   /* 校園範圍改由 js/campus.js 畫 */
+{const inS=(x,z)=>CITYFAR.C.some(c=>{const r=c.g[0],q=[];if(Math.hypot(x-c.c[0],z-c.c[1])>260)return false;for(let i=0;i<r.length;i+=2)q.push([r[i],r[i+1]]);return inPoly(x,z,q)}),D={N:CITYDATA.N.filter(q=>!inS(...JNF.cent(q.slice(2)))),F:CITYDATA.F.filter(q=>!inS(q[0],q[1]))};
+ /* 四區新成屋（data/newbuild.js，Sean 2026/12/23）：同樣只畫實心輪廓 */
+ D.N.push(...NEWB.F);for(const b of NEWB.B)for(const f of b[6])D.N.push([b[4],b[3],...f]);
+   /* 校園範圍改由 js/campus.js 畫 */
  let cs=5;const cr=()=>(cs=(cs*16807)%2147483647)/2147483647,lin=h=>new T.Color(h).convertSRGBToLinear();
  const WALL=['#e3ddd1','#d8d2c7','#cfc7ba','#c9c9c6','#dcd6cc','#c8b6a4','#b9a79a','#d3cfc9','#bfc3c4','#cdbfae'].map(c=>lin(c).multiplyScalar(.66)),ROOF=['#a9a69f','#9d9b96','#b3afa6','#8f9a92','#a08f86'].map(c=>lin(c).multiplyScalar(1.15));   /* 牆比地面深、屋頂比牆亮，素面量體才分得出邊 */
  /* 沒查過外觀的一般房子只畫實心的真實輪廓，不加示意的窗、屋突、水塔、加蓋（Sean 2026/12/23：「沒研究細節的就直接用輪廓就好」）；夜裡用燈點 */
@@ -151,14 +154,15 @@ const LMK=[];
  LX('新北市政府（140.5 m）',-1127,2426,141,(x,z,a)=>{B(x,z,150,70,18,G.light,0,a);const c=Math.cos(a),q=Math.sin(a);for(const k of[-1,1])B(x+c*k*16,z-q*k*16,20,46,130,G.light,0,a);B(x,z,52,46,10,G.light,130,a);B(x,z,12,46,22,G.white,118,a);return 143});
  LX('板橋凱撒大飯店（141 m）',-1410,2531,-51,(x,z,a)=>{B(x,z,74,23,141,G.teal,0,a);return 143});
  LX('板橋車站（117 m）',-1287,2223,128,(x,z,a)=>{B(x,z,190,116,26,G.light,0,a);B(x,z,60,40,91,G.blueR,26,a);return 119});
- L('馥華艾美（172 m）',25.0108,121.4618,(x,z)=>{B(x,z,34,30,172,G.gold);B(x,z,24,22,6,G.white,172);return 178});
+ /* 以下幾棟 2026/12/23 用 OSM 輪廓與門牌重新對過位置（原本是概略座標）；旅館棟、裙樓高度為推估 */
+ LX('馥華艾美（172 m）',-547,2297,-27,(x,z,a)=>{B(x,z,50,24,172,G.gold,0,a);B(x,z,30,16,5,G.white,172,a);B(-610,2298,38,72,24,G.light,0,a);B(-606,2304,32,40,94,G.gold,24,a);return 178});
  // 三重
- L('群光電子總部（181.6 m）',25.0655,121.4598,(x,z)=>{B(x,z,44,34,170,G.blue);B(x,z,30,24,12,G.light,170);return 182});
- L('捷運三重站聯開（145 m）',25.0560,121.4850,(x,z)=>{B(x,z,34,28,145,G.teal);B(x+45,z+10,32,26,134,G.teal);B(x-40,z+15,30,26,127,G.light);return 147});
- L('麗寶之星 T1（140 m）',25.0640,121.4870,(x,z)=>{for(const[a,b,h]of[[0,0,140],[40,10,137],[-40,10,137]])B(x+a,z+b,26,26,h,G.light);return 142});
+ LX('群光電子總部（181.6 m）',-381,-2482,0,(x,z,a)=>{B(x,z,60,63,24,G.light,0,a);B(x,z,48,46,146,G.blue,24,a);B(x,z,32,30,12,G.light,170,a);return 182});
+ LX('捷運三重站聯開（145 m）',703,-2323,-13,(x,z,a)=>{B(736,-2332,116,40,16,G.light,0,a);B(x,z,28,26,145,G.teal,0,a);B(737,-2336,28,26,134,G.teal,0,a);B(771,-2341,28,26,127,G.light,0,a);return 147});
+ LX('麗寶之星 T1（140 m）',1730,-2144,-12,(x,z,a)=>{for(const[p,q,h]of[[0,0,140],[20,-4,137],[-19,4,137]])B(x+p,z-q,18,26,h,G.light,0,a);return 142});
  // 新莊
  L('遠雄九五（184 m）',25.060054,121.452093,(x,z)=>{B(x,z,34,34,176,G.light);B(x,z,22,22,8,G.gold,176);return 186});
- L('宏匯 i-Tower（180.6 m）',25.0612,121.4478,(x,z)=>{B(x,z,90,70,40,G.dark);B(x,z,40,34,180,G.blue);return 182});
+ LX('宏匯 i-Tower（180.6 m）',-1745,-2676,0,(x,z,a)=>{B(-1760,-2617,71,71,40,G.dark,0,a);B(x,z,43,47,180,G.blue,0,a);return 182});
  L('中悅天匯（123.5 m）',25.0588,121.4505,(x,z)=>{B(x,z,30,26,123.5,G.light);return 125});
  // 臺北市
  LX('新光摩天大樓（244 m）',3898,-1300,0,(x,z)=>{   // 粉棕色花崗石：裙樓、直上的塔身、頂部逐層內收

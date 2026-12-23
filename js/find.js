@@ -14,7 +14,10 @@ const FIND = (() => {
   add('三輝玳門', '已完工', 'b', [[OLDFP.sh, 108, flr(108, 32, 3.2, 0)]]); add('昇陽立都', '已完工', 'b', [[OLDFP.y35, 119, flr(119, 35, 3.25, 0)], [OLDFP.y27, 91, flr(91, 27, 3.2, 0)]]);
   FUTW.forEach(o => add(o.n.replace(/ (約 )?\d.*$/, ''), (/規劃/.test(o.n) ? '規劃中' : '興建中 ' + (o.n.match(/(\d{4})）/) || ['', ''])[1]), 'l', [[sq(o.x, o.z, 22), o.h]]));
   SWB.forEach(b => { add(b.n, '已完工', 'b', (b.B || [[b.f, b.h, b.fl]]).map(([f, h, fl]) => [f, h, flr(h, fl, 3.2, 0)]), b.a); Object.assign(items[items.length - 1], { va: b.va, bn: b.bn }); if (b.B) { const q = items[items.length - 1]; q.x = q.cx; q.z = q.cz } });
-  LMK.forEach(l => { if (/^新巨蛋/.test(l.name)) return; if (l.y0) { add(l.name.replace(/（.*$/, ''), '地標', 'p', [[sq(l.x, l.z, l.r), l.top - l.y0]], l.a); Object.assign(items[items.length - 1], { y0: l.y0, vd: l.vd, va: l.va }) } else if (/總統府|紀念堂|國家/.test(l.name)) add(l.name.replace(/（.*$/, ''), '地標', 'p', [[sq(l.x, l.z, 58), l.top]], '兩廳院'); else if (!/摩天輪|大巨蛋/.test(l.name)) add(l.name.replace(/（.*$/, ''), '', 'l', [[sq(l.x, l.z, 20), l.top]]) });
+  /* 板橋、三重、萬華、中和 2021 年後完工的新成屋（data/newbuild.js） */
+  items.forEach(i => { i.dt = /新碩鼎和|台北晶麒/.test(i.n) ? '萬華' : '板橋' });
+  NEWB.B.forEach(([n, d, y, fl, h, est, f, a]) => { add(n, `已完工 ${y}・${NEWB.D[d]}`, 'b', f.map(q => [q, h + .05, flr(h, fl, 3.2, 0)]), a); Object.assign(items[items.length - 1], { dt: NEWB.D[d], note: est ? '位置依門牌，輪廓大小為推估' : '' }) });
+  LMK.forEach(l => { if (/^新巨蛋/.test(l.name)) return; if (l.y0) { add(l.name.replace(/（.*$/, ''), '地標', 'p', [[sq(l.x, l.z, l.r), l.top - l.y0]], l.a); Object.assign(items[items.length - 1], { y0: l.y0, vd: l.vd, va: l.va }) } else if (/總統府|紀念堂|國家/.test(l.name)) add(l.name.replace(/（.*$/, ''), '地標', 'p', [[sq(l.x, l.z, 58), l.top]], '兩廳院'); else if (!/摩天輪|大巨蛋/.test(l.name)) add(l.name.replace(/（.*$/, ''), '', 'l', [[sq(l.x, l.z, 20), l.top]], /三重站聯開/.test(l.name) ? '潤泰CITY PARK' : '') });
   add('台北 101', '', 'l', [[sq(T101[0], T101[1], 24), 455]], 'taipei101'); add('台北雙星 D1', '興建中', 'l', [[sq(TW_D1[0], TW_D1[1], 30), 360]], '台北雙子星'); add('台北雙星 C1', '興建中', 'l', [[sq(TW_C1[0], TW_C1[1], 28), 280]], '台北雙子星');
   CITYFAR.C.forEach(c => add(c.n, '學校', 'p', [[c.g[0], 16]]));
   JN.labels.forEach(l => { if (l[1] === 'pk') add(l[0].replace('🌳 ', ''), '公園', 'p', [[sq(l[2][0], l[2][2], l[3] > 4000 ? 260 : 70), 6]]) });
@@ -38,9 +41,10 @@ const FIND = (() => {
   /* ---- 搜尋：忽略大小寫、空白、括號，常見異體字視為相同 ---- */
   const VAR = { 壕: '濠', 滙: '匯', 臺: '台', 豊: '豐', 寀: '彩', 寶: '宝', 珍: '珍', 垣: '峘', 恒: '恆', 瀚: '翰', 蘊: '藴', 樺: '華', 号: '號', 儷: '麗', 緹: '堤' };
   const nz = t => [...t.normalize('NFKC').toLowerCase().replace(/[\s()（）・·,，.。\-_]/g, '')].map(c => VAR[c] || c).join('').replace(/九泰/g, '久泰');
-  items.forEach(i => { i.q = nz(i.n + i.a) });
+  items.forEach(i => { i.q = nz(i.n + i.a + (i.k === 'b' ? i.dt : '')) });
   const sub = (q, t) => { let k = 0; for (const c of t) if (c === q[k]) k++; return k === q.length };
-  const search = t => { const q = nz(t); if (!q) return items.filter(i => i.k === 'b').sort((a, b) => a.d - b.d); const r = []; for (const i of items) { const p = i.q.indexOf(q), s = p === 0 ? 0 : p > 0 ? 1 : q.length > 1 && sub(q, i.q) ? 2 : -1; if (s >= 0) r.push([s, i]) } return r.sort((a, b) => a[0] - b[0] || a[1].d - b[1].d).map(v => v[1]) };
+  let area = '';   /* 沒打字時的清單可選區 */
+  const search = t => { const q = nz(t); if (!q) return items.filter(i => i.k === 'b' && (!area || i.dt === area)).sort((a, b) => a.d - b.d); const r = []; for (const i of items) { const p = i.q.indexOf(q), s = p === 0 ? 0 : p > 0 ? 1 : q.length > 1 && sub(q, i.q) ? 2 : -1; if (s >= 0) r.push([s, i]) } return r.sort((a, b) => a[0] - b[0] || a[1].d - b[1].d).map(v => v[1]) };
   /* 找不到時：列出只差一兩個字的案名（Sean 2026/12/23：「麗緹珍寶」找不到）。算查詢字和名稱中任一段的最少差異字數 */
   const near = t => { const q = [...nz(t)], n = q.length, mx = n < 2 ? 0 : n < 4 ? 1 : 2; if (!mx) return []; const r = []; for (const i of items) { const w = [...i.q]; let p = Array(w.length + 1).fill(0); for (let a = 1; a <= n; a++) { const c = [a]; for (let b = 1; b <= w.length; b++) c[b] = Math.min(p[b] + 1, c[b - 1] + 1, p[b - 1] + (q[a - 1] === w[b - 1] ? 0 : 1)); p = c } const d = Math.min(...p); if (d <= mx) r.push([d, i]) } return r.sort((a, b) => a[0] - b[0] || a[1].d - b[1].d).slice(0, 8).map(v => v[1]) };
   const dir8 = i => ['北', '東北', '東', '東南', '南', '西南', '西', '西北'][Math.round(((Math.atan2(i.x - SITE.x, -(i.z - SITE.z)) * 180 / Math.PI + 360) % 360) / 45) % 8];
@@ -221,7 +225,7 @@ const FIND = (() => {
   const lift = (q, k) => { const [x, y, z] = q.p, dx = q.t[0] - x, dz = q.t[2] - z, L = Math.hypot(dx, dz), half = Math.atan(Math.tan(cam.fov * Math.PI / 360) / q.zoom), a = Math.atan2(q.t[1] - y, L) - Math.atan((1 - 2 * k) * Math.tan(half)); q.t = [q.t[0], y + Math.tan(a) * L, q.t[2]]; return q };
   function show(v, n) {
     const i = st.cur; if (!i) return; if (i.x > 4200) CITYNEAR.load().catch(() => window.__share.toast('台北市區的建物沒載到，請檢查網路')); if (i === T101I && v !== 'out') { obs(OB.f, OB.d); return } st.view = v; if (v === 'win') { rail = drop(rail); winInit(i); winGo(false); return } indoor(); if (mine0(i)) tower.visible = true; for (const l of L) l.blk = false; let q, msg = '';
-    if (v === 'out') { q = outside(i); msg = [i.s, i.k === 'p' ? '' : i === T101I ? '高 508 m' : `高約 ${Math.round(i.h)} m`, dist(i)].filter(Boolean).join('・'); const g = JNF.get(i.n, 0); for (const t of [STAGE[i.n], g && g.guess]) if (t) msg += '\n' + t }
+    if (v === 'out') { q = outside(i); msg = [i.s, i.k === 'p' ? '' : i === T101I ? '高 508 m' : `高約 ${Math.round(i.h)} m`, dist(i)].filter(Boolean).join('・'); const g = JNF.get(i.n, 0); for (const t of [STAGE[i.n], g && g.guess, i.note]) if (t) msg += '\n' + t }
     else {
       analyse(i);
       if (v === 'riv') { const r = i.r, e = spot(i, r.f, r.h, r.a), dx = Math.sin(r.a), dz = -Math.cos(r.a); q = FP(e, [e[0] + dx * 100, e[1] - 5, e[2] + dz * 100]); q.zoom = 1; lift(q, .4); st.rf = [r.f, r.h, i.k === 'b' && i !== items[0]]; msg = r.v < .12 ? '河面被周圍的樓擋住，幾乎看不到' : `河面在${CD8(r.a)}邊，${r.v > 2.2 ? '開闊' : r.v > .8 ? '看得到一段' : '只露出一小段'}` }
@@ -274,8 +278,9 @@ const FIND = (() => {
   const HK = 'qiaolian-find'; let hist = []; try { const v = JSON.parse(localStorage.getItem(HK)); if (Array.isArray(v)) hist = v.filter(n => items.some(i => i.n === n)).slice(0, 8) } catch (_) { }
   const histSave = v => { hist = v; try { localStorage.setItem(HK, JSON.stringify(hist)) } catch (_) { } };
   const head = (t, clr) => { const d = document.createElement('div'); d.className = 'find-s'; d.textContent = t; if (clr) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '清除'; b.addEventListener('click', () => { histSave([]); list() }); d.appendChild(b) } ls.appendChild(d) };
+  const ar = $('find-a'); ['', ...new Set(items.filter(i => i.k === 'b').map(i => i.dt))].forEach(a => { const b = document.createElement('button'); b.type = 'button'; b.dataset.a = a; b.textContent = a || '全部'; b.addEventListener('click', () => { area = a; list() }); ar.appendChild(b) });
   function list() {
-    let r0 = search(inp.value).slice(0, 80); const nr = !r0.length; if (nr) r0 = near(inp.value); const rec = nz(inp.value) ? [] : hist.map(n => items.find(i => i.n === n)), r = [...rec, ...r0.filter(i => !rec.includes(i))]; ls.textContent = '';
+    ar.hidden = !!nz(inp.value); ar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.a === area)); let r0 = search(inp.value).slice(0, 300); const nr = !r0.length; if (nr) r0 = near(inp.value); const rec = nz(inp.value) || area ? [] : hist.map(n => items.find(i => i.n === n)), r = [...rec, ...r0.filter(i => !rec.includes(i))]; ls.textContent = '';
     if (nr && r.length) { const p = document.createElement('p'); p.textContent = '沒有完全相符的，你要找的可能是：'; ls.appendChild(p) }
     if (!r.length) { const p = document.createElement('p'); p.textContent = '找不到。可以只打一兩個字，例如「新濠」「帝景」「101」。'; ls.appendChild(p); return }
     r.forEach((i, k) => { if (rec.length && k === 0) head('最近搜尋', true); if (rec.length && k === rec.length) head('全部建案（由近到遠）'); const b = document.createElement('button'), a = document.createElement('b'), s = document.createElement('span'); b.type = 'button'; a.textContent = i.n; s.textContent = [i.s, dist(i)].filter(Boolean).join('・'); b.append(a, s); b.addEventListener('click', () => pick(i)); ls.appendChild(b) }); ls.scrollTop = 0
