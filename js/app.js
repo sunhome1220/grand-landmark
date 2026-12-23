@@ -3,7 +3,7 @@ const MM = { on: false, x: 12, y: 76, w: 128, h: 128, cam: new T.OrthographicCam
 /* ---------- 標籤 ---------- */
 const L = [
   ['僑蓮雄鋒', 'main', [SITE.x, CORE_TOP + 20, SITE.z]],
-  ['資訊公園', '', [__PARKC[0], 9, __PARKC[1]], 700],
+  ['🌳 資訊公園', 'pk', [__PARKC[0], 9, __PARKC[1]], 700],
   ['中庭花園（廣場式開放空間）', '', [...((p) => [p[0], 6, p[1]])(__GLOCAL(10, -20.5))], 95],
   ['車道出入口（民治街8巷）', '', [...((p) => [p[0], 4, p[1]])(__GLOCAL(-13.5, -24))], 140],
   ['公立托嬰中心（公益設施，3 層）', '', [...((p) => [p[0], 15, p[1]])(__GLOCAL(-26.6, -20.1))], 180],
@@ -14,9 +14,7 @@ const L = [
   ['往台北市萬華區', 'far', [P(1130, 416)[0], 14, P(1130, 416)[1]]],
   ['新店溪', 'water', [P(890, 560)[0], 4, P(890, 560)[1]]],
   ['大漢溪', 'water', [P(420, 170)[0], 4, P(420, 170)[1]]],
-  ['捷運板南線 江子翠站', 'mrt', [P(318, 718)[0], 10, P(318, 718)[1]]],
-  ['江翠國小', '', [SCHOOLS[0].c[0], 20, SCHOOLS[0].c[1]]],
-  ['文聖國小', '', [SCHOOLS[1].c[0], 20, SCHOOLS[1].c[1]]],
+  ['🚇 江子翠站（板南線）', 'mrt', [P(318, 718)[0], 10, P(318, 718)[1]]],
   ['長江路三段', 'road', [P(380, 504)[0], 2, P(380, 504)[1]]], ['華江二路', 'road', [P(452, 405)[0], 2, P(452, 405)[1]]], ['華江三路', 'road', [P(350, 414)[0], 2, P(350, 414)[1]]],
   ['華江一路', 'road', [P(250, 492)[0], 2, P(250, 492)[1]]],
   ['雙十路', 'road', [P(420, 797)[0], 2, P(420, 797)[1]]],
@@ -32,7 +30,6 @@ const L = [
   ['淡江大橋（被觀音山遮住）', 'far', [TK.c.x, 215, TK.c.z], 30000],
   ['大稻埕煙火施放河段', 'far', [...((q) => [q[0], 60, q[1]])(GEO(25.0594, 121.5067))], 30000],
   ['環河快速道路', 'road', [P(805, 760)[0], 16, P(805, 760)[1]]],
-  ['華江河濱公園・時光公園', '', [P(690, 360)[0], 8, P(690, 360)[1]]],
   ['華翠大橋', 'road', [P(880, 880)[0], 22, P(880, 880)[1]]],
   ['台北 101（508 m）', 'far', [T101[0], 512, T101[1]], 20000],
   ['台北雙星 D1（360 m）', 'far', [TW_D1[0], 364, TW_D1[1]], 20000],
@@ -52,7 +49,7 @@ roomLabels();
 const v3 = new T.Vector3();
 let lf = 0; const occRay = new T.Raycaster(), occDir = new T.Vector3(), lastOccPos = new T.Vector3(1e9, 1e9, 1e9); let lastOccVis = null;
 function occl() { const dh = hud.classList.contains('dh'); for (const l of L) { if (!tower.visible || (l.yb && !YB.visible) || (l.room && !dh)) { l.occ = false; continue } const d = cam.position.distanceTo(l.p); occDir.subVectors(l.p, cam.position).normalize(); occRay.set(cam.position, occDir); occRay.far = d - 3; l.occ = occRay.intersectObject(tower, true).some(h => !h.object.material.transparent && h.object.material.side !== T.DoubleSide) } }
-let TBX = null, LK = null; const camDir = new T.Vector3();
+let TBX = null, LK = null, UIR = null; const camDir = new T.Vector3();
 function labels() {
   const w = view.clientWidth, h = view.clientHeight; const inside = (Math.hypot(cam.position.x - SITE.x, cam.position.z - SITE.z) < 22 && cam.position.y < 12) || (tower.visible && cam.position.distanceTo(IN.C) < IN.P.rad); hud.style.display = inside ? 'none' : ''; if (inside || hud.classList.contains('m2')) return;
   if (++lf % 12 === 1 && (cam.position.distanceToSquared(lastOccPos) > .25 || tower.visible !== lastOccVis)) { lastOccPos.copy(cam.position); lastOccVis = tower.visible; occl() }
@@ -67,6 +64,9 @@ function labels() {
   // 標籤避讓：主建案優先，其次由近到遠；與已放置的標籤重疊就先隱藏
   cand.sort((a, b) => (b.d.classList.contains('main') - a.d.classList.contains('main')) || ((b.pri | 0) - (a.pri | 0)) || a.dist - b.dist);
   const placed = [];
+  /* 介面避讓（Sean 2026/12/23）：標題、模式切換、右上按鈕、下方控制列的範圍不放標籤 */
+  if (!UIR || lf % 20 === 1) { const v = view.getBoundingClientRect(); UIR = []; for (const q of ['#top h1', '#top p', '#modesw', '#compass', '#tog>button', '#togm', '#bar', '#mmap']) for (const e of document.querySelectorAll(q)) { const b = e.getBoundingClientRect(); if (b.width && getComputedStyle(e).visibility !== 'hidden') { let x1 = b.right; if (/^#top/.test(q)) { const g = document.createRange(); g.selectNodeContents(e); x1 = Math.min(x1, g.getBoundingClientRect().right) } UIR.push([b.left - v.left, b.top - v.top, x1 - v.left, b.bottom - v.top]) } } }
+  const onUI = (a, b, c, d) => UIR.some(p => a < p[2] + 3 && c > p[0] - 3 && b < p[3] + 3 && d > p[1] - 3);
   /* 標籤穩定（Sean 12/22）：鏡頭轉不到 45°、俯仰不到 20°、遠近不到 1.4 倍時，沿用上次顯示/隱藏的決定，只跟著移動，不重新避讓 */
   { const az = Math.atan2(camDir.x, camDir.z), po = Math.asin(Math.max(-1, Math.min(1, camDir.y))), ds = cam.position.distanceTo(ctl.target) + .01; let da = LK && Math.abs(az - LK.az); if (da > Math.PI) da = 2 * Math.PI - da;
     if (!LK || anim || LK.k !== curK || LK.n !== L.length || da > Math.PI / 4 || Math.abs(po - LK.po) > .35 || ds / LK.ds > 1.4 || LK.ds / ds > 1.4) LK = { az, po, ds, k: curK, n: L.length, m: new Map() } }
@@ -75,8 +75,8 @@ function labels() {
     if (!TBX) TBX = [[-17, PH, -13.4, 17, CORE_TOP + 22, 13.4], [-18, 0, -13.4, 18, PH + 6, 17]]; tD = cam.position.distanceTo(SITE.p3 || (SITE.p3 = new T.Vector3(SITE.x, 60, SITE.z))) + 20;
     for (const q of TBX) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9, front = false; for (let i = 0; i < 8; i++) { v3.set(q[i & 1 ? 3 : 0], q[i & 2 ? 4 : 1], q[i & 4 ? 5 : 2]); tower.localToWorld(v3); if (v3.clone().sub(cam.position).dot(camDir) > 0) front = true; v3.project(cam); const x = (v3.x * .5 + .5) * w, y = (-v3.y * .5 + .5) * h; a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y) } if (front) tRs.push([a, b, c, d]) } }
   for (const l of cand) {
-    if (LK.m.has(l)) { const on = LK.m.get(l); l.d.style.display = on ? '' : 'none'; if (on) { l.d.style.transform = `translate(${l.sx}px,${l.sy}px) translate(calc(-50% + ${l.dx}px),calc(-100% - ${l.gap}px))`; const x0 = l.sx + l.dx - l.W / 2, y0 = l.sy - l.gap - l.H; placed.push([x0, y0, x0 + l.W, y0 + l.H]) } continue }
-    if (l.room && document.getElementById('hud').classList.contains('dh')) { if (l.d.style.display === 'none') l.d.style.display = ''; if (l.d.offsetWidth) { l.W = l.d.offsetWidth; l.H = l.d.offsetHeight } }   /* 房間標籤（兩行小字）用實際尺寸算避讓 */
+    if (LK.m.has(l)) { const on = LK.m.get(l); l.d.style.display = on ? '' : 'none'; if (on) { l.d.style.transform = `translate(${l.sx}px,${l.sy}px) translate(calc(-50% + ${l.dx}px),calc(-100% - ${l.gap}px))`; const x0 = l.sx + l.dx - l.W / 2, y0 = l.sy - l.gap - l.H; if (!l.room && onUI(x0, y0, x0 + l.W, y0 + l.H)) l.d.style.display = 'none'; else placed.push([x0, y0, x0 + l.W, y0 + l.H]) } continue }
+    if (l.room ? document.getElementById('hud').classList.contains('dh') : !l.wm) { l.wm = 1; if (l.d.style.display === 'none') l.d.style.display = ''; if (l.d.offsetWidth) { l.W = l.d.offsetWidth; l.H = l.d.offsetHeight } }   /* 房間標籤（兩行小字）用實際尺寸算避讓 */
     if (!l.W) { const ln = l.ln || l.d.textContent.split('\n'), fs = l.room ? 11 : 13; l.W = Math.max(...ln.map(x => [...x].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? fs : fs * .58), 0))) + 18; l.H = ln.length * fs * 1.3 + 8 }
     const x0 = l.sx + l.dx - l.W / 2, y0 = l.sy - l.gap - l.H, r = [x0, y0, x0 + l.W, y0 + l.H];
     if (!l.room && !l.d.classList.contains('main') && l.dist > tD && tRs.some(tR => r[0] < tR[2] && r[2] > tR[0] && r[1] < tR[3] && r[3] > tR[1])) { l.d.style.display = 'none'; LK.m.set(l, 0); continue }

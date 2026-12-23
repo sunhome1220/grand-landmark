@@ -4,6 +4,7 @@
    bay 長邊中央深色內凹帶 [色, 佔邊長比例, 樓板線色]、base 基座 [色, 高]、crown 頂部 [型式, 色, 高] */
 const JNF = (() => {
   const STY = {
+    '新濠一川': { src: '官方外觀圖（樂居）', c: '#3b3e44', g: '#2a2e34', sp: '#4b4e54', yichuan: 1 },
     '久泰宸品': { src: '建商模型照＋實景照', c: '#d9cfc2', g: '#3a4148', pier: ['#e6dfd3', 6.2, 1.5, .55, 0], band: ['#e6dfd3', .9, .6, 6], sp: '#3f3a37', bay: ['#5c544f', .3, '#7a6e64'], base: ['#d8cdbd', 8.5], crown: ['palazzo', '#efe9dd', 8] },
     '恆隆藴': { src: '實景照（樂居）', c: '#3b3d42', g: '#2b3036', band: ['#e4e4e2', .5, .5, 4], balc: [['#6b6a6c', '#6f97b0', '#6f97b0', '#e0a431', '#e0a431', '#97a955', '#6f97b0'], .34, .5, 1.5, 1], sp: '#55565b', base: ['#3c3d41', 9], corner: ['#e6e6e4', 1.4], crown: ['frame', '#e6e6e4', 5] },
     '九欣觀宸': { src: '外觀圖未取得；廣告寫崗石立面，暫比照同集團久泰宸品的石材色', c: '#cfc6b8', g: '#3a4148', pier: ['#ddd4c5', 5.4, 1.2, .45, 0], band: ['#ddd4c5', .5, .45, 3], sp: '#4a4440', base: ['#cabfae', 7], crown: ['house', '#cfc6b8', 5] },
@@ -48,7 +49,27 @@ const JNF = (() => {
   /* 在牆外側放一塊：沿邊 t（中心距起點）、寬 w、從牆面往外凸 d */
   const on = (o, e, t, y, w, h, d, c) => obox(o, e.x0 + e.ux * t + e.nx * (d / 2 - .05), y, e.z0 + e.uz * t + e.nz * (d / 2 - .05), e.ux, e.uz, w, h, d, c);
   const ringBeam = (o, f, y, h, t, c) => edges(f).forEach(e => obox(o, e.mx - e.nx * t / 2, y + h / 2, e.mz - e.nz * t / 2, e.ux, e.uz, e.L, h, t, c));
+  /* 新濠一川：深灰底、每面中央內凹＋兩條白色直框，左右兩翼每層白色細樓板線、藍綠色窗間牆逐層變化，
+     不規則的白色大門框跨好幾層，頂部兩翼白框夾藍色格柵 */
+  function yichuan(o, f, h) {
+    const E = edges(f), W = col('#eceeee'), K = col('#2b2d32'), G = col('#8d9196'), LV = col('#2f6fa8'), CP = ['#2c4f8c', '#2f6a96', '#2f7f8c', '#3f8f86', '#357a9c'].map(col), bh = 9, nF = 25, st = (h - bh) / nF;
+    E.forEach((e, ei) => {
+      if (e.L < 10) return; const L = e.L, rc = L * .19, a = (L - rc) / 2, Y = k => bh + k * st;
+      on(o, e, L / 2, bh / 2, L + .6, bh, .5, K); on(o, e, L / 2, bh - .6, L + 1.4, 1.3, 1, W); on(o, e, L / 2, bh * .55, L * .5, .5, 1.6, LV);
+      on(o, e, L / 2, bh + (h - bh) / 2, rc, h - bh, .2, K);
+      for (let k = 1; k <= nF; k++) on(o, e, L / 2, Y(k) - .5, rc * (k > 13 ? .96 : .55), k > 13 ? 1.1 : .35, k > 13 ? .7 : .35, k > 13 ? G : col('#5a5d63'));
+      for (const t of [a - .7, L - a + .7]) on(o, e, t, bh + (h + 5 - bh) / 2, 1.5, h + 5 - bh, 1.2, W);
+      for (const sd of [0, 1]) {
+        const T0 = u => sd ? L - u : u, w = a - 1.4, big = sd ? [25, 17, 6] : [25, 20, 9], o2 = (ei + sd) % 2 ? 1 : 0;
+        for (let k = 0; k < nF; k++) { on(o, e, T0(w / 2), Y(k) + .15, w, .34, 1.35, W); on(o, e, T0(w * .17), Y(k) + st / 2, w * .3, st - .4, .55, CP[(k * 3 + (k >> 2) + ei * 2 + sd) % 5]); on(o, e, T0(w * .7), Y(k) + .75, w * .52, 1, 1.15, col('#4a4d53')) }
+        for (const k0 of big) { const k = k0 === 25 ? 25 : k0 - o2; if (k < 25) { on(o, e, T0(w / 2), Y(k), w + .4, 1.5, 1.7, W); on(o, e, T0(.7), Y(k) - st * 1.4, 1.4, st * 2.8, 1.7, W) } }
+        on(o, e, T0(w / 2), h + 4.3, w + .8, 1.5, 1.7, W); on(o, e, T0(.7), h + 1.4, 1.4, 5, 1.7, W); on(o, e, T0(w / 2), h + 1.6, w, 3.6, .2, K); for (let q = 1.8; q < w - .3; q += 1) on(o, e, T0(q), h + 1.6, .28, 3.8, .9, LV)
+      }
+    });
+    const g = scale(f, .55), e = edges(g).sort((p, q) => q.L - p.L)[0], [cx, cz] = cent(f); obox(o, cx, h + 2, cz, e.ux, e.uz, e.L, 4, e.L * .9, K)
+  }
   function build(o, f, h, fh, s) {
+    if (s.yichuan) return yichuan(o, f, h);
     const E = edges(f), Lm = Math.max(...E.map(e => e.L)), bh = s.base ? s.base[1] : 0, nF = Math.max(1, Math.round((h - bh) / fh)), step = (h - bh) / nF;
     if (s.base) E.forEach(e => { on(o, e, e.L / 2, bh / 2, e.L + .9, bh, .5, col(s.base[0])); on(o, e, e.L / 2, bh, e.L + 1.6, .7, .9, col(s.base[0])) });
     E.forEach(e => {
