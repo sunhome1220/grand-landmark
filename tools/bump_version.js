@@ -43,6 +43,7 @@ const files = [
   'js/sunset.js',
   'js/moon.js',
   'js/myhome.js',
+  'js/find.js',
   'js/amenity.js',
   'js/changelog.js',
 ];
