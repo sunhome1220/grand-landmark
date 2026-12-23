@@ -1,4 +1,4 @@
 // 由 tools/sync.sh（tools/bump_version.js）產生，請勿手動修改
-const VERSION = '2026-12-23.1821';
-const HASH = '4cc84538';
-const NOTE = "搜尋更好找：「麗緹珍寶」「麗堤珍寶」都能找到儷堤珍寶；打錯一兩個字時會列出相近的案名";
+const VERSION = '2026-12-23.1823';
+const HASH = '8ecadb34';
+const NOTE = "新碩鼎和照實景照重畫；補上萬華、西門的街道、斑馬線、行道樹和真實建物輪廓；標籤被前面的建築擋住時會隱藏";
