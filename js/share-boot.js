@@ -9,7 +9,9 @@ const SHARE = (() => {
   /* 連結是別人給的：只收白名單的設定、長度有限、不含可夾帶網頁碼的字元 */
   const safe = v => typeof v === 'string' && v.length < 1500 && !/[<>&\\`]|__proto__|constructor|prototype/.test(v);
   let q = null, shared = false, opened = false;   /* opened＝從連結打開；shared＝連結裡的設定和自己的不同，這次只套用、不存 */
-  try { const p = new URLSearchParams(location.hash.slice(1)); if (location.hash.length < 6000 && p.get('v')) q = p } catch (_) { }
+  /* 網址寫成 #p=一串代碼（Sean 2026/12/23）：畫面參數轉成 base64，打開時再解回來；舊的 #v=… 連結照樣能開。只是讓網址整齊，不是加密 */
+  const wrap = t => '#p=' + btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  try { if (location.hash.length < 8000) { let p = new URLSearchParams(location.hash.slice(1)); const c = p.get('p'); if (c && /^[\w-]+$/.test(c)) p = new URLSearchParams(atob(c.replace(/-/g, '+').replace(/_/g, '/'))); if (p.get('v')) q = p } } catch (_) { }
   const ss = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v) } catch (_) { } return null };
   if (q) {
     opened = ss(U) !== location.hash || ss(F) === '1';
@@ -25,5 +27,5 @@ const SHARE = (() => {
   } else ss(F, null);
   /* 目前設定 → 代號字串；室內才帶全部，戶外只帶帝景8／夕陽 */
   const pack = inside => { const o = inside ? { f: 1 } : {}; KEYS.forEach((k, i) => { if (!inside && !OUT.includes(k)) return; let v = null; try { v = localStorage.getItem('qiaolian-' + k) } catch (_) { } if (v != null && !(k === 'd8' && v === 'solid') && !(k === 'sunset' && !inside && curK !== 'sunset') && safe(v)) o[i.toString(36)] = v }); return Object.keys(o).length ? enc(o) : '' };
-  return { q, shared, opened, pack, mark: h => ss(U, h) }
+  return { q, shared, opened, pack, wrap, mark: h => ss(U, h) }
 })();

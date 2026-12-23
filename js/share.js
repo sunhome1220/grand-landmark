@@ -1,5 +1,5 @@
 /* ---------- 分享連結第二段：把目前畫面寫進網址、還原連結裡的畫面、「分享」按鈕（Sean 2026/12/23） ----------
-   網址 # 後面：v 視角、m 模式、t 分頁、g 設定分類、u 樓層戶號、c 鏡頭（x,y,z,方位,仰角,距離）、z 縮放、n 夜景、fw 煙火、jn 未完工、yb YouBike、l 標籤、
+   網址是 #p=代碼（share-boot.js 的 wrap），解開後的內容：v 視角、m 模式、t 分頁、g 設定分類、u 樓層戶號、c 鏡頭（x,y,z,方位,仰角,距離）、z 縮放、n 夜景、fw 煙火、jn 未完工、yb YouBike、l 標籤、
    b 建案代碼、w 建案視角、hv 找我家、mo 賞月、s 設定 */
 {
   const $ = id => document.getElementById(id), D = 180 / Math.PI, f = (n, d) => String(+n.toFixed(d));
@@ -8,12 +8,12 @@
   function pack() {
     const p = [], a = (k, v) => p.push(k + '=' + v), P = anim ? anim.p1 : cam.position, G = anim ? anim.t1 : ctl.target,   /* 還在飛的時候記終點 */
       d = G.clone().sub(P), L = d.length() || 1, dg = inside() ? 2 : 1;
-    a('v', curK); if (MODE !== 'full') a('m', MODE); if (curT !== 'ext') a('t', curT); if (curT === 'a7' && decoCat !== 'decor') a('g', decoCat); a('u', UF + UU);
+    a('v', curK); if (MODE !== 'full') a('m', MODE); if (curT !== 'ext') a('t', curT); if (curT === 'a7' && decoCat !== 'decor') a('g', decoCat); if (inside() || curK === 'home' || MODE !== 'full' || (MOON.state.on && MOON.state.spot === 'a7')) a('u', UF + UU);   /* 樓層戶號只在畫面用得到時才帶，看外觀或其他建案不帶 */
     a('c', [f(P.x, dg), f(P.y, dg), f(P.z, dg), f(Math.atan2(d.x, -d.z) * D, 2), f(Math.asin(d.y / L) * D, 2), f(L, L < 2 ? 2 : 0)].join(',')); if (Math.abs(cam.zoom - 1) > .01) a('z', f(cam.zoom, 2));
     const moon = MOON.state.on; if (night && !moon) a('n', 1); if (FW.on) a('fw', 1); if (!JN.todo.visible) a('jn', 0); if (YB.visible) a('yb', 1); if (lblM()) a('l', lblM());
     const b = FIND.code(); if (b) { a('b', b[0]); a('w', b[1]) }
     if (curK === 'home') a('hv', MYHOME.state.view); if (moon) a('mo', MOON.state.t + '.' + MOON.state.spot);
-    const s = SHARE.pack(inside()); if (s) a('s', s); return '#' + p.join('&')
+    const s = SHARE.pack(inside()); if (s) a('s', s); return SHARE.wrap(p.join('&'))
   }
   const setCam = c => { const a = c.split(',').map(Number); if (a.length !== 6 || !a.every(Number.isFinite) || Math.hypot(a[0], a[1], a[2]) > 12000 || a[5] <= 0 || a[5] > 9000) return; const y = a[3] / D, p = a[4] / D, h = Math.cos(p) * a[5]; anim = null; cam.position.set(a[0], a[1], a[2]); ctl.target.set(a[0] + Math.sin(y) * h, a[1] + Math.sin(p) * a[5], a[2] - Math.cos(y) * h); cam.lookAt(ctl.target) };
   function restore(q) {
@@ -41,7 +41,7 @@
   let last = location.hash, prev = '', base = SHARE.q ? '' : null, ready = false;
   const write = h => { if (h === last) return; last = h; try { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + h); SHARE.mark(h) } catch (_) { } };
   setInterval(() => { if (!ready || document.hidden || anim || HQ.on || HQ.pano) return; const h = pack(); if (h === prev) { if (base === null) base = h; if (h !== base) write(h) } prev = h }, 800);
-  addEventListener('hashchange', () => { if (location.hash !== last && /[#&]v=/.test(location.hash)) location.reload() });   /* 同一頁再點別的分享連結 */
+  addEventListener('hashchange', () => { if (location.hash !== last && /[#&][vp]=/.test(location.hash)) location.reload() });   /* 同一頁再點別的分享連結 */
   /* 標題：給分享選單和訊息用 */
   function title() {
     const b = FIND.title(); if (b) return b; const u = `${UF}F ${UU}`, e = $('v-' + curK), n = e ? e.textContent.trim().replace(/^[^\u4e00-\u9fffA-Za-z0-9]+/, '') : '';
