@@ -40,11 +40,14 @@ const JNF = (() => {
   }
   const cent = f => { let x = 0, z = 0; const n = f.length / 2; for (let i = 0; i < n; i++) { x += f[2 * i]; z += f[2 * i + 1] } return [x / n, z / n] };
   const scale = (f, k) => { const [cx, cz] = cent(f); return f.map((v, i) => i % 2 ? cz + (v - cz) * k : cx + (v - cx) * k) };
+  /* 輪廓的繞行方向（有號面積）：1 或 −1。牆的外側要用這個判斷；用「離中心較遠的一側」在凹字形、L 形的內凹牆會判反，整面牆就看不見（Sean 2026/12/23：「有幾棟是空心的」） */
+  const wind = f => { let a = 0; for (let i = 0; i < f.length; i += 2) { const j = (i + 2) % f.length; a += f[i] * f[j + 1] - f[j] * f[i + 1] } return a < 0 ? -1 : 1 };
+  const within = (f, x, z) => { let c = false; for (let i = 0, j = f.length - 2; i < f.length; j = i, i += 2) if ((f[i + 1] > z) !== (f[j + 1] > z) && x < (f[j] - f[i]) * (z - f[i + 1]) / (f[j + 1] - f[i + 1]) + f[i]) c = !c; return c };
   function edges(f) {
-    const n = f.length / 2, [cx, cz] = cent(f), E = [];
+    const n = f.length / 2, w = wind(f), E = [];
     for (let i = 0; i < n; i++) {
       const x0 = f[2 * i], z0 = f[2 * i + 1], x1 = f[(2 * i + 2) % (2 * n)], z1 = f[(2 * i + 3) % (2 * n)], L = Math.hypot(x1 - x0, z1 - z0); if (L < 1) continue;
-      const ux = (x1 - x0) / L, uz = (z1 - z0) / L, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2; let nx = -uz, nz = ux; if (nx * (mx - cx) + nz * (mz - cz) < 0) { nx = -nx; nz = -nz }
+      const ux = (x1 - x0) / L, uz = (z1 - z0) / L, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2; const nx = uz * w, nz = -ux * w;
       E.push({ x0, z0, L, ux, uz, mx, mz, nx, nz })
     } return E
   }
@@ -125,5 +128,5 @@ const JNF = (() => {
     }
   }
   const get = (name, k) => STY[name === '立信帝國花園廣場' && k === 0 ? name + '/辦公' : name] || null;
-  return { STY, get, build, edges, scale, cent, obox, col }
+  return { STY, get, build, edges, scale, cent, wind, within, obox, col }
 })();
