@@ -1,5 +1,5 @@
 /* ---------- 搜尋建案／地標，並切換「外觀／窗外視野／頂樓河景／頂樓市景」（Sean 2026/12/23） ----------
-   頂樓站位：站在屋頂邊緣外 4 m（避開冠頂裝飾）、高出屋頂 2.2 m。朝向由程式沿各方位量「看得到的河面」或「目標有沒有被前面的樓擋住」挑出來；
+   頂樓站位：站在屋頂範圍內、離邊緣 1.3 m，眼睛高出屋頂 1.65 m（Sean 2026/12/23：不要跑到空中），同一側挑冠頂裝飾擋最少的位置。朝向由程式沿各方位量「看得到的河面」或「目標有沒有被前面的樓擋住」挑出來；
    遮擋用周邊建物的實際輪廓＋推估樓高，屬於模擬，不是實測 */
 const FIND = (() => {
   const $ = id => document.getElementById(id), st = { cur: null, view: 'out', tgt: null }, D = JNDATA;
@@ -39,7 +39,52 @@ const FIND = (() => {
     items.forEach(i => { if (i.k !== 'p' && !D.P.some(p => p[0] === i.n)) i.b.forEach(q => poly(q[0], q[1])) })
   }
   /* ---- 屋頂邊緣站位與視線 ---- */
-  function eye(f, h, a) { const [cx, cz] = cen(f), dx = Math.sin(a), dz = -Math.cos(a); let t = 0; for (let i = 0; i < f.length; i += 2) { const j = (i + 2) % f.length, ex = f[j] - f[i], ez = f[j + 1] - f[i + 1], det = ex * dz - ez * dx; if (Math.abs(det) < 1e-6) continue; const wx = f[i] - cx, wz = f[i + 1] - cz, r = (ex * wz - ez * wx) / det, s = (dx * wz - dz * wx) / det; if (s >= -.001 && s <= 1.001 && r > t) t = r } return [cx + dx * (t + 4), h + 2.2, cz + dz * (t + 4)] }
+  function eye(f, h, a) { const [cx, cz] = cen(f), dx = Math.sin(a), dz = -Math.cos(a); let t = 0; for (let i = 0; i < f.length; i += 2) { const j = (i + 2) % f.length, ex = f[j] - f[i], ez = f[j + 1] - f[i + 1], det = ex * dz - ez * dx; if (Math.abs(det) < 1e-6) continue; const wx = f[i] - cx, wz = f[i + 1] - cz, r = (ex * wz - ez * wx) / det, s = (dx * wz - dz * wx) / det; if (s >= -.001 && s <= 1.001 && r > t) t = r } t = Math.max(t * .6, t - 1.3); return [cx + dx * t, h + 1.65, cz + dz * t] }
+  /* 自己這棟的三角形：從場景已合併的網格裡挑出來。near＝屋頂附近（算站位用）、all＝整棟（窗外視野時暫時收起） */
+  const own3 = new Map();
+  function mine(f, h) {
+    const id = f[0] + ',' + f[1] + ',' + h; let o = own3.get(id); if (o && o.gk === gk) return o; o = { gk, near: [], all: [] };
+    const [cx, cz] = cen(f), q = [], v = new T.Vector3(), w = [0, 1, 2].map(() => new T.Vector3()); let R2 = 0; for (let i = 0; i < f.length; i += 2) { const x = f[i] - cx, z = f[i + 1] - cz, L = Math.hypot(x, z), k = (L + 2.5) / L; q.push([cx + x * k, cz + z * k]); R2 = Math.max(R2, L + 3) }
+    S.traverseVisible(m => {
+      if (!m.isMesh || m.isInstancedMesh || m === mk || m === rail || m === room || !m.geometry.attributes.position) return; const g = m.geometry, P0 = g.attributes.position, ix = g.index; if (!g.boundingSphere) g.computeBoundingSphere();
+      v.copy(g.boundingSphere.center).applyMatrix4(m.matrixWorld); if (Math.hypot(v.x - cx, v.z - cz) > g.boundingSphere.radius * m.matrixWorld.getMaxScaleOnAxis() + R2) return;
+      const id3 = m.matrixWorld.equals(I4), n = ix ? ix.count : P0.count, A = P0.array, hitT = []; if (P0.isInterleavedBufferAttribute) return;
+      for (let t = 0; t + 2 < n; t += 3) { const a = ix ? ix.getX(t) : t; let x = A[a * 3], z = A[a * 3 + 2]; if (!id3) { v.fromArray(A, a * 3).applyMatrix4(m.matrixWorld); x = v.x; z = v.z } if (Math.abs(x - cx) > R2 || Math.abs(z - cz) > R2) continue;
+        let ok = true, top = -1e9; for (let k = 0; k < 3 && ok; k++) { w[k].fromArray(A, (ix ? ix.getX(t + k) : t + k) * 3); if (!id3) w[k].applyMatrix4(m.matrixWorld); top = Math.max(top, w[k].y); if (!inPoly(w[k].x, w[k].z, q)) ok = false } if (!ok || top < 1.2) continue;
+        hitT.push(t); if (top > h - 60) o.near.push(w.map(p => p.clone())) }
+      if (hitT.length) o.all.push([m, hitT])
+    }); own3.set(id, o); return o
+  }
+  const I4 = new T.Matrix4(), ray = new T.Ray(), tmp = new T.Vector3();
+  const cast = (o, x, y, z, dx, dy, dz) => { ray.origin.set(x, y, z); ray.direction.set(dx, dy, dz).normalize(); let d = 1e9; for (const t of o.near) if (ray.intersectTriangle(t[0], t[1], t[2], false, tmp)) d = Math.min(d, tmp.distanceTo(ray.origin)); return d };
+  const deck = (o, x, z, h) => { const d = cast(o, x, h + .6, z, 0, -1, 0); return d < 14 ? h + .6 - d : h };   /* 腳下的屋頂面 */
+  /* 實際站位：朝方位 a 的那幾側，沿屋頂邊緣內 1.3 m 找冠頂裝飾擋最少的地方 */
+  function spot(i, f, h, a) {
+    if (i === items[0]) return RFSPOT(i.x + Math.sin(a) * 4000, i.z - Math.cos(a) * 4000);
+    const o = mine(f, h), dx = Math.sin(a), dz = -Math.cos(a), e0 = eye(f, h, a);
+    if (i.k !== 'b') {   /* 地標輪廓只是概略方框：從中心往外找最外側的屋頂平面 */
+      const [cx, cz] = cen(f); let r0 = 0, y0 = h, pv = -1e9; for (let r = 1; r < 70; r++) { const d = cast(o, cx + dx * r, h + 6, cz + dz * r, 0, -1, 0), y = h + 6 - d; if (d > 1e8 || y < h * .72) { if (r > 24 || r0) break; continue } if (Math.abs(y - pv) < .4 || !r0) { r0 = r; y0 = y } pv = y }
+      let k = Math.max(r0 * .6, r0 - 1.3); const d = cast(o, cx + dx * k, y0 + 1.65, cz + dz * k, dx, 0, dz); if (d < 9) k += d + .5;   /* 四周是玻璃帷幕的樓：站在玻璃邊往外看 */
+      return [cx + dx * k, y0 + 1.65, cz + dz * k]
+    }
+    const q = []; for (let k = 0; k < f.length; k += 2) q.push([f[k], f[k + 1]]); const C = [[e0[0], e0[2]]];
+    for (const e of JNF.edges(f)) if (e.nx * dx + e.nz * dz > .45) { const n = Math.max(1, Math.min(7, Math.floor((e.L - 2.6) / 3))); for (let k = 0; k <= n; k++) { const t = 1.3 + (e.L - 2.6) * k / n; C.push([e.x0 + e.ux * t - e.nx * 1.3, e.z0 + e.uz * t - e.nz * 1.3]) } }
+    let b = null; for (const [x, z] of C) { if (!inPoly(x, z, q)) continue; const y = deck(o, x, z, h) + 1.65; if (y < h - 3) continue; let s = Math.hypot(x - e0[0], z - e0[2]) * .015; for (let k = -3; k <= 3; k++) { const g = a + k * .13, d = cast(o, x, y, z, Math.sin(g), -.02, -Math.cos(g)); if (d < 70) s += k ? 1 : 2 } if (!b || s < b.s) b = { s, p: [x, y, z] } }
+    return b ? b.p : e0
+  }
+  /* 站在屋頂時腳邊的欄杆（高 1.15 m） */
+  let rail = null, room = null, gone = null; const vcM = new T.MeshStandardMaterial({ vertexColors: true, roughness: .6 }), rmM = new T.MeshBasicMaterial({ vertexColors: true });
+  const drop = m => { if (m) { S.remove(m); m.geometry.dispose() } return null };
+  function railOn(f, y) { const o = { pos: [], nor: [], col: [] }, c = JNF.col('#6d655a'), g = JNF.col('#c9c4ba'); JNF.edges(f).forEach(e => { const x = e.mx - e.nx * .5, z = e.mz - e.nz * .5; JNF.obox(o, x, y + .16, z, e.ux, e.uz, e.L - .9, .32, .22, g); for (const q of [1.15, .74]) JNF.obox(o, x, y + q, z, e.ux, e.uz, e.L - .9, .06, .06, c); const n = Math.max(1, Math.round((e.L - 1) / 1.5)); for (let k = 0; k <= n; k++) { const t = .5 + (e.L - 1) * k / n; JNF.obox(o, e.x0 + e.ux * t - e.nx * .5, y + .6, e.z0 + e.uz * t - e.nz * .5, e.ux, e.uz, .05, 1.1, .05, c) } }); rail = new T.Mesh(JN.mk(o.pos, o.nor, null, o.col), vcM); S.add(rail) }
+  /* 窗外視野：人站在室內、離窗 1.8 m。整棟外牆先收起，換成一間簡單的房間（窗寬 3.4 m、窗台 0.8 m，示意） */
+  function roomOn(x, y, z, a) { room = drop(room); const o = { pos: [], nor: [], col: [] }, nx = Math.sin(a), nz = -Math.cos(a), ux = -nz, uz = nx, c = JNF.col, W1 = c('#d9d5cc'), W2 = c('#c6c1b6'), F1 = c('#a98d6c'), K = c('#3a3d41'), bx = (u, v, w, L, H, Dp, col) => JNF.obox(o, x + ux * u + nx * w, y + v, z + uz * u + nz * w, ux, uz, L, H, Dp, col);
+    bx(0, -.1, -1.9, 4.8, .2, 4, F1); bx(0, 2.8, -1.9, 4.8, .2, 4, c('#e4e1da')); for (const s of [-1, 1]) { bx(s * 2.3, 1.35, -1.9, .2, 2.7, 4, W2); bx(s * 1.95, 1.35, 0, .5, 2.7, .2, W1); bx(s * 1.68, 1.62, 0, .06, 1.7, .1, K) } bx(0, 1.35, -3.9, 4.8, 2.7, .2, W2);
+    bx(0, .4, 0, 4.4, .8, .2, W1); bx(0, 2.58, 0, 4.4, .25, .2, W1); bx(0, .81, -.06, 3.5, .05, .34, c('#efece5')); bx(0, .87, 0, 3.4, .07, .1, K); bx(0, 2.43, 0, 3.4, .07, .1, K); bx(-.55, 1.65, 0, .06, 1.55, .08, K);
+    room = new T.Mesh(JN.mk(o.pos, o.nor, null, o.col), rmM); rmM.color.setScalar(typeof night !== 'undefined' && night ? .3 : 1); S.add(room) }
+  function hideOwn(f, h) { if (gone && gone.f === f && gone.gk === gk) return; showOwn(); const o = mine(f, h); gone = { f, gk, b: [] };
+    for (const [m, ts] of o.all) { const g = m.geometry, a = g.index || g.attributes.position, A = a.array, n = g.index ? 1 : 3, old = new A.constructor(ts.length * 3 * n); ts.forEach((t, k) => { for (let j = 0; j < 3 * n; j++) old[k * 3 * n + j] = A[t * n + j]; for (let j = n; j < 3 * n; j++) A[t * n + j] = A[t * n + j % n] }); a.needsUpdate = true; gone.b.push([a, ts, old, n]) } }
+  function showOwn() { if (!gone) return; for (const [a, ts, old, n] of gone.b) { ts.forEach((t, k) => { for (let j = 0; j < 3 * n; j++) a.array[t * n + j] = old[k * 3 * n + j] }); a.needsUpdate = true } gone = null }
+  const indoor = () => { rail = drop(rail); room = drop(room); showOwn() };
   const WB = CITYFAR.W.map(p => { const r = p[0], q = []; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < r.length; i += 2) { q.push([r[i], r[i + 1]]); a = Math.min(a, r[i]); c = Math.max(c, r[i]); b = Math.min(b, r[i + 1]); d = Math.max(d, r[i + 1]) } return [a, b, c, d, q] });
   const wet = (x, z) => WB.some(w => x > w[0] && x < w[2] && z > w[1] && z < w[3] && inPoly(x, z, w[4]));
   /* 沿方位 a 往外走：回傳看得到的河面量（近處河面佔視角大，權重高） */
@@ -49,12 +94,12 @@ const FIND = (() => {
   const CT = [['台北 101', () => [T101[0], T101[1], 500, 28]], ['台北雙星', () => [(TW_D1[0] + TW_C1[0]) / 2, (TW_D1[1] + TW_C1[1]) / 2, 345, 60]], ['新板特區', () => { const [x, z] = GEO(25.0135, 121.4648); return [x, z, 200, 130] }], ['三重新莊', () => { const [x, z] = GEO(25.0605, 121.4585); return [x, z, 185, 200] }]];
   function analyse(i) {
     build(); if (i.r && i.rk === gk) return; i.rk = gk; let best = null;
-    for (const [f, h] of i.b) { const s = []; for (let k = 0; k < 48; k++) { const a = k * Math.PI / 24; s.push(river(eye(f, h, a), a)) } for (let k = 0; k < 48; k++) { const v = s[k] * 2 + (s[(k + 1) % 48] + s[(k + 47) % 48]) * 1.5 + s[(k + 2) % 48] + s[(k + 46) % 48]; if (!best || v > best.v) best = { v, a: k * Math.PI / 24, f, h } } }
+    for (const [f, h] of i.b) { self = f; const s = []; for (let k = 0; k < 48; k++) { const a = k * Math.PI / 24; s.push(river(eye(f, h, a), a)) } for (let k = 0; k < 48; k++) { const v = s[k] * 2 + (s[(k + 1) % 48] + s[(k + 47) % 48]) * 1.5 + s[(k + 2) % 48] + s[(k + 46) % 48]; if (!best || v > best.v) best = { v, a: k * Math.PI / 24, f, h } } }
     i.r = best;
-    i.c = CT.map(([n, g]) => { const [x, z, h, w] = g(); if (Math.hypot(x - i.x, z - i.z) < 450) return null; let b = null; for (const [f, H] of i.b) { const c = cen(f), a = Math.atan2(x - c[0], -(z - c[1])), e = eye(f, H, a), s = seen(e, x, z, h, w); if (!b || s > b.s) b = { n, s, e, x, z, h } } return b }).filter(Boolean)
+    i.c = CT.map(([n, g]) => { const [x, z, h, w] = g(); if (Math.hypot(x - i.x, z - i.z) < 450) return null; let b = null; for (const [f, H] of i.b) { const c = cen(f), a = Math.atan2(x - c[0], -(z - c[1])), e = eye(f, H, a); self = f; const s = seen(e, x, z, h, w); if (!b || s > b.s) b = { n, s, e, x, z, h, f, H, a } } return b }).filter(Boolean); self = null
   }
   /* ---- 窗外視野（Sean 2026/12/23：任選建案、樓層、朝向） ----
-     站位：該面最外側的牆中間、離牆 2.5 m（避開陽台與外牆線條）；前方距離用建物實際輪廓算，不用格網 */
+     站位：該面最外側的牆中間、w＝離牆 2.5 m（算遮擋用），鏡頭在牆內 1.8 m；前方距離用建物實際輪廓算，不用格網 */
   const eyeY = (F, f) => F.L1 + F.fh * (f - 2) + 1.5;
   function faces(b) {
     const f = b[0], E = JNF.edges(f), G = []; for (const e of [...E].sort((a, c) => c.L - a.L)) { const g = G.find(q => q.nx * e.nx + q.nz * e.nz > .9); if (g) { g.e.push(e); g.L += e.L } else G.push({ nx: e.nx, nz: e.nz, e: [e], L: e.L }) }
@@ -85,9 +130,10 @@ const FIND = (() => {
     return [`離地約 ${Math.round(y)} m・` + (q.d < RG ? `正前方約 ${Math.max(5, Math.round(q.d / 5) * 5)} m 有樓擋住` : q.o >= .8 ? `前方 ${RG} m 內開闊` : '正前方沒擋，側邊有樓'), (up ? `約 ${up}F 以上才開闊` : q.o < .8 ? '到頂樓仍有遮擋' : '') + (see.length ? (q.o < .8 ? '・' : '') + '看得到：' + see.slice(0, 4).join('、') : '')].filter(Boolean)
   }
   function winGo(slide) {
-    const i = st.cur, b = i.b[W.bi], F = b[2]; W.f = Math.max(F.f0, Math.min(F.n, W.f)); const w = i.w[W.bi][W.fi], y = eyeY(F, W.f), q = FP([w.x, y, w.z], [w.x + Math.sin(w.a) * 100, y - 4, w.z - Math.cos(w.a) * 100]); q.zoom = 1; lift(q, .4);
+    const i = st.cur, b = i.b[W.bi], F = b[2]; W.f = Math.max(F.f0, Math.min(F.n, W.f)); const w = i.w[W.bi][W.fi], y = eyeY(F, W.f), sx = Math.sin(w.a), sz = -Math.cos(w.a), q = FP([w.x - sx * 4.4, y, w.z - sz * 4.4], [w.x + sx * 100, y - 4, w.z + sz * 100]); q.zoom = 1; lift(q, .4);
     if (slide && curK === 'bld' && !anim) { const d = y - V.bld.p[1]; cam.position.y += d; ctl.target.y += d; V.bld = q }   /* 換樓層：直接升降，保留目前轉到的方向 */
     else { if (typeof closeTogM === 'function') closeTogM(); V.bld = q; go('bld') }
+    if (i === items[0]) { showOwn(); tower.visible = false } else hideOwn(b[0], b[1]); roomOn(w.x - sx * 2.6, y - 1.5, w.z - sz * 2.6, w.a);
     if (mk) mk.visible = false; if (lab) lab.mx = 0; hideBlocked([w.x, y, w.z], b[0]); ui('')
   }
   /* 窗外視野時，被樓擋住的地方不放標籤，免得以為看得到 */
@@ -115,12 +161,13 @@ const FIND = (() => {
   /* 把目標往上移，避開下方面板：k＝目標在畫面的高度（0 上緣、.5 正中） */
   const lift = (q, k) => { const [x, y, z] = q.p, dx = q.t[0] - x, dz = q.t[2] - z, L = Math.hypot(dx, dz), half = Math.atan(Math.tan(cam.fov * Math.PI / 360) / q.zoom), a = Math.atan2(q.t[1] - y, L) - Math.atan((1 - 2 * k) * Math.tan(half)); q.t = [q.t[0], y + Math.tan(a) * L, q.t[2]]; return q };
   function show(v, n) {
-    const i = st.cur; if (!i) return; st.view = v; if (v === 'win') { winInit(i); winGo(false); return } for (const l of L) l.blk = false; let q, msg = '';
+    const i = st.cur; if (!i) return; st.view = v; if (v === 'win') { rail = drop(rail); winInit(i); winGo(false); return } indoor(); if (i === items[0]) tower.visible = true; for (const l of L) l.blk = false; let q, msg = '';
     if (v === 'out') { q = outside(i); msg = [i.s, i.k === 'p' ? '' : `高約 ${Math.round(i.h)} m`, dist(i)].filter(Boolean).join('・') }
     else {
       analyse(i);
-      if (v === 'riv') { const r = i.r, e = eye(r.f, r.h, r.a), dx = Math.sin(r.a), dz = -Math.cos(r.a); q = FP(e, [e[0] + dx * 100, e[1] - 5, e[2] + dz * 100]); q.zoom = 1; lift(q, .4); msg = r.v < .12 ? '周圍的樓擋住了，這個方向只看得到一點點或看不到河面' : `朝${CD8(r.a)}，河面${r.v > 2.2 ? '開闊' : r.v > .8 ? '看得到一段' : '只露出一小段'}` }
-      else { const c = i.c.find(o => o.n === n) || [...i.c].sort((a, b) => (b.s > .3) - (a.s > .3) || CT.findIndex(t => t[0] === a.n) - CT.findIndex(t => t[0] === b.n))[0]; st.tgt = c.n; const far = Math.hypot(c.x - c.e[0], c.z - c.e[2]); q = FP(c.e, [c.x, c.h * .45, c.z]); q.zoom = Math.max(1, Math.min(2.4, far / 3200)); lift(q, .4); msg = `${(far / 1000).toFixed(1)} km，${c.s > .75 ? '幾乎沒有遮擋' : c.s > .3 ? '看得到上半部' : c.s > .04 ? '只露出頂端' : '被前面的樓擋住'}` }
+      if (v === 'riv') { const r = i.r, e = spot(i, r.f, r.h, r.a), dx = Math.sin(r.a), dz = -Math.cos(r.a); q = FP(e, [e[0] + dx * 100, e[1] - 5, e[2] + dz * 100]); q.zoom = 1; lift(q, .4); msg = r.v < .12 ? '周圍的樓擋住了，這個方向只看得到一點點或看不到河面' : `朝${CD8(r.a)}，河面${r.v > 2.2 ? '開闊' : r.v > .8 ? '看得到一段' : '只露出一小段'}` }
+      else { const c = i.c.find(o => o.n === n) || [...i.c].sort((a, b) => (b.s > .3) - (a.s > .3) || CT.findIndex(t => t[0] === a.n) - CT.findIndex(t => t[0] === b.n))[0]; st.tgt = c.n; const e = spot(i, c.f, c.H, c.a), far = Math.hypot(c.x - e[0], c.z - e[2]); q = FP(e, [c.x, c.h * .45, c.z]); q.zoom = Math.max(1, Math.min(2.4, far / 3200)); lift(q, .4); msg = `${(far / 1000).toFixed(1)} km，${c.s > .75 ? '幾乎沒有遮擋' : c.s > .3 ? '看得到上半部' : c.s > .04 ? '只露出頂端' : '被前面的樓擋住'}` }
+      if (i.k === 'b' && i !== items[0]) railOn(v === 'riv' ? i.r.f : i.c.find(o => o.n === st.tgt).f, q.p[1] - 1.65);
       msg += '（模擬，樓高為推估）'
     }
     if (typeof closeTogM === 'function') closeTogM(); V.bld = q; go('bld'); if (mk) mk.visible = v === 'out'; if (lab) { lab.mx = v === 'out' ? 1e9 : 0 }
@@ -155,6 +202,7 @@ const FIND = (() => {
   function open() { if (typeof closeTogM === 'function') closeTogM(); if (MODE !== 'full') setMode('full'); if (curT === 'a7') tab('nbh'); fp.hidden = false; inp.value = ''; list(); inp.focus({ preventScroll: true }) }
   function pick(i, quiet) { fp.hidden = true; inp.blur(); if (typeof MYHOME !== 'undefined' && MYHOME.state.on) MYHOME.exit(); if (/興建|預售|規劃/.test(i.s) && !JN.todo.visible && i.k !== 'p') $('v-jn').click(); st.cur = i; if (!quiet) histSave([i.n, ...hist.filter(n => n !== i.n)].slice(0, 8)); other(); mark(i); show('out'); if (!raf) { raf = 1; follow() } }
   /* 按 ✕ 只收起卡片與金框，鏡頭留在原地（Sean 2026/12/23） */
+  function indoorOff() { if (curK === 'bld') raf = requestAnimationFrame(() => { raf = 0; indoorOff() }); else { indoor(); raf = 0 } }   /* 收起卡片後鏡頭還在原地：離開這個視角才還原 */
   function close() { unmark(); st.cur = null; bp.hidden = true; other() }
   /* 看其他建案時用簡單介面（Sean 2026/12/23）：只留建案卡，雄鋒專屬的模式、分頁、戶別、下方資料都收起來；按「回僑蓮雄鋒」才恢復。
      這時按 ✕ 是把卡片縮成一顆小標籤 */
@@ -163,7 +211,7 @@ const FIND = (() => {
   $('bldmin').addEventListener('click', () => { if (curK === 'bld') { sheetOff = false; sheetSync() } else show(st.view) });
   /* 面板跟著視角顯示：切到別的視角就收起，金框保留到按 ✕ */
   let raf = 0;
-  function follow() { if (!st.cur) { raf = 0; $('bldmin').hidden = true; return } requestAnimationFrame(follow); sheetPos(bp, 'bld'); { const m = $('bldmin'), h = st.cur === items[0] || !bp.hidden; if (m.hidden !== h) m.hidden = h } if (curK !== 'bld' && mk && !mk.visible) { mk.visible = true; if (lab) lab.mx = 1e9 } }
+  function follow() { if (!st.cur) { raf = 0; if (rail || room || gone) indoorOff(); $('bldmin').hidden = true; return } requestAnimationFrame(follow); if (room && st.cur === items[0] && tower.visible) tower.visible = false; sheetPos(bp, 'bld'); { const m = $('bldmin'), h = st.cur === items[0] || !bp.hidden; if (m.hidden !== h) m.hidden = h } if (curK !== 'bld' && (rail || room || gone)) indoor(); if (curK !== 'bld' && mk && !mk.visible) { mk.visible = true; if (lab) lab.mx = 1e9 } }
   view.appendChild(bp); view.appendChild(fp);
   $('v-find').addEventListener('click', () => { if (fp.hidden) open(); else fp.hidden = true }); $('find-x').addEventListener('click', () => { fp.hidden = true; inp.blur() });
   inp.addEventListener('input', list); inp.addEventListener('keydown', e => { if (e.isComposing) return; if (e.key === 'Enter') { const r = search(inp.value)[0]; if (r) pick(r) } else if (e.key === 'Escape') fp.hidden = true });
@@ -172,9 +220,15 @@ const FIND = (() => {
   $('bw-s').addEventListener('input', e => { W.f = +e.target.value; winGo(true) }); $('bw-f').addEventListener('change', e => { W.f = +e.target.value; winGo(true) });
   $('bw-b').addEventListener('change', e => { const i = st.cur, a = i.w[W.bi][W.fi].a; W.bi = +e.target.value; const n = i.w[W.bi]; W.fi = n.reduce((m, w, k) => Math.cos(w.a - a) > Math.cos(n[m].a - a) ? k : m, 0); winGo(false) });
   /* 點畫面上的標籤＝搜尋那一棟（Sean 2026/12/23），條件是屋頂看得到河景或市景。標籤本身不攔觸控，拖曳仍可從標籤上開始 */
-  const ofLabel = l => { if (l.d.classList.contains('hit')) return null; if (l.d.classList.contains('main')) return items[0]; const t = l.d.textContent.trim(); let b = null; for (const i of items) if (i.k !== 'p' && Math.hypot(l.p.x - i.x, l.p.z - i.z) < 90 && t.startsWith(i.n) && (!b || i.n.length > b.n.length)) b = i; return b };
+  const ofLabel = l => { if (l.d.classList.contains('hit')) return null; if (l.d.classList.contains('main')) return items[0]; const t = (l.t0 || l.d.textContent).trim(); let b = null; for (const i of items) if (i.k !== 'p' && Math.hypot(l.p.x - i.x, l.p.z - i.z) < 90 && t.startsWith(i.n) && (!b || i.n.length > b.n.length)) b = i; return b };
   /* 原本沒有標籤的建案補上（靠近 700 m 內才顯示），才點得到 */
   { const had = new Set(L.map(ofLabel)); for (const i of items) if (i.k === 'b' && !had.has(i)) { const d = document.createElement('div'), un = !/已完工/.test(i.s); d.className = 'lbl ' + (un ? 'jn' : 'jnb'); d.textContent = i.n + (un ? `（${i.s}）` : ''); d.style.setProperty('--L', '17px'); d.style.setProperty('--a', '30deg'); hud.appendChild(d); L.push({ d, p: new T.Vector3(i.x, i.h + 5, i.z), mx: 700, gap: 15, dx: 9 }) } }
+  /* 標籤改兩行（Sean 2026/12/23：括號換行、字縮小）：名稱一行，括號、高度、年份放第二行小字 */
+  for (const l of L) {
+    if (l.room || l.d.children.length || /\b(main|road)\b/.test(l.d.className)) continue; const t = l.d.textContent.trim(), ex = []; let n = t.replace(/\s*[（(]([^（）()]*)[)）]/g, (_, q) => { ex.push(q); return '' });
+    n = n.replace(/\s+((?:約 ?)?\d+(?:\.\d+)? m)$/, (_, q) => { ex.unshift(q); return '' }); if (!ex.length && [...n].length > 11 && n.includes('・')) { const k = n.indexOf('・'); ex.push(n.slice(k + 1)); n = n.slice(0, k) } if (!ex.length || !n) continue;
+    l.t0 = t; const b = document.createElement('b'), i = document.createElement('i'); b.textContent = n; i.textContent = ex.join('・').replace(/[，、]/g, '・'); l.d.textContent = ''; l.d.append(b, i); l.d.classList.add('two'); l.W = l.H = 0; l.wm = 0; l.ln = [n, i.textContent]
+  }
   const hasView = i => { analyse(i); return i.r.v >= .12 || i.c.some(c => c.s > .3) };
   { let d = null; const cv = R.domElement;
     cv.addEventListener('pointerdown', e => { d = e.isPrimary ? [e.clientX, e.clientY, performance.now()] : null });

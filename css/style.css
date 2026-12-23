@@ -524,3 +524,13 @@ body.other #v-fs{display:none}
  #compass svg{width:40px;height:40px}
  body.airfocus #airleg:not(.min){max-height:calc(100% - 158px - env(safe-area-inset-top,0px) - var(--st,0px));overflow-y:auto}   /* 不要蓋到上排按鈕 */
 }
+/* 兩行標籤：名稱＋小字說明 */
+.lbl.two:not(.room):not(.road){text-align:center;line-height:1.25;padding:3px 9px 4px;border-radius:10px}
+.lbl.two b{display:block;font-weight:600}
+.lbl.two i{display:block;font-style:normal;font-weight:400;font-size:9.5px;opacity:.78;margin-top:1px}
+/* 有新版時，重新整理鈕展開成文字 */
+#tog #v-rel.new{width:auto;align-self:flex-end;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 14px 0 10px;border-radius:21px}
+#tog #v-rel.new .nv{display:inline!important;font:600 13.5px/1 "Noto Sans TC",sans-serif;white-space:nowrap}
+#tog #v-rel.new.spin{animation:none}
+#tog #v-rel.new.spin::before{animation:relspin .8s linear infinite}
+@media (max-width:700px){body.airfocus #tog #v-rel.new{display:none}}   /* 氣流模式上排放不下，回到其他模式再提示 */

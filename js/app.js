@@ -1081,10 +1081,10 @@ document.getElementById('modesw').addEventListener('click', e => { const b = e.t
 {
   const rb = document.getElementById('v-rel'), ver = (typeof VERSION_TAG === 'string' && VERSION_TAG) || (document.querySelector('script[src*="app.js?v="]') || { src: '' }).src.split('v=')[1] || '';
   const vtxt = ver.replace(/^\d{4}-(\d\d)-(\d\d)\.(\d\d)(\d\d)$/, (_, m, d, h, i) => `${+m}/${+d} ${h}:${i}`);
-  const lbl = n => { rb.setAttribute('aria-label', n ? '有新版，點此更新' : '重新整理'); /* Sean 12/22：簡化、不寫時間；有新版時變紅 */ rb.classList.toggle('new', !!n); rb.title = '目前版本 ' + ver + (n ? '；新版 ' + n : '') };
+  const lbl = n => { rb.setAttribute('aria-label', n ? '有新版，點此更新' : '重新整理'); /* Sean 12/22：簡化、不寫時間；有新版時變紅 */ rb.classList.toggle('new', !!n); rb.innerHTML = n ? '<span class="nv">有新版，點我更新</span>' : ''; /* Sean 12/23：有更版才寫中文，更新完回到純符號 */ rb.title = '目前版本 ' + ver + (n ? '；新版 ' + n : '') };
   lbl(''); window.__markNewVer = v => lbl(v);
   rb.addEventListener('click', async () => {
-    rb.disabled = true; rb.classList.add('spin');
+    rb.disabled = true; rb.classList.add('spin'); { const t = rb.querySelector('.nv'); if (t) t.textContent = '更新中…' }
     try { saveV(); localStorage.setItem('qiaolian-pose', JSON.stringify(Object.assign(poseNow(), { F: UF, U: UU, at: Date.now() }))) } catch (_) { }
     try { if ('serviceWorker' in navigator) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.update().catch(() => { }))) } } catch (_) { }
     try { if (self.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))) } } catch (_) { }
