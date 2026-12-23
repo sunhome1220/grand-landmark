@@ -61,9 +61,9 @@ const dimN=(m,k)=>{const c=m.color.clone();let e=0;nightMats.push({get emissiveI
 /* ---------- 周邊一般建物（data/city.js）：實際輪廓＋樓層。560 m 內：窗格貼圖合成兩個網格，外牆顏色查不到，用一般住宅常見的米、灰、磚色示意；
    更遠：單色方塊（一次繪製），不畫窗，夜景改用燈點 ---------- */
 /* 單獨建模的地標：城市輪廓裡同一棟的方塊拿掉 */
-{const AT=[[-958,2357,34],[-740,1210,62],[-1346,2456,46],[-1127,2426,70],[-1410,2531,34],[-1287,2223,66],[3900,-1300,36],[2504,-683,26],[2583,-551,34]],out=(x,z)=>!AT.some(p=>Math.hypot(x-p[0],z-p[1])<p[2])&&Math.hypot(x-2540,z+620)>430;   /* 萬華 430 m 內改用實際輪廓（data/citywh.js） */
+{const AT=[[-958,2357,34],[-740,1210,62],[-1346,2456,46],[-1127,2426,70],[-1410,2531,34],[-1287,2223,66],[3900,-1300,36],[2504,-683,26],[2583,-551,34]],out=(x,z)=>!AT.some(p=>Math.hypot(x-p[0],z-p[1])<p[2])&&Math.hypot(x-2540,z+620)>430&&Math.hypot(x+760,z-1230)>400;   /* 萬華 430 m 內、新巨蛋周邊 400 m 內改用實際輪廓（data/citywh.js、citybq.js） */
  CITYDATA.N=CITYDATA.N.filter(q=>out(...JNF.cent(q.slice(2))));CITYDATA.F=CITYDATA.F.filter(q=>out(q[0],q[1]));
- const b=atob(CITYFAR.B),v=new DataView(Uint8Array.from(b,c=>c.charCodeAt(0)).buffer);let q='';for(let i=0;i<b.length;i+=8)if(out(v.getInt16(i,true),v.getInt16(i+2,true)))q+=b.substr(i,8);CITYFAR.B=btoa(q);CITYDATA.N.push(...CITYWH.N)}
+ const b=atob(CITYFAR.B),v=new DataView(Uint8Array.from(b,c=>c.charCodeAt(0)).buffer);let q='';for(let i=0;i<b.length;i+=8)if(out(v.getInt16(i,true),v.getInt16(i+2,true)))q+=b.substr(i,8);CITYFAR.B=btoa(q);CITYDATA.N.push(...CITYWH.N,...CITYBQ.N)}
 {const inS=(x,z)=>CITYFAR.C.some(c=>{const r=c.g[0],q=[];if(Math.hypot(x-c.c[0],z-c.c[1])>260)return false;for(let i=0;i<r.length;i+=2)q.push([r[i],r[i+1]]);return inPoly(x,z,q)}),D={N:CITYDATA.N.filter(q=>!inS(...JNF.cent(q.slice(2)))),F:CITYDATA.F.filter(q=>!inS(q[0],q[1]))};   /* 校園範圍改由 js/campus.js 畫 */
  let cs=5;const cr=()=>(cs=(cs*16807)%2147483647)/2147483647,lin=h=>new T.Color(h).convertSRGBToLinear();
  const WALL=['#e3ddd1','#d8d2c7','#cfc7ba','#c9c9c6','#dcd6cc','#c8b6a4','#b9a79a','#d3cfc9','#bfc3c4','#cdbfae'].map(lin),ROOF=['#a9a69f','#9d9b96','#b3afa6','#8f9a92','#a08f86'].map(lin),SHED=['#7f9c8c','#8f6a5e','#8b97a3','#b9b7b0'].map(lin);
@@ -148,7 +148,7 @@ const LMK=[];
  const L=(name,lat,lon,f)=>{const[x,z]=GEO(lat,lon);const top=f(x,z);LMK.push({name,x,z,top})};
  // 板橋
  LX('百揚大樓（220.6 m）',-958,2357,-31,(x,z,a)=>{B(x,z,66,58,14,G.light,0,a);B(x,z,40,40,190,G.blue,0,a);B(x,z,30,30,23,G.blue,190,a);add(new T.CylinderGeometry(.6,2,20,8),G.light,x,223,z);return 222});
- LX('新巨蛋（B棟 189 m）',-740,1210,10,(x,z,a)=>{B(x,z,127,47,12,G.light,0,a);for(const[X,Z,h]of[[-787,1202,154],[-759,1206,189],[-727,1213,177],[-692,1220,177]]){B(X,Z,26,26,h,G.light,0,a);add(new T.SphereGeometry(10,16,8,0,Math.PI*2,0,Math.PI/2),G.teal,X,h,Z)}return 200});
+ LMK.push({name:'新巨蛋（B棟 189 m）',x:-740,z:1207,top:191});   /* 量體在 js/southwest.js */
  LX('板信雙子星（183 m）',-1346,2456,-51,(x,z,a)=>{B(x,z,99,38,14,G.light,0,a);B(-1329,2434,36,34,168,G.dark,0,a);B(-1329,2434,24,20,8,G.gold,168,a);add(new T.CylinderGeometry(.5,1.8,14,8),G.light,-1329,183,2434);B(-1364,2479,30,29,123,G.light,0,a);return 186});
  LX('新北市政府（140.5 m）',-1127,2426,141,(x,z,a)=>{B(x,z,150,70,18,G.light,0,a);const c=Math.cos(a),q=Math.sin(a);for(const k of[-1,1])B(x+c*k*16,z-q*k*16,20,46,130,G.light,0,a);B(x,z,52,46,10,G.light,130,a);B(x,z,12,46,22,G.white,118,a);return 143});
  LX('板橋凱撒大飯店（141 m）',-1410,2531,-51,(x,z,a)=>{B(x,z,74,23,141,G.teal,0,a);return 143});
