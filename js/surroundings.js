@@ -3,11 +3,11 @@
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 function segDist(x,z,a,b){const dx=b[0]-a[0],dz=b[2]-a[2],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[2])*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a[0]-dx*t,z-a[2]-dz*t)}
 const nearRoad=(x,z,r)=>ROADS.some(R=>{for(let i=0;i<R.p.length-1;i++)if(segDist(x,z,R.p[i],R.p[i+1])<R.w/2+r)return true;return false});
-const SCHOOLS=[{n:'江翠國小',c:P(373,573)},{n:'文聖國小',c:P(555,745)}];
+const SCHOOLS=CITYFAR.C;   /* 校園在 js/campus.js */
 const blocked=(x,z,r)=>{
   if(Math.hypot(x-SITE.x,z-SITE.z)<60+r)return true;
   if(SCHOOLS.some(s=>Math.hypot(x-s.c[0],z-s.c[1])<85+r))return true;
-  for(const[dx,dz]of[[0,0],[r,0],[-r,0],[0,r],[0,-r]]){if(inPoly(x+dx,z+dz,WATER)||GREENS.some(g=>inPoly(x+dx,z+dz,g)))return true}
+  for(const[dx,dz]of[[0,0],[r,0],[-r,0],[0,r],[0,-r]]){if(inWater(x+dx,z+dz)||GREENS.some(g=>inPoly(x+dx,z+dz,g)))return true}
   return nearRoad(x,z,r*.8);
 };
 /* ---------- 江翠北側重劃區建案（data/jiangcui.js）：分三級
@@ -39,7 +39,7 @@ const JN=(()=>{const D=typeof JNDATA!=='undefined'?JNDATA:{P:[],B:[]},out={label
  const d8dash=(f,h)=>{const n=f.length/2,v=[],seg=(a,b)=>v.push(...a,...b),ring=(q,y)=>{for(let i=0;i<n;i++){const j=(i+1)%n;seg([q[2*i],y,q[2*i+1]],[q[2*j],y,q[2*j+1]])}},post=(q,a,b)=>{for(let i=0;i<n;i++)seg([q[2*i],a,q[2*i+1]],[q[2*i],b,q[2*i+1]])},g=JNF.scale(f,.45);
    post(f,.2,h);ring(f,.2);for(let k=1;k<5;k++)ring(f,h*k/5);ring(f,h);post(g,h,h+9);ring(g,h+9);
    const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(v,3));const l=new T.LineSegments(G,new T.LineDashedMaterial({color:0xc8452e,dashSize:1.6,gapSize:1.2}));l.computeLineDistances();out.d8.dash.add(l)};
- D.B.forEach(([pi,h,fh,f])=>{const p=D.P[pi],[name,st,yr,lod,cols]=p,td=isTodo(st),g=td?'todo':'done',[cx,cz]=JNF.cent(f),d=Math.hypot(cx-SITE.x,cz-SITE.z),k=kth[pi]=(kth[pi]===undefined?0:kth[pi]+1),sty=d<700?JNF.get(name,k):null;
+ D.B.forEach(([pi,h,fh,f])=>{const p=D.P[pi],[name,st,yr,lod,cols]=p,td=isTodo(st),g=td?'todo':'done',[cx,cz]=JNF.cent(f),d=Math.hypot(cx-SITE.x,cz-SITE.z),k=kth[pi]=(kth[pi]===undefined?0:kth[pi]+1),sty=d<760?JNF.get(name,k):null;
    if(!tall[pi]||tall[pi][1]<h)tall[pi]=[cx,h,cz];
    if(pi===D8){d8dash(f,h);out.seen[pi]=1;return}   /* 實體模型在 js/dijing8.js */
    if(sty||(!td&&d<500)){const pos=[],nor=[],uv=[];prism(f,h,fh,pos,nor,uv);if(sty)JNF.build(det[g],f,h,fh,sty);else JNF.build(det[g],f,h,fh,{c:'#c9c4ba',crown:['house','#c9c4ba',4]});
@@ -60,7 +60,8 @@ const ANG=-Math.atan2(RD[1],RD[0]);
 const dimN=(m,k)=>{const c=m.color.clone();let e=0;nightMats.push({get emissiveIntensity(){return e},set emissiveIntensity(v){e=v;m.color.copy(c).multiplyScalar(1-(1-k)*Math.min(1,v/.75))}})};
 /* ---------- 周邊一般建物（data/city.js）：實際輪廓＋樓層。560 m 內：窗格貼圖合成兩個網格，外牆顏色查不到，用一般住宅常見的米、灰、磚色示意；
    更遠：單色方塊（一次繪製），不畫窗，夜景改用燈點 ---------- */
-{const D=typeof CITYDATA!=='undefined'?CITYDATA:{N:[],F:[]};let cs=5;const cr=()=>(cs=(cs*16807)%2147483647)/2147483647,lin=h=>new T.Color(h).convertSRGBToLinear();
+{const inS=(x,z)=>CITYFAR.C.some(c=>{const r=c.g[0],q=[];if(Math.hypot(x-c.c[0],z-c.c[1])>260)return false;for(let i=0;i<r.length;i+=2)q.push([r[i],r[i+1]]);return inPoly(x,z,q)}),D={N:CITYDATA.N.filter(q=>!inS(...JNF.cent(q.slice(2)))),F:CITYDATA.F.filter(q=>!inS(q[0],q[1]))};   /* 校園範圍改由 js/campus.js 畫 */
+ let cs=5;const cr=()=>(cs=(cs*16807)%2147483647)/2147483647,lin=h=>new T.Color(h).convertSRGBToLinear();
  const WALL=['#e3ddd1','#d8d2c7','#cfc7ba','#c9c9c6','#dcd6cc','#c8b6a4','#b9a79a','#d3cfc9','#bfc3c4','#cdbfae'].map(lin),ROOF=['#a9a69f','#9d9b96','#b3afa6','#8f9a92','#a08f86'].map(lin),SHED=['#7f9c8c','#8f6a5e','#8b97a3','#b9b7b0'].map(lin);
  const lo=[[],[],[],[]],hi=[[],[],[],[]],ex={pos:[],nor:[],col:[]},tank=[];
  /* 帝景 8 號基地上的現有公寓：實體模式要拆掉（8 巷那排只拆基地內那段），虛線模式照現況 */
@@ -78,9 +79,9 @@ const dimN=(m,k)=>{const c=m.color.clone();let e=0;nightMats.push({get emissiveI
  msh(hi,wm('#cfcfcf','#4b5760'),true);msh([ex.pos,ex.nor,null,ex.col],new T.MeshStandardMaterial({vertexColors:true,roughness:.85}),true);
  const o=new T.Object3D(),um=new T.BoxGeometry(1,1,1);
  {const im=new T.InstancedMesh(new T.CylinderGeometry(.8,.8,1.5,8),new T.MeshStandardMaterial({color:0xc9ced2,roughness:.3,metalness:.7}),Math.max(1,tank.length));tank.forEach((p,i)=>{o.position.set(...p);o.updateMatrix();im.setMatrixAt(i,o.matrix)});S.add(im)}
- const F=D.F.concat([[-1180,2360,34,30,17,175],[-1100,2450,34,30,17,150],[-1260,2480,34,30,17,140],[-1050,2300,34,30,17,130],[-1300,2280,34,30,17,120],[-1350,2420,34,30,17,110]]);   // 後六筆：新板特區天際線
+ const F=D.F;
  const im=new T.InstancedMesh(um,new T.MeshStandardMaterial({color:0xffffff,roughness:.9}),F.length),FC=['#d9d5cd','#cfccc5','#c6c4bf','#d2cabf','#bfc1c1'].map(lin),pts=[],pc=[],LC=[[1,.78,.47],[1,.87,.67],[.86,.9,1]];
- F.forEach(([x,z,w,d,a,h],i)=>{const t=-a*Math.PI/180,cx=Math.cos(t),sx=Math.sin(t);o.position.set(x,h/2,z);o.rotation.set(0,t,0);o.scale.set(w,h,d);o.updateMatrix();im.setMatrixAt(i,o.matrix);im.setColorAt(i,FC[(cr()*FC.length)|0]);
+ F.forEach(([x,z,w,d,a,h],i)=>{const t=-a*Math.PI/180,cx=Math.cos(t),sx=Math.sin(t);o.position.set(x,h/2-.6,z);o.rotation.set(0,t,0);o.scale.set(w,h+1.2,d);o.updateMatrix();im.setMatrixAt(i,o.matrix);im.setColorAt(i,FC[(cr()*FC.length)|0]);
   for(let n=Math.min(16,Math.ceil((w+d)*h/380));n--;){const s=(cr()*4)|0,u=cr()-.5,lx=s<2?u*w:(s===2?.5:-.5)*w+(s===2?.4:-.4),lz=s<2?(s?.5:-.5)*d+(s?.4:-.4):u*d,y=2+cr()*(h-3);pts.push(x+lx*cx+lz*sx,y,z-lx*sx+lz*cx);const c=LC[(cr()*3)|0],b=.45+cr()*.55;pc.push(c[0]*b,c[1]*b,c[2]*b)}});
  im.receiveShadow=true;S.add(im);dimN(im.material,.42);dimN(M.ground,.42);
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setAttribute('color',new T.Float32BufferAttribute(pc,3));
@@ -184,7 +185,7 @@ const LMK=[];
  L('南山廣場（272 m）',25.0340,121.5656,(x,z)=>{add(new T.CylinderGeometry(20,32,272,4),G.teal,x,136,z).rotation.y=Math.PI/4;return 274});
  L('國泰置地廣場（212 m）',25.0366,121.5668,(x,z)=>{B(x,z,40,30,212,G.dark);return 214});
 }
-{const city=[];for(let i=0;i<900;i++){const a=-1.1+rnd()*2.1,r=1800+rnd()*8200,x=Math.cos(a)*r,z=Math.sin(a)*r*.9;if(x<1500||inPoly(x,z,WATER))continue;
+{const city=[];for(let i=0;i<900;i++){const a=-1.1+rnd()*2.1,r=1800+rnd()*8200,x=Math.cos(a)*r,z=Math.sin(a)*r*.9;if(x<5300&&z>-7700||x<1500)continue;
    if(Math.hypot(x-T101[0],z-T101[1])<120||Math.hypot(x-TW_D1[0],z-TW_D1[1])<130||Math.hypot(x-TW_C1[0],z-TW_C1[1])<130||LMK.some(l=>Math.hypot(x-l.x,z-l.z)<170)||FUTW.some(l=>Math.hypot(x-l.x,z-l.z)<130))continue;city.push([x,z])}
  const lp=[],lc=[];let ls=17;const lr=()=>(ls=(ls*16807)%2147483647)/2147483647;
  const cg=new T.BoxGeometry(1,1,1),im=new T.InstancedMesh(cg,new T.MeshStandardMaterial({color:0xd8d6d0,roughness:.9}),city.length),o=new T.Object3D();
@@ -194,13 +195,6 @@ const LMK=[];
  const mt=new T.MeshStandardMaterial({color:0x6f8a78,roughness:1,flatShading:true});
  }
 /* ---------- 學校、捷運 ---------- */
-const white=new T.MeshStandardMaterial({color:0xf0ebe0,roughness:.8});
-SCHOOLS.forEach(({c:[sx,sz]})=>{
- plane(150,150,M.walk,sx,sz,0.04).rotation.z=ANG;
- const g=plane(90,55,M.grass,sx+8,sz+10,0.06);g.rotation.z=ANG;
- const ring=new T.Mesh(new T.RingGeometry(22,27,48),M.track);ring.rotation.set(-Math.PI/2,0,ANG);ring.scale.set(1.5,1,1);ring.position.set(sx+8,.08,sz+10);S.add(ring);
- add(new T.BoxGeometry(120,16,15),white,sx-20*RD[1]*-1,8,sz-40,{ry:ANG});
-});
 {const [mx,mz]=P(318,718);
  for(const s of[-1,1]){const x=mx+s*NR[0]*22,z=mz+s*NR[1]*22;add(new T.BoxGeometry(10,4,6),M.glassbox,x,2,z,{ry:ANG});add(new T.BoxGeometry(10.4,.5,6.4),M.mrt,x,4.2,z,{ry:ANG})}
  add(new T.CylinderGeometry(.25,.25,6),M.dark,mx+18,3,mz+14);add(new T.BoxGeometry(2.2,2.2,.3),M.mrt,mx+18,6.5,mz+14)}
@@ -216,8 +210,7 @@ SCHOOLS.forEach(({c:[sx,sz]})=>{
  for(let du=-40;du<=40;du+=10)if(Math.abs(du)>10)pts.push(SW(du,15));
  __GTREES.forEach(([x,z])=>pts.push(__GLOCAL(x,z)));
  for(let i=0;i<40;i++){const u=rnd(),w=rnd()*(1-u);const p=[0,1].map(k=>PARK[0][k]*(1-u-w)+PARK[1][k]*u+PARK[2][k]*w);if(Math.hypot(p[0]-__PARKC[0],p[1]-__PARKC[1])>7)pts.push(p)}
- for(let i=0;i<1400;i++){const x=-1300+rnd()*2800,z=-1300+rnd()*2700;if(GREENS.some(g=>inPoly(x,z,g))&&!nearRoad(x,z,4))pts.push([x,z])}
- SCHOOLS.forEach(({c:[sx,sz]})=>{for(let i=0;i<24;i++){const a=i/24*Math.PI*2;pts.push([sx+Math.cos(a)*70,sz+Math.sin(a)*70])}});
+ /* 河濱與公園的樹改由 js/cityfar.js 依實際位置種 */
  /* 近處（距基地 450 m 內）用多團葉冠、圓冠／高冠兩種；遠處用單團低面數，iPhone 也負擔得起 */
  const n=pts.length,tg=new T.CylinderGeometry(.25,.35,1,5),near=([x,z])=>Math.hypot(x-SITE.x,z-SITE.z)<450,G3={round:crownGeo('round'),tall:crownGeo('tall'),far:crownGeo('far')};
  const kindOf=(p,i)=>near(p)?(i%3===0?'tall':'round'):'far',cnt={round:0,tall:0,far:0};pts.forEach((p,i)=>cnt[kindOf(p,i)]++);

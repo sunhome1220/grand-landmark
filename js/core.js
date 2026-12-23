@@ -114,19 +114,15 @@ function plane(w,d,mat,x,z,y){const m=new T.Mesh(new T.PlaneGeometry(w,d),mat);m
 
 /* ---------- 實際地理（依 Google 地圖量測；原點=文化路二段558號，x 向東、z 向南，單位公尺） ---------- */
 const PX=2.164,P=(a,b)=>[(a-519)*PX,(b-492)*PX],PP=a=>a.map(([x,y])=>P(x,y));
-const WATER=PP([[-500,240],[0,170],[200,110],[380,80],[560,40],[640,-120],[1150,-120],[1150,150],[980,220],[990,330],[960,470],[940,600],[1000,700],[1060,780],[1150,990],[1260,1300],[1090,1300],[1000,990],[930,820],[870,700],[820,560],[800,415],[760,240],[690,245],[560,255],[420,245],[300,265],[150,220],[0,255],[-500,340]]);
-const GREENS=[
- PP([[-500,340],[0,255],[150,220],[300,265],[420,245],[560,255],[690,245],[760,240],[800,415],[760,425],[725,330],[600,318],[540,330],[300,392],[0,488],[-500,640]]),
- PP([[800,415],[820,560],[870,700],[930,820],[1000,990],[1090,1300],[1010,1300],[915,990],[835,760],[782,560],[762,425]]),
- PP([[960,470],[940,600],[1000,700],[1060,780],[1150,990],[1260,1300],[1340,1300],[1250,900],[1130,700],[1040,560]]),
- PP([[0,170],[200,110],[380,80],[560,40],[640,-120],[560,-120],[480,0],[300,40],[0,120],[-500,190]])
-];
+/* 河面與公園綠地改用實際輪廓（data/cityfar.js，2026/12/23；原本手繪的河岸最多差 200 m），由 js/cityfar.js 畫。這裡只留附近的外圈給種樹、避讓判斷用 */
+const WATERS=[],GREENS=[];for(const[a,b]of[[CITYFAR.RW,WATERS],[CITYFAR.RG,GREENS]])for(const r of a){const o=[];for(let i=0;i<r.length;i+=2)o.push([r[i],r[i+1]]);b.push(o)}
 const inPoly=(x,z,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,zi]=p[i],[xj,zj]=p[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c};
+const inWater=(x,z)=>WATERS.some(w=>inPoly(x,z,w));
 function shapeMesh(poly,mat,y){const s=new T.Shape(poly.map(([x,z])=>new T.Vector2(x,-z)));const m=new T.Mesh(new T.ShapeGeometry(s),mat);m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;S.add(m);return m}
 /* 地面切成 500 m 小格：單片 40 km 大三角形的深度內插誤差會在某些角度蓋掉路面和河面 */
-{const g=plane(1,1,M.ground,0,0,-0.05);g.geometry=new T.PlaneGeometry(40000,40000,80,80)}
-shapeMesh(WATER,M.water,0.03).receiveShadow=false;
-GREENS.forEach(g=>shapeMesh(g,M.grass,0.02));
+{const g=plane(1,1,M.ground,0,0,-0.05);g.geometry=new T.PlaneGeometry(40000,40000,80,80);
+ /* 遠處地面往下壓，最多 2.5 m（房子底部往下延伸），河面、草地才不會跟地面搶深度而閃爍 */
+ const q=g.geometry.attributes.position;for(let i=0;i<q.count;i++)q.setZ(i,-Math.max(0,Math.min(2.5,(Math.hypot(q.getX(i),q.getY(i))-600)/1100)))}
 
 // 路面高度：地面 .05；高架段在橋面（橋梁頂 +1.27），引道依高度平順過渡，車輛也用同一函式
 const SURF=y=>y+.05+1.22*Math.min(1,Math.max(0,y/2));
