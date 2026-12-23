@@ -65,7 +65,8 @@ function labels() {
   cand.sort((a, b) => (b.d.classList.contains('main') - a.d.classList.contains('main')) || ((b.pri | 0) - (a.pri | 0)) || a.dist - b.dist);
   const placed = [];
   /* 介面避讓（Sean 2026/12/23）：標題、模式切換、右上按鈕、下方控制列的範圍不放標籤 */
-  if (!UIR || lf % 20 === 1) { const v = view.getBoundingClientRect(); UIR = []; for (const q of ['#top h1', '#top p', '#modesw', '#compass', '#tog>button', '#togm', '#bar', '#mmap', '#bldp', '#homep', '#backb', '#bldmin']) for (const e of document.querySelectorAll(q)) { const b = e.getBoundingClientRect(); if (b.width && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > .05) { let x1 = b.right; if (/^#top/.test(q)) { const g = document.createRange(); g.selectNodeContents(e); x1 = Math.min(x1, g.getBoundingClientRect().right) } UIR.push([b.left - v.left, b.top - v.top, x1 - v.left, b.bottom - v.top]) } } }
+  if (!UIR || lf % 20 === 1) { const v = view.getBoundingClientRect(); UIR = []; for (const q of ['#top h1', '#top p', '#modesw', '#compass', '#tog>button', '#togm', '#bar', '#mmap', '#bldp', '#homep', '#backb', '#bldmin']) for (const e of document.querySelectorAll(q)) { const b = e.getBoundingClientRect(); if (b.width && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > .05) { let x1 = b.right; if (/^#top/.test(q)) { const g = document.createRange(); g.selectNodeContents(e); x1 = Math.min(x1, g.getBoundingClientRect().right) } UIR.push([b.left - v.left, b.top - v.top, x1 - v.left, b.bottom - v.top]) } } const m = document.getElementById('compass').getBoundingClientRect(); if (m.height && m.top - v.top > 20) UIR.push([0, 0, w, m.top - v.top - 4]) }   /* 狀態列與它下方的模糊區也不放標籤 */
+  const off = (x, W) => x < -W * .3 || x + W > w + W * .3;   /* 超過三成在畫面外就不顯示 */
   const onUI = (a, b, c, d) => UIR.some(p => a < p[2] + 3 && c > p[0] - 3 && b < p[3] + 3 && d > p[1] - 3);
   /* 標籤穩定（Sean 12/22）：鏡頭轉不到 45°、俯仰不到 20°、遠近不到 1.4 倍時，沿用上次顯示/隱藏的決定，只跟著移動，不重新避讓 */
   { const az = Math.atan2(camDir.x, camDir.z), po = Math.asin(Math.max(-1, Math.min(1, camDir.y))), ds = cam.position.distanceTo(ctl.target) + .01; let da = LK && Math.abs(az - LK.az); if (da > Math.PI) da = 2 * Math.PI - da;
@@ -75,19 +76,20 @@ function labels() {
     if (!TBX) TBX = [[-17, PH, -13.4, 17, CORE_TOP + 22, 13.4], [-18, 0, -13.4, 18, PH + 6, 17]]; tD = cam.position.distanceTo(SITE.p3 || (SITE.p3 = new T.Vector3(SITE.x, 60, SITE.z))) + 20;
     for (const q of TBX) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9, front = false; for (let i = 0; i < 8; i++) { v3.set(q[i & 1 ? 3 : 0], q[i & 2 ? 4 : 1], q[i & 4 ? 5 : 2]); tower.localToWorld(v3); if (v3.clone().sub(cam.position).dot(camDir) > 0) front = true; v3.project(cam); const x = (v3.x * .5 + .5) * w, y = (-v3.y * .5 + .5) * h; a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y) } if (front) tRs.push([a, b, c, d]) } }
   for (const l of cand) {
-    if (LK.m.has(l)) { const on = LK.m.get(l); l.d.style.display = on ? '' : 'none'; if (on) { l.d.style.transform = `translate(${l.sx}px,${l.sy}px) translate(calc(-50% + ${l.dx}px),calc(-100% - ${l.gap}px))`; const x0 = l.sx + l.dx - l.W / 2, y0 = l.sy - l.gap - l.H; if (!l.room && onUI(x0, y0, x0 + l.W, y0 + l.H)) l.d.style.display = 'none'; else placed.push([x0, y0, x0 + l.W, y0 + l.H]) } continue }
+    if (LK.m.has(l)) { const on = LK.m.get(l); l.d.style.display = on ? '' : 'none'; if (on) { l.d.style.transform = `translate(${l.sx}px,${l.sy}px) translate(calc(-50% + ${l.dx}px),calc(-100% - ${l.gap}px))`; const x0 = l.sx + l.dx - l.W / 2, y0 = l.sy - l.gap - l.H; if (!l.room && (onUI(x0, y0, x0 + l.W, y0 + l.H) || off(x0, l.W) || placed.some(p => x0 < p[2] - 4 && x0 + l.W > p[0] + 4 && y0 < p[3] - 4 && y0 + l.H > p[1] + 4))) l.d.style.display = 'none'; else placed.push([x0, y0, x0 + l.W, y0 + l.H]) } continue }   /* 沿用舊決定時若轉到互相疊住，後面的先藏 */
     if (l.room ? document.getElementById('hud').classList.contains('dh') : !l.wm) { l.wm = 1; if (l.d.style.display === 'none') l.d.style.display = ''; if (l.d.offsetWidth) { l.W = l.d.offsetWidth; l.H = l.d.offsetHeight } }   /* 房間標籤（兩行小字）用實際尺寸算避讓 */
     if (!l.W) { const ln = l.ln || l.d.textContent.split('\n'), fs = l.room ? 11 : 13; l.W = Math.max(...ln.map(x => [...x].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? fs : fs * .58), 0))) + 18; l.H = ln.length * fs * 1.3 + 8 }
     const x0 = l.sx + l.dx - l.W / 2, y0 = l.sy - l.gap - l.H, r = [x0, y0, x0 + l.W, y0 + l.H];
     if (!l.room && !l.d.classList.contains('main') && l.dist > tD && tRs.some(tR => r[0] < tR[2] && r[2] > tR[0] && r[1] < tR[3] && r[3] > tR[1])) { l.d.style.display = 'none'; LK.m.set(l, 0); continue }
+    if (!l.room && off(x0, l.W)) { l.d.style.display = 'none'; continue }
     if (placed.some(p => r[0] < p[2] + 4 && r[2] > p[0] - 4 && r[1] < p[3] + 2 && r[3] > p[1] - 2)) { l.d.style.display = 'none'; LK.m.set(l, 0); continue }
     LK.m.set(l, 1); placed.push(r); l.d.style.display = ''; l.d.style.transform = `translate(${l.sx}px,${l.sy}px) translate(calc(-50% + ${l.dx}px),calc(-100% - ${l.gap}px))`
   }
 }
-const needle = document.getElementById('needle'), N = new T.Vector3(0, 0, -1);
+const needle = document.getElementById('needle'), needleN = document.getElementById('needle-n'), N = new T.Vector3(0, 0, -1);
 function compass() {
   const f = new T.Vector3().subVectors(ctl.target, cam.position); f.y = 0; f.normalize(); const r = new T.Vector3(-f.z, 0, f.x);
-  needle.setAttribute('transform', `rotate(${Math.atan2(N.dot(r), N.dot(f)) * 180 / Math.PI})`)
+  const a = Math.atan2(N.dot(r), N.dot(f)) * 180 / Math.PI; needle.setAttribute('transform', `rotate(${a})`); needleN.setAttribute('transform', `rotate(${-a} 0 -20.7)`)   /* N 字保持正立 */
 }
 
 /* ---------- 視角 ---------- */
@@ -121,7 +123,7 @@ const RE = (tx, ty, tz, zoom) => { let c = null; const f = () => c || (c = FP(RF
 const IV = (u, v, lu, lv, h = 1.55) => { const [x, z] = IN.PT(u, v), [a, b] = IN.PT(lu, lv); return FP(LW(x, IN.FY + h, z), LW(a, IN.FY + .75, b)) };
 function IVIEWS() {
   const o = {}, big = IN.P.rad > 7, sx = -Math.sign(IN.cx), sz = -Math.sign(IN.cz);
-  const por = view.clientWidth < view.clientHeight; o.iplan = por ? { p: LW(IN.cx + sx * (big ? 1.6 : 1), IN.FY + (big ? 21 : 14), IN.cz + sz * (big ? 8.5 : 6)), t: LW(IN.cx + sx * (big ? 1 : .6), IN.FY, IN.cz + sz * (big ? 3.3 : 2.4)) } : { p: LW(IN.cx + sx * (big ? 3 : 2), IN.FY + (big ? 20 : 16), IN.cz + sz * (big ? 11 : 9)), t: LW(IN.cx + sx * (big ? 1.2 : .8), IN.FY, IN.cz + sz * (big ? 4.5 : 3.5)) };
+  const por = view.clientWidth < view.clientHeight; o.iplan = por ? { p: LW(IN.cx + sx * (big ? 1.6 : 1), IN.FY + (big ? 21 : 14), IN.cz + sz * (big ? 5.3 : 3.8)), t: LW(IN.cx + sx * (big ? 1 : .6), IN.FY, IN.cz + sz * (big ? .1 : .2)) } : { p: LW(IN.cx + sx * (big ? 3 : 2), IN.FY + (big ? 20 : 16), IN.cz + sz * (big ? 11 : 9)), t: LW(IN.cx + sx * (big ? 1.2 : .8), IN.FY, IN.cz + sz * (big ? 4.5 : 3.5)) };
   if (IN.P && IN.P.r3) { const [px, pz] = IN.PT(770, -295), [tx, tz] = IN.PT(825, 200); o.icook = { p: LW(px, IN.FY + 2.55, pz), t: LW(tx, IN.FY + 2.15, tz) } } else o.icook = o.iplan;
   for (let i = 0; i < 10; i++) { const w = IN.P.views[i]; o['i' + i] = w ? IV(w[1], w[2], w[3], w[4]) : o.iplan }
   { const s = Math.sign(IN.cz) || 1, y = IN.FY + 1.55; o.i9 = FP(LW(1.2, y, s * .55), LW(-3.4, y - .25, -s * .62)) }   /* 標準層梯廳：從走道往電梯、天井窗看 */
@@ -242,6 +244,10 @@ let SPH = null; function decoMode(on) {
 }
 let FS = false; function setFS(f) { FS = f; document.body.classList.toggle('fs', f); const b = document.getElementById('v-fs'); b.querySelector('span').textContent = f ? '結束全螢幕' : '全螢幕'; b.setAttribute('aria-label', f ? '結束全螢幕' : '全螢幕'); b.classList.toggle('on', f); if (f) window.scrollTo(0, 0); decoMode(curT === 'a7' && !f); requestAnimationFrame(() => size()) }
 document.getElementById('v-fs').addEventListener('click', () => setFS(!FS));
+/* 手機：建案資料不占版面，從「⋯」打開（Sean 2026/12/23） */
+document.getElementById('v-info').addEventListener('click', () => { closeTogM(); document.body.classList.add('info'); document.querySelector('main').scrollTop = 0 });
+document.getElementById('info-x').addEventListener('click', () => document.body.classList.remove('info'));
+addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('info') });
 document.getElementById('decoh').addEventListener('click', () => { const d = document.getElementById('deco'), c = d.classList.toggle('col'); document.body.classList.toggle('dcol', c); const h = document.getElementById('decoh'); h.setAttribute('aria-expanded', !c); h.querySelector('i').textContent = c ? '▴ 展開' : '▾ 收合'; requestAnimationFrame(() => size()) });
 function closeTogM() { const tm = document.getElementById('togm'), vm = document.getElementById('v-more'); if (tm) tm.hidden = true; if (vm) { vm.setAttribute('aria-expanded', 'false'); vm.classList.remove('on') } }
 function setAirFocus(on) {
@@ -357,7 +363,7 @@ function lbmUI() { document.body.classList.remove('lb-name', 'lb-dim', 'lb-off')
 document.getElementById('stylep').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.lbm) { LBM = b.dataset.lbm; try { localStorage.setItem('qiaolian-lbm', LBM) } catch (_) { } lbmUI() } }); lbmUI();
 function fovUI() { document.querySelectorAll('#stylep button[data-fv]').forEach(b => b.classList.toggle('on', b.dataset.fv === FOVK)) }
 document.getElementById('stylep').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.fv) { FOVK = b.dataset.fv; try { localStorage.setItem('qiaolian-fov', FOVK) } catch (_) { } fovUI() } }); fovUI();
-function wantFov() { const w = view.clientWidth, h = view.clientHeight; if (IG.visible && isI(curK) && curK !== 'iplan' && curK !== 'icook' && FPM.on) { const hf = FOVH[FOVK] * Math.PI / 180; return Math.min(115, 2 * Math.atan(Math.tan(hf / 2) / (w / h)) * 180 / Math.PI) } return w < h ? 62 : 45 }
+function wantFov() { const w = view.clientWidth, h = view.clientHeight; if (IG.visible && isI(curK) && curK !== 'iplan' && curK !== 'icook' && FPM.on) { const hf = FOVH[FOVK] * Math.PI / 180; return Math.min(115, 2 * Math.atan(Math.tan(hf / 2) / (w / h)) * 180 / Math.PI) } return w < h ? Math.max(62, 2 * Math.atan(.368 * h / w) * 180 / Math.PI) : 45 }   /* 直式：固定水平視角，畫面越高只是上下多看一點，大樓不會被放大裁掉 */
 let LIT = (() => { try { return localStorage.getItem('qiaolian-lit') || 'on' } catch (_) { return 'on' } })(); _litReady = true;
 function applyLit() {
   if (!_litReady) return; const L = LIT, base = night ? [1.9, 1.5, 1.4] : [.8, .6, .55], f = L === 'on' ? 1 : L === 'amb' ? .3 : 0;
@@ -816,9 +822,10 @@ const HQ = { on: false, pano: false, mode: 'multi', n: 0, N: 24, idx: 0, total: 
 document.getElementById('v-yb').addEventListener('click', e => { YB.visible = !YB.visible; e.currentTarget.classList.toggle('on', YB.visible) });
 { /* 帝景 8 號三種狀態（Sean 2026/12/23）：solid 完工模擬（大樓＋綠化）／dash 虛線輪廓＋現有房子／old 只看現況的舊公寓、華廈。關掉「未完工建案」時也回到現況 */
   const b = document.getElementById('v-d8'), M8 = { solid: '實體', dash: '虛線', old: '現況' }; let m8 = 'solid'; try { const v = localStorage.getItem('qiaolian-d8'); if (M8[v]) m8 = v } catch (_) { }
-  const ap = () => { const on = JN.todo.visible, m = on ? m8 : 'old'; JN.d8.solid.visible = m === 'solid'; JN.d8.dash.visible = m === 'dash'; JN.d8.old.visible = m !== 'solid'; b.textContent = '🏢 帝景8：' + M8[m]; b.classList.toggle('on', m !== 'old'); document.body.classList.toggle('nod8', m === 'old'); markShadow(true, false); if (typeof MM !== 'undefined') MM.dirty = true };
+  const ap = () => { const on = JN.todo.visible, m = !on ? 'old' : m8 === 'solid' && ap.home ? 'dash' : m8; JN.d8.solid.visible = m === 'solid'; JN.d8.dash.visible = m === 'dash'; JN.d8.old.visible = m !== 'solid'; b.textContent = '🏢 帝景8：' + M8[on ? m8 : 'old']; b.classList.toggle('on', m !== 'old'); document.body.classList.toggle('nod8', m === 'old'); markShadow(true, false); if (typeof MM !== 'undefined') MM.dirty = true };
   window.setD8 = v => { m8 = v; try { localStorage.setItem('qiaolian-d8', m8) } catch (_) { } if (v !== 'old' && !JN.todo.visible) document.getElementById('v-jn').click(); ap() };
-  b.addEventListener('click', () => setD8(!JN.todo.visible ? 'solid' : { solid: 'dash', dash: 'old', old: 'solid' }[m8])); JN.d8.apply = ap; ap()
+  b.addEventListener('click', () => setD8(!JN.todo.visible ? 'solid' : { solid: 'dash', dash: 'old', old: 'solid' }[m8])); JN.d8.apply = ap; ap();
+  window.d8Home = v => { if (!!ap.home !== v) { ap.home = v; ap() } }   /* 找我家「看整棟」站在帝景 8 後方，實體會擋住，暫時改虛線 */
 }
 document.getElementById('v-jn').addEventListener('click', e => { JN.todo.visible = !JN.todo.visible; e.currentTarget.classList.toggle('on', JN.todo.visible); document.body.classList.toggle('nojn', !JN.todo.visible); JN.d8.apply() });
 fwBtn.addEventListener('click', () => { FW.on = !FW.on; FW.t101 = 0; fwBtn.classList.toggle('on', FW.on); if (FW.on && !night) document.getElementById('v-night').click() });
