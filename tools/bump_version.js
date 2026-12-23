@@ -24,6 +24,7 @@ const files = [
   'data/city.js',
   'data/cityfar.js',
   'data/citywh.js',
+  'data/citygq.js',
   'data/cityxy.js',
   'data/jngreen.js',
   'data/futuretw.js',

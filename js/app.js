@@ -866,9 +866,10 @@ function clampIn(p) {
   if (curK === 'i9') { const l = tower.worldToLocal(p.clone()), c = (v, a, b) => Math.min(Math.max(v, a), b); l.z = c(l.z, -4.8, 4.8); l.x = c(l.x, Math.abs(l.z) > 3.3 ? -2.8 : -5, 1.25); if (l.x < 0 && Math.abs(l.z) < 3.3) l.z = c(l.z, -.55, .55); return tower.localToWorld(l) }   /* 梯廳：只在公共走道裡走 */
   const l = tower.worldToLocal(p.clone()); l.x = Math.min(Math.max(l.x, Math.min(a0, a1) + .35), Math.max(a0, a1) - .35); l.z = Math.min(Math.max(l.z, Math.min(b0, b1) + .35), Math.max(b0, b1) - .35); return tower.localToWorld(l)
 }
-const WALK = k => isI(k) || k === 'lobby' || k === 'street';
+const ROOF = k => k === 'bld' && typeof FIND !== 'undefined' && FIND.roof();   /* 各棟頂樓：點屋頂地面走動（Sean 2026/12/23） */
+const WALK = k => isI(k) || k === 'lobby' || k === 'street' || ROOF(k);
 const vis = o => { for (; o; o = o.parent)if (!o.visible) return false; return true };
-function walk(d) { if (!WALK(curK)) return; anim = null; const n = cam.position.clone().add(d); const c = IG.visible && isI(curK) ? clampIn(n) : n; const dd = c.sub(cam.position); cam.position.add(dd); ctl.target.add(dd) }
+function walk(d) { if (!WALK(curK)) return; anim = null; const n = cam.position.clone().add(d); const c = IG.visible && isI(curK) ? clampIn(n) : ROOF(curK) ? FIND.stroll(n) : n; const dd = c.sub(cam.position); cam.position.add(dd); ctl.target.add(dd) }
 // 街景式移動：室內（第一人稱）單指拖曳只轉頭；「點一下地板」才走過去，地上先出現落點圈；外觀仍是雙擊移過去
 // 小地圖：左上角俯視該戶平面，藍點＋扇形＝人站的位置與面向；點小地圖也能直接走到那裡
 const PEG = new T.Group(); PEG.layers.set(1); const PEGScene = new T.Scene(); PEGScene.add(PEG);
@@ -910,7 +911,7 @@ function mpBounds() {
   mmEl.querySelector('.mmc').addEventListener('click', () => off(true)); mmEl.querySelector('.mmo').addEventListener('click', () => off(false));
 }
 function walkTo(p, keepDir = true) {
-  const dir = new T.Vector3(); cam.getWorldDirection(dir); const eye = cam.position.y, p1 = (IG.visible && isI(curK) ? clampIn(p.clone()) : p.clone()); p1.y = eye;
+  const dir = new T.Vector3(); cam.getWorldDirection(dir); const eye = cam.position.y, p1 = (IG.visible && isI(curK) ? clampIn(p.clone()) : ROOF(curK) ? FIND.stroll(p.clone()) : p.clone()); p1.y = eye;
   anim = { t0: performance.now(), p0: cam.position.clone(), t0v: ctl.target.clone(), p1, t1: p1.clone().add(dir.multiplyScalar(.3)) }; anim.dur = 650
 }
 function showRing(pt, stay) { RING.position.set(pt.x, pt.y + .02, pt.z); RING.material.opacity = .9; RING.userData.fade = stay ? 0 : 1 }
@@ -920,13 +921,15 @@ function showRing(pt, stay) { RING.position.set(pt.x, pt.y + .02, pt.z); RING.ma
     const r = el.getBoundingClientRect(); m.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); ray.setFromCamera(m, cam);
     return ray.intersectObjects(objs, true).filter(h => vis(h.object) && !(FPM.on && h.distance > 40) && !(h.object.material && h.object.material.transparent && h.object.material.opacity < .5))
   };
+  /* 屋頂：直接和腳下的平面求交點，點到護欄外就走到最靠近的邊緣 */
+  const onRoof = (cx, cy) => { const r = el.getBoundingClientRect(); m.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); ray.setFromCamera(m, cam); const o = ray.ray.origin, d = ray.ray.direction; if (d.y > -.03) return null; const k = 1.65 / -d.y; return k > 70 ? null : FIND.stroll(new T.Vector3(o.x + d.x * k, o.y, o.z + d.z * k)) };
   const inMM = (cx, cy) => { if (!MM.on) return false; const r = el.getBoundingClientRect(), x = cx - r.left, y = cy - r.top; return x >= MM.x && x <= MM.x + MM.w && y >= MM.y && y <= MM.y + MM.h };
   const isDoor = o => { for (; o; o = o.parent)if (UD && o === UD.leaf) return true; return false };
   el.addEventListener('pointerdown', e => { dn = [e.clientX, e.clientY, performance.now()]; if (!e.isPrimary) multi = true });
   // 滑鼠移動時（電腦）在地板上預覽落點圈
   el.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse' || e.buttons || !FPM.on || !WALK(curK)) return; const now = performance.now(); if (now - hv < 60) return; hv = now;
-    if (inMM(e.clientX, e.clientY)) { RING.material.opacity = 0; return } const hs = pick(e.clientX, e.clientY, IG.visible ? [IG] : S.children); const h = hs[0];
+    if (inMM(e.clientX, e.clientY)) { RING.material.opacity = 0; return } if (ROOF(curK)) { const q = onRoof(e.clientX, e.clientY); if (q) showRing(q.setY(q.y - 1.65), true); else RING.material.opacity = 0; return } const hs = pick(e.clientX, e.clientY, IG.visible ? [IG] : S.children); const h = hs[0];
     if (h && h.face && Math.abs(h.face.normal.clone().transformDirection(h.object.matrixWorld).y) > .7 && h.point.y < cam.position.y - .8) showRing(h.point, true); else RING.material.opacity = 0
   });
   el.addEventListener('pointerup', e => {
@@ -937,6 +940,7 @@ function showRing(pt, stay) { RING.position.set(pt.x, pt.y + .02, pt.z); RING.ma
     if (now - lt < 400 && Math.hypot(e.clientX - lp[0], e.clientY - lp[1]) < 30) { lt = 0; dbl(e.clientX, e.clientY) } else { lt = now; lp = [e.clientX, e.clientY] }
   });
   function tap(cx, cy) {
+    if (ROOF(curK)) { const q = onRoof(cx, cy); if (q) { showRing(new T.Vector3(q.x, q.y - 1.65, q.z)); walkTo(q) } return }
     if (inMM(cx, cy)) {
       const r = el.getBoundingClientRect(), u = (cx - r.left - MM.x) / MM.w * 2 - 1, v = -((cy - r.top - MM.y) / MM.h * 2 - 1);
       const p = new T.Vector3(u, v, 0).unproject(MM.cam); p.y = cam.position.y; showRing(new T.Vector3(p.x, IN.FY || 0, p.z)); walkTo(p); return

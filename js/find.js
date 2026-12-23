@@ -10,6 +10,7 @@ const FIND = (() => {
   const items = [], add = (n, s, k, b, a) => { const [x, z] = cen(b[0][0]); items.push({ n, s, k, b, x, z, cx: b.reduce((m, q) => m + cen(q[0])[0], 0) / b.length, cz: b.reduce((m, q) => m + cen(q[0])[1], 0) / b.length, a: a || '', h: Math.max(...b.map(q => q[1])), d: Math.hypot(x - SITE.x, z - SITE.z) }) };
   { const r = [[-17, -13.3], [17, -13.3], [17, 13.3], [-17, 13.3]].flatMap(([x, z]) => { const v = LW(x, 0, z); return [v[0], v[2]] }); add('僑蓮雄鋒', '即將完工 2026', 'b', [[r, CORE_TOP, { n: 35, L1: PH - 3 * FH, fh: FH, f0: 5, ok: 1 }]], '我家 雄鋒') }
   D.P.forEach((p, i) => { const b = []; D.B.forEach((q, k) => { if (q[0] === i) b.push([q[3], q[1], flr(q[1], FLOORS[k][0], q[2], FLOORS[k][1])]) }); if (b.length) add(p[0], [p[0] === '久泰宸品' ? '即將完工' : p[1], p[2]].filter(Boolean).join(' '), 'b', b) });
+  { const q = items.find(i => i.n === '麗翠珍寶'); if (q) q.va = 1.35 }   /* 從河岸側看，南邊緊鄰新濠一川 */
   add('三輝玳門', '已完工', 'b', [[OLDFP.sh, 108, flr(108, 32, 3.2, 0)]]); add('昇陽立都', '已完工', 'b', [[OLDFP.y35, 119, flr(119, 35, 3.25, 0)], [OLDFP.y27, 91, flr(91, 27, 3.2, 0)]]);
   FUTW.forEach(o => add(o.n.replace(/ (約 )?\d.*$/, ''), (/規劃/.test(o.n) ? '規劃中' : '興建中 ' + (o.n.match(/（(\d+)/) || ['', ''])[1]), 'l', [[sq(o.x, o.z, 22), o.h]]));
   SWB.forEach(b => { add(b.n, '已完工', 'b', [[b.f, b.h, flr(b.h, b.fl, 3.2, 0)]], b.a); items[items.length - 1].va = b.va });
@@ -66,7 +67,7 @@ const FIND = (() => {
     const id = f[0] + ',' + f[1] + ',' + h; let o = own3.get(id); if (o && o.gk === gk) return o; o = { gk, near: [], all: [] };
     const [cx, cz] = cen(f), q = [], v = new T.Vector3(), w = [0, 1, 2].map(() => new T.Vector3()); let R2 = 0; for (let i = 0; i < f.length; i += 2) { const x = f[i] - cx, z = f[i + 1] - cz, L = Math.hypot(x, z), k = (L + 2.5) / L; q.push([cx + x * k, cz + z * k]); R2 = Math.max(R2, L + 3) }
     S.traverseVisible(m => {
-      if (!m.isMesh || m.isInstancedMesh || m === mk || m === rail || m === room || !m.geometry.attributes.position) return; const g = m.geometry, P0 = g.attributes.position, ix = g.index; if (!g.boundingSphere) g.computeBoundingSphere();
+      if (!m.isMesh || m.isInstancedMesh || m.material === glow || m.material === beam || m === rail || m === room || !m.geometry.attributes.position) return; const g = m.geometry, P0 = g.attributes.position, ix = g.index; if (!g.boundingSphere) g.computeBoundingSphere();
       v.copy(g.boundingSphere.center).applyMatrix4(m.matrixWorld); if (Math.hypot(v.x - cx, v.z - cz) > g.boundingSphere.radius * m.matrixWorld.getMaxScaleOnAxis() + R2) return;
       const id3 = m.matrixWorld.equals(I4), n = ix ? ix.count : P0.count, A = P0.array, hitT = []; if (P0.isInterleavedBufferAttribute) return;
       for (let t = 0; t + 2 < n; t += 3) { const a = ix ? ix.getX(t) : t; let x = A[a * 3], z = A[a * 3 + 2]; if (!id3) { v.fromArray(A, a * 3).applyMatrix4(m.matrixWorld); x = v.x; z = v.z } if (Math.abs(x - cx) > R2 || Math.abs(z - cz) > R2) continue;
@@ -91,6 +92,20 @@ const FIND = (() => {
     for (const e of JNF.edges(f)) if (e.nx * dx + e.nz * dz > .45) { const n = Math.max(1, Math.min(7, Math.floor((e.L - 2.6) / 3))); for (let k = 0; k <= n; k++) { const t = 1.3 + (e.L - 2.6) * k / n; C.push([e.x0 + e.ux * t - e.nx * 1.3, e.z0 + e.uz * t - e.nz * 1.3]) } }
     let b = null; for (const [x, z] of C) { if (!inPoly(x, z, q)) continue; const y = deck(o, x, z, h) + 1.65; if (y < h - 3) continue; let s = Math.hypot(x - e0[0], z - e0[2]) * .015; for (let k = -3; k <= 3; k++) { const g = a + k * .13, d = cast(o, x, y, z, Math.sin(g), -.02, -Math.cos(g)); if (d < 70) s += k ? 1 : 2 } if (!b || s < b.s) b = { s, p: [x, y, z] } }
     return b ? b.p : e0
+  }
+  /* 在屋頂上走動（Sean 2026/12/23）：從現在的位置直線走向 p，遇到護欄、女兒牆、屋突或高低差就停在前面 */
+  const roof = () => !!st.cur && (st.view === 'riv' || st.view === 'city') && !!st.rf;
+  function stroll(p) {
+    const [f, h, py] = st.rf, o = mine(f, h), y = cam.position.y, fy = y - 1.65, E = JNF.edges(f), q = [], c = cam.position.clone(); for (let k = 0; k < f.length; k += 2) q.push([f[k], f[k + 1]]);
+    const near = (x, z) => { let b = null; for (const e of E) { const t = Math.min(e.L, Math.max(0, (x - e.x0) * e.ux + (z - e.z0) * e.uz)), d = Math.hypot(x - e.x0 - e.ux * t, z - e.z0 - e.uz * t); if (!b || d < b.d) b = { d, e } } return b }, r0 = Math.min(1.2, near(c.x, c.z).d - .02);
+    const floor = (x, z) => { const g = fy + .6 - cast(o, x, fy + .6, z, 0, -1, 0); return py ? g < fy + .3 && (g > fy - .5 || g < -1e8) : Math.abs(g - fy) < .3 };
+    for (let pass = 0; pass < 3; pass++) {
+      let dx = p.x - c.x, dz = p.z - c.z, e = null; if (pass) { e = near(c.x, c.z).e; if (!py) break; const t = dx * e.ux + dz * e.uz; dx = e.ux * t; dz = e.uz * t } const D = Math.hypot(dx, dz); if (D < .2) break; const ux = dx / D, uz = dz / D;   /* 第二段起沿著最近的護欄滑過去 */
+      let m = D, s = 0, edge = false; for (const k of [.55, 1.1, 1.6]) m = Math.min(m, cast(o, c.x, fy + k, c.z, ux, 0, uz) - .6);
+      for (let k = .35; s < m; k += .35) { const t = Math.min(k, m), x = c.x + ux * t, z = c.z + uz * t; if (py && (!inPoly(x, z, q) || near(x, z).d < r0 - pass * .01)) { edge = true; break } if (!floor(x, z) || !py && !floor(x + ux, z + uz)) break; s = t }
+      c.x += ux * s; c.z += uz * s; if (!edge) break
+    }
+    return c
   }
   /* 站在屋頂時腳邊的欄杆（高 1.15 m） */
   let rail = null, room = null, gone = null; const vcM = new T.MeshStandardMaterial({ vertexColors: true, roughness: .6 }), rmM = new T.MeshBasicMaterial({ vertexColors: true });
@@ -159,13 +174,21 @@ const FIND = (() => {
   /* 窗外視野時，被樓擋住的地方不放標籤，免得以為看得到 */
   function hideBlocked(e, f) { self = f; for (const l of L) { const dx = l.p.x - e[0], dz = l.p.z - e[2], D = Math.hypot(dx, dz); let b = false; for (let r = 12; r < D - 45 && !b; r += 12) { const h = gh(e[0] + dx * r / D, e[2] + dz * r / D); if (h && h > e[1] + (l.p.y - e[1]) * r / D) b = true } l.blk = b } self = null; LK = null }
   const bnm = (i, k) => { if (i.b.length < 2) return ''; const n = i.b.map(q => { const c = cen(q[0]); return Math.hypot(c[0] - i.cx, c[1] - i.cz) < 6 ? '中' : CD8(Math.atan2(c[0] - i.cx, -(c[1] - i.cz))) }); return n.filter(q => q === n[k]).length > 1 ? n[k] + '側' + (n.slice(0, k).filter(q => q === n[k]).length + 1) : n[k] + '棟' };
-  /* ---- 標示：輪廓金框＋標籤 ---- */
-  let mk = null, lab = null; const gold = new T.MeshBasicMaterial({ color: 0xffc23d, toneMapped: false, fog: false });
-  const unmark = () => { if (mk) { S.remove(mk); mk.geometry.dispose(); mk = null } if (lab) { lab.d.remove(); const k = L.indexOf(lab); if (k >= 0) L.splice(k, 1); lab = null } };
+  /* ---- 標示：選到時一道柔光沿外牆由下往上掃過，之後只在地面留一圈淡淡的光暈＋標籤（Sean 2026/12/23：「選取時的方框很醜」） ---- */
+  let mk = null, lab = null, mkT = 0; const glow = new T.MeshBasicMaterial({ color: 0xffb93a, vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, fog: false }), beam = glow.clone();
+  const unmark = () => { cancelAnimationFrame(mkT); if (mk) { S.remove(mk); mk.traverse(m => m.geometry && m.geometry.dispose()); mk = null } if (lab) { lab.d.remove(); const k = L.indexOf(lab); if (k >= 0) L.splice(k, 1); lab = null } };
+  /* 輪廓往外推 w：各角沿角平分線（尖角限制長度），凹角也適用 */
+  function grow(f, w) { const n = f.length / 2; let A = 0; for (let k = 0; k < n; k++) { const j = (k + 1) % n; A += f[2 * k] * f[2 * j + 1] - f[2 * j] * f[2 * k + 1] } const s = A > 0 ? 1 : -1, q = []; const nr = (a, b) => { const x = f[2 * b] - f[2 * a], z = f[2 * b + 1] - f[2 * a + 1], l = Math.hypot(x, z) || 1; return [z / l * s, -x / l * s] };
+    for (let k = 0; k < n; k++) { const a = nr((k + n - 1) % n, k), b = nr(k, (k + 1) % n); let x = a[0] + b[0], z = a[1] + b[1]; const l2 = Math.max(.7, (x * x + z * z) / 2); x = x / l2 * w; z = z / l2 * w; q.push(f[2 * k] + x, f[2 * k + 1] + z) } return q }
+  /* 兩圈輪廓之間的面：a、b＝[輪廓, 高度, 不透明度] */
+  function band(P, C, a, b) { const n = a[0].length / 2, v = (q, k) => { P.push(q[0][2 * k], q[1], q[0][2 * k + 1]); C.push(1, 1, 1, q[2]) }; for (let k = 0; k < n; k++) { const j = (k + 1) % n; v(a, k); v(a, j); v(b, j); v(a, k); v(b, j); v(b, k) } }
+  const gmesh = (P, C, m) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 4)); const o = new T.Mesh(g, m); o.renderOrder = 6; return o };
   function mark(i) {
-    unmark(); const o = { pos: [], nor: [], col: [] }, c = new T.Color(1, 1, 1), t = i.k === 'p' ? 1.6 : Math.min(2.4, .7 + i.d / 2500);
-    for (const [f, h] of i.b) for (const y of i.y0 ? [] : i.k === 'p' ? [1] : [h + .6, .8]) JNF.edges(f).forEach(e => JNF.obox(o, e.mx + e.nx * t * .6, y, e.mz + e.nz * t * .6, e.ux, e.uz, e.L + t * 1.6, t, t, c));
-    mk = new T.Mesh(JN.mk(o.pos, o.nor, null, null), gold); S.add(mk);
+    unmark(); mk = new T.Group(); S.add(mk); const P = [], C = [], P2 = [], C2 = [], park = i.k === 'p', w = park ? 5 : Math.min(20, 7 + i.h * .07), bh = Math.max(9, i.h * .16);
+    if (!i.y0) for (const [f, h] of i.b) { const y = park ? 1 : .45; band(P, C, [f, y, .85], [grow(f, w * .3), y, .42]); band(P, C, [grow(f, w * .3), y, .42], [grow(f, w), y, 0]);
+      if (!park) { const g = grow(f, .7), t = h / i.h; band(P2, C2, [g, 0, 0], [g, bh * .75 * t, .55]); band(P2, C2, [g, bh * .75 * t, .55], [g, bh * t, 0]) } }
+    const halo = gmesh(P, C, glow); mk.add(halo); glow.opacity = 1;
+    if (P2.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const up = gmesh(P2, C2, beam), g = mk, t0 = performance.now(); mk.add(up); const step = () => { if (mk !== g) return; const t = (performance.now() - t0) / 1000 - .9; if (t > 1.7) { g.remove(up); up.geometry.dispose(); return } up.visible = t > 0; const k = Math.max(0, t) / 1.7; up.position.y = (1 - (1 - k) ** 2) * i.h; beam.opacity = 1 - k * k * k; mkT = requestAnimationFrame(step) }; step() }
     if (i === items[0]) return;   /* 雄鋒本來就有金色主標籤 */
     const d = document.createElement('div'); d.className = 'lbl hit'; d.textContent = '📍 ' + i.n; d.style.setProperty('--L', '23px'); d.style.setProperty('--a', '30deg'); hud.appendChild(d); lab = { d, p: new T.Vector3(i.x, (i.y0 || 0) + i.h + 6, i.z), mx: 1e9, gap: 20, dx: 12, pri: 9 }; L.push(lab)
   }
@@ -182,13 +205,13 @@ const FIND = (() => {
   const lift = (q, k) => { const [x, y, z] = q.p, dx = q.t[0] - x, dz = q.t[2] - z, L = Math.hypot(dx, dz), half = Math.atan(Math.tan(cam.fov * Math.PI / 360) / q.zoom), a = Math.atan2(q.t[1] - y, L) - Math.atan((1 - 2 * k) * Math.tan(half)); q.t = [q.t[0], y + Math.tan(a) * L, q.t[2]]; return q };
   function show(v, n) {
     const i = st.cur; if (!i) return; if (i.x > 4200) CITYNEAR.load().catch(() => window.__share.toast('台北市區的建物沒載到，請檢查網路')); if (i === T101I && v !== 'out') { obs(OB.f, OB.d); return } st.view = v; if (v === 'win') { rail = drop(rail); winInit(i); winGo(false); return } indoor(); if (i === items[0]) tower.visible = true; for (const l of L) l.blk = false; let q, msg = '';
-    if (v === 'out') { q = outside(i); msg = [i.s, i.k === 'p' ? '' : i === T101I ? '高 508 m' : `高約 ${Math.round(i.h)} m`, dist(i)].filter(Boolean).join('・') }
+    if (v === 'out') { q = outside(i); msg = [i.s, i.k === 'p' ? '' : i === T101I ? '高 508 m' : `高約 ${Math.round(i.h)} m`, dist(i)].filter(Boolean).join('・'); const g = JNF.get(i.n, 0); if (g && g.guess) msg += '\n' + g.guess }
     else {
       analyse(i);
-      if (v === 'riv') { const r = i.r, e = spot(i, r.f, r.h, r.a), dx = Math.sin(r.a), dz = -Math.cos(r.a); q = FP(e, [e[0] + dx * 100, e[1] - 5, e[2] + dz * 100]); q.zoom = 1; lift(q, .4); msg = r.v < .12 ? '周圍的樓擋住了，這個方向只看得到一點點或看不到河面' : `朝${CD8(r.a)}，河面${r.v > 2.2 ? '開闊' : r.v > .8 ? '看得到一段' : '只露出一小段'}` }
-      else { const c = i.c.find(o => o.n === n) || [...i.c].sort((a, b) => (b.s > .3) - (a.s > .3) || CT.findIndex(t => t[0] === a.n) - CT.findIndex(t => t[0] === b.n))[0]; st.tgt = c.n; const e = spot(i, c.f, c.H, c.a), far = Math.hypot(c.x - e[0], c.z - e[2]); q = FP(e, [c.x, c.h * .45, c.z]); q.zoom = Math.max(1, Math.min(2.4, far / 3200)); lift(q, .4); msg = `${(far / 1000).toFixed(1)} km，${c.s > .75 ? '幾乎沒有遮擋' : c.s > .3 ? '看得到上半部' : c.s > .04 ? '只露出頂端' : '被前面的樓擋住'}` }
+      if (v === 'riv') { const r = i.r, e = spot(i, r.f, r.h, r.a), dx = Math.sin(r.a), dz = -Math.cos(r.a); q = FP(e, [e[0] + dx * 100, e[1] - 5, e[2] + dz * 100]); q.zoom = 1; lift(q, .4); st.rf = [r.f, r.h, i.k === 'b' && i !== items[0]]; msg = r.v < .12 ? '河面被周圍的樓擋住，幾乎看不到' : `河面在${CD8(r.a)}邊，${r.v > 2.2 ? '開闊' : r.v > .8 ? '看得到一段' : '只露出一小段'}` }
+      else { const c = i.c.find(o => o.n === n) || [...i.c].sort((a, b) => (b.s > .3) - (a.s > .3) || CT.findIndex(t => t[0] === a.n) - CT.findIndex(t => t[0] === b.n))[0]; st.tgt = c.n; st.rf = [c.f, c.H, i.k === 'b' && i !== items[0]]; const e = spot(i, c.f, c.H, c.a), far = Math.hypot(c.x - e[0], c.z - e[2]); q = FP(e, [c.x, c.h * .45, c.z]); q.zoom = Math.max(1, Math.min(2.4, far / 3200)); lift(q, .4); msg = `${(far / 1000).toFixed(1)} km，${c.s > .75 ? '幾乎沒有遮擋' : c.s > .3 ? '看得到上半部' : c.s > .04 ? '只露出頂端' : '被前面的樓擋住'}` }
       if (i.k === 'b' && i !== items[0]) railOn(v === 'riv' ? i.r.f : i.c.find(o => o.n === st.tgt).f, q.p[1] - 1.65);
-      msg += '（模擬，樓高為推估）'
+      msg += '（模擬，樓高為推估）'; st.dir = ''; if (!st.tip) { st.tip = 1; setTimeout(() => window.__share.toast('點屋頂地面可以走動，拖曳轉頭'), 1800) }
     }
     if (typeof closeTogM === 'function') closeTogM(); V.bld = q; go('bld'); if (mk) mk.visible = v === 'out'; if (lab) { lab.mx = v === 'out' ? 1e9 : 0 }
     ui(msg)
@@ -218,7 +241,7 @@ const FIND = (() => {
   /* ---- 介面 ---- */
   const fp = $('findp'), bp = $('bldp'), inp = $('find-q'), ls = $('find-l');
   function ui(msg) {
-    const i = st.cur; $('bld-t').textContent = '📍 ' + i.n; { const w = st.view === 'win', p = w ? winInfo(i) : [msg]; $('bld-info').textContent = p.join('\n') } bp.querySelectorAll('[data-bv]').forEach(b => { b.classList.toggle('on', b.dataset.bv === st.view); b.hidden = i.k === 'p' && b.dataset.bv !== 'out' || b.dataset.bv === 'win' && !i.b[0][2] || i === T101I && b.dataset.bv !== 'out' }); bp.querySelectorAll('[data-ob]').forEach(b => { b.hidden = i !== T101I; b.classList.toggle('on', st.view === 'obs' && +b.dataset.ob === OB.f) });
+    const i = st.cur; $('bld-t').textContent = '📍 ' + i.n; { const w = st.view === 'win', p = w ? winInfo(i) : [msg]; st.msg = msg; $('bld-info').textContent = p.join('\n') } bp.querySelectorAll('[data-bv]').forEach(b => { b.classList.toggle('on', b.dataset.bv === st.view); b.hidden = i.k === 'p' && b.dataset.bv !== 'out' || b.dataset.bv === 'win' && !i.b[0][2] || i === T101I && b.dataset.bv !== 'out' }); bp.querySelectorAll('[data-ob]').forEach(b => { b.hidden = i !== T101I; b.classList.toggle('on', st.view === 'obs' && +b.dataset.ob === OB.f) });
     bp.querySelector('.chips').hidden = i.k === 'p';   /* 學校、公園只有外觀，不用切換列 */
     $('bld-w').hidden = $('bw-n').hidden = st.view !== 'win'; if (st.view === 'win') winUi(i);
     const t = $('bld-c'); t.textContent = ''; t.hidden = st.view !== 'city' && st.view !== 'obs'; if (st.view === 'obs') OD.forEach(([n], k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.dataset.od = k; b.classList.toggle('on', k === OB.d); t.appendChild(b); if (k === OB.d) requestAnimationFrame(() => { t.scrollLeft = b.offsetLeft - 60 }) }); if (st.view === 'city') i.c.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c.n + (c.s > .04 ? '' : '（擋住）'); b.dataset.bt = c.n; b.classList.toggle('on', c.n === st.tgt); t.appendChild(b) })
@@ -252,8 +275,10 @@ const FIND = (() => {
   $('backb').addEventListener('click', () => { close(); fp.hidden = true; for (const l of L) l.blk = false; tab('ext'); go('hero') });
   $('bldmin').addEventListener('click', () => { if (curK === 'bld') { sheetOff = false; sheetSync() } else show(st.view) });
   /* 面板跟著視角顯示：切到別的視角就收起，金框保留到按 ✕ */
-  let raf = 0;
-  function follow() { if (!st.cur) { raf = 0; if (rail || room || gone) indoorOff(); $('bldmin').hidden = true; return } requestAnimationFrame(follow); if (room && st.cur === items[0] && tower.visible) tower.visible = false; sheetPos(bp, 'bld'); { const m = $('bldmin'), h = st.cur === items[0] || !bp.hidden; if (m.hidden !== h) m.hidden = h } if (curK !== 'bld' && (rail || room || gone)) indoor(); if (curK !== 'bld' && mk && !mk.visible) { mk.visible = true; if (lab) lab.mx = 1e9 } }
+  let raf = 0; const fv = new T.Vector3();
+  /* 頂樓：文字裡的方向跟著目前看的方向變 */
+  function facing() { if (curK !== 'bld' || !roof()) return; cam.getWorldDirection(fv); const d = CD8(Math.atan2(fv.x, -fv.z)); if (d === st.dir) return; st.dir = d; $('bld-info').textContent = `現在朝${d}・${st.msg}` }
+  function follow() { if (!st.cur) { raf = 0; if (rail || room || gone) indoorOff(); $('bldmin').hidden = true; return } requestAnimationFrame(follow); if (room && st.cur === items[0] && tower.visible) tower.visible = false; sheetPos(bp, 'bld'); facing(); { const m = $('bldmin'), h = st.cur === items[0] || !bp.hidden; if (m.hidden !== h) m.hidden = h } if (curK !== 'bld' && (rail || room || gone)) indoor(); if (curK !== 'bld' && mk && !mk.visible) { mk.visible = true; if (lab) lab.mx = 1e9 } }
   view.appendChild(bp); view.appendChild(fp);
   $('v-find').addEventListener('click', () => { if (fp.hidden) open(); else fp.hidden = true }); $('find-x').addEventListener('click', () => { fp.hidden = true; inp.blur() });
   inp.addEventListener('input', list); inp.addEventListener('keydown', e => { if (e.isComposing) return; if (e.key === 'Enter') { const r = search(inp.value)[0] || near(inp.value)[0]; if (r) pick(r) } else if (e.key === 'Escape') fp.hidden = true });
@@ -281,15 +306,16 @@ const FIND = (() => {
       if (hasView(i)) { fp.hidden = true; pick(i) } else window.__share.toast('這棟屋頂沒有河景或市景')
     }) }
   /* 分享連結用：建案代碼＝名稱雜湊（清單增減不影響舊連結），視角＝out／riv／city.第幾個目標／win.棟.面.樓 */
+  const OLDN = { '麗翠珍寶': '珍寶環翠段案' };   /* 改過名的案：舊分享連結仍可開 */
   const hs = n => { let h = 2166136261; for (const c of n) h = Math.imul(h ^ c.codePointAt(0), 16777619); return (h >>> 0).toString(36) };
   const code = () => { const i = st.cur; return i && curK === 'bld' ? [hs(i.n), st.view === 'win' ? `win.${W.bi}.${W.fi}.${W.f}` : st.view === 'obs' ? `obs.${OB.f}.${OB.d}` : st.view === 'city' ? 'city.' + CT.findIndex(c => c[0] === st.tgt) : st.view] : null };
   function restore(c, w) {
-    const i = items.find(q => hs(q.n) === c); if (!i) return false; pick(i, true); const a = w.split('.'), n = a.slice(1).map(Number);
+    const i = items.find(q => hs(q.n) === c || OLDN[q.n] && hs(OLDN[q.n]) === c); if (!i) return false; pick(i, true); const a = w.split('.'), n = a.slice(1).map(Number);
     if (a[0] === 'win' && i.b[0][2]) { winInit(i); if (i.b[n[0]] && i.w[n[0]][n[1]]) { W.bi = n[0]; W.fi = n[1]; W.f = n[2] || W.f } show('win') } else if (i === T101I && a[0] === 'obs') obs(n[0], n[1]); else if (i.k !== 'p' && a[0] === 'riv') show('riv'); else if (i.k !== 'p' && a[0] === 'city') show('city', (CT[n[0]] || [])[0]); return true
   }
   const title = () => { const i = st.cur; if (!i || curK !== 'bld') return ''; return i.n + (st.view === 'win' ? ` ${W.f}F 朝${CD8(i.w[W.bi][W.fi].a)}窗外` : st.view === 'obs' ? `觀景台 ${OB.f}F・看${OD[OB.d][0]}` : st.view === 'riv' ? '・頂樓河景' : st.view === 'city' ? '・頂樓看' + st.tgt : i.k === 'b' ? '・外觀' : '') };
   { const l = L.find(l => l.d.classList.contains('main')); if (l) l.mx = 22000 }   /* 從 101 也看得到雄鋒的標籤 */
   $('v-obs').addEventListener('click', () => { pick(T101I); CITYNEAR.load().catch(() => { }); obs(91, 0) });
   setTimeout(() => CITYNEAR.load().catch(() => { }), 5000);
-  return { hidden, ofLabel, hasView, code, restore, title, items, search, pick, show, W, get state() { return st } }
+  return { roof, stroll, hidden, ofLabel, hasView, code, restore, title, items, search, pick, show, W, get state() { return st } }
 })();
