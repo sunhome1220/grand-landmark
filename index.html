@@ -23,7 +23,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-23.0858">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-23.0912">
 </head>
 
 <body>
@@ -327,6 +327,8 @@
         <button id="v-bq" data-g="vw">望新板特區</button>
         <button id="v-xz" data-g="vw">望新莊三重</button>
         <button id="v-tp" data-g="vw">望台北車站</button>
+        <button id="v-xy" data-g="vw">信義新高樓</button>
+        <button id="v-ts" data-g="vw">雙星＋郵政塔</button>
       </div>
     </div>
   </section>
@@ -533,36 +535,38 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="data/terrain.js?v=2026-12-23.0858"></script>
-  <script src="data/peaks.js?v=2026-12-23.0858"></script>
-  <script src="data/geo.js?v=2026-12-23.0858"></script>
-  <script src="data/jiangcui.js?v=2026-12-23.0858"></script>
-  <script src="data/city.js?v=2026-12-23.0858"></script>
-  <script src="data/jngreen.js?v=2026-12-23.0858"></script>
-  <script src="js/core.js?v=2026-12-23.0858"></script>
-  <script src="js/tower.js?v=2026-12-23.0858"></script>
-  <script src="js/facades.js?v=2026-12-23.0858"></script>
-  <script src="js/surroundings.js?v=2026-12-23.0858"></script>
-  <script src="js/dijing8.js?v=2026-12-23.0858"></script>
-  <script src="js/greenery.js?v=2026-12-23.0858"></script>
-  <script src="js/oldtowers.js?v=2026-12-23.0858"></script>
-  <script src="js/interior-plans.js?v=2026-12-23.0858"></script>
-  <script src="js/interior-core.js?v=2026-12-23.0858"></script>
-  <script src="js/daylight.js?v=2026-12-23.0858"></script>
-  <script src="js/vent.js?v=2026-12-23.0858"></script>
-  <script src="js/amenity.js?v=2026-12-23.0858"></script>
-  <script src="js/airflow.js?v=2026-12-23.0858"></script>
-  <script src="js/app.js?v=2026-12-23.0858"></script>
-  <script src="js/sunset.js?v=2026-12-23.0858"></script>
-  <script src="js/moon.js?v=2026-12-23.0858"></script>
-  <script src="js/myhome.js?v=2026-12-23.0858"></script>
+  <script src="data/terrain.js?v=2026-12-23.0912"></script>
+  <script src="data/peaks.js?v=2026-12-23.0912"></script>
+  <script src="data/geo.js?v=2026-12-23.0912"></script>
+  <script src="data/jiangcui.js?v=2026-12-23.0912"></script>
+  <script src="data/city.js?v=2026-12-23.0912"></script>
+  <script src="data/jngreen.js?v=2026-12-23.0912"></script>
+  <script src="data/futuretw.js?v=2026-12-23.0912"></script>
+  <script src="js/core.js?v=2026-12-23.0912"></script>
+  <script src="js/tower.js?v=2026-12-23.0912"></script>
+  <script src="js/facades.js?v=2026-12-23.0912"></script>
+  <script src="js/surroundings.js?v=2026-12-23.0912"></script>
+  <script src="js/dijing8.js?v=2026-12-23.0912"></script>
+  <script src="js/greenery.js?v=2026-12-23.0912"></script>
+  <script src="js/futuretw.js?v=2026-12-23.0912"></script>
+  <script src="js/oldtowers.js?v=2026-12-23.0912"></script>
+  <script src="js/interior-plans.js?v=2026-12-23.0912"></script>
+  <script src="js/interior-core.js?v=2026-12-23.0912"></script>
+  <script src="js/daylight.js?v=2026-12-23.0912"></script>
+  <script src="js/vent.js?v=2026-12-23.0912"></script>
+  <script src="js/amenity.js?v=2026-12-23.0912"></script>
+  <script src="js/airflow.js?v=2026-12-23.0912"></script>
+  <script src="js/app.js?v=2026-12-23.0912"></script>
+  <script src="js/sunset.js?v=2026-12-23.0912"></script>
+  <script src="js/moon.js?v=2026-12-23.0912"></script>
+  <script src="js/myhome.js?v=2026-12-23.0912"></script>
   <div id="newver" hidden
     style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#b8955a;color:#1a1408;border-radius:16px;padding:9px 16px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;text-align:center">
   </div>
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版就顯示更新說明（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-23.0858', NOTE = "帝景8 加「現況」：照計畫書補齊舊公寓、華廈；七星山、觀音山硬漢嶺位置與山形更正", box = document.getElementById('newver');
+      const VERSION = '2026-12-23.0912', NOTE = "新增台北市興建中、規劃中高樓 8 案（台北天空塔、金仁寶、郵政塔等），以及兩個景觀視角；頂樓視角恢復遠方標籤", box = document.getElementById('newver');
       const show = (html, click) => { box.innerHTML = html; box.hidden = false; box.onclick = click; };
       const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
       try {
