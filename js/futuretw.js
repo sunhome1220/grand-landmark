@@ -1,6 +1,6 @@
 /* ---------- 台北市興建中／規劃中的高樓（資料在 data/futuretw.js）。跟著「未完工建案」開關。
    造型照各案公開模擬圖簡化；寶豐隆敦南、南山 A26 沒找到清楚的外觀圖，只畫一般玻璃量體 ---------- */
-{const grp=new T.Group();JN.todo.add(grp);
+{const G1=new T.Group(),G2=new T.Group();JN.todo.add(G1);JN.plan.add(G2);let grp=G1;   /* G1 興建中、G2 規劃中 */
  const at=Object.fromEntries(FUTW.map(o=>[o.k,o]));
  const put=(g,m,x=0,y=0,z=0,ry=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry;grp.add(o);return o};
  /* 帷幕牆貼圖：一格＝4 層樓高 × 6 m 寬 */
@@ -33,10 +33,10 @@
   put(new T.CylinderGeometry(20,22,12,24,1,true),steel,o.x,256,o.z);put(new T.CylinderGeometry(17,17,o.h-250,24),g,o.x,250+(o.h-250)/2,o.z);
   box(o,120,70,10,stone,0,12);box(o,84,58,7,stone,0,12,10)}
  {/* 中華郵政塔：蘭花瓣般的三束直線外框，底部收、往上展開，三束頂端高低不同；前方保留舊臺北郵局 */
-  const o=at.post,g=wall('#a8b6c2','#d3dde4','#ffffff',5,0,'#ffe9bf'),N=48;
+  grp=G2;const o=at.post,g=wall('#a8b6c2','#d3dde4','#ffffff',5,0,'#ffe9bf'),N=48;
   [[0,0,29,20,245.9,.15],[-15,-3,19,19,236,1.1],[16,3,18,19,227,2.2]].forEach(([dx,dz,a,b,h,ph])=>loft(N,16,(t,i)=>{const q=i/N*Math.PI*2,c=Math.cos(q),s=Math.sin(q),e=.42,x=Math.sign(c)*Math.pow(Math.abs(c),e)*a,z=Math.sign(s)*Math.pow(Math.abs(s),e)*b,k=(.8+.2*Math.min(1,t/.3)**.6)*(1-.05*Math.max(0,t-.6)/.4)*(1-.05*(i%4===0));return[o.x+dx*(.75+.25*t)+x*k,o.z+dz+z*k,16+(h-16-(i%8<4?0:3*(t>.99)))*t]},g))}
  {/* 南山 A21 綠環塔：圓形玻璃塔，約三成高處整圈內縮成空中露臺 */
-  const o=at.ring,g=wall('#5a7fae','#88a9cf','#c4d6e8',1,3,'#ffe2a8'),cy=(r0,r1,y0,y1,m)=>loft(48,1,(t,i)=>{const a=i/48*Math.PI*2,r=r0+(r1-r0)*t;return[o.x+Math.cos(a)*r,o.z+Math.sin(a)*r,y0+(y1-y0)*t]},m);
+  grp=G1;const o=at.ring,g=wall('#5a7fae','#88a9cf','#c4d6e8',1,3,'#ffe2a8'),cy=(r0,r1,y0,y1,m)=>loft(48,1,(t,i)=>{const a=i/48*Math.PI*2,r=r0+(r1-r0)*t;return[o.x+Math.cos(a)*r,o.z+Math.sin(a)*r,y0+(y1-y0)*t]},m);
   cy(40,36,0,13,steel);cy(28,28,13,68,g);cy(28,30.5,68,70,steel);cy(24,24,70,77,dark);cy(27,28.5,76.5,79,steel);cy(28.5,28.5,79,224,g);cy(28.5,26,224,o.h,g);
   for(let i=0;i<20;i++){const a=i/20*Math.PI*2;put(new T.SphereGeometry(1.9,6,5),leaf,o.x+Math.cos(a)*27,71.6,o.z+Math.sin(a)*27)}}
  {/* 元利四季酒店（RSHP）：橘色外露梯間、灰藍玻璃板樓、深色裙樓，屋頂一片往上翹的格柵大棚 */
@@ -46,11 +46,11 @@
   for(let i=0;i<11;i++){const b=put(new T.BoxGeometry(1.4,1,36),steel,o.x-20+i*5.4,o.h-14+i*1.35,o.z);b.rotation.z=.24}
   for(const s of[-1,1]){const b=put(new T.BoxGeometry(58,1.2,1.2),steel,o.x+7,o.h-7.5,o.z+s*15);b.rotation.z=.245}}
  {/* 南港雙塔（MVRDV）：黑框格窗兩棟，面對面的下半部斜切，中間讓出廣場通道 */
-  const o=at.pair,g=wall('#6d625c','#9b8a7c','#1c1a1b',2,5,'#ffc27a');
+  grp=G2;const o=at.pair,g=wall('#6d625c','#9b8a7c','#1c1a1b',2,5,'#ffc27a');
   for(const[s,h]of[[-1,165],[1,140]]){const cx=o.x+s*29,r=[[-24,-19],[24,-19],[24,19],[-24,19]];loft(4,10,(t,i)=>{const inn=(s<0)===(i===1||i===2),c=inn?Math.max(0,1-t/.45)*(i>1?22:10):0;return[cx+r[i][0]+s*c,o.z+r[i][1],(h-7)*t]},g,dark);
    put(new T.BoxGeometry(28,7,16),dark,cx,h-3.5,o.z)}}
- {const g=wall('#8fa3b0','#b7c6cf','#dfe4e5',2,2,'#ffe2a8'),a=at.dun,b=at.a26;box(a,36,34,a.h-8,g);box(a,24,22,8,roof,0,0,a.h-8);box(b,42,34,b.h-6,g);box(b,28,22,6,roof,0,0,b.h-6)}
+ {const g=wall('#8fa3b0','#b7c6cf','#dfe4e5',2,2,'#ffe2a8'),a=at.dun,b=at.a26;box(a,36,34,a.h-8,g);box(a,24,22,8,roof,0,0,a.h-8);grp=G1;box(b,42,34,b.h-6,g);box(b,28,22,6,roof,0,0,b.h-6)}
  /* 信義計畫區幾棟靠得很近：標籤高低、左右錯開，免得互相擠掉 */
  const OFF={sky:[-14,46],ring:[-14,14],four:[30,6],post:[-34,14]};
- FUTW.forEach(o=>{const[dx,gap]=OFF[o.k]||[12,14];JN.labels.push([o.n,'jn',[o.x,o.h+5,o.z],22000,{dx,gap}])});
+ FUTW.forEach(o=>{const[dx,gap]=OFF[o.k]||[12,14];JN.labels.push([o.n,/規劃中/.test(o.n)?'jn jp':'jn',[o.x,o.h+5,o.z],22000,{dx,gap}])});
 }
