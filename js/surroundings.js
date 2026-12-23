@@ -61,7 +61,7 @@ const dimN=(m,k)=>{const c=m.color.clone();let e=0;nightMats.push({get emissiveI
 /* ---------- 周邊一般建物（data/city.js）：實際輪廓＋樓層。560 m 內：窗格貼圖合成兩個網格，外牆顏色查不到，用一般住宅常見的米、灰、磚色示意；
    更遠：單色方塊（一次繪製），不畫窗，夜景改用燈點 ---------- */
 /* 單獨建模的地標：城市輪廓裡同一棟的方塊拿掉 */
-{const AT=[[-958,2357,34],[-740,1210,62],[-1346,2456,46],[-1127,2426,70],[-1410,2531,34],[-1287,2223,66],[3900,-1300,36]],out=(x,z)=>!AT.some(p=>Math.hypot(x-p[0],z-p[1])<p[2]);
+{const AT=[[-958,2357,34],[-740,1210,62],[-1346,2456,46],[-1127,2426,70],[-1410,2531,34],[-1287,2223,66],[3900,-1300,36],[2504,-683,26],[2583,-551,34]],out=(x,z)=>!AT.some(p=>Math.hypot(x-p[0],z-p[1])<p[2]);
  CITYDATA.N=CITYDATA.N.filter(q=>out(...JNF.cent(q.slice(2))));CITYDATA.F=CITYDATA.F.filter(q=>out(q[0],q[1]));
  const b=atob(CITYFAR.B),v=new DataView(Uint8Array.from(b,c=>c.charCodeAt(0)).buffer);let q='';for(let i=0;i<b.length;i+=8)if(out(v.getInt16(i,true),v.getInt16(i+2,true)))q+=b.substr(i,8);CITYFAR.B=btoa(q)}
 {const inS=(x,z)=>CITYFAR.C.some(c=>{const r=c.g[0],q=[];if(Math.hypot(x-c.c[0],z-c.c[1])>260)return false;for(let i=0;i<r.length;i+=2)q.push([r[i],r[i+1]]);return inPoly(x,z,q)}),D={N:CITYDATA.N.filter(q=>!inS(...JNF.cent(q.slice(2)))),F:CITYDATA.F.filter(q=>!inS(q[0],q[1]))};   /* 校園範圍改由 js/campus.js 畫 */
@@ -256,6 +256,8 @@ const TER={};
   for(let k=0;k<n;k++){const i=k%q.NX,j=(k/q.NX)|0,f=B.charCodeAt(2*k)+B.charCodeAt(2*k+1)*256,w=Math.min(1,Math.min(i,j,q.NX-1-i,q.NZ-1-j)/3);q.H[k]=f;
    const h=w<1?coarse(q.la1-(q.la1-q.la0)*j/(q.NZ-1),q.lo0+(q.lo1-q.lo0)*i/(q.NX-1))*(1-w)+f*w:f;P.setY(k,h<25?-8:h+1);tint(h,cl,k)}
   g.setAttribute('color',new T.BufferAttribute(cl,3));g.computeVertexNormals();const o=new T.Mesh(g,m.material);o.position.set((X0+X1)/2,0,(Z0+Z1)/2);S.add(o)}
+ /* 細網格範圍內的地面高（公尺） */
+ TER.at=(x,z)=>{const lo=x/100890+121.4766518,la=25.0342874-z/111320,q=FP.find(q=>la>q.la0&&la<q.la1&&lo>q.lo0&&lo<q.lo1);if(!q)return 0;const u=(lo-q.lo0)/(q.lo1-q.lo0)*(q.NX-1),v=(q.la1-la)/(q.la1-q.la0)*(q.NZ-1),i=Math.min(q.NX-2,u|0),j=Math.min(q.NZ-2,v|0),a=u-i,b=v-j,g=(m,n)=>q.H[n*q.NX+m];return(g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b+1};
  /* 標籤高度：取細網格 200 m 內最高點 */
  TER.peak=(lat,lon)=>{const[x,z]=GEO(lat,lon),q=FP.find(q=>lat>q.la0&&lat<q.la1&&lon>q.lo0&&lon<q.lo1);if(!q)return[x,coarse(lat,lon),z];let h=0;const i0=Math.round((lon-q.lo0)/(q.lo1-q.lo0)*(q.NX-1)),j0=Math.round((q.la1-lat)/(q.la1-q.la0)*(q.NZ-1));for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)h=Math.max(h,q.H[(j0+b)*q.NX+i0+a]||0);return[x,h,z]}}
 /* ---------- 淡江大橋（淡水河口，單塔不對稱斜張橋，主塔 211 m，Zaha Hadid 事務所設計；位置為概略） ---------- */

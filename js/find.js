@@ -12,7 +12,8 @@ const FIND = (() => {
   D.P.forEach((p, i) => { const b = []; D.B.forEach((q, k) => { if (q[0] === i) b.push([q[3], q[1], flr(q[1], FLOORS[k][0], q[2], FLOORS[k][1])]) }); if (b.length) add(p[0], [p[0] === '久泰宸品' ? '即將完工' : p[1], p[2]].filter(Boolean).join(' '), 'b', b) });
   add('三輝玳門', '已完工', 'b', [[OLDFP.sh, 108, flr(108, 32, 3.2, 0)]]); add('昇陽立都', '已完工', 'b', [[OLDFP.y35, 119, flr(119, 35, 3.25, 0)], [OLDFP.y27, 91, flr(91, 27, 3.2, 0)]]);
   FUTW.forEach(o => add(o.n.replace(/ (約 )?\d.*$/, ''), (/規劃/.test(o.n) ? '規劃中' : '興建中 ' + (o.n.match(/（(\d+)/) || ['', ''])[1]), 'l', [[sq(o.x, o.z, 22), o.h]]));
-  LMK.forEach(l => { if (/總統府|紀念堂|國家/.test(l.name)) add(l.name.replace(/（.*$/, ''), '地標', 'p', [[sq(l.x, l.z, 58), l.top]], '兩廳院'); else if (!/摩天輪|大巨蛋/.test(l.name)) add(l.name.replace(/（.*$/, ''), '', 'l', [[sq(l.x, l.z, 20), l.top]]) });
+  SWB.forEach(b => { add(b.n, '已完工', 'b', [[b.f, b.h, flr(b.h, b.fl, 3.2, 0)]], b.a); items[items.length - 1].va = b.va });
+  LMK.forEach(l => { if (l.y0) { add(l.name.replace(/（.*$/, ''), '地標', 'p', [[sq(l.x, l.z, l.r), l.top - l.y0]], l.a); Object.assign(items[items.length - 1], { y0: l.y0, vd: l.vd, va: l.va }) } else if (/總統府|紀念堂|國家/.test(l.name)) add(l.name.replace(/（.*$/, ''), '地標', 'p', [[sq(l.x, l.z, 58), l.top]], '兩廳院'); else if (!/摩天輪|大巨蛋/.test(l.name)) add(l.name.replace(/（.*$/, ''), '', 'l', [[sq(l.x, l.z, 20), l.top]]) });
   add('台北 101', '', 'l', [[sq(T101[0], T101[1], 24), 455]], 'taipei101'); add('台北雙星 D1', '興建中', 'l', [[sq(TW_D1[0], TW_D1[1], 30), 360]], '台北雙子星'); add('台北雙星 C1', '興建中', 'l', [[sq(TW_C1[0], TW_C1[1], 28), 280]], '台北雙子星');
   CITYFAR.C.forEach(c => add(c.n, '學校', 'p', [[c.g[0], 16]]));
   JN.labels.forEach(l => { if (l[1] === 'pk') add(l[0].replace('🌳 ', ''), '公園', 'p', [[sq(l[2][0], l[2][2], l[3] > 4000 ? 260 : 70), 6]]) });
@@ -144,18 +145,18 @@ const FIND = (() => {
   const unmark = () => { if (mk) { S.remove(mk); mk.geometry.dispose(); mk = null } if (lab) { lab.d.remove(); const k = L.indexOf(lab); if (k >= 0) L.splice(k, 1); lab = null } };
   function mark(i) {
     unmark(); const o = { pos: [], nor: [], col: [] }, c = new T.Color(1, 1, 1), t = i.k === 'p' ? 1.6 : Math.min(2.4, .7 + i.d / 2500);
-    for (const [f, h] of i.b) for (const y of i.k === 'p' ? [1] : [h + .6, .8]) JNF.edges(f).forEach(e => JNF.obox(o, e.mx + e.nx * t * .6, y, e.mz + e.nz * t * .6, e.ux, e.uz, e.L + t * 1.6, t, t, c));
+    for (const [f, h] of i.b) for (const y of i.y0 ? [] : i.k === 'p' ? [1] : [h + .6, .8]) JNF.edges(f).forEach(e => JNF.obox(o, e.mx + e.nx * t * .6, y, e.mz + e.nz * t * .6, e.ux, e.uz, e.L + t * 1.6, t, t, c));
     mk = new T.Mesh(JN.mk(o.pos, o.nor, null, null), gold); S.add(mk);
     if (i === items[0]) return;   /* 雄鋒本來就有金色主標籤 */
-    const d = document.createElement('div'); d.className = 'lbl hit'; d.textContent = '📍 ' + i.n; d.style.setProperty('--L', '23px'); d.style.setProperty('--a', '30deg'); hud.appendChild(d); lab = { d, p: new T.Vector3(i.x, i.h + 6, i.z), mx: 1e9, gap: 20, dx: 12, pri: 9 }; L.push(lab)
+    const d = document.createElement('div'); d.className = 'lbl hit'; d.textContent = '📍 ' + i.n; d.style.setProperty('--L', '23px'); d.style.setProperty('--a', '30deg'); hud.appendChild(d); lab = { d, p: new T.Vector3(i.x, (i.y0 || 0) + i.h + 6, i.z), mx: 1e9, gap: 20, dx: 12, pri: 9 }; L.push(lab)
   }
   /* ---- 視角 ---- */
   function outside(i) {
-    build(); const por = view.clientWidth < view.clientHeight, wd = Math.max(...i.b.map(([f]) => Math.max(...f.map((v, k) => k % 2 ? Math.abs(v - i.z) : Math.abs(v - i.x))))), park = i.k === 'p';
+    build(); if (i.y0) { const R = i.vd || i.h * 3.2, a = i.va || .6; return lift({ p: [i.x + Math.sin(a) * R, i.y0 + i.h * 1.25, i.z - Math.cos(a) * R], t: [i.x, i.y0 + i.h * .5, i.z], zoom: 1 }, view.clientWidth < view.clientHeight ? .45 : .48) } const por = view.clientWidth < view.clientHeight, wd = Math.max(...i.b.map(([f]) => Math.max(...f.map((v, k) => k % 2 ? Math.abs(v - i.z) : Math.abs(v - i.x))))), park = i.k === 'p';
     const R = park ? Math.max(120, wd * (por ? 3.4 : 2.4)) : Math.max(i.h * (por ? 1.75 : 2), wd * (por ? 4.2 : 2.6), 60) + 25, y = park ? R * .75 : i.h * .8 + 14, ty = park ? 0 : i.h * .5;
     let b = null; for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12, px = i.x + Math.sin(a) * R, pz = i.z - Math.cos(a) * R; let s = 0;
       for (const q of park ? [1] : [.15, .45, .75, .95]) { const h1 = i.h * q; for (let r = wd + 18; r < R; r += 9) { const g = grid.get(key(i.x + Math.sin(a) * r, i.z - Math.cos(a) * r)); if (g && g > h1 + (y - h1) * r / R) { s += q > .5 ? 3 : 1; break } } }
-      const g0 = grid.get(key(px, pz)); if (g0 && g0 > y - 6) s += 8; s += .5 * Math.abs(Math.sin((a - 3.6) / 2)); if (!b || s < b.s) b = { s, px, pz } }   /* 沒差時偏好從西南側看，背景是河和台北 */
+      const g0 = grid.get(key(px, pz)); if (g0 && g0 > y - 6) s += 8; s += i.va ? 3 * (1 - Math.cos(a - i.va)) : .5 * Math.abs(Math.sin((a - 3.6) / 2)); if (!b || s < b.s) b = { s, px, pz } }   /* 沒差時偏好從西南側看，背景是河和台北 */
     return lift({ p: [b.px, y, b.pz], t: [i.x, ty, i.z], zoom: 1 }, por ? .45 : .48)
   }
   /* 把目標往上移，避開下方面板：k＝目標在畫面的高度（0 上緣、.5 正中） */

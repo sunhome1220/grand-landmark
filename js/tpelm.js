@@ -146,5 +146,5 @@ const TPELM = (() => {
   }
   /* 遠景城市方塊裡，原本代表這幾棟的灰盒子拿掉 */
   { const AT = [[25.03528, 121.51820, 55], [25.03703, 121.51924, 55], [25.03665, 121.51772, 36], [25.03464, 121.52182, 66], [25.03998, 121.51198, 58], [25.03367, 121.56481, 45], [25.03412, 121.56433, 60]].map(([a, b, d]) => [...GEO(a, b), d]), b = atob(CITYFAR.B), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); const v = new DataView(u.buffer); let q = ''; for (let i = 0; i < u.length; i += 8) { const x = v.getInt16(i, true), z = v.getInt16(i + 2, true); if (!AT.some(p => Math.abs(x - p[0]) < p[2] && Math.abs(z - p[1]) < p[2] && Math.hypot(x - p[0], z - p[1]) < p[2])) q += b.substr(i, 8) } if (q.length !== b.length) CITYFAR.B = btoa(q) }
-  return { cks, park, hall, gate, office, t101 }
+  return { kit, C, cks, park, hall, gate, office, t101 }
 })();
