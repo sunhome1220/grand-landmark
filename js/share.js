@@ -50,7 +50,7 @@
   let tt = 0; const toast = m => { const e = $('toast'); e.textContent = m; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => { e.hidden = true }, 3200) };
   const copy = async u => { try { await navigator.clipboard.writeText(u); return true } catch (_) { const a = document.createElement('textarea'); a.value = u; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand('copy') } catch (_) { } a.remove(); return ok } };
   $('v-share').addEventListener('click', async () => {
-    closeTogM(); const h = pack(); write(h); const url = location.origin + location.pathname + h, t = title();
+    closeTogM(); const h = pack(); write(h); const url = new URL(FIND.page() || './', location.href.split('#')[0].split('?')[0]).href + h, t = title();
     if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: t, text: t, url }); return } catch (e) { if (e && e.name === 'AbortError') return } }
     toast(await copy(url) ? '已複製連結，打開就是這個畫面' : '無法複製，請直接複製網址列')
   });
