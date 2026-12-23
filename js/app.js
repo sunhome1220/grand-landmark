@@ -75,13 +75,16 @@ function labels() {
   const tRs = []; let tD = 0; if (tower.visible && Math.hypot(cam.position.x - SITE.x, cam.position.z - SITE.z) > 24) {   /* 人就站在大樓上（頂樓）時不套用，否則 101 等標籤全部消失 */
     if (!TBX) TBX = [[-17, PH, -13.4, 17, CORE_TOP + 22, 13.4], [-18, 0, -13.4, 18, PH + 6, 17]]; tD = cam.position.distanceTo(SITE.p3 || (SITE.p3 = new T.Vector3(SITE.x, 60, SITE.z))) + 20;
     for (const q of TBX) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9, front = false; for (let i = 0; i < 8; i++) { v3.set(q[i & 1 ? 3 : 0], q[i & 2 ? 4 : 1], q[i & 4 ? 5 : 2]); tower.localToWorld(v3); if (v3.clone().sub(cam.position).dot(camDir) > 0) front = true; v3.project(cam); const x = (v3.x * .5 + .5) * w, y = (-v3.y * .5 + .5) * h; a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y) } if (front) tRs.push([a, b, c, d]) } }
+  /* 101 的塔身（和煙火）不要被別的標籤蓋住 */
+  const kp = []; { const t = [[-34, 60], [34, 60], [-34, 505], [34, 505]].map(([o, y]) => { const a = Math.atan2(T101[0] - cam.position.x, -(T101[1] - cam.position.z)); v3.set(T101[0] + Math.cos(a) * o, y, T101[1] + Math.sin(a) * o); const f = v3.clone().sub(cam.position).dot(camDir) > 0; v3.project(cam); return [(v3.x * .5 + .5) * w, (-v3.y * .5 + .5) * h, f] }); const y0 = t[2][1], y1 = t[0][1]; if (t.every(q => q[2]) && y1 - y0 > 24) kp.push([Math.min(t[0][0], t[1][0]), y0, Math.max(t[0][0], t[1][0]), y1]) }
+  const on101 = (l, x0, y0) => !l.room && kp.length && cam.position.distanceTo(l.p) > 900 && x0 < kp[0][2] && x0 + l.W > kp[0][0] && y0 < kp[0][3] && y0 + l.H > kp[0][1] + 6;
   for (const l of cand) {
-    if (LK.m.has(l)) { const on = LK.m.get(l); l.d.style.display = on ? '' : 'none'; if (on) { l.d.style.transform = `translate(${l.sx}px,${l.sy}px) translate(calc(-50% + ${l.dx}px),calc(-100% - ${l.gap}px))`; const x0 = l.sx + l.dx - l.W / 2, y0 = l.sy - l.gap - l.H; if (!l.room && (onUI(x0, y0, x0 + l.W, y0 + l.H) || off(x0, l.W) || placed.some(p => x0 < p[2] - 4 && x0 + l.W > p[0] + 4 && y0 < p[3] - 4 && y0 + l.H > p[1] + 4))) l.d.style.display = 'none'; else placed.push([x0, y0, x0 + l.W, y0 + l.H]) } continue }   /* 沿用舊決定時若轉到互相疊住，後面的先藏 */
+    if (LK.m.has(l)) { const on = LK.m.get(l); l.d.style.display = on ? '' : 'none'; if (on) { l.d.style.transform = `translate(${l.sx}px,${l.sy}px) translate(calc(-50% + ${l.dx}px),calc(-100% - ${l.gap}px))`; const x0 = l.sx + l.dx - l.W / 2, y0 = l.sy - l.gap - l.H; if (!l.room && (on101(l, x0, y0) || onUI(x0, y0, x0 + l.W, y0 + l.H) || off(x0, l.W) || placed.some(p => x0 < p[2] - 4 && x0 + l.W > p[0] + 4 && y0 < p[3] - 4 && y0 + l.H > p[1] + 4))) l.d.style.display = 'none'; else placed.push([x0, y0, x0 + l.W, y0 + l.H]) } continue }   /* 沿用舊決定時若轉到互相疊住，後面的先藏 */
     if (l.room ? document.getElementById('hud').classList.contains('dh') : !l.wm) { l.wm = 1; if (l.d.style.display === 'none') l.d.style.display = ''; if (l.d.offsetWidth) { l.W = l.d.offsetWidth; l.H = l.d.offsetHeight } }   /* 房間標籤（兩行小字）用實際尺寸算避讓 */
     if (!l.W) { const ln = l.ln || l.d.textContent.split('\n'), fs = l.room ? 11 : 13; l.W = Math.max(...ln.map(x => [...x].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? fs : fs * .58), 0))) + 18; l.H = ln.length * fs * 1.3 + 8 }
     const x0 = l.sx + l.dx - l.W / 2, y0 = l.sy - l.gap - l.H, r = [x0, y0, x0 + l.W, y0 + l.H];
     if (!l.room && !l.d.classList.contains('main') && l.dist > tD && tRs.some(tR => r[0] < tR[2] && r[2] > tR[0] && r[1] < tR[3] && r[3] > tR[1])) { l.d.style.display = 'none'; LK.m.set(l, 0); continue }
-    if (!l.room && off(x0, l.W)) { l.d.style.display = 'none'; continue }
+    if (!l.room && (off(x0, l.W) || on101(l, x0, y0))) { l.d.style.display = 'none'; continue }
     if (placed.some(p => r[0] < p[2] + 4 && r[2] > p[0] - 4 && r[1] < p[3] + 2 && r[3] > p[1] - 2)) { l.d.style.display = 'none'; LK.m.set(l, 0); continue }
     LK.m.set(l, 1); placed.push(r); l.d.style.display = ''; l.d.style.transform = `translate(${l.sx}px,${l.sy}px) translate(calc(-50% + ${l.dx}px),calc(-100% - ${l.gap}px))`
   }
@@ -131,7 +134,7 @@ function IVIEWS() {
 }
 const V = {
   ...IVIEWS(), bq: (() => { const [x, z] = GEO(25.016, 121.465); return RE(x, 90, z, 1.3) })(), tp: (() => { const [x, z] = GEO(25.045, 121.52); return RE(x, 90, z, 1.5) })(), xz: (() => { const [x, z] = GEO(25.061, 121.452); return RE(x, 110, z, 1.3) })(), mtn: (() => { const q = TER.peak(25.1766, 121.5222); return RE(q[0], 500, q[2], 1.4) })(), fwv: (() => { const [dx, dz] = GEO(25.0594, 121.5067); return RE(dx, 190, dz, 1.6) })(), tk: RE(TK.c.x, 230, TK.c.z, 2.4), rooftop: { p: LW(-14, CORE_TOP + 30, -30), t: LW(0, CORE_TOP, 0) }, drive: { p: [...((p) => [p[0], 9, p[1]])(__GLOCAL(-9, -46))], t: [...((p) => [p[0], 1, p[1]])(__GLOCAL(-13, -15))] },
-  roof: RE(T101[0], 150, T101[1], 2.2),   // 站在屋頂平台欄杆邊朝 101
+  roof: RE(T101[0], 170, T101[1], 3),   // 站在屋頂平台欄杆邊朝 101
   unit: null,
   offi: { p: LW(-40, 26, 165), t: LW(0, 58, 0), zoom: 1.12 },
   hero: { p: [...((p) => [p[0], 2.5, p[1]])(SW(-30, -58))], t: [sx, 72, sz] },
