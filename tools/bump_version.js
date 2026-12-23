@@ -27,6 +27,7 @@ const files = [
   'js/surroundings.js',
   'js/dijing8.js',
   'js/greenery.js',
+  'js/oldtowers.js',
   'js/interior-plans.js',
   'js/interior-core.js',
   'js/daylight.js',
