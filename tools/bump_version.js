@@ -31,6 +31,7 @@ const files = [
   'js/facades.js',
   'js/tpelm.js',
   'js/surroundings.js',
+  'js/southwest.js',
   'js/dijing8.js',
   'js/greenery.js',
   'js/campus.js',
