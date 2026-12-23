@@ -12,7 +12,7 @@ const FIND = (() => {
   D.P.forEach((p, i) => { const b = []; D.B.forEach((q, k) => { if (q[0] === i) b.push([q[3], q[1], flr(q[1], FLOORS[k][0], q[2], FLOORS[k][1])]) }); if (b.length) add(p[0], [p[0] === '久泰宸品' ? '即將完工' : p[1], p[2]].filter(Boolean).join(' '), 'b', b) });
   add('三輝玳門', '已完工', 'b', [[OLDFP.sh, 108, flr(108, 32, 3.2, 0)]]); add('昇陽立都', '已完工', 'b', [[OLDFP.y35, 119, flr(119, 35, 3.25, 0)], [OLDFP.y27, 91, flr(91, 27, 3.2, 0)]]);
   FUTW.forEach(o => add(o.n.replace(/ (約 )?\d.*$/, ''), (/規劃/.test(o.n) ? '規劃中' : '興建中 ' + (o.n.match(/（(\d+)/) || ['', ''])[1]), 'l', [[sq(o.x, o.z, 22), o.h]]));
-  LMK.forEach(l => { if (!/總統府|紀念堂|摩天輪|大巨蛋/.test(l.name)) add(l.name.replace(/（.*$/, ''), '', 'l', [[sq(l.x, l.z, 20), l.top]]) });
+  LMK.forEach(l => { if (/總統府|紀念堂|國家/.test(l.name)) add(l.name.replace(/（.*$/, ''), '地標', 'p', [[sq(l.x, l.z, 58), l.top]], '兩廳院'); else if (!/摩天輪|大巨蛋/.test(l.name)) add(l.name.replace(/（.*$/, ''), '', 'l', [[sq(l.x, l.z, 20), l.top]]) });
   add('台北 101', '', 'l', [[sq(T101[0], T101[1], 24), 455]], 'taipei101'); add('台北雙星 D1', '興建中', 'l', [[sq(TW_D1[0], TW_D1[1], 30), 360]], '台北雙子星'); add('台北雙星 C1', '興建中', 'l', [[sq(TW_C1[0], TW_C1[1], 28), 280]], '台北雙子星');
   CITYFAR.C.forEach(c => add(c.n, '學校', 'p', [[c.g[0], 16]]));
   JN.labels.forEach(l => { if (l[1] === 'pk') add(l[0].replace('🌳 ', ''), '公園', 'p', [[sq(l[2][0], l[2][2], l[3] > 4000 ? 260 : 70), 6]]) });

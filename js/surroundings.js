@@ -89,18 +89,8 @@ const dimN=(m,k)=>{const c=m.color.clone();let e=0;nightMats.push({get emissiveI
  nightMats.push({get emissiveIntensity(){return ei},set emissiveIntensity(v){ei=v;P0.visible=v>.03;pm.opacity=Math.min(1,v*1.3)}})}   /* 跟著夜景、夕陽一起亮 */
 
 /* ---------- 遠景：台北 101、台北雙星、台北市天際線、遠山（依實際經緯度換算） ---------- */
-{// 台北 101：基座金字塔台座＋8 節「花開富貴」斗狀節＋頂部＋尖塔，總高 508 m
- const [X,Z]=GEO(25.03364,121.56447);
- const gM=new T.MeshStandardMaterial({color:0x6f9a92,roughness:.18,metalness:.75}),mM=new T.MeshStandardMaterial({color:0xb9c3c4,roughness:.4,metalness:.6});
- const sq=(rb,rt,h,y,mat)=>{const m=add(new T.CylinderGeometry(rt*Math.SQRT2,rb*Math.SQRT2,h,4),mat||gM,X,y+h/2,Z);m.rotation.y=Math.PI/4;return m};
- sq(34,29,26,0,mM);                                  // 裙樓
- sq(31,25,92,26);                                    // 1–26 層內收台座
- for(let i=0;i<8;i++){const y=118+i*33.6;sq(22,29,33.6,y);add(new T.BoxGeometry(58,.8,58),mM,X,y+33.6,Z)}   // 8 節斗狀節
- for(const s of[-1,1])for(const a of[0,1]){const c=add(new T.TorusGeometry(6,1.3,8,24),new T.MeshStandardMaterial({color:0xd4a84f,metalness:.9,roughness:.3}),X+(a?0:s*30),130,Z+(a?s*30:0));c.rotation.y=a?0:Math.PI/2}  // 如意（古錢幣）
- sq(20,17,58,387);                                   // 91–101 層
- sq(10,8,14,445,mM);
- add(new T.CylinderGeometry(.9,2.6,52,8),mM,X,459+26,Z);    // 尖塔至 508 m
- window.T101=[X,Z]}
+const DAY101=[0x9b5cff,0xff3a3a,0xff8c1a,0xffd422,0x3ee06a,0x2f8bff,0x4b5bff][new Date(Date.now()+8*3600e3).getUTCDay()];   // 101 依星期換色
+window.T101=TPELM.t101(DAY101);   // 台北 101 模型在 js/tpelm.js
 {/* 台北雙星（Sean 2026/12/23 指正：不是細圓柱、兩棟之間有連接）。依 SOM 官方模擬圖重畫，平面與位置用 OpenStreetMap 輪廓：
    圓角長方形平面（D1 約 75×48 m、C1 約 67×45 m）、中段略鼓往上收、菱格玻璃、頂部透空冠；12 層裙樓層層退縮種樹，兩棟以空中平台和南側長廊平台相連（層高、退縮量為示意） */
  const Q={"D1":[[3555.0,-1616.9,3554.9,-1620.8,3554.9,-1624.7,3554.8,-1628.6,3555.2,-1632.5,3555.6,-1636.4,3556.7,-1640.1,3558.7,-1643.4,3561.9,-1645.5,3565.6,-1646.6,3569.5,-1646.7,3573.4,-1646.7,3577.3,-1646.8,3581.2,-1646.9,3585.1,-1646.9,3589.0,-1647.0,3592.9,-1647.1,3596.8,-1647.1,3600.7,-1647.2,3604.6,-1647.3,3608.5,-1647.3,3612.4,-1647.4,3616.3,-1647.1,3619.8,-1645.6,3623.2,-1643.7,3626.2,-1641.2,3627.9,-1637.7,3629.2,-1634.0,3629.9,-1630.2,3630.2,-1626.3,3630.5,-1622.4,3630.8,-1618.5,3631.1,-1614.6,3630.8,-1610.8,3629.0,-1607.3,3626.4,-1604.5,3623.3,-1602.2,3619.7,-1600.6,3616.1,-1599.2,3612.2,-1598.8,3608.3,-1598.8,3604.4,-1598.9,3600.5,-1599.0,3596.6,-1599.0,3592.7,-1599.2,3588.9,-1599.5,3585.0,-1599.8,3581.1,-1600.2,3577.2,-1600.5,3573.3,-1600.8,3569.4,-1601.1,3565.6,-1601.8,3562.2,-1603.6,3559.4,-1606.3,3557.1,-1609.4,3556.0,-1613.2],[[3544.0,-1605.2,3546.1,-1614.4,3548.2,-1623.6,3550.3,-1632.7,3552.6,-1641.8,3555.7,-1650.7,3558.8,-1659.6,3561.8,-1668.4,3564.9,-1677.3,3568.9,-1685.7,3577.1,-1689.6,3586.3,-1687.9,3595.4,-1685.5,3604.5,-1683.2,3613.6,-1680.9,3622.7,-1678.6,3631.8,-1676.3,3640.9,-1674.0,3650.0,-1671.7,3659.1,-1669.4,3668.2,-1667.1,3677.3,-1664.7,3686.4,-1662.4,3694.3,-1657.7,3696.9,-1648.9,3697.7,-1639.5,3698.4,-1630.1,3699.2,-1620.8,3699.9,-1611.4,3700.7,-1602.1,3700.0,-1592.8,3693.4,-1586.5,3684.1,-1585.6,3674.7,-1585.3,3665.3,-1585.1,3655.9,-1584.9,3646.5,-1584.6,3637.1,-1584.4,3627.8,-1584.2,3618.4,-1584.2,3609.0,-1585.1,3599.7,-1586.1,3590.3,-1587.0,3581.0,-1587.9,3571.7,-1588.9,3562.3,-1589.8,3553.0,-1590.9,3545.6,-1596.2],[3548.9,-1604.3,3550.9,-1612.8,3552.8,-1621.3,3554.8,-1629.8,3556.8,-1638.3,3559.6,-1646.6,3562.4,-1654.8,3565.3,-1663.1,3568.1,-1671.3,3571.0,-1679.6,3577.4,-1684.6,3586.0,-1682.8,3594.4,-1680.6,3602.9,-1678.5,3611.4,-1676.3,3619.8,-1674.2,3628.3,-1672.0,3636.8,-1669.9,3645.2,-1667.7,3653.7,-1665.6,3662.2,-1663.4,3670.6,-1661.3,3679.1,-1659.1,3687.5,-1656.9,3691.8,-1649.9,3692.5,-1641.2,3693.2,-1632.4,3693.9,-1623.7,3694.6,-1615.0,3695.3,-1606.3,3696.0,-1597.6,3691.2,-1591.0,3682.5,-1590.5,3673.7,-1590.3,3665.0,-1590.1,3656.3,-1589.9,3647.5,-1589.7,3638.8,-1589.5,3630.1,-1589.2,3621.3,-1589.0,3612.6,-1589.8,3603.9,-1590.7,3595.3,-1591.5,3586.6,-1592.4,3577.9,-1593.3,3569.2,-1594.2,3560.5,-1595.1,3552.0,-1596.7],[3554.8,-1603.1,3556.6,-1610.8,3558.4,-1618.6,3560.1,-1626.3,3561.9,-1634.1,3564.2,-1641.7,3566.8,-1649.2,3569.4,-1656.7,3572.0,-1664.2,3574.6,-1671.7,3577.8,-1678.6,3585.5,-1676.7,3593.2,-1674.8,3600.9,-1672.8,3608.6,-1670.8,3616.3,-1668.9,3624.0,-1666.9,3631.8,-1665.0,3639.5,-1663.0,3647.2,-1661.1,3654.9,-1659.1,3662.6,-1657.1,3670.3,-1655.2,3678.0,-1653.2,3685.6,-1651.0,3686.3,-1643.1,3687.0,-1635.2,3687.6,-1627.3,3688.3,-1619.4,3688.9,-1611.4,3689.5,-1603.5,3688.5,-1596.7,3680.5,-1596.5,3672.6,-1596.3,3664.6,-1596.1,3656.7,-1595.9,3648.7,-1595.7,3640.8,-1595.5,3632.8,-1595.3,3624.9,-1595.1,3617.0,-1595.4,3609.1,-1596.2,3601.1,-1597.0,3593.2,-1597.8,3585.3,-1598.6,3577.4,-1599.4,3569.5,-1600.2,3561.6,-1601.0],[3563.1,-1607.9,3564.6,-1614.5,3566.2,-1621.2,3567.7,-1627.8,3569.2,-1634.5,3571.4,-1641.0,3573.6,-1647.4,3575.9,-1653.9,3578.1,-1660.4,3580.3,-1666.8,3584.5,-1669.8,3591.1,-1668.1,3597.7,-1666.4,3604.3,-1664.7,3611.0,-1663.0,3617.6,-1661.3,3624.2,-1659.7,3630.8,-1658.0,3637.4,-1656.3,3644.1,-1654.6,3650.7,-1652.9,3657.3,-1651.3,3663.9,-1649.6,3670.6,-1647.9,3677.2,-1646.2,3679.5,-1640.9,3680.0,-1634.1,3680.6,-1627.2,3681.1,-1620.4,3681.7,-1613.6,3682.3,-1606.8,3679.0,-1603.4,3672.1,-1603.3,3665.3,-1603.1,3658.5,-1602.9,3651.6,-1602.8,3644.8,-1602.6,3638.0,-1602.4,3631.1,-1602.3,3624.3,-1602.1,3617.5,-1602.3,3610.7,-1603.0,3603.9,-1603.7,3597.1,-1604.4,3590.3,-1605.1,3583.5,-1605.8,3576.7,-1606.5,3569.9,-1607.2]]],"C1":[[3744.4,-1615.9,3746.4,-1618.6,3749.1,-1620.5,3752.1,-1621.9,3755.4,-1622.6,3758.6,-1623.4,3761.9,-1624.1,3765.2,-1624.3,3768.5,-1623.6,3771.7,-1622.9,3775.0,-1622.2,3778.3,-1621.5,3781.5,-1620.8,3784.8,-1620.1,3788.1,-1619.4,3791.3,-1618.6,3794.4,-1617.3,3797.4,-1616.0,3800.5,-1614.6,3803.5,-1613.2,3805.5,-1610.6,3806.1,-1607.3,3806.6,-1604.0,3807.0,-1600.7,3807.2,-1597.4,3806.8,-1594.1,3806.4,-1590.7,3805.0,-1587.7,3803.3,-1584.9,3801.5,-1582.0,3799.3,-1579.6,3796.2,-1578.5,3792.9,-1578.2,3789.6,-1577.9,3786.2,-1577.6,3782.9,-1577.8,3779.6,-1578.4,3776.3,-1579.0,3773.1,-1579.5,3769.8,-1580.1,3766.5,-1580.7,3763.2,-1581.3,3759.9,-1581.9,3756.8,-1583.1,3753.8,-1584.5,3750.7,-1585.9,3747.7,-1587.3,3744.7,-1588.7,3741.8,-1590.3,3740.0,-1593.1,3740.0,-1596.4,3740.7,-1599.7,3741.3,-1603.0,3742.0,-1606.2,3742.6,-1609.5,3743.3,-1612.8],[[3739.6,-1650.8,3747.6,-1648.6,3755.7,-1646.4,3763.8,-1644.3,3771.9,-1642.1,3779.9,-1639.9,3788.0,-1637.7,3796.1,-1635.6,3804.2,-1633.4,3812.3,-1631.2,3820.3,-1629.0,3828.4,-1626.8,3836.5,-1624.7,3844.6,-1622.5,3852.6,-1620.3,3860.7,-1618.1,3868.7,-1615.5,3873.9,-1609.2,3874.1,-1601.0,3873.0,-1592.7,3871.8,-1584.4,3869.6,-1576.4,3863.1,-1571.4,3854.8,-1570.3,3846.5,-1569.3,3838.2,-1568.4,3829.8,-1567.4,3821.5,-1566.5,3813.2,-1565.5,3804.9,-1564.6,3796.6,-1564.7,3788.4,-1566.5,3780.3,-1568.3,3772.1,-1570.0,3763.9,-1571.8,3755.7,-1573.6,3747.5,-1575.3,3739.4,-1577.1,3731.4,-1579.6,3726.3,-1586.0,3725.6,-1594.3,3725.4,-1602.7,3725.2,-1611.0,3724.9,-1619.4,3724.7,-1627.8,3724.5,-1636.1,3725.6,-1644.3,3731.4,-1650.1],[3738.4,-1645.9,3745.8,-1643.9,3753.3,-1641.9,3760.7,-1639.9,3768.2,-1637.9,3775.6,-1635.9,3783.0,-1633.9,3790.5,-1631.9,3797.9,-1629.9,3805.4,-1627.9,3812.8,-1625.9,3820.3,-1623.9,3827.7,-1621.8,3835.2,-1619.8,3842.6,-1617.8,3850.1,-1615.8,3857.5,-1613.8,3864.9,-1611.8,3869.5,-1606.1,3868.7,-1598.4,3867.6,-1590.8,3866.5,-1583.2,3862.8,-1576.8,3855.3,-1575.4,3847.7,-1574.5,3840.0,-1573.6,3832.3,-1572.7,3824.7,-1571.9,3817.0,-1571.0,3809.3,-1570.1,3801.7,-1569.2,3794.1,-1570.4,3786.6,-1572.0,3779.0,-1573.7,3771.5,-1575.3,3763.9,-1576.9,3756.4,-1578.5,3748.9,-1580.2,3741.3,-1581.8,3733.9,-1583.9,3730.7,-1590.5,3730.5,-1598.2,3730.3,-1605.9,3730.1,-1613.6,3729.9,-1621.3,3729.7,-1629.0,3729.5,-1636.7,3731.3,-1644.0],[3736.9,-1640.1,3743.6,-1638.3,3750.3,-1636.5,3757.0,-1634.7,3763.7,-1632.9,3770.4,-1631.1,3777.1,-1629.3,3783.8,-1627.5,3790.4,-1625.7,3797.1,-1623.9,3803.8,-1622.1,3810.5,-1620.3,3817.2,-1618.5,3823.9,-1616.7,3830.6,-1614.9,3837.3,-1613.1,3843.9,-1611.3,3850.6,-1609.5,3857.3,-1607.6,3863.6,-1605.3,3862.7,-1598.4,3861.7,-1591.6,3860.7,-1584.7,3856.0,-1581.5,3849.1,-1580.7,3842.2,-1579.9,3835.3,-1579.1,3828.4,-1578.3,3821.6,-1577.5,3814.7,-1576.7,3807.8,-1576.0,3800.9,-1575.2,3794.1,-1576.5,3787.4,-1578.0,3780.6,-1579.5,3773.8,-1580.9,3767.0,-1582.4,3760.3,-1583.8,3753.5,-1585.3,3746.7,-1586.8,3740.0,-1588.2,3736.7,-1592.8,3736.5,-1599.8,3736.3,-1606.7,3736.1,-1613.6,3735.9,-1620.5,3735.7,-1627.5,3735.6,-1634.4],[3742.6,-1631.3,3748.2,-1629.8,3753.9,-1628.3,3759.5,-1626.8,3765.1,-1625.3,3770.7,-1623.8,3776.3,-1622.3,3781.9,-1620.7,3787.5,-1619.2,3793.1,-1617.7,3798.7,-1616.2,3804.3,-1614.7,3809.9,-1613.2,3815.6,-1611.7,3821.2,-1610.1,3826.8,-1608.6,3832.4,-1607.1,3838.0,-1605.6,3843.6,-1604.1,3849.2,-1602.6,3854.8,-1601.1,3855.3,-1596.2,3854.4,-1590.4,3850.5,-1587.9,3844.7,-1587.2,3838.9,-1586.6,3833.2,-1585.9,3827.4,-1585.2,3821.6,-1584.6,3815.8,-1583.9,3810.1,-1583.3,3804.3,-1582.6,3798.6,-1582.7,3792.9,-1584.0,3787.2,-1585.2,3781.5,-1586.4,3775.9,-1587.6,3770.2,-1588.9,3764.5,-1590.1,3758.8,-1591.3,3753.1,-1592.5,3747.5,-1593.8,3743.6,-1596.5,3743.4,-1602.3,3743.3,-1608.1,3743.1,-1613.9,3742.9,-1619.7,3742.8,-1625.5]]],"deck":[3529.8,-1583.4,3536.6,-1590.7,3544.9,-1594.7,3554.9,-1593.9,3564.9,-1593.2,3574.9,-1592.4,3584.9,-1591.7,3594.9,-1590.9,3604.9,-1590.1,3614.9,-1589.4,3624.9,-1589.1,3634.9,-1589.4,3644.9,-1589.6,3655.0,-1589.9,3665.0,-1590.1,3675.0,-1590.3,3685.0,-1590.6,3695.0,-1590.8,3704.9,-1589.9,3714.2,-1586.2,3723.6,-1582.7,3733.4,-1581.0,3743.3,-1579.2,3753.2,-1577.4,3763.0,-1575.7,3772.9,-1573.9,3782.8,-1572.1,3792.6,-1570.3,3802.5,-1569.3,3812.5,-1570.5,3822.4,-1571.6,3832.4,-1572.8,3842.3,-1574.0,3852.3,-1575.2,3862.2,-1576.3,3867.7,-1582.8,3868.7,-1592.7,3869.7,-1602.7,3870.7,-1612.7,3878.2,-1615.0,3884.3,-1609.0,3882.1,-1599.3,3879.8,-1589.5,3877.6,-1579.7,3875.3,-1570.0,3872.9,-1560.2,3863.4,-1558.0,3853.5,-1556.9,3843.5,-1555.8,3833.5,-1554.7,3823.6,-1553.6,3813.6,-1552.5,3803.7,-1551.4,3793.7,-1552.0,3783.8,-1553.6,3773.9,-1555.1,3764.0,-1556.7,3754.1,-1558.3,3744.2,-1559.9,3734.3,-1561.4,3724.4,-1563.0,3714.5,-1564.6,3704.6,-1565.6,3694.6,-1566.4,3684.6,-1567.3,3674.6,-1568.1,3664.6,-1568.9,3654.6,-1569.8,3644.7,-1570.6,3634.6,-1571.1,3624.6,-1571.4,3614.6,-1571.6,3604.6,-1571.9,3594.6,-1572.1,3584.6,-1572.4,3574.5,-1572.6,3564.5,-1572.9,3554.6,-1574.0,3544.7,-1575.8,3534.9,-1577.7],"br":[3689.2,-1647.8,3695.1,-1643.6,3701.0,-1639.5,3707.1,-1636.0,3714.3,-1636.0,3721.4,-1636.0,3727.9,-1639.0,3734.4,-1642.2,3740.0,-1641.7,3740.0,-1634.5,3740.0,-1627.3,3740.0,-1620.1,3740.0,-1613.0,3740.0,-1605.8,3736.5,-1602.0,3730.2,-1605.5,3723.9,-1609.0,3717.0,-1610.0,3709.8,-1610.0,3702.8,-1608.7,3696.1,-1606.1,3689.5,-1603.4,3686.0,-1607.5,3686.0,-1614.6,3686.0,-1621.8,3686.0,-1629.0,3686.0,-1636.2,3686.0,-1643.4]};
@@ -108,7 +98,13 @@ const dimN=(m,k)=>{const c=m.color.clone();let e=0;nightMats.push({get emissiveI
  const cv=document.createElement('canvas');cv.width=64;cv.height=128;{const g=cv.getContext('2d');const gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'#7d9dbd');gr.addColorStop(.5,'#5f82a8');gr.addColorStop(1,'#7d9dbd');g.fillStyle=gr;g.fillRect(0,0,64,128);
    g.fillStyle='rgba(30,52,80,.35)';for(let y=0;y<128;y+=32)g.fillRect(0,y,64,5);g.strokeStyle='#d5e2ec';g.lineWidth=6;g.beginPath();g.moveTo(0,0);g.lineTo(32,64);g.lineTo(0,128);g.moveTo(64,0);g.lineTo(32,64);g.lineTo(64,128);g.stroke()}   /* 菱格＝鱗片狀斜撐外框 */
  const tx=new T.CanvasTexture(cv);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.encoding=T.sRGBEncoding;tx.anisotropy=8;
- const gl=fresnelGlass(new T.MeshStandardMaterial({map:tx,roughness:.25,metalness:.1}),{refl:.8,edge:.2}),crn=new T.MeshStandardMaterial({color:0xdfeaf2,roughness:.3,transparent:true,opacity:.6,side:T.DoubleSide}),
+ /* 夜間：逐層隨機亮的辦公室窗燈，菱格外框淡淡發亮（完工前的示意） */
+ const nx=document.createElement('canvas');nx.width=256;nx.height=512;{const g=nx.getContext('2d');g.fillStyle='#02060a';g.fillRect(0,0,256,512);let q=7;const rn=()=>(q=q*16807%2147483647)/2147483647;for(let y=0;y<16;y++){const on=.12+rn()*.45;for(let x=0;x<16;x++)if(rn()<on){g.fillStyle=['#ffe6b8','#fff3da','#dfeaff'][rn()*3|0];g.globalAlpha=.3+rn()*.6;g.fillRect(x*16+1,y*32+10,14,15)}}g.globalAlpha=.5;g.strokeStyle='#9fd0ff';g.lineWidth=2.5;for(let i=0;i<4;i++)for(let j=0;j<4;j++){const X=i*64,Y=j*128;g.beginPath();g.moveTo(X,Y);g.lineTo(X+32,Y+64);g.lineTo(X,Y+128);g.moveTo(X+64,Y);g.lineTo(X+32,Y+64);g.lineTo(X+64,Y+128);g.stroke()}}
+ const nt=new T.CanvasTexture(nx);nt.wrapS=nt.wrapT=T.RepeatWrapping;nt.encoding=T.sRGBEncoding;nt.anisotropy=8;
+ const gl=fresnelGlass(new T.MeshStandardMaterial({map:tx,roughness:.25,metalness:.1,emissive:0xffffff,emissiveIntensity:0}),{refl:.8,edge:.2});
+ /* r128 的貼圖共用一組縮放，窗燈要放大 4 倍，所以在著色器裡另外取樣 */
+ {const u={value:0},o=gl.onBeforeCompile;gl.onBeforeCompile=(sh,rr)=>{if(o)o.call(gl,sh,rr);sh.uniforms.uNt={value:nt};sh.uniforms.uNk=u;sh.fragmentShader='uniform sampler2D uNt;uniform float uNk;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n if(uNk>0.)totalEmissiveRadiance+=pow(texture2D(uNt,vUv*.25).rgb,vec3(2.2))*uNk;')};const k0=gl.customProgramCacheKey;gl.customProgramCacheKey=()=>'twin'+(k0?k0.call(gl).length:'');let e=0;nightMats.push({get emissiveIntensity(){return e},set emissiveIntensity(v){e=v;u.value=v*1.1}})}
+ const crn=new T.MeshStandardMaterial({color:0xdfeaf2,roughness:.3,transparent:true,opacity:.6,side:T.DoubleSide}),
   band=mt('#ece6dc'),pg=mt('#a9b9bd',{roughness:.3}),cop=mt('#a88a70',{roughness:.45}),grn=mt('#7da04f'),cap=mt('#c5cbd0');
  [band,pg,cop,grn,cap].forEach(m=>dimN(m,.5));
  const cen=r=>{let x=0,z=0;const n=r.length/2;for(let i=0;i<n;i++){x+=r[2*i];z+=r[2*i+1]}return[x/n,z/n]};
@@ -161,17 +157,12 @@ const LMK=[];
  L('宏匯 i-Tower（180.6 m）',25.0612,121.4478,(x,z)=>{B(x,z,90,70,40,G.dark);B(x,z,40,34,180,G.blue);return 182});
  L('中悅天匯（123.5 m）',25.0588,121.4505,(x,z)=>{B(x,z,30,26,123.5,G.light);return 125});
  // 臺北市
- L('新光摩天大樓（244 m）',25.0458,121.5150,(x,z)=>{B(x,z,74,36,236,G.gold);B(x,z,60,26,8,G.dark,236);return 246});
- L('總統府',25.0401,121.5119,(x,z)=>{B(x,z,140,30,22,G.red);for(const s of[-1,1])B(x+s*62,z+30,16,50,22,G.red);B(x,z,14,14,60,G.red);B(x,z,10,10,6,G.white,60);return 66});
- L('中正紀念堂（70 m）',25.0347,121.5217,(x,z)=>{   // 白色三層台基、斜牆方形主體、藍色琉璃八角攢尖雙層頂、正面朝西的大階梯
-  B(x,z,84,84,4,G.white);B(x,z,74,74,4,G.white,4);B(x,z,66,66,4,G.white,8);
-  for(let i=0;i<12;i++)B(x-33-i*1.6-.8,z,1.6,24,12-i,G.white);                         // 西側 89 階大階梯（示意）
-  FR(x,12,z,50,50,44,44,28,G.white);B(x-23.4,z,1.4,9,13,G.dark,12);B(x-24.2,z,.8,11,1.2,G.goldT,25);
-  B(x,z,52,52,2.2,G.white,40);B(x,z,52.5,52.5,.8,G.goldT,42.2);
-  {const r=add(new T.CylinderGeometry(21,37,7,8),G.blueT,x,46.5,z);r.rotation.y=Math.PI/8}
-  {const d=add(new T.CylinderGeometry(19,19,4.5,8),G.white,x,52.25,z);d.rotation.y=Math.PI/8;const b=add(new T.CylinderGeometry(19.3,19.3,.6,8),G.goldT,x,54.6,z);b.rotation.y=Math.PI/8}
-  {const r=add(new T.ConeGeometry(27,14,8),G.blueT,x,61.9,z);r.rotation.y=Math.PI/8}
-  add(new T.CylinderGeometry(.8,1.6,3,8),G.goldT,x,70,z);add(new T.SphereGeometry(1.4,10,8),G.goldT,x,72.2,z);return 74});
+ L('新光摩天大樓（244 m）',25.0458,121.5150,(x,z)=>{   // 粉棕色花崗石：裙樓、直上的塔身、頂部逐層內收
+  const S1=new T.MeshStandardMaterial({color:0xb79c88,roughness:.65,emissive:0xffd9a0,emissiveIntensity:0,emissiveMap:wl}),S2=new T.MeshStandardMaterial({color:0x8d6f60,roughness:.7});nightMats.push(S1);dimN(S2,.45);
+  B(x,z,72,58,50,S1);B(x,z,64,50,8,S2,50);B(x,z,46,38,170,S1,46);for(const s of[-1,1]){B(x+s*23.3,z,.8,16,166,S2,48);B(x,z+s*19.3,20,.8,166,S2,48)}B(x,z,42,34,10,S1,216);B(x,z,34,26,7,S2,226);FR(x,233,z,28,20,8,6,8,S1);add(new T.CylinderGeometry(.4,1.6,5,8),S2,x,242,z);return 246});
+ /* 總統府、中正紀念堂、兩廳院：細緻模型在 js/tpelm.js，位置與尺寸照 OSM 輪廓 */
+ {const o=TPELM.office();LMK.push({name:'總統府',x:o.x,z:o.z,top:o.top});const c=TPELM.cks();LMK.push({name:'中正紀念堂（70 m）',x:c.x,z:c.z,top:c.top});TPELM.gate();TPELM.park();
+  const a=TPELM.hall(25.03528,121.51820,28.4,false),b=TPELM.hall(25.03703,121.51924,208.4,true);LMK.push({name:'國家戲劇院',x:a.x,z:a.z,top:a.top},{name:'國家音樂廳',x:b.x,z:b.z,top:b.top})}
  L('圓山大飯店（87 m）',25.0789,121.5262,(x,z)=>{const y=40;   // 山坡上的宮殿式建築：紅柱紅牆、黃色琉璃重簷歇山頂，正面朝南
   FR(x,0,z+6,200,110,140,48,y+.2,G.green);B(x,z,128,32,8,G.redC,y);B(x,z,116,24,46,G.redC,y+8);
   for(let i=1;i<12;i++)B(x,z,117,25,.7,G.cream,y+8+i*3.8);                                // 各層白色欄杆
@@ -266,17 +257,13 @@ const TK={};
  TK.c=py;TK.u=u}
 /* ---------- 夜間燈光：101 依星期換色（一紅、二橙、三黃、四綠、五藍、六靛、日紫），雙星為示意 ---------- */
 const NL=new T.Group();NL.visible=false;S.add(NL);
-{const day=new Date(Date.now()+8*3600e3).getUTCDay(),col=[0x9b5cff,0xff3a3a,0xff8c1a,0xffd422,0x3ee06a,0x2f8bff,0x4b5bff][day];
- const lm=new T.LineBasicMaterial({color:col,fog:false}),wm=new T.LineBasicMaterial({color:0xfff2d8,fog:false}),seg=[];
- const X=T101[0],Z=T101[1],sqL=(r,y)=>{const c=[[r,r],[r,-r],[-r,-r],[-r,r]];for(let i=0;i<4;i++){const a=c[i],b=c[(i+1)%4];seg.push(X+a[0],y,Z+a[1],X+b[0],y,Z+b[1])}};
- for(let i=0;i<8;i++){const y=118+i*33.6;for(const[sx,sz]of[[1,1],[1,-1],[-1,1],[-1,-1]])seg.push(X+sx*22,y,Z+sz*22,X+sx*29,y+33.6,Z+sz*29);sqL(29,y+33.6);sqL(22,y)}
- for(const[sx,sz]of[[1,1],[1,-1],[-1,1],[-1,-1]])seg.push(X+sx*25,26,Z+sz*25,X+sx*31,118-92,Z+sz*31),seg.push(X+sx*20,387,Z+sz*20,X+sx*17,445,Z+sz*17);
- sqL(25,118);sqL(17,445);
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(seg,3));NL.add(new T.LineSegments(g,lm));
- const sp=new T.BufferGeometry();sp.setAttribute('position',new T.Float32BufferAttribute([X,459,Z,X,510,Z],3));NL.add(new T.LineSegments(sp,wm));
+{const wm=new T.LineBasicMaterial({color:0xfff2d8,fog:false});
+ /* 101 周圍的光暈（霧氣散射），顏色跟著當天燈光 */
+ {const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d');g.scale(1,2);const q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,255,255,.5)');q.addColorStop(.45,'rgba(255,255,255,.16)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64);
+  const h=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),color:DAY101,transparent:true,opacity:.3,depthWrite:false,fog:false,blending:T.AdditiveBlending}));h.scale.set(300,620,1);h.position.set(T101[0],275,T101[1]);NL.add(h)}
  [[TWX[0],360],[TWX[1],280]].forEach(([w,H])=>{const n=w.r.length/2,rg=(y,k,m)=>{const p=[];for(let i=0;i<=n;i++){const j=i%n;p.push(new T.Vector3(w.c[0]+(w.r[2*j]-w.c[0])*k+0,y,w.c[1]+(w.r[2*j+1]-w.c[1])*k))}NL.add(new T.Line(new T.BufferGeometry().setFromPoints(p),m))};
-   for(let y=70;y<H-14;y+=18)rg(y,w.k(y)*1.012,wm);rg(H+.5,w.k(H)*.985,new T.LineBasicMaterial({color:0xbfe6ff,fog:false}))});
- NL.userData.col=col}
+   for(const y of[H-11,H-6])rg(y,w.k(y)*1.012,wm);rg(H+.5,w.k(H)*.985,new T.LineBasicMaterial({color:0xbfe6ff,fog:false}))});
+ }
 /* ---------- 煙火模擬：台北 101、大稻埕、淡江大橋（依實際位置與高度；地形與建物會遮擋） ---------- */
 const FW={on:false,pool:[],shows:[],t101:0};
 /* 粒子在 GPU 上依時間計算位置（含拖尾、空氣阻力、重力、閃爍），CPU 每幀只更新幾個 uniform；粒子數依裝置分級 */
@@ -288,20 +275,24 @@ const FW={on:false,pool:[],shows:[],t101:0};
 #include <logdepthbuf_pars_vertex>
 attribute vec3 aD;attribute vec3 aQ;uniform vec3 uC,uAx,uCol,uCol2;uniform float uT,uR,uLife,uMode,uSz,uScale,uMin;varying vec3 vC;varying float vA;
 vec3 sh(vec3 d,float t,float k,float vt,float tau){return uC+d*uR*(1.-exp(-k*t))-vec3(0.,vt*(t-tau*(1.-exp(-t/tau))),0.);}
-void main(){float m=uMode,q0=aQ.x,q1=aQ.y,kk=aQ.z,lag=m<.5?.11:m<1.5?.32:m<2.5?.9:m<3.5?.13:m<4.5?.22:m<5.5?.5:.0,t=uT-kk*lag,li=uLife*(.72+.32*q0);
+void main(){float m=uMode,q0=aQ.x,q1=aQ.y,kk=aQ.z,lag=m<.5?.11:m<1.5?.32:m<2.5?.9:m<3.5?.13:m<4.5?.22:m<5.5?.5:m<6.5?.0:.62,t=uT-kk*lag,li=uLife*(.72+.32*q0);
  vec3 p;float a=1.;vec3 col=mix(uCol,uCol2,step(.5,q1));
  if(m<1.5){p=sh(aD,t,2.7,9.,1.1);}                                   /* 0 牡丹 1 菊花（長拖尾） */
  else if(m<2.5){p=sh(aD*vec3(1.,.75,1.),t,3.4,7.,.75);a=.75;}         /* 2 柳樹（金色下垂） */
  else if(m<3.5){float an=atan(aD.z,aD.x);vec3 d=vec3(cos(an),sin(an)*cos(uAx.x),sin(an)*sin(uAx.x))*(.92+.08*q0);p=sh(d,t,2.9,8.,1.1);}  /* 3 環 */
  else if(m<4.5){float s=clamp(t*1.3-q0*.9,0.,1.2);p=uC+(uAx+aD*.12)*uR*s-vec3(0.,6.*s*s,0.);a=.85;}  /* 4 外牆噴射彗星 */
  else if(m<5.5){float tt=max(0.,t-q1*1.2);p=uC+uAx*(q0-.5)*uR+aD*1.5-vec3(0.,4.5*tt*tt,0.);a=.8*(.7+.3*sin(t*40.+q0*30.));} /* 5 瀑布 */
+ else if(m>6.5){   /* 7 扇形：從每節斗口向外張開的一束束彗星，先直後彎（照 2023、2026 跨年實景照） */
+  float st=floor(q0*11.),e=mix(-.12,1.28,(st+.5)/11.)+(aD.y)*.05,sp=mix(-.95,.95,fract(st*.618+.31))+aD.x*.06;vec3 o=normalize(vec3(uAx.x,0.,uAx.z)),n=vec3(-o.z,0.,o.x);
+  vec3 d=normalize(o*cos(e)*cos(sp)+n*sin(sp)*(.45+.55*cos(e))+vec3(0.,sin(e),0.));float tt=max(0.,t-q1*.5),go=1.-exp(-1.9*tt);p=uC+d*uR*(.72+.38*fract(st*.37))*go-vec3(0.,5.*tt*tt*(.5+cos(e)),0.);if(t<q1*.5)t=-1.;
+  col=mix(vec3(1.,.55,.2),mix(uCol,uCol2,step(.5,fract(st*.5))),smoothstep(.05,.45,go));a=.9;}
  else{float te=max(0.,uT-q1*.75),u=clamp(te/uLife,0.,1.);vec3 h=vec3(uC.x,uAx.y+(uC.y-uAx.y)*(1.-(1.-u)*(1.-u)),uC.z);float dt=uT-te;p=h+aD*2.*dt-vec3(0.,3.*dt*dt,0.);a=exp(-dt*4.)*(q1<.03?3.:1.);col=vec3(1.,.72,.38);li=uLife+.4;} /* 6 升空 */
  if(t<0.||t>li){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vA=0.;return;}
  float f=1.-smoothstep(.55*li,li,t);a*=f*min(1.,t/.04+.2);
  if(m>.5&&m<2.5&&t>.6*li)a*=step(.45,fract(sin(dot(vec2(q0,floor(t*14.)),vec2(12.99,78.23)))*43758.5))*1.6;  /* 末段閃爍 */
  col=mix(vec3(1.,.97,.9),col,smoothstep(.0,.35,t));col=mix(col,vec3(1.,.42,.12)*.9,kk*.55);a*=pow(1.-kk,1.4);
  vC=col;vA=a;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
- gl_PointSize=max(uMin,uSz*(1.-.5*kk)*(t<.12&&kk<.01?1.8:1.)*uScale/-mv.z);
+ float px=uSz*(1.-.5*kk)*(t<.12&&kk<.01?1.8:1.)*uScale/-mv.z;gl_PointSize=max(uMin,px);vA*=clamp(px/uMin,.3,1.)*(m>6.5?clamp(1500./-mv.z,.16,1.):clamp(1500./-mv.z,.1,1.));   /* 遠看時點被放大到最小尺寸，亮度要跟著降，不然整片過曝 */
  #include <logdepthbuf_vertex>
 }`;
  const FS=`#include <common>
@@ -316,10 +307,10 @@ varying vec3 vC;varying float vA;void main(){
  const rad=(a,b)=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)};
  const fT=rad('rgba(255,250,235,1)','rgba(255,220,160,0)'),sT=rad('rgba(255,255,255,.55)','rgba(255,255,255,0)');
  FW.fx=[];for(let i=0;i<(IOS||LITE?24:44);i++){const smoke=i%2===1,m=new T.SpriteMaterial({map:smoke?sT:fT,transparent:true,depthWrite:false,fog:false,blending:smoke?T.NormalBlending:T.AdditiveBlending,color:smoke?0x3a3f4a:0xffffff}),s=new T.Sprite(m);s.visible=false;s.renderOrder=smoke?2:4;S.add(s);FW.fx.push({s,smoke,t:9,life:1})}
- FW.puff=(x,y,z,R,col)=>{for(const smoke of[false,true]){const f=FW.fx.find(f=>f.smoke===smoke&&f.t>=f.life);if(!f)continue;f.t=0;f.life=smoke?9:.22;f.R=R;f.s.position.set(x,y,z);f.s.visible=true;if(!smoke)f.s.material.color.copy(col).lerp(new T.Color(1,1,1),.6)}};
+ FW.puff=(x,y,z,R,col,tint)=>{for(const smoke of[false,true]){const f=FW.fx.find(f=>f.smoke===smoke&&f.t>=f.life);if(!f)continue;f.t=0;f.life=smoke?9:.22;f.R=R;f.s.position.set(x,y,z);f.s.visible=true;if(!smoke)f.s.material.color.copy(col).lerp(new T.Color(1,1,1),.6);else{f.c0=(f.c0||new T.Color()).copy(col).multiplyScalar(tint||.12).lerp(new T.Color(0x3a3f4a),.35)}}};
 }
 const FWPAL=[0xff3b2f,0x2fff6a,0x4f7dff,0xffc65a,0xf4f6ff,0xc46bff,0xff8a2a,0x29e6ff,0xff5fb0].map(c=>new T.Color(c).convertSRGBToLinear());
-const FWMODES={burst:0,chrys:1,willow:2,ring:3,jet:4,fall:5,rise:6};
+const FWMODES={burst:0,chrys:1,willow:2,ring:3,jet:4,fall:5,rise:6,fan:7};
 // mode: burst 牡丹／chrys 菊花／willow 柳／ring 環／jet 外牆噴射／fall 金色瀑布／rise 升空軌跡（結束時接 o.then）
 FW.spawn=(x,y,z,R,o={})=>{const b=FW.pool.find(b=>b.t>=b.life+1);if(!b)return;const u=b.u;b.R=R;b.t=0;b.p.visible=true;b.mode=o.mode||'burst';b.then=o.then;
   b.life=o.life||({chrys:3.2,willow:4.6,ring:2.8,rise:1.6}[b.mode]||2.6);u.uLife.value=b.life;u.uMode.value=FWMODES[b.mode];u.uC.value.set(x,y,z);u.uR.value=R;
@@ -328,8 +319,8 @@ FW.spawn=(x,y,z,R,o={})=>{const b=FW.pool.find(b=>b.t>=b.life+1);if(!b)return;co
   if(o.col!=null)u.uCol.value.set(o.col).convertSRGBToLinear();else u.uCol.value.copy(pick());
   if(o.col2!=null)u.uCol2.value.set(o.col2).convertSRGBToLinear();else if(o.col==null&&Math.random()<.35)u.uCol2.value.copy(pick());else u.uCol2.value.copy(u.uCol.value);
   if(b.mode==='willow')u.uCol.value.set(0xffb347).convertSRGBToLinear(),u.uCol2.value.copy(u.uCol.value);
-  u.uSz.value=Math.max(5,Math.hypot(x-cam.position.x,z-cam.position.z)*.0024)*(o.sz||R/60);
-  if(o.flash!==false&&b.mode<'s'&&b.mode!=='jet'&&b.mode!=='fall'&&FW.puff)FW.puff(x,y,z,R,u.uCol.value)};
+  u.uSz.value=Math.max(5,Math.hypot(x-cam.position.x,z-cam.position.z)*(b.mode==='fan'?.0008:.0018))*(o.sz||R/60);
+  if(o.flash!==false&&b.mode<'s'&&b.mode!=='jet'&&b.mode!=='fall'&&b.mode!=='fan'&&FW.puff)FW.puff(x,y,z,R,u.uCol.value)};
 /* 河面施放：先升空再爆開 */
 FW.shell=(x,y,z,R,o={})=>FW.spawn(x,y,z,R,{mode:'rise',y0:o.y0||0,sz:.6,then:()=>FW.spawn(x,y,z,R,o)});
 { const[dx0,dz0]=GEO(25.0560,121.5058),[dx1,dz1]=GEO(25.0628,121.5076);
@@ -339,27 +330,38 @@ FW.shell=(x,y,z,R,o={})=>FW.spawn(x,y,z,R,{mode:'rise',y0:o.y0||0,sz:.6,then:()=
  const RIVER=['burst','burst','chrys','chrys','willow','ring'];
  const GOLD=0xffc65a,SILV=0xf4f6ff,X=()=>T101[0],Z=()=>T101[1];
  const corners=[[1,1],[1,-1],[-1,-1],[-1,1]];
- const secY=i=>118+i*33.6+30;   // 每節上緣（斗口最寬處）
- const jetSec=(i,col)=>{for(const[sx,sz]of corners)for(const[ax,az]of[[sx,0],[0,sz]])FW.spawn(X()+sx*29,secY(i),Z()+sz*29,90,{mode:'jet',ax:[ax,.12,az],col,life:2.2,sz:.9})};
- const fallSec=(i,col)=>{for(const[sx,sz]of corners)FW.spawn(X()+sx*29,secY(i),Z()+sz*29,58,{mode:'fall',ax:sx*sz>0?[0,0,-sz]:[-sx,0,0],col,life:3.4,sz:.7})};
+ const secY=i=>118+i*33.6+33;   // 每節上緣（斗口最寬處）
+ const jetSec=(i,col)=>{for(const[sx,sz]of corners)for(const[ax,az]of[[sx,0],[0,sz]])FW.spawn(X()+sx*27,secY(i),Z()+sz*27,90,{mode:'jet',ax:[ax,.12,az],col,life:2.2,sz:.9})};
+ /* 扇形噴射：四面各一束，角落再各一束；煙被火光照亮 */
+ const FACES=[[1,0],[-1,0],[0,1],[0,-1]];
+ const fanSec=(i,col,col2,R=62,cor=true)=>{const c=new T.Color(col).convertSRGBToLinear();for(const[a,b]of FACES)FW.spawn(X()+a*28,secY(i),Z()+b*28,R,{mode:'fan',ax:[a,0,b],col,col2,life:2.5,sz:.8});if(cor)for(const[a,b]of corners)FW.spawn(X()+a*26,secY(i),Z()+b*26,R*1.15,{mode:'fan',ax:[a*.7,0,b*.7],col,col2,life:2.5,sz:.8});const f=FACES[i%4];FW.puff(X()+f[0]*34,secY(i)+12,Z()+f[1]*34,52,c,.5)};
+ const fallSec=(i,col)=>{for(const[sx,sz]of corners)FW.spawn(X()+sx*27,secY(i),Z()+sz*27,58,{mode:'fall',ax:sx*sz>0?[0,0,-sz]:[-sx,0,0],col,life:3.4,sz:.7})};
  const burstSec=(i,col,R,mode)=>{for(const[sx,sz]of corners)FW.spawn(X()+sx*(36+Math.random()*10),secY(i)+Math.random()*10,Z()+sz*(36+Math.random()*10),R||28,{col,sz:.8,mode:mode||(Math.random()<.5?'chrys':'burst')})};
  // 倒數與年份：101 外牆 LED 字幕
  const txt=(s)=>{const cv=document.createElement('canvas');cv.width=256;cv.height=128;const x=cv.getContext('2d');x.font='900 96px "Noto Sans TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.shadowColor='#ffd27a';x.shadowBlur=18;x.fillText(s,128,68);return new T.CanvasTexture(cv)};
  FW.sign=new T.Sprite(new T.SpriteMaterial({map:txt(''),fog:false,transparent:true,depthWrite:false}));FW.sign.scale.set(64,32,1);FW.sign.visible=false;S.add(FW.sign);
  const setSign=s=>{FW.sign.material.map.dispose();FW.sign.material.map=txt(s);FW.sign.visible=!!s};
  const yr=String(new Date(Date.now()+8*3600e3).getUTCFullYear()+1);
- // 101 跨年煙火節目（循環 52 秒）：倒數 10→1 → 由下而上逐節噴射 → 金色瀑布 → 全塔齊放＋年份 → 尖塔壓軸
+ // 101 跨年煙火節目（循環 52 秒）：倒數 10→1 → 由下而上逐節張開扇形 → 單雙節輪流 → 金色瀑布＋年份 → 花彈 → 全塔齊放與尖塔壓軸
  const EV=[];
  for(let k=0;k<10;k++)EV.push([k,()=>setSign(String(10-k))]);
  EV.push([10,()=>setSign('')]);
- for(let i=0;i<8;i++){EV.push([10+i*1.4,()=>{jetSec(i,i%2?SILV:GOLD);burstSec(i,null,24)}]);EV.push([10.7+i*1.4,()=>jetSec(i,i%2?GOLD:SILV)])}
- for(let i=7;i>=0;i--)EV.push([22+(7-i)*.5,()=>jetSec(i,null)]);
- for(let k=0;k<5;k++)EV.push([26+k*1.2,()=>{for(let i=0;i<8;i++)fallSec(i,GOLD)}]);
+ /* 第一段：由下往上，一節一節張開（白金） */
+ for(let i=0;i<8;i++)EV.push([10+i*.55,()=>fanSec(i,i%2?SILV:0xffe0b8,GOLD)]);
+ /* 第二段：單數節、雙數節輪流，紅、粉、藍、綠 */
+ [[0xff4a5a,0xffb0c0],[0x5a8dff,0xe8f0ff],[0xff66c0,0xffe0f0],[0x39e0a0,0xeafff4]].forEach(([a,b],k)=>{EV.push([16+k*1.7,()=>{for(let i=k%2;i<8;i+=2)fanSec(i,a,b,66,false)}])});
+ /* 第三段：由上往下收，再全塔金色瀑布 */
+ for(let i=7;i>=0;i--)EV.push([23+(7-i)*.32,()=>fanSec(i,GOLD,0xfff1d0,58,i%2===0)]);
+ for(let k=0;k<4;k++)EV.push([27+k*1.2,()=>{for(let i=0;i<8;i++)fallSec(i,GOLD)}]);
  EV.push([28,()=>setSign(yr)]);
- for(let k=0;k<14;k++)EV.push([32+k*.45,()=>{const i=Math.floor(Math.random()*8);burstSec(i,null,34);jetSec(Math.floor(Math.random()*8),SILV)}]);
+ /* 第四段：扇形配花彈 */
+ for(let k=0;k<9;k++)EV.push([32+k*.72,()=>{const i=k*3%8;fanSec(i,k%2?0xff5a6e:SILV,k%2?0xffd0b0:0xbfd4ff,70,false);burstSec((i+4)%8,null,30)}]);
  for(let k=0;k<6;k++)EV.push([38.5+k*.35,()=>{for(let j=0;j<3;j++)FW.spawn(X()+(Math.random()-.5)*40,470+Math.random()*80,Z()+(Math.random()-.5)*40,70+Math.random()*30,{col:[GOLD,SILV,null][j],sz:1.1,mode:['willow','chrys','ring'][j]})}]);
- EV.push([41,()=>{for(let j=0;j<4;j++)FW.spawn(X()+(Math.random()-.5)*60,500+Math.random()*60,Z()+(Math.random()-.5)*60,95,{mode:'willow',sz:1.2})}]);
- EV.push([44,()=>setSign('')]);
+ /* 壓軸：全塔同時張開＋塔頂金柳 */
+ EV.push([40.8,()=>{for(let i=0;i<8;i++)fanSec(i,0xfff4e6,0xffc0d0,72,false)}]);
+ EV.push([41.2,()=>{for(let j=0;j<4;j++)FW.spawn(X()+(Math.random()-.5)*60,500+Math.random()*60,Z()+(Math.random()-.5)*60,95,{mode:'willow',sz:1.2})}]);
+ EV.push([42.6,()=>{for(let i=0;i<8;i++)fanSec(i,SILV,GOLD,76,false)}]);
+ EV.push([45,()=>setSign('')]);
  EV.sort((a,b)=>a[0]-b[0]);FW.LEN=52;FW.EV=EV;
  FW.tick=dt=>{if(FW.on){for(const s of FW.shows){s.acc=(s.acc||0)+dt*s.rate;while(s.acc>1){s.acc-=1;const q=s.pick();FW.shell(...q,{mode:RIVER[Math.floor(Math.random()*RIVER.length)]})}}
      const t0=FW.t101;FW.t101=(FW.t101+dt)%FW.LEN;const t1=FW.t101;for(const[a,f]of FW.EV)if(t1>=t0?(a>t0&&a<=t1):(a>t0||a<=t1))f();
@@ -368,7 +370,7 @@ FW.shell=(x,y,z,R,o={})=>FW.spawn(x,y,z,R,{mode:'rise',y0:o.y0||0,sz:.6,then:()=
    const sc=R.getPixelRatio()*R.domElement.clientHeight/2/Math.tan(cam.fov*Math.PI/360)*(cam.zoom||1),mn=1.3*R.getPixelRatio();
    for(const b of FW.pool){if(b.t>=b.life+1){b.p.visible=false;continue}b.t+=dt;if(b.then&&b.t>=b.life){const f=b.then;b.then=null;f()}b.u.uT.value=b.t;b.u.uScale.value=sc;b.u.uMin.value=mn}
    if(FW.fx)for(const f of FW.fx){if(f.t>=f.life){f.s.visible=false;continue}f.t+=dt;const k=f.t/f.life,d=Math.hypot(f.s.position.x-cam.position.x,f.s.position.z-cam.position.z);
-     if(f.smoke){f.s.scale.setScalar(f.R*(1.1+1.4*k));f.s.position.y+=dt*1.5;f.s.position.x+=dt*2.5;f.s.material.opacity=.32*Math.sin(Math.PI*Math.min(1,k*1.15))}
+     if(f.smoke){f.s.scale.setScalar(f.R*(1.1+1.4*k));f.s.position.y+=dt*1.5;f.s.position.x+=dt*5;f.s.material.color.setRGB(.045,.05,.065);if(f.c0){const w=Math.exp(-f.t*.9);f.s.material.color.lerp(f.c0,w)}f.s.material.opacity=.32*Math.sin(Math.PI*Math.min(1,k*1.15))}
      else{f.s.scale.setScalar(Math.max(f.R*1.6,d*.03));f.s.material.opacity=(1-k)*(1-k)*.85}}}}
 /* ---------- 車流（文化路／華江橋、台64） ---------- */
 const PATHS=[mkPath(ROADS[0].p),mkPath(ROADS.find(r=>r.name==='台64').p)];
