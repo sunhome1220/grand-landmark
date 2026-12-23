@@ -4,6 +4,8 @@
    bay 長邊中央深色內凹帶 [色, 佔邊長比例, 樓板線色]、base 基座 [色, 高]、crown 頂部 [型式, 色, 高] */
 const JNF = (() => {
   const STY = {
+    '儷堤珍寶': { src: '實景照（房屋刊登）', c: '#e9ebe9', g: '#e2e5e3', sp: '#dadddb', liti: 1 },
+    '麗翠珍寶': { src: '示意（查不到外觀圖；同建商、同建築師，仿儷堤珍寶）', c: '#e6e2da', g: '#dedad2', sp: '#d6d2ca', liti: 2, guess: '外觀、棟數查不到，仿儷堤珍寶畫的示意' },
     '新濠一川': { src: '官方外觀圖（樂居）', c: '#3b3e44', g: '#2a2e34', sp: '#4b4e54', yichuan: 1 },
     '久泰宸品': { src: '建商模型照＋實景照', c: '#d9cfc2', g: '#3a4148', pier: ['#e6dfd3', 6.2, 1.5, .55, 0], band: ['#e6dfd3', .9, .6, 6], sp: '#3f3a37', bay: ['#5c544f', .3, '#7a6e64'], base: ['#d8cdbd', 8.5], crown: ['palazzo', '#efe9dd', 8] },
     '恆隆藴': { src: '實景照（樂居）', c: '#3b3d42', g: '#2b3036', band: ['#e4e4e2', .5, .5, 4], balc: [['#6b6a6c', '#6f97b0', '#6f97b0', '#e0a431', '#e0a431', '#97a955', '#6f97b0'], .34, .5, 1.5, 1], sp: '#55565b', base: ['#3c3d41', 9], corner: ['#e6e6e4', 1.4], crown: ['frame', '#e6e6e4', 5] },
@@ -68,7 +70,38 @@ const JNF = (() => {
     });
     const g = scale(f, .55), e = edges(g).sort((p, q) => q.L - p.L)[0], [cx, cz] = cent(f); obox(o, cx, h + 2, cz, e.ux, e.uz, e.L, 4, e.L * .9, K)
   }
+  /* 儷堤珍寶（18F，依南面實景照）：白色二丁掛；正面中央每層陽台一道弧形樑、後牆綠色磁磚，左翼陽台綠牆、右側白牆小窗，
+     兩側白色小陽台，屋頂中央大弧、兩側小弧，底部兩層灰色石材、入口深色 */
+  function liti(o, f, h, v) {
+    const big = v === 2, W = col(big ? '#e9e5dd' : '#eceeec'), W2 = col(big ? '#d9d4ca' : '#dfe2e0'), GN = col(big ? '#8fa39a' : '#7fae96'), K = col('#34393d'), GL = col('#5b6a72'), GR = col('#b9bab6'), RL = col('#aeb9ba'), bh = big ? 9.4 : 7.4, nF = big ? 26 : 16, st = (h - bh) / nF, Y = k => bh + k * st;
+    /* 弧形樑：每段上下緣是斜的，連起來才平滑；dp>0 時弧下方補滿牆面（屋頂的弧牆） */
+    const quad = (v, N, c) => { const a = v[1].map((k, i) => k - v[0][i]), b = v[2].map((k, i) => k - v[0][i]), cr = (a[1] * b[2] - a[2] * b[1]) * N[0] + (a[2] * b[0] - a[0] * b[2]) * N[1] + (a[0] * b[1] - a[1] * b[0]) * N[2]; for (const i of cr > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) { o.pos.push(...v[i]); o.nor.push(...N); o.col.push(c.r, c.g, c.b) } };
+    const arc = (e, t0, w, y, rise, th, d, c, dp) => { const n = dp ? 14 : 8, pt = (t, Y, q) => [e.x0 + e.ux * t + e.nx * q, Y, e.z0 + e.uz * t + e.nz * q], yy = q => y + rise * (1 - q * q); for (let k = 0; k < n; k++) { const q0 = k / n * 2 - 1, q1 = (k + 1) / n * 2 - 1, a = t0 + q0 * w / 2, b = t0 + q1 * w / 2, A = yy(q0), B = yy(q1), A0 = dp ? y - dp : A - th, B0 = dp ? y - dp : B - th, m = (A - B) / Math.hypot(b - a, B - A), g = Math.hypot(1, m) || 1, up = [e.ux * m / g, 1 / g, e.uz * m / g];
+      quad([pt(a, A0, d), pt(b, B0, d), pt(b, B, d), pt(a, A, d)], [e.nx, 0, e.nz], c); if (dp) quad([pt(a, A0, -.35), pt(b, B0, -.35), pt(b, B, -.35), pt(a, A, -.35)], [-e.nx, 0, -e.nz], c);
+      quad([pt(a, A, dp ? -.35 : -.05), pt(b, B, dp ? -.35 : -.05), pt(b, B, d), pt(a, A, d)], up, c); if (!dp) quad([pt(a, A0, -.05), pt(b, B0, -.05), pt(b, B0, d), pt(a, A0, d)], up.map(v => -v), c) } };
+    const E = edges(f); E.forEach(e => {
+      const L = e.L, front = big ? e.nx > -.7 : e.nz > .7, back = !big && e.nz < -.7; on(o, e, L / 2, bh / 2, L + .8, bh, .6, GR); on(o, e, L / 2, bh, L + 1.2, .5, .9, W2);
+      if (front) {   /* 南面：從左（西）量，T(0)=西端 */
+        const T0 = e.ux > 0 ? t => t : t => L - t, c = L * .5, cw = L * .25, sw = L * .1;
+        on(o, e, T0(c), 3.1, L * .3, 6, .8, K); on(o, e, T0(c), 6.3, L * .34, .7, 1.8, K); for (const q of [-.09, -.03, .03, .09]) on(o, e, T0(c + L * q), 2.6, L * .045, 4.4, .95, col('#c9b48c'));
+        on(o, e, T0(L * .1), 2.2, L * .14, 4.2, .75, K); on(o, e, T0(L * .87), 2.4, L * .16, 4, .75, K);
+        on(o, e, T0(c), (bh + h) / 2, cw, h - bh, .15, K); on(o, e, T0(L * .13), (bh + h) / 2, L * .22, h - bh, .15, K);
+        for (const s of [-1, 1]) on(o, e, T0(c + s * (cw / 2 + .5)), (bh + h) / 2, 1, h - bh, 1.5, W);
+        for (let k = 0; k < nF; k++) { const y = Y(k);
+          on(o, e, T0(c - cw * .08), y + st * .45, cw * .56, st * .8, .3, GN); on(o, e, T0(c + cw * .02), y + st * .55, cw * .2, st * .42, .4, K);   /* 中央綠牆＋窗 */
+          on(o, e, T0(c), y + .55, cw, 1, 1.25, k ? RL : W2); on(o, e, T0(c), y + .1, cw + .4, .3, 1.5, W); arc(e, T0(c), cw + .6, y + st - .75, .55, .62, 1.55, W);
+          for (const s of [-1, 1]) { const t = c + s * (cw / 2 + 1 + sw / 2); on(o, e, T0(t), y + st * .55, sw * .7, st * .72, .2, K); on(o, e, T0(t), y + .1, sw + .2, .3, 1.35, W); on(o, e, T0(t), y + .65, sw, .95, 1.3, s < 0 ? W : RL) }
+          on(o, e, T0(L * .1), y + st * .45, L * .12, st * .8, .3, GN); on(o, e, T0(L * .12), y + st * .55, L * .05, st * .5, .4, K); on(o, e, T0(L * .13), y + .45, L * .23, .85, 1.3, W);   /* 左翼綠牆陽台 */
+          on(o, e, T0(L * .8), y + st * .55, L * .035, st * .42, .12, K); on(o, e, T0(L * .91), y + st * .52, L * .075, st * .5, .12, GL) }   /* 右側白牆小窗 */
+      } else if (back) { const n = 6; for (let k = 0; k < nF; k++) for (let q = 0; q < n; q++) { const t = L * (q + .5) / n; if (q === 1 || q === 4) { on(o, e, t, Y(k) + st * .5, L / n * .78, st * .8, .2, q === 1 ? GN : K); on(o, e, t, Y(k) + .5, L / n * .9, .95, 1.3, W) } else on(o, e, t, Y(k) + st * .55, L / n * .42, st * .42, .12, K) } }
+      else for (let k = 0; k < nF; k++) for (const q of [.16, .4, .62, .84]) on(o, e, L * q, Y(k) + st * .55, q === .4 ? 1 : 2.1, st * .42, .12, K);
+      if (!front && !back) for (let k = 1; k < nF; k++) on(o, e, L / 2, Y(k), L, .12, .1, W2);
+      if (front || back) { const c = L * .5; arc(e, c, L * .3, h + 1.6, 2.6, .9, 1.2, W, 2.2); for (const q of [.14, .86]) arc(e, L * q, L * .2, h + .9, 1.4, .6, .9, W, 1.5) }
+    });
+    ringBeam(o, f, h, 1.2, .35, W); const g = scale(f, .4), e = edges(g).sort((p, q) => q.L - p.L)[0], [cx, cz] = cent(f); obox(o, cx, h + 2.4, cz, e.ux, e.uz, e.L, 4.8, e.L * .5, W); obox(o, cx, h + 4.9, cz, e.ux, e.uz, e.L + .8, .4, e.L * .5 + .8, W2)
+  }
   function build(o, f, h, fh, s) {
+    if (s.liti) return liti(o, f, h, s.liti);
     if (s.yichuan) return yichuan(o, f, h);
     const E = edges(f), Lm = Math.max(...E.map(e => e.L)), bh = s.base ? s.base[1] : 0, nF = Math.max(1, Math.round((h - bh) / fh)), step = (h - bh) / nF;
     if (s.base) E.forEach(e => { on(o, e, e.L / 2, bh / 2, e.L + .9, bh, .5, col(s.base[0])); on(o, e, e.L / 2, bh, e.L + 1.6, .7, .9, col(s.base[0])) });
