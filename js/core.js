@@ -195,3 +195,31 @@ function mkPath(p){const seg=[];let L=0;for(let i=0;i<p.length-1;i++){const l=Ma
 function at(P_,s,off){s=((s%P_.L)+P_.L)%P_.L;let i=0;while(i<P_.seg.length-1&&s>P_.seg[i][0]+P_.seg[i][1])i++;
   const[a,b]=[P_.p[i],P_.p[i+1]],k=(s-P_.seg[i][0])/P_.seg[i][1],dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz);
   return{x:a[0]+dx*k-dz/l*off,y:a[1]+(b[1]-a[1])*k,z:a[2]+dz*k+dx/l*off,ry:-Math.atan2(dz,dx),up:a[1]>.5||b[1]>.5}}
+/* 把大量「同材質、不會動」的小零件（車道標線、橋面分段、路樹）合併成少數幾塊：畫面不變，每一格少算幾千個物件。
+   以 900 m 分區，區塊仍可依視野略過不畫。只合併直接掛在場景下、同材質超過 min 個的。 */
+function mergeStatic(min=100,cell=900){
+  const by=new Map(),n=new T.Matrix3(),v=new T.Vector3();
+  for(const m of S.children){if(!m.isMesh||m.isInstancedMesh||m.children.length||!m.visible||Array.isArray(m.material)||m.renderOrder||m.layers.mask!==1||!m.geometry.attributes.normal)continue;
+    const k=[m.material.uuid,m.castShadow,m.receiveShadow,!!m.geometry.attributes.color].join();if(!by.has(k))by.set(k,[]);by.get(k).push(m)}
+  for(const list of by.values()){if(list.length<min)continue;const zones=new Map();
+    for(const m of list){m.updateMatrix();const k=Math.floor(m.position.x/cell)+','+Math.floor(m.position.z/cell);if(!zones.has(k))zones.set(k,[]);zones.get(k).push(m)}
+    for(const z of zones.values()){const P=[],N=[],U=[],C=[],I=[],uv=z.every(m=>m.geometry.attributes.uv),col=!!z[0].geometry.attributes.color;
+      for(const m of z){const g=m.geometry,p=g.attributes.position,q=g.attributes.normal,b=P.length/3;n.getNormalMatrix(m.matrix);
+        for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrix);P.push(v.x,v.y,v.z);v.fromBufferAttribute(q,i).applyMatrix3(n).normalize();N.push(v.x,v.y,v.z);if(uv)U.push(g.attributes.uv.getX(i),g.attributes.uv.getY(i));if(col)C.push(g.attributes.color.getX(i),g.attributes.color.getY(i),g.attributes.color.getZ(i))}
+        const flip=m.matrix.determinant()<0,x=g.index,c=x?x.count:p.count;for(let i=0;i<c;i+=3){const t=[0,1,2].map(j=>b+(x?x.getX(i+j):i+j));flip?I.push(t[0],t[2],t[1]):I.push(...t)}}
+      const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('normal',new T.Float32BufferAttribute(N,3));if(uv)G.setAttribute('uv',new T.Float32BufferAttribute(U,2));if(col)G.setAttribute('color',new T.Float32BufferAttribute(C,3));G.setIndex(I);
+      const M0=new T.Mesh(G,z[0].material);M0.castShadow=z[0].castShadow;M0.receiveShadow=z[0].receiveShadow;S.add(M0)}
+    const gone=new Set(list);S.children=S.children.filter(m=>!gone.has(m)||(m.parent=null,false));list.forEach(m=>m.geometry.dispose())}
+}
+/* 數量多的樹、遠處房子（InstancedMesh）按位置切成小區，各有自己的外框：鏡頭背後和畫面外的整區不送去畫。目前隱藏的（路燈）之後會被單獨開關，不切 */
+function zoneInstances(skip,min=600,cell=1500){
+  const list=[],m=new T.Matrix4(),b=new T.Box3(),B=new T.Box3(),c=new T.Color();
+  (function walk(o){for(const q of o.children){if(skip.includes(q))continue;if(q.isInstancedMesh&&q.visible&&q.count>=min&&!q.frustumCulled&&!q.children.length)list.push(q);walk(q)}})(S);
+  for(const im of list){const g=im.geometry,zones=new Map();if(!g.boundingBox)g.computeBoundingBox();
+    for(let i=0;i<im.count;i++){const e=im.instanceMatrix.array,k=Math.floor(e[i*16+12]/cell)+','+Math.floor(e[i*16+14]/cell);if(!zones.has(k))zones.set(k,[]);zones.get(k).push(i)}
+    if(zones.size<2)continue;
+    for(const ids of zones.values()){const G=new T.BufferGeometry();for(const k in g.attributes)G.setAttribute(k,g.attributes[k]);G.setIndex(g.index);G.type=g.type;B.makeEmpty();
+      const M=new T.InstancedMesh(G,im.material,ids.length);ids.forEach((i,j)=>{im.getMatrixAt(i,m);M.setMatrixAt(j,m);B.union(b.copy(g.boundingBox).applyMatrix4(m));if(im.instanceColor){im.getColorAt(i,c);M.setColorAt(j,c)}});
+      G.boundingBox=g.boundingBox;G.boundingSphere=B.getBoundingSphere(new T.Sphere());M.frustumCulled=true;M.castShadow=im.castShadow;M.receiveShadow=im.receiveShadow;M.visible=im.visible;M.renderOrder=im.renderOrder;M.layers.mask=im.layers.mask;M.position.copy(im.position);M.quaternion.copy(im.quaternion);M.scale.copy(im.scale);im.parent.add(M)}
+    im.parent.remove(im)}
+}

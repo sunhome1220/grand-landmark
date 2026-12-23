@@ -48,7 +48,25 @@ function roomLabels() {
 roomLabels();
 const v3 = new T.Vector3();
 let lf = 0, lf2 = false; const occRay = new T.Raycaster(), occDir = new T.Vector3(), lastOccPos = new T.Vector3(1e9, 1e9, 1e9); let lastOccVis = null;
-function occl() { const dh = hud.classList.contains('dh'); for (const l of L) { if (!tower.visible || (l.yb && !YB.visible) || (l.room && !dh)) { l.occ = false; continue } const d = cam.position.distanceTo(l.p); occDir.subVectors(l.p, cam.position).normalize(); occRay.set(cam.position, occDir); occRay.far = d - 3; l.occ = occRay.intersectObject(tower, true).some(h => !h.object.material.transparent && h.object.material.side !== T.DoubleSide) } }
+/* 標籤有沒有被雄鋒大樓擋住。只試會擋視線的零件，視線沒碰到大樓外框的標籤直接略過；太遠或不在畫面附近的標籤也不算 */
+let OCB = null;
+function occBox() {
+  OCB = { list: [], box: new T.Box3(), inv: new T.Matrix4() }; tower.updateMatrixWorld(true); OCB.inv.copy(tower.matrixWorld).invert(); const m = new T.Matrix4(), b = new T.Box3();
+  tower.traverse(o => { if (!o.isMesh || o.material.transparent || o.material.side === T.DoubleSide) return; OCB.list.push(o); const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
+    for (let i = 0, n = o.isInstancedMesh ? o.count : 1; i < n; i++) { if (o.isInstancedMesh) o.getMatrixAt(i, m); else m.identity(); m.premultiply(o.matrixWorld).premultiply(OCB.inv); OCB.box.union(b.copy(g.boundingBox).applyMatrix4(m)) } });
+  OCB.box.expandByScalar(.5)
+}
+const occA = new T.Vector3(), occHit = [], occLR = new T.Ray(), occSort = (a, b) => (b.occN | 0) - (a.occN | 0);
+function occl() {
+  const dh = hud.classList.contains('dh'), c = cam.position; if (!OCB) occBox(); OCB.list.sort(occSort);   /* 常擋到的零件先試 */
+  for (const l of L) {
+    l.occ = false; if (!tower.visible || (l.yb && !YB.visible) || (l.room && !dh)) continue; const d = c.distanceTo(l.p); if (d >= l.mx) continue;
+    occDir.subVectors(l.p, c).normalize(); occLR.origin.copy(c); occLR.direction.copy(occDir); occLR.applyMatrix4(OCB.inv);
+    if (!OCB.box.containsPoint(occLR.origin)) { const h = occLR.intersectBox(OCB.box, occA); if (!h || h.distanceTo(occLR.origin) > d - 3) continue }
+    occRay.set(c, occDir); occRay.far = d - 3;
+    for (const o of OCB.list) { if (!o.visible || o.parent && !o.parent.visible) continue; occHit.length = 0; o.raycast(occRay, occHit); if (occHit.length) { l.occ = true; o.occN = (o.occN | 0) + 1; break } }
+  }
+}
 let TBX = null, LK = null, UIR = null; const camDir = new T.Vector3();
 function labels() {
   const w = view.clientWidth, h = view.clientHeight; const inside = (Math.hypot(cam.position.x - SITE.x, cam.position.z - SITE.z) < 22 && cam.position.y < 12) || (tower.visible && cam.position.distanceTo(IN.C) < IN.P.rad); hud.style.display = inside ? 'none' : ''; if (inside || hud.classList.contains('m2')) return;
@@ -1017,6 +1035,8 @@ const WC = (() => {
   }
 })();
 function loop(now) {
+  /* 畫面靜止超過 1 秒、只剩車子在動時，降到每秒約 30 格，手機較不發熱；一碰畫面就恢復全速 */
+  if (idleT > 1 && now - last < 28 && !anim && !HQ.on && !HQ.pano && !FW.on) { requestAnimationFrame(loop); return }
   const rawMs = now - last, dt = Math.min(.05, rawMs / 1000); last = now;
   /* 自動解析度：只在「鏡頭在動」時依幀率調降（拖曳順暢）；停下來 0.6 秒後回到最高解析度，靜止畫面清楚且不再來回切換 */
   { const k = cam.position.x + cam.position.y * 3 + cam.position.z * 7 + ctl.target.x * 11 + ctl.target.y * 13 + ctl.target.z * 17 + cam.fov * 19; if (Math.abs(k - camKey) > 1e-4 || anim) { camKey = k; idleT = 0 } else idleT += dt }
@@ -1050,6 +1070,7 @@ function loop(now) {
   if (HQ.pano) { HQ.renderPano() } else if (HQ.on && !anim) { HQ.step() } else { if (HQ.on && anim) HQ.stop(); R.shadowMap.needsUpdate = SHD.s; SHD.s = false; if (WC.on) WC.render(); else R.render(S, cam); if (IG.visible) { R.shadowMap.needsUpdate = SHD.is; SHD.is = false; R.autoClear = false; R.render(IS, cam); R.autoClear = true } miniMap() }
   if (RING.userData.fade && RING.material.opacity > 0) RING.material.opacity = Math.max(0, RING.material.opacity - dt * 1.2); if (!HQ.pano) { labels(); compass() } requestAnimationFrame(loop)
 }
+mergeStatic(); zoneInstances([tower, IG]);
 document.getElementById('load').remove();
 if (LITE) setTimeout(() => { const b = document.getElementById('newver'); if (b) { b.innerHTML = '上次沒有開成功，這次先用輕量模式（畫質較低）。下次開啟會恢復正常。'; b.hidden = false; b.onclick = () => b.hidden = true; setTimeout(() => b.hidden = true, 8000) } }, 1500)
 requestAnimationFrame(loop);
