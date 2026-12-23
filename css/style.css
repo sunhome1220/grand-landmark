@@ -485,3 +485,16 @@ body.sunset #sunp{bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
 #top{background:linear-gradient(rgba(10,20,35,.42),transparent)}
 /* 樓層戶別只在用得到的地方出現：景觀、室內、找我家 */
 body:not(.shome):not([data-tab=vw]):not([data-tab=a7]) #unitp{display:none!important}
+/* 任選建案看窗外：樓層列、朝向列 */
+#bld-info{white-space:pre-line}#bld-w[hidden]{display:none}#bld-w{margin:8px 4px 0 0}
+.bw-r{display:flex;align-items:center;gap:7px}.bw-r button{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-size:17px;padding:0}.bw-r button:disabled{opacity:.35}
+.bw-r select{flex:none;height:38px;font:700 16px "Noto Sans TC",sans-serif;color:#ffd57a;background:rgba(255,194,61,.14);border:1px solid #ffc23d;border-radius:11px;padding:0 6px}.bw-r select option{color:#111}
+.bw-r input{flex:1;min-width:60px;height:38px;accent-color:#ffc23d}
+#bw-d{display:flex;gap:6px;margin-top:7px;overflow-x:auto;scrollbar-width:none;align-items:center}#bw-d::-webkit-scrollbar{display:none}
+#bw-d button{flex:none;min-height:36px;padding:0 13px;border-radius:18px;border:1px solid rgba(255,255,255,.25);background:none;color:#f3ead9;font:500 13px "Noto Sans TC",sans-serif}#bw-d button.on{background:rgba(255,194,61,.18);color:#ffd57a;border-color:#ffc23d}
+#bw-d i{flex:none;width:1px;height:20px;background:rgba(255,255,255,.28)}
+#bld-t{display:inline!important}#bw-n{font-style:normal;font-size:11px;color:#ffd9a0;border:1px solid rgba(255,217,160,.45);border-radius:8px;padding:1px 6px;margin-left:7px;white-space:nowrap;vertical-align:2px}#bw-n[hidden]{display:none}
+#bldp .sh-t small{margin-top:2px}.bw-2{margin-top:6px}.bw-2 #bw-d{margin:0;flex:1;min-width:0}.bw-r #bw-b{font-size:16px;height:36px;font-weight:600}.bw-r #bw-b[hidden]{display:none}
+.bw-r #bw-d button{width:auto;height:36px;border-radius:18px;padding:0 12px;font-size:13.5px}.bw-r #bw-d button.on{background:rgba(255,194,61,.18);color:#ffd57a;border-color:#ffc23d}
+#find-l .find-s{display:flex;justify-content:space-between;align-items:center;min-height:32px;padding:4px 8px 0;font-size:12px;color:#ffd9a0}
+#find-l .find-s button{width:auto;align-items:center;min-height:32px;border:0;padding:0 6px;font-size:12.5px;color:#b9bec7}
