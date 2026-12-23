@@ -27,7 +27,7 @@ const MYHOME = (() => {
   const v3 = new T.Vector3();
   function frame() {
     if (!st.on) return; raf = requestAnimationFrame(frame); if (key !== UF + UU) { layout(); ui(); if (curK === 'home') pose(st.view) }
-    const vis = outdoor() && tower.visible; grp.visible = vis; { const h = document.getElementById('homep'); h.hidden = curK !== 'home'; if (!h.hidden) { const a = document.getElementById('usum').getBoundingClientRect(), b = view.getBoundingClientRect(), y = Math.round(b.bottom - (a.height ? a.top : b.bottom - 60) + 8) + 'px'; if (h.style.bottom !== y) h.style.bottom = y } }   /* 面板放在樓層按鈕上方，下面的視角列還能按 */
+    const vis = outdoor() && tower.visible; grp.visible = vis; sheetPos(document.getElementById('homep'), 'home')   /* 底部卡片 */
     document.body.classList.toggle('homev', curK === 'home');
     if (!vis) { tag.style.display = 'none'; return }
     const cx = (box.x0 + box.x1) / 2, w = box.x1 - box.x0; v3.set(...LW(cx, box.y + FH / 2, box.z));
@@ -53,7 +53,7 @@ const MYHOME = (() => {
     const p = document.getElementById('homep'); p.querySelectorAll('[data-hv]').forEach(b => b.classList.toggle('on', b.dataset.hv === st.view));
     const h = Math.round(PH + (UF - 5) * FH), b = box || calc();
     document.getElementById('home-t').textContent = '🏠 ' + nm();
-    document.getElementById('home-info').textContent = `離地約 ${h} m，面${DIRS[b.sg]}。切到其他戶外視角，標示會留著。`
+    document.getElementById('home-info').textContent = `離地約 ${h} m・面${DIRS[b.sg]}`
   }
   function enter() { if (!grp) mk(); layout(); if (!st.on) { st.on = true; frame() } pose('far') }
   function exit() { st.on = false; cancelAnimationFrame(raf); if (grp) grp.visible = false; if (tag) tag.style.display = 'none'; document.getElementById('homep').hidden = true; document.body.classList.remove('homev') }
@@ -64,7 +64,7 @@ const MYHOME = (() => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.hv) pose(b.dataset.hv);
     else if (b.id === 'home-in') go('unit');
-    else if (b.id === 'home-x') { exit(); go('hero') }
+    else if (b.id === 'home-x') { exit(); sheetOff = true; sheetSync() }
   });
   return { enter, exit, get state() { return st } }
 })();
