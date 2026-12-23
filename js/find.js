@@ -32,10 +32,27 @@ const FIND = (() => {
   const CS = 15, key = (x, z) => (Math.floor(x / CS) + 4096) * 8192 + Math.floor(z / CS) + 4096; let grid = null, own = null, box = [], pol = [], gk = '', self = null;
   const put = (x, z, h, f) => { const k = key(x, z); if (h > (grid.get(k) || 0)) { grid.set(k, h); if (f) own.set(k, f); else own.delete(k) } };
   const gh = (x, z) => { const k = key(x, z); return self && own.get(k) === self ? 0 : grid.get(k) };   /* self＝自己這棟，從窗戶往外看時不算遮擋 */
-  const poly = (f, h) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; const q = []; for (let i = 0; i < f.length; i += 2) { a = Math.min(a, f[i]); c = Math.max(c, f[i]); b = Math.min(b, f[i + 1]); d = Math.max(d, f[i + 1]); q.push([f[i], f[i + 1]]); put(f[i], f[i + 1], h, f) } pol.push([(a + c) / 2, (b + d) / 2, Math.hypot(c - a, d - b) / 2, f, h]); for (let x = a + 3; x < c; x += 7) for (let z = b + 3; z < d; z += 7) if (inPoly(x, z, q)) put(x, z, h, f) };
-  const rect = (x, z, w, d, a, h) => { if (Math.abs(x) < 2800 && Math.abs(z) < 2800) box.push([x, z, w, d, a, h]); const c = Math.cos(a), s = Math.sin(a), n = Math.ceil(w / 12), m = Math.ceil(d / 12); for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const u = (i / n - .5) * w, v = (j / m - .5) * d; put(x + u * c - v * s, z + u * s + v * c, h) } };
+  /* ---- 標籤遮擋（Sean 2026/12/23：「後方標籤別穿透前方的建築」）：每棟的實際輪廓放進 60 m 格子，從鏡頭到標籤拉一條線，中間有樓就算擋住 ---- */
+  const CL = 60; let cel = null, xyIn = false, stamp = 0; const reg = (e, a, b, c, d) => { for (let i = Math.floor(a / CL); i <= Math.floor(c / CL); i++) for (let j = Math.floor(b / CL); j <= Math.floor(d / CL); j++) { const k = i * 4096 + j, q = cel.get(k); if (q) q.push(e); else cel.set(k, [e]) } };
+  const regR = (x, z, w, d, a, h) => { const R = Math.hypot(w, d) / 2; reg({ x, z, w: w / 2, d: d / 2, c: Math.cos(a), s: Math.sin(a), h, n: 0 }, x - R, z - R, x + R, z + R) };
+  /* 水平線段 (ox,oz)→(px,pz) 進出這棟的位置（0–1），沒碰到回傳 null */
+  const cross = (e, ox, oz, px, pz) => {
+    let t0 = 0, t1 = 1; if (!e.f) { const X = ox - e.x, Z = oz - e.z, D = px - ox, E = pz - oz; for (const [o, d, r] of [[X * e.c + Z * e.s, D * e.c + E * e.s, e.w], [-X * e.s + Z * e.c, -D * e.s + E * e.c, e.d]]) { if (Math.abs(d) < 1e-9) { if (Math.abs(o) > r) return null; continue } let a = (-r - o) / d, b = (r - o) / d; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 >= t1) return null } return [t0, t1] }
+    const f = e.f, dx = px - ox, dz = pz - oz; let a = 9, b = -9; for (let i = 0; i < f.length; i += 2) { const j = (i + 2) % f.length, ex = f[j] - f[i], ez = f[j + 1] - f[i + 1], q = dx * ez - dz * ex; if (Math.abs(q) < 1e-9) continue; const wx = f[i] - ox, wz = f[i + 1] - oz, t = (wx * ez - wz * ex) / q, u = (wx * dz - wz * dx) / q; if (u < 0 || u > 1 || t < 0 || t > 1) continue; a = Math.min(a, t); b = Math.max(b, t) } return b < a ? null : a === b ? inP(f, ox, oz) ? [0, a] : [a, 1] : [a, b]
+  };
+  /* end：終點前多少公尺內的樓不算（標籤自己那棟） */
+  function hidden(ox, oy, oz, px, py, pz, end, own) {
+    const has = (e, x, z) => { if (e.f) return inP(e.f, x, z); const X = x - e.x, Z = z - e.z; return Math.abs(X * e.c + Z * e.s) <= e.w && Math.abs(-X * e.s + Z * e.c) <= e.d };
+    build(); if (!xyIn && typeof CITYXY !== 'undefined') { xyIn = true; const b = atob(CITYXY.B), v = new DataView(Uint8Array.from(b, c => c.charCodeAt(0)).buffer); for (let i = 0; i < b.length; i += 8) regR(v.getInt16(i, true), v.getInt16(i + 2, true), v.getUint8(i + 4), v.getUint8(i + 5), v.getUint8(i + 6) * Math.PI / 180, v.getUint8(i + 7)) }
+    const dx = px - ox, dz = pz - oz, dy = py - oy, L = Math.hypot(dx, dz); if (L < 1) return false; stamp++; let T1 = Math.min(1 - end / L, 14000 / L), T0 = 0; if (dy > 0) T1 = Math.min(T1, (300 - oy) / dy); else if (dy < 0) T0 = Math.max(0, (300 - oy) / dy); if (T1 <= T0) return false;
+    let x = ox + dx * T0, z = oz + dz * T0, i = Math.floor(x / CL), j = Math.floor(z / CL); const sx = dx > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1, ax = Math.abs(CL / (dx || 1e-9)), az = Math.abs(CL / (dz || 1e-9)); let tx = T0 + ((dx > 0 ? (i + 1) * CL - x : x - i * CL)) / Math.abs(dx || 1e-9), tz = T0 + ((dz > 0 ? (j + 1) * CL - z : z - j * CL)) / Math.abs(dz || 1e-9), t = T0;
+    while (t < T1) { const q = cel.get(i * 4096 + j); if (q) for (const e of q) { if (e.n === stamp) continue; e.n = stamp; const c = cross(e, ox, oz, px, pz); if (!c || c[0] > T1 || c[0] <= 0 && oy < e.h + 4) continue;   /* 人就在這棟裡面或屋頂上時不算 */ if (Math.min(oy + dy * c[0], oy + dy * Math.min(c[1], T1)) < e.h - .5 && !(own && has(e, own.x, own.z))) return true } if (tx < tz) { t = tx; tx += ax; i += sx } else { t = tz; tz += az; j += sz } } return false
+  }
+  const inP = (f, x, z) => { let r = false; for (let i = 0, j = f.length - 2; i < f.length; j = i, i += 2) if (f[i + 1] > z !== f[j + 1] > z && x < (f[j] - f[i]) * (z - f[i + 1]) / (f[j + 1] - f[i + 1]) + f[i]) r = !r; return r };
+  const poly = (f, h) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; const q = []; for (let i = 0; i < f.length; i += 2) { a = Math.min(a, f[i]); c = Math.max(c, f[i]); b = Math.min(b, f[i + 1]); d = Math.max(d, f[i + 1]); q.push([f[i], f[i + 1]]); put(f[i], f[i + 1], h, f) } pol.push([(a + c) / 2, (b + d) / 2, Math.hypot(c - a, d - b) / 2, f, h]); reg({ f, h, n: 0 }, a, b, c, d); for (let x = a + 3; x < c; x += 7) for (let z = b + 3; z < d; z += 7) if (inPoly(x, z, q)) put(x, z, h, f) };
+  const rect = (x, z, w, d, a, h) => { if (Math.abs(x) < 2800 && Math.abs(z) < 2800) box.push([x, z, w, d, a, h]); regR(x, z, w, d, a, h); const c = Math.cos(a), s = Math.sin(a), n = Math.ceil(w / 12), m = Math.ceil(d / 12); for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const u = (i / n - .5) * w, v = (j / m - .5) * d; put(x + u * c - v * s, z + u * s + v * c, h) } };
   function build() {
-    const k = [JN.todo.visible, JN.d8.solid.visible].join(); if (grid && gk === k) return; gk = k; grid = new Map(); own = new Map(); box = []; pol = [];
+    const k = [JN.todo.visible, JN.d8.solid.visible].join(); if (grid && gk === k) return; gk = k; grid = new Map(); own = new Map(); box = []; pol = []; cel = new Map(); xyIn = false;
     CITYDATA.N.forEach(q => poly(q.slice(2), q[0])); CITYDATA.F.forEach(q => rect(q[0], q[1], q[2], q[3], q[4] * Math.PI / 180, q[5]));
     const b = atob(CITYFAR.B), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); const v = new DataView(u.buffer); for (let i = 0; i < u.length; i += 8) rect(v.getInt16(i, true), v.getInt16(i + 2, true), u[i + 4], u[i + 5], u[i + 6] * Math.PI / 180, u[i + 7]);
     const todo = s => s !== '已完工'; D.B.forEach(q => { const p = D.P[q[0]]; if (/^帝景8號/.test(p[0]) ? JN.d8.solid.visible : JN.todo.visible || !todo(p[1])) poly(q[3], q[1] + (/^帝景8號/.test(p[0]) ? 9 : 4)) });   /* 資料樓高不含屋突：帝景8 計畫書寫屋突 9 m，其他抓 4 m */
@@ -274,5 +291,5 @@ const FIND = (() => {
   { const l = L.find(l => l.d.classList.contains('main')); if (l) l.mx = 22000 }   /* 從 101 也看得到雄鋒的標籤 */
   $('v-obs').addEventListener('click', () => { pick(T101I); CITYNEAR.load().catch(() => { }); obs(91, 0) });
   setTimeout(() => CITYNEAR.load().catch(() => { }), 5000);
-  return { ofLabel, hasView, code, restore, title, items, search, pick, show, W, get state() { return st } }
+  return { hidden, ofLabel, hasView, code, restore, title, items, search, pick, show, W, get state() { return st } }
 })();

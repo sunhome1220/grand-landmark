@@ -1,8 +1,8 @@
 /* ---------- 中和、萬華地標（Sean 2026/12/23：「畫一下圓通寺和大土地公、飛龍，還有萬華區的新碩鼎和、興富發台北晶麒」） ----------
    位置、輪廓：Overture 2026-12-16（OSM）。大土地公 109 台尺＝33 m、座標：現場立牌。山坡地形 data/peaks.js（zh）。
    外觀照實景照（udn、vocus 遊記）與建商示意圖（樂居、pixnet）目測；朝向由輪廓與階梯方向推估；飛龍長度、兩棟大樓的高度為推估 */
-const SWB = [
-  { n: '新碩鼎和', a: '新碩建設', h: 64, fl: 18, f: [], va: .85 }, { n: '台北晶麒', a: '興富發', h: 88, fl: 26, f: [], va: 4.35 }
+const WHST = { tick() { } }, SWB = [
+  { n: '新碩鼎和', a: '新碩建設', h: 64, fl: 18, f: [], va: 1.95 }, { n: '台北晶麒', a: '興富發', h: 88, fl: 26, f: [], va: 4.35 }
 ];
 {
   const HS = [[1621, 5595, 14, 25, -23], [1641, 5627, 11, 13, -18], [1609, 5637, 17, 10, -20], [1674, 5646, 9, 14, -33], [1649, 5658, 18, 13, -21], [1627, 5665, 17, 10, -20], [1604, 5668, 17, 10, -10], [1600, 5699, 9, 10, -14], [1618, 5695, 15, 10, -14], [1644, 5686, 12, 6, -20], [1598, 5682, 12, 10, -12], [1557, 5769, 27, 17, 14]];
@@ -70,16 +70,39 @@ const SWB = [
   /* ---- 萬華 ---- */
   const pts = [], pc = [], lamp = (K, u, y, v, r) => { const h = Math.abs(Math.sin(u * 12.9 + y * 78.2 + v * 37.7) * 43758.5) % 1; if (h > r) return; pts.push(...K.W(u, y, v)); const b = .5 + h, k = h * 50 % 1 < .7; pc.push(b, b * (k ? .84 : .92), b * (k ? .58 : .95)) };
   const foot = (K, r) => r.flatMap(([u, v]) => { const p = K.W(u, 0, v); return [p[0], p[2]] });
-  /* 新碩鼎和：18F，兩側白色立牆往上收成尖角，中間內凹弧形陽台 */
+  /* 新碩鼎和：18F。位置、裙樓輪廓照 OSM；外觀照信義房屋街景照（2022）。平面是一把往西張開的扇子：南翼貼齊長沙街（面東 90°）、北翼貼齊北側道路（面東偏南 116°），
+     兩翼在正面夾出內折的凹角；屋頂等高（轉角看起來像尖角是透視）。4–18F 每兩層一組：整面玻璃窗一層、玻璃欄杆陽台一層 */
   {
-    const K = TK2(2506, -684, 26), H = 60, fh = 3.2, w = 11, d = 13, wh = C('#dcdcd9'), gl = C('#2b3a4c'), bn = C('#7f7d79'), bal = C('#a9b0b6'); SWB[0].f = foot(K, [[-d, -w], [-d, w], [d + 1, w], [d + 1, -w]]);
-    K.box(0, 0, 0, 34, 32, 5.4, C('#a59c90')); K.box(0, 0, 5.4, 34.6, 32.6, .5, bn); for (let k = -4; k <= 4; k++) K.box(17.1, k * 3.4, .4, .2, 2.4, 4, gl); K.box(17.2, 0, 5.9, .15, 32, 1, bal);
-    K.box(-1, 0, 5.4, 2 * d - 4, 2 * w - 2, H - 5.4, gl); K.box(-1, 0, H, 2 * d - 6, 2 * w - 4, 3, bn);
-    const arc = v => 2.6 * (1 - Math.cos(v / w * 1.35)) / (1 - Math.cos(1.35));   /* 正面往內凹：中間退、兩側凸 */
-    for (let f = 0; f < 17; f++) { const y = 6.6 + f * fh; for (let k = 0; k < 9; k++) { const v = (k - 4) * 2.3, u = d - 2.2 + arc(v); K.box(u - 1, v, y - .35, 3.2, 2.36, .55, C('#c7c5c0')); if (k > 0 && k < 8) K.box(u + .5, v, y + .2, .1, 2.3, .95, C(k % 3 ? '#6b87a0' : '#8fa9bd')); lamp(K, u - 1.2, y + 1.6, v, .2) } for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { K.box(-8.5 + k * 7.2, s * (w - .7), y - .35, 6.2, 1.5, .5, bn); lamp(K, -8.5 + k * 7.2, y + 1.4, s * (w + .15), .2) } K.box(-d + .7, 0, y - .35, 1.2, 2 * w - 2, .5, bn) }
-    for (const s of [-1, 1]) K.box(-d + .3, s * (w - 2), 5.4, .7, 4.2, H - 3, wh);
-    for (const s of [-1, 1]) { K.fr(d - 2.6, s * (w + .1), 5.4, 3.6, .45, 3.6, .45, H - 5.4, wh); K.loft([[[d + 1, H, s * w - .35], [d + 1, H, s * w + .55], [d - 6.2, H, s * w + .55], [d - 6.2, H, s * w - .35]], [[d + 1.2, H + (s > 0 ? 9 : 5.5), s * w - .35], [d + 1.2, H + (s > 0 ? 9 : 5.5), s * w + .55], [d - 6.2, H + 1.4, s * w + .55], [d - 6.2, H + 1.4, s * w - .35]]], wh, true); for (const u of [-3.4, -d + 1.4]) { K.box(u, s * (w + .1), 5.4, 1.2, .9, H - 3, wh); K.loft([[[u + .6, H + 2.4, s * w - .3], [u + .6, H + 2.4, s * w + .5], [u - 2.4, H + 2.4, s * w + .5], [u - 2.4, H + 2.4, s * w - .3]], [[u + .6, H + 5, s * w - .3], [u + .6, H + 5, s * w + .5], [u - 2.4, H + 3, s * w + .5], [u - 2.4, H + 3, s * w - .3]]], wh, true) } }
-    K.mesh(mat({ roughness: .55 }));
+    const X = 2519, Z = -679.7, L = 10.7, D = 31.5, y0 = 8.4, y1 = 11.8, fh = 3.2, NF = 15, H = y1 + NF * fh, TOP = 64, fin = C('#cdcac2'), fin2 = C('#b9b6ae'), drk = C('#23262a'), slab = C('#6f6d69'), sl2 = C('#4b4a48'), gl = C('#34506e'), gl2 = C('#4a6a8a'), rail = C('#6d8ca8'), stn = C('#57534f'), st2 = C('#6d6862');
+    const K0 = TK2(X, Z, 90), K1 = TK2(X, Z, 115.8), FP = [[2485, -667], [2520, -667], [2523, -670], [2524, -679], [2526, -688], [2525, -691], [2494, -706], [2493, -704], [2487, -693], [2485, -685]];
+    const loc = (x, y, z) => [x - X, y, z - Z], ring = (P, y) => P.map(([x, z]) => loc(x, y, z)), scl = (P, k) => { const c = P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0]); return P.map(p => [c[0] + (p[0] - c[0]) * k, c[1] + (p[1] - c[1]) * k]) }, wp = (K, u, v) => { const q = K.W(u, 0, v); return [q[0], q[2]] };
+    const plan = (f, s) => [wp(K0, -D, L - s), wp(K0, -f, L - s), wp(K0, -f, .5), wp(K1, -f, -.5), wp(K1, -f, s - L), wp(K1, -D, s - L), wp(K1, -D, -.5), wp(K0, -D, .5)]; SWB[0].f = plan(0, 0).flat();
+    /* 裙樓：1–2F 深灰石材柱框、店面；2F 頂露台玻璃欄杆；3F 退縮一圈 */
+    K0.loft([ring(scl(FP, .965), 0), ring(scl(FP, .965), 6.4)], drk); K0.loft([ring(FP, 6.3), ring(FP, y0)], st2, true); K0.loft([ring(scl(FP, .985), y0), ring(scl(FP, .985), y0 + 1.1)], rail); K0.loft([ring(scl(FP, 1.004), 3.6), ring(scl(FP, 1.004), 4.1)], stn);
+    FP.forEach((a, i) => { const b = FP[(i + 1) % FP.length], q = Math.hypot(b[0] - a[0], b[1] - a[1]); if (q < 3) return; const ux = (b[0] - a[0]) / q, uz = (b[1] - a[1]) / q, n = Math.max(1, Math.round(q / 5)); for (let k = 0; k <= n; k++) JNF.obox(K0.o, a[0] + ux * q * k / n, 3.2, a[1] + uz * q * k / n, ux, uz, 1.1, 6.4, 1.1, stn); for (let k = 0; k < n; k++) { const t = q * (k + .5) / n, m = [a[0] + ux * t, a[1] + uz * t]; if (q > 6) JNF.obox(K0.o, m[0], 3.1, m[1], ux, uz, q / n - 1.8, .9, .5, C(['#c9743c', '#b9b4a8', '#8f2f35', '#6b7f8c'][(i * 3 + k) % 4])); pts.push(m[0] - uz * -.7, 2.2, m[1] + ux * -.7); pc.push(1, .8, .5) } });
+    K0.loft([ring(plan(-1.2, -.9), y0), ring(plan(-1.2, -.9), y1)], st2, true);
+    /* 塔樓量體 */
+    K0.loft([ring(plan(2, 1.3), y1), ring(plan(2, 1.3), H)], drk, true); K0.loft([ring(plan(9, 5), H), ring(plan(9, 5), H + 5.5)], sl2, true);
+    for (const [K, s] of [[K0, 1], [K1, -1]]) {
+      const V = v => s * v, b = (u, v, y, lu, lv, h, c) => K.box(u, V(v), y, lu, lv, h, c);
+      for (const v of [1.9, 3.4, 5, 6.6]) b(-.02, v + .5, y0 + 1, .1, 1.1, 1.9, drk);
+      /* 正面：外側 2.8 m 寬的淺色立牆，頂部橫樑與格柵開口 */
+      b(-1, L - 1.4, y1, 2, 2.8, TOP - y1, fin); b(-.5, (L - 2) / 2, TOP - 1.3, 1, L - 1.6, 1.3, fin); b(-.7, (L - 2.8) / 2, H - .35, 1.4, L - 2.8, 1.1, slab);
+      for (let f = 0; f < NF; f++) {
+        const y = y1 + f * fh; if (f % 2 === 0) { for (let k = 0; k < 4; k++) { b(-.35, 2.2 + k * 1.36 + .68, y + .35, .16, 1.28, 2.35, k % 2 ? gl : gl2); lamp(K, -.2, y + 1.5, V(2.9 + k * 1.36), .22) } b(-.9, .95, y + .1, .6, 1.7, .9, fin2); b(-.7, (L - 2.8) / 2, y - .12, 1.2, L - 2.8, .24, drk) }
+        else { b(-.7, (L - 2.8) / 2, y - .35, 1.6, L - 2.7, .75, slab); b(.05, (L - 2.8) / 2, y + .4, .1, L - 2.8, 1.05, rail); lamp(K, -1.9, y + 1.8, V(4), .3) }
+      }
+      /* 側面：三組淺色門形框（前兩組與正面等高，最後一組較低），框內深色陽台層板，框與框之間內凹 */
+      for (const [a, e, h] of [[0, 9.6, TOP], [12.6, 21.4, TOP], [24.2, 31, TOP - 9.6]]) {
+        if (a) b(-a, L - .7, y0, 1.4, 1.6, h - y0, fin); b(-e, L - .7, y0, 1.2, 1.6, h - y0, fin); b(-(a + e) / 2, L - .35, h - 1.3, e - a, .9, 1.3, fin); for (let k = 1; k < 6; k++) b(-(a + e) / 2, L - .9 - k * .8, h - .9, e - a, .22, .5, fin2); if (a) b(-a - .3, L - 2.6, h - 1.3, .9, 3.4, 1.3, fin); b(-(a + e) / 2, L - 2.4, H - 3, e - a - 1, 1.4, h > 60 ? .6 : .1, sl2);
+        for (let f = 0; f < NF; f++) { const y = y1 + f * fh; if (y > h - 4) break; b(-(a + e) / 2, L - .75, y - .3, e - a - .9, 1.5, .35, slab); b(-(a + e) / 2 + (f % 2 ? .9 : -.9), L - .2, y, (e - a) * .62, .5, 1, f % 2 ? sl2 : slab); for (const q of [.3, .7]) { b(-a - (e - a) * q, L - 1.32, y + .9, 2, .12, 1.7, gl); lamp(K, -a - (e - a) * q, y + 1.7, V(L - 1.1), .2) } }
+      }
+      for (const u of [11.1, 22.8]) for (let f = 0; f < NF; f++) b(-u, L - 1.1, y1 + f * fh, 1.7, .8, 1, sl2);
+      /* 背面 */
+      for (const v of [2.5, 8, 13]) if (v < L + 1) b(-D, v, y1, .7, 1.4, H - y1 - 6, fin2); for (let f = 0; f < NF; f++) b(-D, L / 2, y1 + f * fh - .3, .6, L - 1, .5, slab)
+    }
+    K0.loft([ring([wp(K0, -D + .2, .1), wp(K1, -D + .2, -.1), wp(K1, -9, -.1), wp(K0, -9, .1)], y1), ring([wp(K0, -D + .2, .1), wp(K1, -D + .2, -.1), wp(K1, -9, -.1), wp(K0, -9, .1)], H)], sl2, true);
+    const m = mat({ roughness: .5, side: T.DoubleSide }); K0.mesh(m); K1.mesh(m);
   }
   /* 台北晶麒：26F，U 形平面照標準層平面圖，米白直向框架、街角圓弧陽台、頂部格柵框 */
   {
@@ -96,6 +119,24 @@ const SWB = [
     /* 臨康定路頂部的格柵框 */
     for (const s of [-1, 1]) K.box(25, -9.4 + s * 6, H, 1.2, 1.2, 6, cr); K.box(22, -9.4, H + 5.4, 8, 14, .8, cr); for (let k = -4; k <= 4; k++) K.box(27, -9.4 + k * 1.5, H + 1, .3, .3, 4.6, cr);
     K.mesh(mat({ roughness: .6 }));
+  }
+  /* ---- 萬華、西門街道（Sean 2026/12/23：「周邊的街道補充一下」；data/citywh.js）：靠近才顯示 ---- */
+  {
+    const D = CITYWH, G = new T.Group(); S.add(G); const fm = (c, k = .42) => { const m = new T.MeshStandardMaterial({ color: c, roughness: 1 }); dimN(m, k); return m }, up = P => { const g = new T.BufferGeometry(), N = new Float32Array(P.length); for (let i = 1; i < N.length; i += 3) N[i] = 1; g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); return g }, put2 = (P, m) => { m.side = T.DoubleSide; const o = new T.Mesh(up(P), m); o.receiveShadow = true; G.add(o) };
+    const flat = (list, y) => { const P = []; for (const rs of list) { const v = r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push(new T.Vector2(r[i] / 2, r[i + 1] / 2)); return o }, ct = v(rs[0]), hs = rs.slice(1).map(v); if (T.ShapeUtils.isClockWise(ct)) ct.reverse(); hs.forEach(h => { if (!T.ShapeUtils.isClockWise(h)) h.reverse() }); const a = ct.concat(...hs); for (const t of T.ShapeUtils.triangulateShape(ct, hs)) for (const i of [t[0], t[2], t[1]]) P.push(a[i].x, y, a[i].y) } return P };
+    put2(flat(D.S, .22), fm(0xc9bda4)); put2(flat(D.G, .26), fm(0x7c9c54)); put2(flat(D.W, .3), fm(0xb9b4aa)); put2(flat(D.A, .42), fm(0x5b5e63)); put2(flat(D.P, .46), fm(0xa98a7c));
+    /* 標線：分向線（寬路畫雙黃線與車道虛線）、斑馬線 */
+    const Y = [], WL = [], q = (P, x, z, ux, uz, l, w, y) => { const nx = -uz * w / 2, nz = ux * w / 2, a = ux * l / 2, b = uz * l / 2, c = [[x - a + nx, z - b + nz], [x + a + nx, z + b + nz], [x + a - nx, z + b - nz], [x - a - nx, z - b - nz]]; for (const k of [0, 1, 2, 0, 2, 3]) P.push(c[k][0], y, c[k][1]) };
+    for (const m of D.M) for (let i = 1; i + 3 < m.length; i += 2) { const [a, b, c, d] = m.slice(i, i + 4), l = Math.hypot(c - a, d - b); if (l < 1) continue; const ux = (c - a) / l, uz = (d - b) / l; if (m[0]) { for (const s of [-.22, .22]) q(Y, (a + c) / 2 - uz * s, (b + d) / 2 + ux * s, ux, uz, l, .16, .5); for (let t = 3; t < l - 2; t += 8) for (const s of [-3.6, 3.6]) q(WL, a + ux * t - uz * s, b + uz * t + ux * s, ux, uz, 3.4, .18, .5) } else for (let t = 2; t < l - 1; t += 6) q(Y, a + ux * t, b + uz * t, ux, uz, 3, .18, .5) }
+    for (const [x, z, a, w] of D.Z) { const t = a * Math.PI / 180, ux = Math.cos(t), uz = Math.sin(t), n = Math.max(3, Math.floor(w / 1.1)); for (let k = 0; k < n; k++) { const s = (k - (n - 1) / 2) * 1.1; q(WL, x - uz * s, z + ux * s, ux, uz, 3, .55, .54) } }
+    put2(Y, fm(0xd9b04a, .5)); put2(WL, fm(0xf1efe9, .5));
+    /* 高架：環河快速道路、中興橋、忠孝橋（橋面高約 9 m 為示意） */
+    { const o = { pos: [], nor: [], col: [] }, dk = C('#5b5e63'), cc = C('#b9b8b2'); for (const e of D.E) { const w = /橋/.test(e[0]) ? 16 : 10, hy = 9; let run = 0; for (let i = 1; i + 3 < e.length; i += 2) { const [a, b, c, d] = e.slice(i, i + 4), l = Math.hypot(c - a, d - b); if (l < 1) continue; const ux = (c - a) / l, uz = (d - b) / l, x = (a + c) / 2, z = (b + d) / 2; JNF.obox(o, x, hy, z, ux, uz, l + 1, 1.2, w, cc); JNF.obox(o, x, hy + .65, z, ux, uz, l + 1, .12, w - .8, dk); for (const s of [-1, 1]) JNF.obox(o, x - uz * s * w / 2, hy + 1, z + ux * s * w / 2, ux, uz, l + 1, 1, .3, cc); for (let t = 30 - run % 30; t < l; t += 30) JNF.obox(o, a + ux * t, hy / 2 - .5, b + uz * t, ux, uz, 2, hy, w * .35, cc); run += l } }
+      const g = new T.BufferGeometry(); for (const [k, v] of [['position', o.pos], ['normal', o.nor], ['color', o.col]]) g.setAttribute(k, new T.Float32BufferAttribute(v, 3)); const m = new T.Mesh(g, mat({ roughness: .9 })); m.castShadow = true; G.add(m) }
+    for (const [n, x, z] of [['長沙街二段', 2499, -710], ['康定路', 2554, -600], ['貴陽街二段', 2438, -659], ['桂林路', 2569, -449], ['西園路一段', 2329, -450], ['內江街', 2501, -832], ['成都路', 2702, -1008], ['昆明街', 2789, -662], ['環河南路一段', 2325, -812], ['西寧南路', 2975, -647]]) JN.labels.push([n, 'road', [x, 2, z], 750]); JN.labels.push(['艋舺龍山寺', 'jnb', [2343, 14, -317], 900]);
+    /* 行道樹、公園樹（位置沿人行道與綠地，示意） */
+    { const n = D.T.length / 2, I = new T.InstancedMesh(crownGeo('far'), LEAFV, n), J = new T.InstancedMesh(new T.CylinderGeometry(.16, .22, 1, 5), fm(0x6e5a48), n), o = new T.Object3D(), c = new T.Color(); let sd = 23; const rn = () => (sd = sd * 16807 % 2147483647) / 2147483647; for (let i = 0; i < n; i++) { const s = 1.5 + rn() * .9, h = 2.6 + rn() * 1.2; o.position.set(D.T[i * 2], h + s * .7, D.T[i * 2 + 1]); o.rotation.set(0, rn() * 6, 0); o.scale.set(s, s * 1.15, s); o.updateMatrix(); I.setMatrixAt(i, o.matrix); I.setColorAt(i, c.setHSL(.27 + rn() * .05, .34, .25 + rn() * .08).convertSRGBToLinear()); o.position.y = h / 2; o.scale.set(1, h, 1); o.updateMatrix(); J.setMatrixAt(i, o.matrix) } I.frustumCulled = J.frustumCulled = false; G.add(I, J) }
+    G.visible = false; WHST.tick = () => { const on = Math.hypot(cam.position.x - 2540, cam.position.z + 620) < 1900; if (on !== G.visible) G.visible = on }
   }
   { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); g.setAttribute('color', new T.Float32BufferAttribute(pc, 3)); const m = new T.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false }), o = new T.Points(g, m); o.visible = false; S.add(o); let e = 0; nightMats.push({ get emissiveIntensity() { return e }, set emissiveIntensity(q) { e = q; o.visible = q > .03; m.opacity = Math.min(1, q * 1.3) } }) }
 }
