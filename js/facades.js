@@ -84,7 +84,7 @@ const JNF = (() => {
     if (ty === 'frame') { ringBeam(o, f, h + ch - 1.1, 1.1, 1.3, cl); E.forEach(e => { for (const t of [.65, e.L - .65]) obox(o, e.x0 + e.ux * t - e.nx * .65, h + ch / 2, e.z0 + e.uz * t - e.nz * .65, e.ux, e.uz, 1.3, ch, 1.3, cl) }); house(.5, ch * .55, col(s.c)) }
     else if (ty === 'house') { ringBeam(o, f, h, 1.2, .4, cl); house(.45, ch, cl) }
     else if (ty === 'garden') { ringBeam(o, f, h, 1.1, .4, cl); house(.36, ch, cl); const G = col('#4f7a3a'), g = scale(f, .82); edges(g).forEach(e => { for (let t = 2; t < e.L - 1; t += 4.2) obox(o, e.x0 + e.ux * t, h + 1.1, e.z0 + e.uz * t, e.ux, e.uz, 3, 2.2, 2.4, G) }) }
-    else if (ty === 'eave') { ringBeam(o, scale(f, 1.05), h, .8, 2.4, cl); ringBeam(o, scale(f, 1.11), h + 1.6, .7, 3, cl); house(.6, ch, cl) }
+    else if (ty === 'eave') { ringBeam(o, scale(f, 1.05), h, .8, 2.4, cl); ringBeam(o, scale(f, 1.11), h + 2.9, .7, 3, cl); house(.6, ch, cl) }
     else if (ty === 'palazzo') {   /* 久泰宸品：頂兩層角落深色、內縮一圈的白色弧頂框架（弧線以兩段收邊示意） */
       E.forEach(e => { for (const t of [e.L * .1, e.L * .9]) on(o, e, t, h - 3.2, e.L * .2, 6.4, .7, col('#5f5751')) }); ringBeam(o, scale(f, 1.03), h, .9, 1.4, cl);
       const g = scale(f, .74), Eg = edges(g); ringBeam(o, g, h + ch - 1.3, 1.3, 1.5, cl); ringBeam(o, scale(f, .8), h + ch - .4, .5, 1.8, cl); ringBeam(o, scale(f, .86), h + .9, 1.4, 1.2, cl);
