@@ -19,6 +19,22 @@ const FIND = (() => {
   CITYFAR.C.forEach(c => add(c.n, '學校', 'p', [[c.g[0], 16]]));
   JN.labels.forEach(l => { if (l[1] === 'pk') add(l[0].replace('🌳 ', ''), '公園', 'p', [[sq(l[2][0], l[2][2], l[3] > 4000 ? 260 : 70), 6]]) });
   { const [x, z] = P(318, 718); add('捷運江子翠站', '板南線', 'p', [[sq(x, z, 20), 8]]) }
+  /* ---- 每個標籤都能點擊抵達（Sean 2026/12/23：「任何標籤都能點擊後抵達」）：先對到已有的項目；對不到的（山、橋、路、河、YouBike、本案設施）各補一個只有外觀的項目 ----
+     cn＝同名時的分享代號、own＝僑蓮雄鋒自己的設施（不切換成簡單介面）、np＝不另做分享預覽頁 */
+  const LBI = new Map(), bare = t => t.replace(/^[^\u4e00-\u9fffA-Za-z0-9]+/, '').replace(/\s*[（(].*$/, '').trim();
+  for (const l of L) {
+    if (l.room) continue; const c = l.d.className, t = l.d.textContent.trim(), yb = /\byb\b/.test(c), b = yb ? t.replace(/^\S+\s/, '').replace(/（[^）]*）$/, '') : bare(t), pt = yb || /\broad\b/.test(c), { x, y, z } = l.p; if (/\bmain\b/.test(c)) { LBI.set(l, items[0]); continue }
+    let m = null, md = 1e9; for (const i of items) { const d = Math.hypot(x - i.x, z - i.z), p = i.k === 'p'; if (pt ? d < 90 && i.n === b : d < (p ? 420 : 90) && (t.startsWith(i.n) || b.startsWith(i.n) || p && i.n.includes(b)) && (!m || i.n.length > m.n.length || i.n.length === m.n.length && d < md)) { m = i; md = d } }
+    if (!m && /\bjnb?\b/.test(c)) for (const i of items) { const d = Math.hypot(x - i.x, z - i.z); if (i.k === 'b' && d < 30 && d < md) { m = i; md = d } }
+    if (m) { LBI.set(l, m); continue }
+    const ex = (t.match(yb ? /（([^）]*)）$/ : /[（(]([^（）()]*)[)）]/) || ['', ''])[1], dS = Math.hypot(x - SITE.x, z - SITE.z), toS = Math.atan2(SITE.x - x, z - SITE.z), far = /\bfar\b/.test(c), pk = far && /山|嶺/.test(b), own = dS < 75 && !far && !pt, tall = far && (y > 80 || /巨蛋/.test(b)) && !pk;
+    const s = [pk ? '山' : yb ? 'YouBike 2.0' : /water/.test(c) ? '河流' : /橋/.test(b) ? '橋' : /road/.test(c) ? '道路' : own ? '僑蓮雄鋒' : '', ex].filter(Boolean).join('・');
+    add(b, s, 'p', [[sq(x, z, /water/.test(c) ? 190 : /預定地/.test(b) ? 90 : yb ? 12 : 40), Math.max(6, y)]]); const i = items[items.length - 1]; i.nm = 1; if (yb) i.yb = 1;   /* nm：不畫地面光暈 */
+    if (items.some(q => q !== i && q.n === b)) i.cn = b + Math.round(x / 40) + ',' + Math.round(z / 40); if (own || yb) i.np = 1;
+    if (pk) Object.assign(i, { y0: y * .55, h: y * .5, vd: Math.max(2200, y * 3.2), va: toS }); else if (tall) Object.assign(i, { y0: .01, h: y - 4, ch: /巨蛋/.test(b) ? 280 : 0, vd: /巨蛋/.test(b) ? 420 : Math.max(260, y * 3.2), va: toS }); else if (own) Object.assign(i, { own: 1, go: /^2F/.test(b) ? 'a2f' : /^3F/.test(b) ? 'a3f' : /^中庭/.test(b) ? 'garden' : '', y0: y - (y < 40 ? 8 : 6), h: y < 40 ? 30 : 12, vd: y < 40 ? 46 : 62, va: dS < 12 ? .6 : Math.atan2(x - SITE.x, SITE.z - z) });
+    LBI.set(l, i)
+  }
+  const mine0 = i => i === items[0] || !!i && !!i.own;
   /* ---- 搜尋：忽略大小寫、空白、括號，常見異體字視為相同 ---- */
   const VAR = { 壕: '濠', 滙: '匯', 臺: '台', 豊: '豐', 寀: '彩', 寶: '宝', 珍: '珍', 垣: '峘', 恒: '恆', 瀚: '翰', 蘊: '藴', 樺: '華', 号: '號', 儷: '麗', 緹: '堤' };
   const nz = t => [...t.normalize('NFKC').toLowerCase().replace(/[\s()（）・·,，.。\-_]/g, '')].map(c => VAR[c] || c).join('').replace(/九泰/g, '久泰');
@@ -185,7 +201,7 @@ const FIND = (() => {
   const gmesh = (P, C, m) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 4)); const o = new T.Mesh(g, m); o.renderOrder = 6; return o };
   function mark(i) {
     unmark(); mk = new T.Group(); S.add(mk); const P = [], C = [], P2 = [], C2 = [], park = i.k === 'p', w = park ? 5 : Math.min(20, 7 + i.h * .07), bh = Math.max(9, i.h * .16);
-    if (!i.y0) for (const [f, h] of i.b) { const y = park ? 1 : .45; band(P, C, [f, y, .85], [grow(f, w * .3), y, .42]); band(P, C, [grow(f, w * .3), y, .42], [grow(f, w), y, 0]);
+    if (!i.y0 && !i.nm) for (const [f, h] of i.b) { const y = park ? 1 : .45; band(P, C, [f, y, .85], [grow(f, w * .3), y, .42]); band(P, C, [grow(f, w * .3), y, .42], [grow(f, w), y, 0]);
       if (!park) { const g = grow(f, .7), t = h / i.h; band(P2, C2, [g, 0, 0], [g, bh * .75 * t, .55]); band(P2, C2, [g, bh * .75 * t, .55], [g, bh * t, 0]) } }
     const halo = gmesh(P, C, glow); mk.add(halo); glow.opacity = 1;
     if (P2.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const up = gmesh(P2, C2, beam), g = mk, t0 = performance.now(); mk.add(up); const step = () => { if (mk !== g) return; const t = (performance.now() - t0) / 1000 - .9; if (t > 1.7) { g.remove(up); up.geometry.dispose(); return } up.visible = t > 0; const k = Math.max(0, t) / 1.7; up.position.y = (1 - (1 - k) ** 2) * i.h; beam.opacity = 1 - k * k * k; mkT = requestAnimationFrame(step) }; step() }
@@ -194,17 +210,17 @@ const FIND = (() => {
   }
   /* ---- 視角 ---- */
   function outside(i) {
-    build(); if (i.y0) { const R = i.vd || i.h * 3.2, a = i.va || .6; return lift({ p: [i.x + Math.sin(a) * R, i.y0 + i.h * 1.25, i.z - Math.cos(a) * R], t: [i.x, i.y0 + i.h * .5, i.z], zoom: 1 }, view.clientWidth < view.clientHeight ? .45 : .48) } const por = view.clientWidth < view.clientHeight, wd = Math.max(...i.b.map(([f]) => Math.max(...f.map((v, k) => k % 2 ? Math.abs(v - i.z) : Math.abs(v - i.x))))), park = i.k === 'p';
+    build(); if (i.y0) { const R = i.vd || i.h * 3.2, a = i.va || .6; return lift({ p: [i.x + Math.sin(a) * R, i.y0 + (i.ch || i.h * 1.25), i.z - Math.cos(a) * R], t: [i.x, i.y0 + i.h * .5, i.z], zoom: 1 }, view.clientWidth < view.clientHeight ? .45 : .48) } const por = view.clientWidth < view.clientHeight, wd = Math.max(...i.b.map(([f]) => Math.max(...f.map((v, k) => k % 2 ? Math.abs(v - i.z) : Math.abs(v - i.x))))), park = i.k === 'p';
     const R = park ? Math.max(120, wd * (por ? 3.4 : 2.4)) : Math.max(i.h * (por ? 1.75 : 2), wd * (por ? 4.2 : 2.6), 60) + 25, y = park ? R * .75 : i.h * .8 + 14, ty = park ? 0 : i.h * .5;
     let b = null; for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12, px = i.x + Math.sin(a) * R, pz = i.z - Math.cos(a) * R; let s = 0;
-      for (const q of park ? [1] : [.15, .45, .75, .95]) { const h1 = i.h * q; for (let r = wd + 18; r < R; r += 9) { const g = grid.get(key(i.x + Math.sin(a) * r, i.z - Math.cos(a) * r)); if (g && g > h1 + (y - h1) * r / R) { s += q > .5 ? 3 : 1; break } } }
+      for (const q of park ? [1] : [.15, .45, .75, .95]) { const h1 = i.h * q; for (let r = park ? 14 : wd + 18; r < R; r += 9) { const g = grid.get(key(i.x + Math.sin(a) * r, i.z - Math.cos(a) * r)); if (g && g > h1 + (y - h1) * r / R) { s += q > .5 ? 3 : 1; break } } }
       const g0 = grid.get(key(px, pz)); if (g0 && g0 > y - 6) s += 8; s += i.va ? 3 * (1 - Math.cos(a - i.va)) : .5 * Math.abs(Math.sin((a - 3.6) / 2)); if (!b || s < b.s) b = { s, px, pz } }   /* 沒差時偏好從西南側看，背景是河和台北 */
     return lift({ p: [b.px, y, b.pz], t: [i.x, ty, i.z], zoom: 1 }, por ? .45 : .48)
   }
   /* 把目標往上移，避開下方面板：k＝目標在畫面的高度（0 上緣、.5 正中） */
   const lift = (q, k) => { const [x, y, z] = q.p, dx = q.t[0] - x, dz = q.t[2] - z, L = Math.hypot(dx, dz), half = Math.atan(Math.tan(cam.fov * Math.PI / 360) / q.zoom), a = Math.atan2(q.t[1] - y, L) - Math.atan((1 - 2 * k) * Math.tan(half)); q.t = [q.t[0], y + Math.tan(a) * L, q.t[2]]; return q };
   function show(v, n) {
-    const i = st.cur; if (!i) return; if (i.x > 4200) CITYNEAR.load().catch(() => window.__share.toast('台北市區的建物沒載到，請檢查網路')); if (i === T101I && v !== 'out') { obs(OB.f, OB.d); return } st.view = v; if (v === 'win') { rail = drop(rail); winInit(i); winGo(false); return } indoor(); if (i === items[0]) tower.visible = true; for (const l of L) l.blk = false; let q, msg = '';
+    const i = st.cur; if (!i) return; if (i.x > 4200) CITYNEAR.load().catch(() => window.__share.toast('台北市區的建物沒載到，請檢查網路')); if (i === T101I && v !== 'out') { obs(OB.f, OB.d); return } st.view = v; if (v === 'win') { rail = drop(rail); winInit(i); winGo(false); return } indoor(); if (mine0(i)) tower.visible = true; for (const l of L) l.blk = false; let q, msg = '';
     if (v === 'out') { q = outside(i); msg = [i.s, i.k === 'p' ? '' : i === T101I ? '高 508 m' : `高約 ${Math.round(i.h)} m`, dist(i)].filter(Boolean).join('・'); const g = JNF.get(i.n, 0); for (const t of [STAGE[i.n], g && g.guess]) if (t) msg += '\n' + t }
     else {
       analyse(i);
@@ -265,31 +281,31 @@ const FIND = (() => {
     r.forEach((i, k) => { if (rec.length && k === 0) head('最近搜尋', true); if (rec.length && k === rec.length) head('全部建案（由近到遠）'); const b = document.createElement('button'), a = document.createElement('b'), s = document.createElement('span'); b.type = 'button'; a.textContent = i.n; s.textContent = [i.s, dist(i)].filter(Boolean).join('・'); b.append(a, s); b.addEventListener('click', () => pick(i)); ls.appendChild(b) }); ls.scrollTop = 0
   }
   function open() { if (typeof closeTogM === 'function') closeTogM(); if (MODE !== 'full') setMode('full'); if (curT === 'a7') tab('nbh'); fp.hidden = false; inp.value = ''; list(); inp.focus({ preventScroll: true }) }
-  function pick(i, quiet) { fp.hidden = true; inp.blur(); if (typeof MYHOME !== 'undefined' && MYHOME.state.on) MYHOME.exit(); if (/興建|預售|規劃/.test(i.s) && !JN.todo.visible && i.k !== 'p') $('v-jn').click(); st.cur = i; if (!quiet) histSave([i.n, ...hist.filter(n => n !== i.n)].slice(0, 8)); other(); mark(i); show('out'); if (!raf) { raf = 1; follow() } }
+  function pick(i, quiet) { fp.hidden = true; inp.blur(); if (typeof MYHOME !== 'undefined' && MYHOME.state.on) MYHOME.exit(); if (i.go) { if (st.cur) close(); go(i.go); return } if (/興建|預售|規劃/.test(i.s) && !JN.todo.visible && i.k !== 'p') $('v-jn').click(); if (i.yb && !YB.visible) $('v-yb').click(); st.cur = i; if (!quiet) histSave([i.n, ...hist.filter(n => n !== i.n)].slice(0, 8)); other(); mark(i); show('out'); if (!raf) { raf = 1; follow() } }
   /* 按 ✕ 只收起卡片與金框，鏡頭留在原地（Sean 2026/12/23） */
   function indoorOff() { if (curK === 'bld') raf = requestAnimationFrame(() => { raf = 0; indoorOff() }); else { indoor(); raf = 0 } }   /* 收起卡片後鏡頭還在原地：離開這個視角才還原 */
   function close() { unmark(); st.cur = null; bp.hidden = true; other() }
   /* 看其他建案時用簡單介面（Sean 2026/12/23）：只留建案卡，雄鋒專屬的模式、分頁、戶別、下方資料都收起來；按「回僑蓮雄鋒」才恢復。
      這時按 ✕ 是把卡片縮成一顆小標籤 */
-  function other() { const on = !!st.cur && st.cur !== items[0]; if (document.body.classList.contains('other') !== on) { document.body.classList.toggle('other', on); if (on) window.scrollTo(0, 0); requestAnimationFrame(() => size()) } $('bldmin-t').textContent = st.cur ? st.cur.n : '' }
+  function other() { const on = !!st.cur && !mine0(st.cur); if (document.body.classList.contains('other') !== on) { document.body.classList.toggle('other', on); if (on) window.scrollTo(0, 0); requestAnimationFrame(() => size()) } $('bldmin-t').textContent = st.cur ? st.cur.n : '' }
   $('backb').addEventListener('click', () => { close(); fp.hidden = true; for (const l of L) l.blk = false; tab('ext'); go('hero') });
   $('bldmin').addEventListener('click', () => { if (curK === 'bld') { sheetOff = false; sheetSync() } else show(st.view) });
   /* 面板跟著視角顯示：切到別的視角就收起，金框保留到按 ✕ */
   let raf = 0; const fv = new T.Vector3();
   /* 頂樓：文字裡的方向跟著目前看的方向變 */
   function facing() { if (curK !== 'bld' || !roof()) return; cam.getWorldDirection(fv); const d = CD8(Math.atan2(fv.x, -fv.z)); if (d === st.dir) return; st.dir = d; $('bld-info').textContent = `現在朝${d}・${st.msg}` }
-  function follow() { if (!st.cur) { raf = 0; if (rail || room || gone) indoorOff(); $('bldmin').hidden = true; return } requestAnimationFrame(follow); if (room && st.cur === items[0] && tower.visible) tower.visible = false; sheetPos(bp, 'bld'); facing(); { const m = $('bldmin'), h = st.cur === items[0] || !bp.hidden; if (m.hidden !== h) m.hidden = h } if (curK !== 'bld' && (rail || room || gone)) indoor(); if (curK !== 'bld' && mk && !mk.visible) { mk.visible = true; if (lab) lab.mx = 1e9 } }
+  function follow() { if (!st.cur) { raf = 0; if (rail || room || gone) indoorOff(); $('bldmin').hidden = true; return } requestAnimationFrame(follow); if (room && st.cur === items[0] && tower.visible) tower.visible = false; sheetPos(bp, 'bld'); facing(); { const m = $('bldmin'), h = mine0(st.cur) || !bp.hidden; if (m.hidden !== h) m.hidden = h } if (curK !== 'bld' && (rail || room || gone)) indoor(); if (curK !== 'bld' && mk && !mk.visible) { mk.visible = true; if (lab) lab.mx = 1e9 } }
   view.appendChild(bp); view.appendChild(fp);
   $('v-find').addEventListener('click', () => { if (fp.hidden) open(); else fp.hidden = true }); $('find-x').addEventListener('click', () => { fp.hidden = true; inp.blur() });
   inp.addEventListener('input', list); inp.addEventListener('keydown', e => { if (e.isComposing) return; if (e.key === 'Enter') { const r = search(inp.value)[0] || near(inp.value)[0]; if (r) pick(r) } else if (e.key === 'Escape') fp.hidden = true });
   for (const e of [fp, bp]) for (const t of ['pointerdown', 'wheel', 'touchstart']) e.addEventListener(t, q => q.stopPropagation(), { passive: true });
-  bp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.bv) show(b.dataset.bv); else if (b.dataset.ob) obs(+b.dataset.ob, OB.d); else if (b.dataset.od) obs(OB.f, +b.dataset.od); else if (b.id === 'bw-dn' || b.id === 'bw-up') { W.f += b.id === 'bw-up' ? 1 : -1; winGo(true) } else if (b.dataset.wd) { W.fi = +b.dataset.wd; winGo(false) } else if (b.dataset.bt) show('city', b.dataset.bt); else if (b.id === 'bld-x') { if (st.cur === items[0]) close(); sheetOff = true; sheetSync() } else if (b.id === 'bld-f') open() });
+  bp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.bv) show(b.dataset.bv); else if (b.dataset.ob) obs(+b.dataset.ob, OB.d); else if (b.dataset.od) obs(OB.f, +b.dataset.od); else if (b.id === 'bw-dn' || b.id === 'bw-up') { W.f += b.id === 'bw-up' ? 1 : -1; winGo(true) } else if (b.dataset.wd) { W.fi = +b.dataset.wd; winGo(false) } else if (b.dataset.bt) show('city', b.dataset.bt); else if (b.id === 'bld-x') { if (mine0(st.cur)) close(); sheetOff = true; sheetSync() } else if (b.id === 'bld-f') open() });
   $('bw-s').addEventListener('input', e => { W.f = +e.target.value; winGo(true) }); $('bw-f').addEventListener('change', e => { W.f = +e.target.value; winGo(true) });
   $('bw-b').addEventListener('change', e => { const i = st.cur, a = i.w[W.bi][W.fi].a; W.bi = +e.target.value; const n = i.w[W.bi]; W.fi = n.reduce((m, w, k) => Math.cos(w.a - a) > Math.cos(n[m].a - a) ? k : m, 0); winGo(false) });
-  /* 點畫面上的標籤＝搜尋那一棟（Sean 2026/12/23），條件是屋頂看得到河景或市景。標籤本身不攔觸控，拖曳仍可從標籤上開始 */
-  const ofLabel = l => { if (l.d.classList.contains('hit')) return null; if (l.d.classList.contains('main')) return items[0]; const t = (l.t0 || l.d.textContent).trim(); let b = null; for (const i of items) if (i.k !== 'p' && Math.hypot(l.p.x - i.x, l.p.z - i.z) < 90 && t.startsWith(i.n) && (!b || i.n.length > b.n.length)) b = i; return b };
+  /* 點畫面上的標籤＝飛到那裡（Sean 2026/12/23：「任何標籤都能點擊後抵達」）。標籤本身不攔觸控，拖曳仍可從標籤上開始 */
+  const ofLabel = l => l.d.classList.contains('hit') ? null : LBI.get(l) || null;
   /* 原本沒有標籤的建案補上（靠近 700 m 內才顯示），才點得到 */
-  { const had = new Set(L.map(ofLabel)); for (const i of items) if (i.k === 'b' && !had.has(i)) { const d = document.createElement('div'), un = !/已完工/.test(i.s); d.className = 'lbl ' + (un ? 'jn' : 'jnb'); d.textContent = i.n + (un ? `（${i.s}）` : ''); d.style.setProperty('--L', '17px'); d.style.setProperty('--a', '30deg'); hud.appendChild(d); L.push({ d, p: new T.Vector3(i.x, i.h + 5, i.z), mx: 700, gap: 15, dx: 9 }) } }
+  { const had = new Set(L.map(ofLabel)); for (const i of items) if (i.k === 'b' && !had.has(i)) { const d = document.createElement('div'), un = !/已完工/.test(i.s); d.className = 'lbl ' + (un ? 'jn' : 'jnb'); d.textContent = i.n + (un ? `（${i.s}）` : ''); d.style.setProperty('--L', '17px'); d.style.setProperty('--a', '30deg'); hud.appendChild(d); L.push({ d, p: new T.Vector3(i.x, i.h + 5, i.z), mx: 700, gap: 15, dx: 9 }); LBI.set(L[L.length - 1], i) } }
   /* 標籤改兩行（Sean 2026/12/23：括號換行、字縮小）：名稱一行，括號、高度、年份放第二行小字 */
   for (const l of L) {
     if (l.room || l.d.children.length || /\b(main|road)\b/.test(l.d.className)) continue; const t = l.d.textContent.trim(), ex = []; let n = t.replace(/\s*[（(]([^（）()]*)[)）]/g, (_, q) => { ex.push(q); return '' });
@@ -297,25 +313,36 @@ const FIND = (() => {
     l.t0 = t; const b = document.createElement('b'), i = document.createElement('i'); b.textContent = n; i.textContent = ex.join('・').replace(/[，、]/g, '・'); l.d.textContent = ''; l.d.append(b, i); l.d.classList.add('two'); l.W = l.H = 0; l.wm = 0; l.ln = [n, i.textContent]
   }
   const hasView = i => { analyse(i); return i.r.v >= .12 || i.c.some(c => c.s > .3) };
+  /* 室內平面圖的房間標籤：有現成視角的用現成視角，沒有的（浴室、更衣室…）站在門口側往裡看 */
+  const RV = [[/客廳|沙發|電視/, '客廳'], [/餐|廚|吧台|中島/, '餐廚'], [/主臥/, '主臥'], [/次臥|孩子|小孩/, '次臥'], [/第三房|書房|客房|琴房/, '第三房'], [/第四房/, '第四房'], [/陽台/, '陽台'], [/玄關/, '玄關']];
+  function room2(l) {
+    const t = l.ln[0], v = IN.P.views, r = /浴|衛|更衣|儲|洗/.test(t) ? null : RV.find(q => q[0].test(t)), k = r ? v.findIndex(w => w[0] === r[1]) : -1; if (k >= 0) return 'i' + k; if (/梯廳/.test(t)) return 'i9';
+    const y = l.p.y - .4 + 1.5, o = new T.Vector3(l.p.x, IN.FY + 1.5, l.p.z), rc = new T.Raycaster(), D = [], dv = a => new T.Vector3(Math.sin(a), 0, Math.cos(a)); o.y = LW(0, IN.FY + 1.5, 0)[1]; rc.far = 9; rc.camera = cam;
+    for (let n = 0; n < 16; n++) { rc.set(o, dv(n * Math.PI / 8)); const h = rc.intersectObject(IG, true).find(h => h.object.visible); D.push(h ? h.distance : 9) }
+    let b = 0; for (let n = 1; n < 16; n++) if (D[n] + D[(n + 1) % 16] * .5 + D[(n + 15) % 16] * .5 > D[b] + D[(b + 1) % 16] * .5 + D[(b + 15) % 16] * .5) b = n;
+    /* 最開闊的方向通常是門口：站到門口那側往房間裡看 */
+    const d = dv(b * Math.PI / 8 + Math.PI), e = o.clone().addScaledVector(d, -Math.max(0, Math.min(1.1, D[b] - .35))); V.iroom = FP([e.x, e.y, e.z], [e.x + d.x * 2.2, e.y - .75, e.z + d.z * 2.2]); return 'iroom'
+  }
   { let d = null; const cv = R.domElement;
     cv.addEventListener('pointerdown', e => { d = e.isPrimary ? [e.clientX, e.clientY, performance.now()] : null });
-    cv.addEventListener('pointerup', e => {
-      if (!d || !e.isPrimary || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 8 || performance.now() - d[2] > 450 || MODE !== 'full' || isI(curK) || HQ.on || HQ.pano || hud.style.display === 'none') return;
-      let hit = null, m = 1e9; for (const l of L) { if (l.d.style.display === 'none' || l.room) continue; const r = l.d.getBoundingClientRect(); if (!r.width || getComputedStyle(l.d).visibility === 'hidden') continue; const o = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (o < 9 && o < m) { m = o; hit = l } }
-      const i = hit && ofLabel(hit); if (!i || i === st.cur && curK === 'bld' && st.view === 'out') return;
-      if (hasView(i)) { fp.hidden = true; pick(i) } else window.__share.toast('這棟屋頂沒有河景或市景')
-    }) }
+    /* 掛在外層、先於畫面上其他點擊（走動、開門）處理；點到標籤時留記號，其他處理就略過這一下 */
+    view.addEventListener('pointerup', e => {
+      const plan = hud.classList.contains('dh'); if (e.target !== cv || !d || !e.isPrimary || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 8 || performance.now() - d[2] > 450 || (plan ? !isI(curK) : MODE !== 'full' || isI(curK)) || HQ.on || HQ.pano || hud.style.display === 'none') return;
+      let hit = null, m = 1e9; for (const l of L) { if (l.d.style.display === 'none' || !!l.room !== plan || l.d.classList.contains('sb')) continue; const r = l.d.getBoundingClientRect(); if (!r.width || getComputedStyle(l.d).visibility === 'hidden') continue; const o = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (o < (plan ? 3 : 9) && o < m) { m = o; hit = l } }
+      if (!hit) return; if (plan) { e.lbl = 1; go(room2(hit)); return }
+      const i = ofLabel(hit); if (!i) return; e.lbl = 1; if (i === st.cur && curK === 'bld' && st.view === 'out') return; fp.hidden = true; pick(i)
+    }, true) }
   /* 分享連結用：建案代碼＝名稱雜湊（清單增減不影響舊連結），視角＝out／riv／city.第幾個目標／win.棟.面.樓 */
   const OLDN = { '麗翠珍寶': '珍寶環翠段案' };   /* 改過名的案：舊分享連結仍可開 */
-  const hs = n => { let h = 2166136261; for (const c of n) h = Math.imul(h ^ c.codePointAt(0), 16777619); return (h >>> 0).toString(36) };
-  const code = () => { const i = st.cur; return i && curK === 'bld' ? [hs(i.n), st.view === 'win' ? `win.${W.bi}.${W.fi}.${W.f}` : st.view === 'obs' ? `obs.${OB.f}.${OB.d}` : st.view === 'city' ? 'city.' + CT.findIndex(c => c[0] === st.tgt) : st.view] : null };
+  const idn = i => i.cn || i.n, hs = n => { let h = 2166136261; for (const c of n) h = Math.imul(h ^ c.codePointAt(0), 16777619); return (h >>> 0).toString(36) };
+  const code = () => { const i = st.cur; return i && curK === 'bld' ? [hs(idn(i)), st.view === 'win' ? `win.${W.bi}.${W.fi}.${W.f}` : st.view === 'obs' ? `obs.${OB.f}.${OB.d}` : st.view === 'city' ? 'city.' + CT.findIndex(c => c[0] === st.tgt) : st.view] : null };
   function restore(c, w) {
-    const i = items.find(q => hs(q.n) === c || OLDN[q.n] && hs(OLDN[q.n]) === c); if (!i) return false; pick(i, true); const a = w.split('.'), n = a.slice(1).map(Number);
+    const i = items.find(q => hs(idn(q)) === c || OLDN[q.n] && hs(OLDN[q.n]) === c); if (!i) return false; pick(i, true); const a = w.split('.'), n = a.slice(1).map(Number);
     if (a[0] === 'win' && i.b[0][2]) { winInit(i); if (i.b[n[0]] && i.w[n[0]][n[1]]) { W.bi = n[0]; W.fi = n[1]; W.f = n[2] || W.f } show('win') } else if (i === T101I && a[0] === 'obs') obs(n[0], n[1]); else if (i.k !== 'p' && a[0] === 'riv') show('riv'); else if (i.k !== 'p' && a[0] === 'city') show('city', (CT[n[0]] || [])[0]); return true
   }
   /* 分享預覽（Sean 2026/12/23：「分享後的預覽中文文字可以是分享的那個建案？」）：LINE 等軟體收不到 # 後面的內容，所以每個建案、每種視角各有一個小頁 s/代碼-視角.html（tools/gen-share.js 產生），文字寫在裡面，打開後帶著 # 轉回主頁 */
-  const VN = { out: 'o', win: 'w', riv: 'r', city: 'c', obs: 'b' }, page = () => { const i = st.cur; return i && curK === 'bld' ? `s/${hs(i.n)}-${VN[st.view]}.html` : '' };
-  const dump = () => { build(); return items.map(i => { const p = i.k === 'p'; if (!p) analyse(i); return { c: hs(i.n), n: i.n, s: i.s, e: STAGE[i.n] || '', k: i.k, d: dist(i), h: p || i.y0 ? 0 : Math.round(i.h), w: !!i.b[0][2], g: (JNF.get(i.n, 0) || {}).guess ? 1 : 0, r: p ? null : [CD8(i.r.a), i.r.v > 2.2 ? 3 : i.r.v > .8 ? 2 : i.r.v >= .12 ? 1 : 0], t: p ? [] : i.c.filter(c => c.s > .3).map(c => c.n), ob: i === T101I } }) };
+  const VN = { out: 'o', win: 'w', riv: 'r', city: 'c', obs: 'b' }, page = () => { const i = st.cur; return i && !i.np && curK === 'bld' ? `s/${hs(idn(i))}-${VN[st.view]}.html` : '' };
+  const dump = () => { build(); return items.filter(i => !i.np).map(i => { const p = i.k === 'p'; if (!p) analyse(i); return { c: hs(idn(i)), n: i.n, s: i.s, e: STAGE[i.n] || '', k: i.k, d: dist(i), h: p || i.y0 ? 0 : Math.round(i.h), w: !!i.b[0][2], g: (JNF.get(i.n, 0) || {}).guess ? 1 : 0, r: p ? null : [CD8(i.r.a), i.r.v > 2.2 ? 3 : i.r.v > .8 ? 2 : i.r.v >= .12 ? 1 : 0], t: p ? [] : i.c.filter(c => c.s > .3).map(c => c.n), ob: i === T101I } }) };
   const title = () => { const i = st.cur; if (!i || curK !== 'bld') return ''; return i.n + (st.view === 'win' ? ` ${W.f}F 朝${CD8(i.w[W.bi][W.fi].a)}窗外` : st.view === 'obs' ? `觀景台 ${OB.f}F・看${OD[OB.d][0]}` : st.view === 'riv' ? '・頂樓河景' : st.view === 'city' ? '・頂樓看' + st.tgt : i.k === 'b' ? '・外觀' : '') };
   { const l = L.find(l => l.d.classList.contains('main')); if (l) l.mx = 22000 }   /* 從 101 也看得到雄鋒的標籤 */
   $('v-obs').addEventListener('click', () => { pick(T101I); CITYNEAR.load().catch(() => { }); obs(91, 0) });
