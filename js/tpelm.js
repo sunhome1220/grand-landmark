@@ -15,8 +15,11 @@ const TPELM = (() => {
     const box = (u, v, y, lu, lv, h, c) => { const p = W(u, y + h / 2, v); JNF.obox(o, p[0], p[1], p[2], U[0], U[1], lu, h, lv, c) };
     /* 放樣：rings＝[[ [u,y,v]… ]…]，各圈點數相同；cap＝蓋住最上面 */
     const loft = (rings, c, cap) => {
-      const n = rings[0].length; for (let i = 0; i < rings.length - 1; i++) for (let k = 0; k < n; k++) { const j = (k + 1) % n, A = rings[i][k], B = rings[i][j], D = rings[i + 1][k], E = rings[i + 1][j], cu = rings[i].reduce((s, p) => s + p[0], 0) / n, cv = rings[i].reduce((s, p) => s + p[2], 0) / n, up = [(A[0] + B[0]) / 2 - cu, 0, (A[2] + B[2]) / 2 - cv]; const run = Math.hypot(A[0] - D[0], A[2] - D[2]), rise = D[1] - A[1]; if (run > Math.abs(rise) * .2) up[1] = Math.sign(rise || 1) * Math.hypot(up[0], up[2]) * run / Math.max(.5, Math.abs(rise)); tri(A, B, D, c, up); tri(B, E, D, c, up) }
-      if (cap) { const r = rings[rings.length - 1], m = [r.reduce((s, p) => s + p[0], 0) / n, r.reduce((s, p) => s + p[1], 0) / n, r.reduce((s, p) => s + p[2], 0) / n]; for (let k = 0; k < n; k++) tri(m, r[k], r[(k + 1) % n], c, [0, 1, 0]) }
+      /* 牆的外側照繞行方向判斷（有號面積），凹形平面的內凹牆才不會判反 */
+      const n = rings[0].length, ar = r => r.reduce((s, p, k) => { const q = r[(k + 1) % n]; return s + p[0] * q[2] - q[0] * p[2] }, 0);
+      for (let i = 0; i < rings.length - 1; i++) { const a0 = ar(rings[i]), a1 = ar(rings[i + 1]), w = (Math.abs(a0) > Math.abs(a1) ? a0 : a1) < 0 ? -1 : 1;
+        for (let k = 0; k < n; k++) { const j = (k + 1) % n, A = rings[i][k], B = rings[i][j], D = rings[i + 1][k], E = rings[i + 1][j], bt = Math.hypot(B[0] - A[0], B[2] - A[2]) > 1e-4, p = bt ? A : D, q = bt ? B : E, up = [(q[2] - p[2]) * w, 0, -(q[0] - p[0]) * w]; const run = Math.hypot(A[0] - D[0], A[2] - D[2]), rise = D[1] - A[1]; if (run > Math.abs(rise) * .2) up[1] = Math.sign(rise || 1) * Math.hypot(up[0], up[2]) * run / Math.max(.5, Math.abs(rise)); tri(A, B, D, c, up); tri(B, E, D, c, up) } }
+      if (cap) { const r = rings[rings.length - 1]; for (const t of T.ShapeUtils.triangulateShape(r.map(p => new T.Vector2(p[0], p[2])), [])) tri(r[t[0]], r[t[1]], r[t[2]], c, [0, 1, 0]) }
     };
     const rect = (a, b, y, cu = 0, cv = 0) => [[cu + a, y, cv - b], [cu + a, y, cv + b], [cu - a, y, cv + b], [cu - a, y, cv - b]];
     const fr = (cu, cv, y, a0, b0, a1, b1, h, c, cap = true) => loft([rect(a0, b0, y, cu, cv), rect(a1, b1, y + h, cu, cv)], c, cap);
