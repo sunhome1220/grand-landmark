@@ -596,7 +596,7 @@
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版時「重新整理」鈕變紅（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-23.1601', NOTE = "點畫面上的建案或地標標籤就會飛過去（屋頂看得到景的才會）", box = document.getElementById('newver');
+      const VERSION = '2026-12-23.1601', NOTE = "新增「分享」：連結帶著地點、角度和設定，對方打開就是同一個畫面。點建案或地標標籤也會飛過去（屋頂看得到景的才會）", box = document.getElementById('newver');
       try {
         const seen = localStorage.getItem('qiaolian-seen-ver');
         if (seen && seen !== VERSION) window.__seenVer = seen;   /* js/changelog.js 依此列出最近幾次更新 */
