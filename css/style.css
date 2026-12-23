@@ -11,7 +11,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC"
 .lbl.main{z-index:2;background:#b8955a;color:#1a1408;font-weight:700;font-size:15px;padding:6px 12px}
 .lbl.main::after{border-color:#b8955a}
 .lbl.mrt{background:#0070bd}.lbl.mrt::after{border-color:#0070bd}
-#mmap{position:absolute;left:12px;top:76px;width:128px;height:128px;border:2px solid rgba(255,255,255,.9);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none;display:none}
+#mmap{position:absolute;left:12px;top:76px;width:128px;height:128px;border:2px solid rgba(255,255,255,.9);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.35);box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:auto;cursor:grab;display:none;z-index:7}
+#mmap .mmc,#mmap .mmo{position:absolute;left:3px;top:3px;width:30px;height:30px;border-radius:15px;border:0;background:rgba(20,24,30,.75);color:#fff;font-size:13px;line-height:30px;padding:0;cursor:pointer}
+#mmap .mmo{display:none;left:0;top:0;width:36px;height:36px;border-radius:18px;font-size:17px;line-height:36px;border:1px solid rgba(255,255,255,.4);background:rgba(20,24,30,.55)}
+#mmap.big .mmc,#mmap.off span,#mmap.off .mmx,#mmap.off .mmc{display:none}#mmap.off .mmo{display:block}#mmap.off{border:0;box-shadow:none}#mmap.big{cursor:pointer}
+body.mmbig #tog{visibility:hidden}   /* 放大平面圖時，右上按鈕會蓋住縮小鈕 */
 #mmap .mmx{position:absolute;right:3px;top:3px;width:30px;height:30px;border-radius:15px;border:0;background:rgba(20,24,30,.75);color:#fff;font-size:15px;line-height:30px;padding:0;pointer-events:auto;cursor:pointer}
 #mmap.big{border-radius:14px}#mmap.big .mmx{width:38px;height:38px;border-radius:19px;font-size:18px;right:8px;top:8px}
 #mmap span{position:absolute;left:4px;bottom:3px;font:600 10px 'Noto Sans TC',sans-serif;color:#333;background:rgba(255,255,255,.75);padding:0 4px;border-radius:4px}
@@ -78,14 +82,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC"
 body.deco #top{padding:8px 66px 10px 12px;background:linear-gradient(rgba(10,20,35,.42),transparent)}
 body.deco #top h1{font-size:15px;opacity:.88}
 body.deco #top p{display:none}
-body.deco #mmap{top:42px}
 body.airfocus #top{display:none!important}
 body.airfocus #v-hq,body.airfocus #v-more,body.airfocus #togm{display:none!important}
 body.airfocus #tabs,body.airfocus #views{display:none!important}
 body.airfocus #bar{background:none;padding:6px 10px 10px}
 body.airfocus.deco #view{height:min(68svh,780px);min-height:380px}
 body.airfocus #airleg{bottom:54px}
-body.airfocus #mmap{top:52px}
 body.airfocus #luxleg{display:none!important}
 #decotabs{display:flex;gap:4px;padding:3px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);margin-bottom:4px}
 #decotabs button{flex:1;justify-content:center;height:32px;padding:0 8px;border:0;border-radius:9px;background:none;color:#c9cfd8;font:600 12.5px "Noto Sans TC",sans-serif;white-space:nowrap;cursor:pointer}
@@ -299,9 +301,7 @@ body:not(.fs) #v-airmode{display:none!important}
 #top{padding-top:48px}
 body.deco #top{padding-top:8px}
 body.deco #top h1{display:none}
-body.deco #mmap{top:50px}
 #airbar{top:50px}
-body.airfocus #mmap{top:90px}
 #v-airmode,body.m-air #v-airexit,body.m-air #decotabs,body.m-deco #decotabs [data-cat=air]{display:none!important}
 body.m-deco #tabs,body.m-air #tabs,body.m-deco #v-fw,body.m-air #v-fw{display:none!important}
 body.m-deco #bar,body.m-air #bar{padding-top:6px}
@@ -349,7 +349,7 @@ body.sunset #bar{display:none}
 body.sunset .lbl:not(.far){display:none!important}
 #sunp{max-height:46svh;overflow:auto}
 /* iPhone 加到主畫面（全螢幕、狀態列透明）時，上方按鈕會被時間/電池那條蓋住按不到：一律往下讓出 safe-area（一般瀏覽器裡這個值是 0，不影響） */
-#modesw,#airbar,#tog,#compass,#mmap{margin-top:env(safe-area-inset-top,0px)}
+#modesw,#airbar,#tog,#compass{margin-top:env(safe-area-inset-top,0px)}
 #top{padding-top:calc(48px + env(safe-area-inset-top,0px))}
 body.deco #top{padding-top:calc(8px + env(safe-area-inset-top,0px))}
 body.nojn .lbl.jn{display:none!important}

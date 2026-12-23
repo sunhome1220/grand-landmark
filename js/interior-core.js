@@ -140,6 +140,28 @@ function basinGeo(w,h,d,r){
  for(let j=0;j<rings.length-1;j++)for(let i=0;i<n;i++){const a=j*n+i,b=j*n+(i+1)%n;idx.push(a,a+n,b,b,a+n,b+n)}
  const c0=pos.length/3,L=(rings.length-1)*n;pos.push(0,-h/2,0);for(let i=0;i<n;i++)idx.push(c0,L+(i+1)%n,L+i);
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));g.setIndex(idx);g.computeVertexNormals();return g}
+/* 不同材質、同一方向又落在同一平面的方塊，轉動視角時會互搶顯示（閃爍）：面積小的那塊往外多 1.2 mm。
+   只處理和室內座標軸平行（含轉 90°/180°）的方塊。 */
+function unZ(G){
+ const E=.0012,L=[];
+ G.updateMatrixWorld(true);const inv=G.matrixWorld.clone().invert(),M4=new T.Matrix4();
+ G.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.children.length||o.geometry.type!=='BoxGeometry'||o.scale.x!==1||o.scale.y!==1||o.scale.z!==1)return;
+  const e=M4.multiplyMatrices(inv,o.matrixWorld).elements,ax=[],sg=[];   /* 本地軸 i 對到室內座標的哪一軸、正負 */
+  for(let i=0;i<3;i++){for(let a=0;a<3;a++)if(Math.abs(e[i*4+a])>.99999){ax[i]=a;sg[i]=Math.sign(e[i*4+a])}if(ax[i]===undefined)return}
+  const gm=o.geometry;if(!gm.boundingBox)gm.computeBoundingBox();const bb=gm.boundingBox,hl=[bb.max.x,bb.max.y,bb.max.z],h=[];if(Math.abs(bb.min.x+hl[0])+Math.abs(bb.min.y+hl[1])+Math.abs(bb.min.z+hl[2])>1e-4)return   /* 圓角盒的 parameters 都是 1，尺寸一律看外框 */
+  for(let i=0;i<3;i++)h[ax[i]]=hl[i];const c=[e[12],e[13],e[14]];
+  L.push({o,ax,sg,hl,h0:h,lo:c.map((v,i)=>v-h[i]),hi:c.map((v,i)=>v+h[i]),c})});
+ for(let x=0;x<3;x++){const p=(x+1)%3,r=(x+2)%3,ar=b=>b.h0[p]*b.h0[r];
+  for(const k of['lo','hi']){const d=k==='hi'?1:-1,S=L.slice().sort((a,b)=>a[k][x]-b[k][x]);
+   for(let i=0;i<S.length;){let j=i+1;while(j<S.length&&S[j][k][x]-S[j-1][k][x]<.0006)j++;
+    if(j-i>1){const g=S.slice(i,j).sort((a,b)=>ar(b)-ar(a));
+     for(let n=1;n<g.length;n++){const b=g[n];let m=null;for(let t=0;t<n;t++){const a=g[t];if(a.o.material===b.o.material)continue;
+       if(Math.min(a.hi[p],b.hi[p])-Math.max(a.lo[p],b.lo[p])<.002||Math.min(a.hi[r],b.hi[r])-Math.max(a.lo[r],b.lo[r])<.002)continue;m=m===null?a[k][x]*d:Math.max(m,a[k][x]*d)}
+      if(m!==null&&b[k][x]*d<m+E)b[k][x]=(m+E)*d}}
+    i=j}}}
+ const K=['x','y','z'],v=new T.Vector3();
+ for(const b of L)for(let i=0;i<3;i++){const a=b.ax[i],w=b.hi[a]-b.lo[a],w0=b.hl[i]*2;if(Math.abs(w-w0)<1e-6)continue;
+  b.o.scale[K[i]]=w/w0;v.set(0,0,0);v[K[i]]=((b.hi[a]+b.lo[a])/2-b.c[a])*b.sg[i];b.o.position.add(v.applyQuaternion(b.o.quaternion))}}
 function buildInterior(F,U){
  for(const o of [...IG.children]){if(o.isLight)continue;IG.remove(o);o.traverse(q=>{if(q.geometry&&!q.geometry.userData.keep)q.geometry.dispose()})}
  SLD=null;const OB=window.__OB=[];const WALLS=[],FLRS=[],TALL=[],WINS=[];const CG=new T.Group();IG.add(CG);IG.userData.CG=CG;   // 天花板（降板、間照、嵌燈、吊燈），俯視時隱藏
@@ -607,7 +629,7 @@ const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sof
     if(name){const pm=add(new T.PlaneGeometry(.2,.1),plate(name),L/2+.015,1.78,z+sz*.004);if(sz<0)pm.rotation.y=Math.PI}}
    else add(new T.BoxGeometry(.14,.022,.022),M.mGold,L-.2,1.0,z+sz*.03)}                                   // 室內側把手
   const led=add(new T.BoxGeometry(.015,.015,T0+.01),new T.MeshBasicMaterial({color:0xff3b30}),L-.12,1.25,0);
-  for(const[a,b]of[[-.07,.0],[L+.03,L+.1]])add(new T.BoxGeometry(b-a,2.17,.2),mBr,(a+b)/2,2.17/2,0,piv);   // 古銅門套
+  for(const[a,b]of[[-.07,.008],[L+.022,L+.1]])add(new T.BoxGeometry(b-a,2.17,.2),mBr,(a+b)/2,2.17/2,0,piv);   // 古銅門套（內緣比牆口多出 8 mm，和牆口共面會閃爍）
   add(new T.BoxGeometry(L+.17,.08,.2),mBr,L/2+.015,2.13,0,piv);
   return{piv,leaf,s:sg,a:0,open:false,led}};
  {const D=P.door;UD=null;if(D){UD=frontDoor(D,PT,P.c,U);if(typeof setUD==="function")setUD(false)}}
@@ -626,6 +648,7 @@ const H={RR,nst,chair,lamp,R,floor,wall,glass,G,box,PT,M7:IM.M7,lab,WH,M,bed,sof
  {const[sx0,sz0]=PT(b0,b1),[sx1,sz1]=PT(b2,b3),sw=Math.abs(sx1-sx0),sd=Math.abs(sz1-sz0);
   const sc=new T.Mesh(new T.BoxGeometry(sw,.04,sd),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:T.DoubleSide}));
   sc.position.set((sx0+sx1)/2,FY+WH+.04,(sz0+sz1)/2);sc.castShadow=true;sc.receiveShadow=false;sc.visible=false;sc.userData.isShadowCeil=1;IG.add(sc);IN.shadowCeil=sc}
+ unZ(IG);
  const sbarSet=new Set();if(IN.sbar)IN.sbar.traverse(x=>sbarSet.add(x));const arcSet=new Set(ARCS);
  IG.traverse(o=>{if(!o.isMesh)return;
   if(o===IN.shadowCeil){o.castShadow=true;o.receiveShadow=false;return}
