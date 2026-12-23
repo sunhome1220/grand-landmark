@@ -51,7 +51,7 @@ const JN=(()=>{const D=typeof JNDATA!=='undefined'?JNDATA:{P:[],B:[]},out={label
  if(glassy[0].length)out.todo.add(new T.Mesh(mk(glassy[0],glassy[1],null),todoMat));
  const ALIAS={'久泰宸品':'久泰宸品（即將完工）'};   /* Sean 2026/12/23 現場所見；建商進度頁 2026/5 為 75% */
  /* 標籤：細緻的已完工建案標名稱；未完工全部標「名稱（狀態 年）」 */
- D.P.forEach(([name,st,yr,lod],i)=>{const t=tall[i];if(!t)return;const td=isTodo(st);if(!td&&lod!=='fine'&&!out.seen[i])return;out.labels.push([td?`${name}（${st}${yr?' '+yr:''}）`:ALIAS[name]||name,td?'jn':'jnb',[t[0],t[1]+4,t[2]],td?2600:1600])});
+ D.P.forEach(([name,st,yr,lod],i)=>{const t=tall[i];if(!t)return;const td=isTodo(st);if(!td&&lod!=='fine'&&!out.seen[i])return;out.labels.push([td?`${name}（${st}${yr?' '+yr:''}）`:ALIAS[name]||name,td?(i===D8?'jn jd8':'jn'):'jnb',[t[0],t[1]+4,t[2]],td?2600:1600])});
  out.prism=prism;out.mk=mk;out.facTex=facTex;
  out.hit=(x,z,r)=>D.B.some(([,,,f])=>{let cx=0,cz=0,R=0;const n=f.length/2;for(let i=0;i<n;i++){cx+=f[2*i];cz+=f[2*i+1]}cx/=n;cz/=n;for(let i=0;i<n;i++)R=Math.max(R,Math.hypot(f[2*i]-cx,f[2*i+1]-cz));return Math.hypot(x-cx,z-cz)<R+r+4});
  return out})();
@@ -247,11 +247,20 @@ const TER={};
  const geo=new T.PlaneGeometry(x1-x0,z1-z0,HF.NX-1,HF.NZ-1);geo.rotateX(-Math.PI/2);
  const p=geo.attributes.position,cols=new Float32Array(p.count*3),c=new T.Color(),cx=(x0+x1)/2,cz=(z0+z1)/2;
  const ramp=[[0,0x7e9a5c],[150,0x5f8148],[450,0x4c6b3d],[800,0x55633f],[1100,0x7a7458]];
- for(let i=0;i<p.count;i++){let h=H[i];const wx=p.getX(i)+cx,wz=p.getZ(i)+cz;if(h<25||Math.hypot(wx,wz)<2500)h=-8;p.setY(i,h);
-   let k=0;while(k<ramp.length-2&&h>ramp[k+1][0])k++;const[a0,ca]=ramp[k],[a1,cb]=ramp[k+1];c.set(ca).lerp(new T.Color(cb),Math.max(0,Math.min(1,(h-a0)/(a1-a0)))).convertSRGBToLinear();cols.set([c.r,c.g,c.b],i*3)}
+ /* 山頂細緻地形 data/peaks.js（Sean 2026/12/23 要求確認山的位置）：250 m 網格會把山頂畫偏 100–200 m、矮 30–50 m，這兩區改用約 90–105 m 網格；粗網格在該區往下壓，邊緣三格漸變接合 */
+ const FP=typeof PEAKS_HF!=='undefined'?Object.values(PEAKS_HF):[],inP=(la,lo,m)=>FP.some(q=>la>q.la0+m&&la<q.la1-m&&lo>q.lo0+m&&lo<q.lo1-m);
+ const coarse=(la,lo)=>{const u=(lo-HF.lo0)/(HF.lo1-HF.lo0)*(HF.NX-1),v=(HF.la1-la)/(HF.la1-HF.la0)*(HF.NZ-1),i=Math.min(HF.NX-2,u|0),j=Math.min(HF.NZ-2,v|0),a=u-i,b=v-j,g=(x,y)=>H[y*HF.NX+x];return(g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b};
+ const tint=(h,cols,i)=>{let k=0;while(k<ramp.length-2&&h>ramp[k+1][0])k++;const[a0,ca]=ramp[k],[a1,cb]=ramp[k+1];c.set(ca).lerp(new T.Color(cb),Math.max(0,Math.min(1,(h-a0)/(a1-a0)))).convertSRGBToLinear();cols.set([c.r,c.g,c.b],i*3)};
+ for(let i=0;i<p.count;i++){let h=H[i];const wx=p.getX(i)+cx,wz=p.getZ(i)+cz;if(h<25||Math.hypot(wx,wz)<2500)h=-8;p.setY(i,inP(HF.la1-(HF.la1-HF.la0)*((i/HF.NX)|0)/(HF.NZ-1),HF.lo0+(HF.lo1-HF.lo0)*(i%HF.NX)/(HF.NX-1),.0032)?Math.max(-8,h-140):h);
+   tint(h,cols,i)}
  geo.setAttribute('color',new T.BufferAttribute(cols,3));geo.computeVertexNormals();
  const m=new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true}));m.material.__lin=1;m.position.set(cx,0,cz);S.add(m);
- TER.peak=(lat,lon)=>{const[x,z]=GEO(lat,lon);const i=Math.round((lon-HF.lo0)/(HF.lo1-HF.lo0)*(HF.NX-1)),j=Math.round((HF.la1-lat)/(HF.la1-HF.la0)*(HF.NZ-1));return[x,H[j*HF.NX+i],z]}}
+ for(const q of FP){const B=atob(q.B),n=q.NX*q.NZ,[X0,Z0]=GEO(q.la1,q.lo0),[X1,Z1]=GEO(q.la0,q.lo1),g=new T.PlaneGeometry(X1-X0,Z1-Z0,q.NX-1,q.NZ-1);g.rotateX(-Math.PI/2);const P=g.attributes.position,cl=new Float32Array(n*3);q.H=new Float32Array(n);
+  for(let k=0;k<n;k++){const i=k%q.NX,j=(k/q.NX)|0,f=B.charCodeAt(2*k)+B.charCodeAt(2*k+1)*256,w=Math.min(1,Math.min(i,j,q.NX-1-i,q.NZ-1-j)/3);q.H[k]=f;
+   const h=w<1?coarse(q.la1-(q.la1-q.la0)*j/(q.NZ-1),q.lo0+(q.lo1-q.lo0)*i/(q.NX-1))*(1-w)+f*w:f;P.setY(k,h<25?-8:h+1);tint(h,cl,k)}
+  g.setAttribute('color',new T.BufferAttribute(cl,3));g.computeVertexNormals();const o=new T.Mesh(g,m.material);o.position.set((X0+X1)/2,0,(Z0+Z1)/2);S.add(o)}
+ /* 標籤高度：取細網格 200 m 內最高點 */
+ TER.peak=(lat,lon)=>{const[x,z]=GEO(lat,lon),q=FP.find(q=>lat>q.la0&&lat<q.la1&&lon>q.lo0&&lon<q.lo1);if(!q)return[x,coarse(lat,lon),z];let h=0;const i0=Math.round((lon-q.lo0)/(q.lo1-q.lo0)*(q.NX-1)),j0=Math.round((q.la1-lat)/(q.la1-q.la0)*(q.NZ-1));for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)h=Math.max(h,q.H[(j0+b)*q.NX+i0+a]||0);return[x,h,z]}}
 /* ---------- 淡江大橋（淡水河口，單塔不對稱斜張橋，主塔 211 m，Zaha Hadid 事務所設計；位置為概略） ---------- */
 const TK={};
 {const[ax,az]=GEO(25.1786,121.4212),[bx,bz]=GEO(25.1705,121.4128),A=new T.Vector3(ax,0,az),B=new T.Vector3(bx,0,bz),u=B.clone().sub(A).normalize(),n=new T.Vector3(-u.z,0,u.x);
