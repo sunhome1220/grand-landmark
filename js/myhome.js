@@ -27,7 +27,7 @@ const MYHOME = (() => {
   const v3 = new T.Vector3();
   function frame() {
     if (!st.on) return; raf = requestAnimationFrame(frame); if (key !== UF + UU) { layout(); ui(); if (curK === 'home') pose(st.view) }
-    const vis = outdoor() && tower.visible; grp.visible = vis; sheetPos(document.getElementById('homep'), 'home')   /* 底部卡片 */
+    d8Home(curK === 'home' && st.view === 'far'); const vis = outdoor() && tower.visible; grp.visible = vis; sheetPos(document.getElementById('homep'), 'home')   /* 底部卡片 */
     document.body.classList.toggle('homev', curK === 'home');
     if (!vis) { tag.style.display = 'none'; return }
     const cx = (box.x0 + box.x1) / 2, w = box.x1 - box.x0; v3.set(...LW(cx, box.y + FH / 2, box.z));
@@ -47,7 +47,7 @@ const MYHOME = (() => {
       near: { p: LW(cx - 5, y + 3, s * (por ? 40 : 32)), t: LW(cx, y - 2, s * 12), zoom: 1 },
       gnd: { p: LW(cx * .5, 1.7, s * 52), t: LW(cx, y - 14, s * 12), zoom: 1 }
     };
-    V.home = P1[k]; go('home'); ui()
+    V.home = P1[k]; go('home'); d8Home(k === 'far'); ui()
   }
   function ui() {
     const p = document.getElementById('homep'); p.querySelectorAll('[data-hv]').forEach(b => b.classList.toggle('on', b.dataset.hv === st.view));
@@ -56,7 +56,7 @@ const MYHOME = (() => {
     document.getElementById('home-info').textContent = `離地約 ${h} m・面${DIRS[b.sg]}`
   }
   function enter() { if (!grp) mk(); layout(); if (!st.on) { st.on = true; frame() } pose('far') }
-  function exit() { st.on = false; cancelAnimationFrame(raf); if (grp) grp.visible = false; if (tag) tag.style.display = 'none'; document.getElementById('homep').hidden = true; document.body.classList.remove('homev') }
+  function exit() { st.on = false; d8Home(false); cancelAnimationFrame(raf); if (grp) grp.visible = false; if (tag) tag.style.display = 'none'; document.getElementById('homep').hidden = true; document.body.classList.remove('homev') }
   view.appendChild(document.getElementById('homep'));
   V.home = { p: LW(-30, 74, -175), t: LW(0, 56, 0), zoom: 1 };
   document.getElementById('v-home').addEventListener('click', enter);
