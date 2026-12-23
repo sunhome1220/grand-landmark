@@ -847,8 +847,35 @@ const mmS = new T.Scene(), mmC = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), m
   for (const o of [fan, rim, dot]) { o.rotation.x = -Math.PI / 2; o.renderOrder = 20; o.layers.set(1); PEG.add(o) }
 }
 const RING = new T.Mesh(new T.RingGeometry(.22, .3, 32), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })); RING.rotation.x = -Math.PI / 2; RING.renderOrder = 15; S.add(RING);
-const mmEl = document.createElement('div'); mmEl.id = 'mmap'; mmEl.innerHTML = '<span>所在位置・點地圖可移動</span><button class="mmx" aria-label="放大平面圖">⤢</button>'; view.appendChild(mmEl);
+const mmEl = document.createElement('div'); mmEl.id = 'mmap'; mmEl.innerHTML = '<span>點圖移動・拖曳換位</span><button class="mmc" aria-label="關閉小地圖">✕</button><button class="mmx" aria-label="放大平面圖">⤢</button><button class="mmo" aria-label="打開小地圖">🗺️</button>'; view.appendChild(mmEl);
 mmEl.querySelector('.mmx').addEventListener('click', e => { e.stopPropagation(); MM.big = !MM.big; MM.dirty = true; mmEl.classList.toggle('big', MM.big); e.currentTarget.textContent = MM.big ? '✕' : '⤢'; e.currentTarget.setAttribute('aria-label', MM.big ? '縮小平面圖' : '放大平面圖') });
+/* 小地圖位置（Sean 12/23：可關閉或換位置）：靠左或靠右、上下自由，記在 qiaolian-mm；上下界避開上方按鈕與下方選單 */
+const MP = (() => { try { const v = JSON.parse(localStorage.getItem('qiaolian-mm')); if (v && (v.s === 'l' || v.s === 'r') && v.f >= 0 && v.f <= 1) return { s: v.s, f: v.f, off: !!v.off } } catch (_) { } return { s: 'l', f: 0, off: false } })();
+const mpSave = () => { try { localStorage.setItem('qiaolian-mm', JSON.stringify(MP)) } catch (_) { } };
+const mpB = { t: -1e9, l: 76, r: 76, bl: 400, br: 400 };
+function mpBounds() {
+  const now = performance.now(); if (now - mpB.t < 400) return mpB; mpB.t = now; const v = view.getBoundingClientRect();
+  const bot = (...ids) => ids.reduce((m, id) => { const e = document.getElementById(id), r = e && e.getBoundingClientRect(); return r && r.height ? Math.max(m, r.bottom - v.top) : m }, 0);
+  mpB.l = bot('modesw', 'airbar') + 8; mpB.r = Math.max(bot('v-more') + 8, mpB.l); const br = document.getElementById('bar').getBoundingClientRect(); const bb = (br.height ? br.top - v.top : v.height) - 8, W = v.width; mpB.bl = mpB.br = mpB.bb = bb;
+  for (const id of ['airleg', 'luxleg']) { const e = document.getElementById(id), q = e && e.getBoundingClientRect(); if (!q || !q.height) continue; const y = q.top - v.top - 8; if (q.left - v.left < 140) mpB.bl = Math.min(mpB.bl, y); if (q.right - v.left > W - 140) mpB.br = Math.min(mpB.br, y) }   // 圖例卡片在下方時讓到它上面
+  return mpB
+}
+{
+  let d = null;
+  mmEl.addEventListener('pointerdown', e => { if (!e.isPrimary || e.target.closest('button')) return; e.preventDefault(); d = { x: e.clientX, y: e.clientY, mx: MM.x, my: MM.y, t: performance.now(), mv: false }; mmEl.setPointerCapture(e.pointerId) });
+  mmEl.addEventListener('pointermove', e => {
+    if (!d || !e.isPrimary || MM.big) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (!d.mv && Math.hypot(dx, dy) < 8) return; d.mv = true;
+    MM.drag = [Math.min(Math.max(d.mx + dx, 4), view.clientWidth - MM.w - 4), Math.min(Math.max(d.my + dy, 4), view.clientHeight - MM.h - 4)]
+  });
+  const end = (e, ok) => {
+    if (!d || !e.isPrimary) return; const q = d; d = null;
+    if (q.mv) { const [x, y] = MM.drag, b = mpBounds(); MM.drag = null; MP.s = x + MM.w / 2 > view.clientWidth / 2 ? 'r' : 'l'; const lo = MP.s === 'r' ? b.r : b.l, hi = (MP.s === 'r' ? b.br : b.bl) - MM.h; MP.f = hi > lo ? Math.min(1, Math.max(0, (y - lo) / (hi - lo))) : 0; mpSave() }
+    else if (ok && MM.tap && performance.now() - q.t < 500 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 10) MM.tap(e.clientX, e.clientY)
+  };
+  mmEl.addEventListener('pointerup', e => end(e, true)); mmEl.addEventListener('pointercancel', e => end(e, false));
+  const off = v => { MP.off = v; MM.dirty = true; mpSave() };
+  mmEl.querySelector('.mmc').addEventListener('click', () => off(true)); mmEl.querySelector('.mmo').addEventListener('click', () => off(false));
+}
 function walkTo(p, keepDir = true) {
   const dir = new T.Vector3(); cam.getWorldDirection(dir); const eye = cam.position.y, p1 = (IG.visible && isI(curK) ? clampIn(p.clone()) : p.clone()); p1.y = eye;
   anim = { t0: performance.now(), p0: cam.position.clone(), t0v: ctl.target.clone(), p1, t1: p1.clone().add(dir.multiplyScalar(.3)) }; anim.dur = 650
@@ -887,15 +914,20 @@ function showRing(pt, stay) { RING.position.set(pt.x, pt.y + .02, pt.z); RING.ma
     const q = flo ? h.point.clone() : h.point.clone().sub(ray.ray.direction.clone().setY(0).normalize().multiplyScalar(.6));
     showRing(flo ? h.point : new T.Vector3(q.x, (IN.FY || 0) + .01, q.z)); walkTo(q)
   }
+  MM.tap = tap;
   function dbl(cx, cy) {
     if (FPM.on) return; const hs = pick(cx, cy, S.children); if (!hs.length) return; const h = hs[0];
     const d = cam.position.clone().sub(ctl.target), t1 = h.point.clone(), p1 = t1.clone().add(d.multiplyScalar(.65)); anim = { t0: performance.now(), p0: cam.position.clone(), t0v: ctl.target.clone(), p1, t1 }; anim.dur = 900
   }
 }
 function miniMap() {
-  MM.on = FPM.on && IG.visible && isI(curK) && !!IN.P; mmEl.style.display = MM.on ? 'block' : 'none'; PEG.visible = MM.on; if (!MM.on) return;
+  const off = MP.off && !MM.big; let can = FPM.on && IG.visible && isI(curK) && !!IN.P;
+  if (can && !MM.big && !MM.drag) { const q = mpBounds(), y1 = MP.s === 'r' ? q.br : q.bl; if (y1 < q.bb && y1 - (MP.s === 'r' ? q.r : q.l) < (off ? 36 : 128)) can = false }   // 圖例展開佔滿時先收起來，不要露出半張
+  MM.on = can && !off; mmEl.style.display = can ? 'block' : 'none'; mmEl.classList.toggle('off', off); PEG.visible = MM.on; document.body.classList.toggle('mmbig', !!MM.big && can); if (!can) return;
+  const mb = mpBounds(), place = (w, h) => { const lo = MP.s === 'r' ? mb.r : mb.l; MM.w = w; MM.h = h; if (MM.drag) [MM.x, MM.y] = MM.drag; else { MM.x = MP.s === 'r' ? view.clientWidth - w - 12 : 12; MM.y = Math.round(lo + Math.max(0, (MP.s === 'r' ? mb.br : mb.bl) - h - lo) * MP.f) } };
+  if (off) { place(36, 36); Object.assign(mmEl.style, { left: MM.x + 'px', top: MM.y + 'px', width: '36px', height: '36px' }); return }
   const [a0, b0] = IN.PT(IN.P.bb[0], IN.P.bb[1]), [a1, b1] = IN.PT(IN.P.bb[2], IN.P.bb[3]), hw = Math.max(Math.abs(a1 - a0), Math.abs(b1 - b0)) / 2 + .6, c = new T.Vector3(...LW((a0 + a1) / 2, 0, (b0 + b1) / 2));
-  if (MM.big) { const bh = document.getElementById('bar').offsetHeight; MM.x = 8; MM.y = 8; MM.w = view.clientWidth - 16; MM.h = Math.max(160, view.clientHeight - bh - 16) } else { MM.x = 12; MM.y = 76; MM.w = 128; MM.h = 128 }
+  if (MM.big) { const bh = document.getElementById('bar').offsetHeight; MM.x = 8; MM.y = mb.l; MM.w = view.clientWidth - 16; MM.h = Math.max(160, view.clientHeight - bh - mb.l - 8) } else place(128, 128);
   Object.assign(mmEl.style, { left: MM.x + 'px', top: MM.y + 'px', width: MM.w + 'px', height: MM.h + 'px' });
   const ar = MM.w / MM.h, ex = ar >= 1 ? ar : 1, ey = ar >= 1 ? 1 : 1 / ar; const o = MM.cam; o.left = -hw * ex; o.right = hw * ex; o.top = hw * ey; o.bottom = -hw * ey; o.position.set(c.x, IN.FY + 2.65, c.z); const up = new T.Vector3(...LW(0, 0, 1)).sub(new T.Vector3(...LW(0, 0, 0))); o.up.copy(up); o.lookAt(c.x, IN.FY, c.z); o.updateProjectionMatrix();
   const f = new T.Vector3(); cam.getWorldDirection(f); PEG.position.set(cam.position.x, IN.FY + 2.45, cam.position.z); PEG.rotation.y = Math.atan2(-f.x, -f.z);
