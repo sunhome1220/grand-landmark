@@ -264,13 +264,15 @@ const TWR={BX:5.4,CX:15.7,XW:14.95,ZW:11.05,ZC:13.27,S1:10.4,S2:12.8,WL:-5.4,WR:
 
 const RD=(()=>{const A=P(268,780),B=P(506,485),L=Math.hypot(B[0]-A[0],B[1]-A[1]);return[(B[0]-A[0])/L,(B[1]-A[1])/L]})();
 const TW=(()=>{const A=P(268,780),t=-(A[0]*RD[0]+A[1]*RD[1]);return[A[0]+RD[0]*t,A[1]+RD[1]*t]})();  // 基地正前方的文化路中心點           // 文化路方向、站點旁道路中心
-const NR=[-RD[1],RD[0]];const SITE={x:TW[0]+NR[0]*37,z:TW[1]+NR[1]*37};
+/* 大樓位置（2026/12/23 重新對位）：帝景 8 都更計畫書的建築線實測圖＋雄鋒官方一樓平面圖＋門牌位置。
+   大樓中心離文化路中心線 42.1 m；舊版用 558 號概略位置，往民治街方向偏了約 20 m。SITE0＝舊基準點，只給文化路標線定位用 */
+const NR=[-RD[1],RD[0]],SV=42.1,SITE0={x:TW[0]+NR[0]*37,z:TW[1]+NR[1]*37},SITE={x:TW[0]+NR[0]*SV-RD[0]*20,z:TW[1]+NR[1]*SV-RD[1]*20};
 tower.position.set(SITE.x,0,SITE.z);
 tower.rotation.y=Math.atan2(-NR[0],-NR[1]);
 tower.updateMatrixWorld(true);const LW=(x,y,z)=>{const v=tower.localToWorld(new T.Vector3(x,y,z));return [v.x,v.y,v.z]};           // 正面朝文化路（西北）
 
 // 站點座標：du 沿文化路（往東北為正）、v 距文化路中心線（往基地為正）
-const SW=(du,v)=>[SITE.x+du*RD[0]+(v-37)*NR[0],SITE.z+du*RD[1]+(v-37)*NR[1]];
+const SW=(du,v)=>[SITE.x+du*RD[0]+(v-SV)*NR[0],SITE.z+du*RD[1]+(v-SV)*NR[1]];
 /* ---- 4 米退縮人行步道＋既有人行道 ---- */
 function paveTex(){const[c,g]=cvs(256,256);const cols=['#ddd6c8','#d2c9b8','#e6e0d4','#c9bfae'];
   for(let y=0;y<256;y+=32)for(let x=0;x<256;x+=64){const o=(y/32)%2?32:0;g.fillStyle=cols[(x/64+y/32*3)%4|0];g.fillRect((x+o)%256,y,63,31);if(x+o+63>256){g.fillRect(0,y,(x+o+63)%256,31)}}
@@ -280,11 +282,13 @@ function strip(du0,du1,v0,v1,mat,y){const L=du1-du0,W=v1-v0,[x,z]=SW((du0+du1)/2
   const m=new T.Mesh(new T.PlaneGeometry(L,W),mat);m.rotation.x=-Math.PI/2;m.rotation.z=-Math.atan2(RD[1],RD[0]);m.position.set(x,y,z);m.receiveShadow=true;S.add(m);
   if(mat.map){mat.map.repeat.set(L/8,W/4)}return m}
 const PAVE2=PAVE.clone();PAVE2.map=PAVE.map.clone();PAVE2.map.needsUpdate=true;
-strip(-46,46,13,17,M.walk,0.07);                       // 既有人行道
-strip(-46,46,17,21,PAVE,0.09);                        // 4 米退縮人行步道
-strip(-38,38,21,64,PAVE2,0.08);                       // 基地內地坪
-strip(-60,60,64,71,M.road,0.06);                      // 民治街8巷
-strip(-44,-38,13,71,M.road,0.065);                    // 文化路二段548巷
+strip(-46,58,13,21.6,M.walk,0.07);                     // 既有人行道
+strip(-28,24,21.6,25.6,PAVE,0.09);                    // 4 米退縮人行步道
+/* 基地範圍：雄鋒官方一樓平面圖的地界（本地座標 x＋＝548 巷側、z＋＝文化路側） */
+{const f=[[27.3,20.5],[-23.1,20.5],[-25,-4.8],[-36.4,-1.9],[-41.4,-2.3],[-42.1,-31.3],[-2,-31.3],[5.4,-34.3],[21.7,-35.4]],g=new T.ShapeGeometry(new T.Shape(f.map(([x,z])=>new T.Vector2(x,-z)))),p=g.attributes.position,u=g.attributes.uv;
+ for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/8,p.getY(i)/4);PAVE2.map.repeat.set(1,1);g.rotateX(-Math.PI/2);const m=new T.Mesh(g,PAVE2);m.position.set(SITE.x,.08,SITE.z);m.rotation.y=tower.rotation.y;m.receiveShadow=true;S.add(m)}
+/* 基地旁的巷道：中心線依建築線實測圖與 OSM；民治街 8 巷、26 巷、548 巷後段是 10 m 計畫道路，548 巷前段約 5 m，往 10 弄是 4 m 人行步道 */
+for(const[w,...p]of[[10,[76.5,-20.6],[25.5,44.6],[22,49.1],[25,53],[62,83.3]],[10,[62,83.3],[73.5,75.4],[133.6,.9]],[5,[-45,27.5],[-30.2,37.9],[-10.1,51.1],[11.5,61.1],[40,74.5],[62,84.5],[80.5,93.1],[116.6,107.2]],[4,[23,48.3],[11.5,61.1],[-24.2,112.1]],[5,[-10.1,51.1],[-60.3,112.2]],[7,[80.5,93.1],[44.9,131.4]]])ribbon(smoothPts(p.map(([x,z])=>[x,0,z])),w,M.road,0,()=>.055+w*.001);
 /* ---- 後側公設中庭花園（大樓背面、面民治街8巷） ---- */
 {const g=new T.Group();g.position.copy(tower.position);g.rotation.y=tower.rotation.y;S.add(g);
  const gAdd=(geo,mat,x,y,z,ry)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);if(ry)m.rotation.y=ry;m.castShadow=m.receiveShadow=true;g.add(m);return m};
@@ -294,16 +298,16 @@ strip(-44,-38,13,71,M.road,0.065);                    // 文化路二段548巷
    wood=new T.MeshStandardMaterial({color:0x8a6a48,roughness:.8}),hedge=new T.MeshStandardMaterial({color:0x3f6b30,roughness:1});
  nightMats.push(pool);
  // ---- 依官方「一樓全區平面圖」：左（548巷側）廣場式開放空間、中間弧形車道、右（民治街側）公立托嬰中心 ----
- flat(45,13.1,stoneP,11.5,-20.05,0.12);                 // 廣場鋪面
+ flat(33.5,13.1,stoneP,6,-20.05,0.12);                 // 廣場鋪面
  {const r=new T.Mesh(new T.RingGeometry(3.2,5.2,48),lawn);r.rotation.x=-Math.PI/2;r.position.set(10,.14,-20.5);g.add(r);
   const c=new T.Mesh(new T.CircleGeometry(3.2,48),pool);c.rotation.x=-Math.PI/2;c.position.set(10,.2,-20.5);g.add(c);
   gAdd(new T.TorusGeometry(3.2,.18,8,48),M.stone,10,.2,-20.5).rotation.x=Math.PI/2;
   gAdd(new T.CylinderGeometry(.5,.7,1.2,16),M.stone,10,.6,-20.5);gAdd(new T.SphereGeometry(.6,16,12),M.gold,10,1.6,-20.5)}   // 圓形水景
- for(const[x,z,w,d]of[[27,-17,8,5],[27,-24.5,8,3],[-5,-16,7,4],[-6,-24.5,6,3]]){gAdd(new T.BoxGeometry(w,.45,d),M.stone,x,.22,z);flat(w-.4,d-.4,lawn,x,z,.46)}   // 植栽槽
+ for(const[x,z,w,d]of[[19.5,-16.5,5,4],[19,-25,5,2.6],[-5,-16,7,4],[-6,-24.5,6,3]]){gAdd(new T.BoxGeometry(w,.45,d),M.stone,x,.22,z);flat(w-.4,d-.4,lawn,x,z,.46)}   // 植栽槽
  for(const[x,z,ry]of[[20,-21,Math.PI/2],[0,-21,Math.PI/2],[10,-14.6,0]])gAdd(new T.BoxGeometry(3,.45,.6),wood,x,.45,z,ry);
  // 車道（依一樓平面圖）：由民治街8巷垂直進入，坡道朝大樓方向下行，左緣呈弧形加寬，於大樓背面下方右轉進入地下室
  const rampM=new T.MeshStandardMaterial({color:0x3a3d42,roughness:.9}),line=new T.MeshBasicMaterial({color:0xd8c060}),arw=new T.MeshBasicMaterial({color:0xf2f2f2});
- const XR=-17.8,ZS=-26.6,ZB=-21.4,ZT=-12.7,xl=z=>{const t=Math.max(0,(z-ZB)/(ZT-ZB));return -10+(-6.8+10)*Math.sin(t*Math.PI/2)*1+0*t}; // 左緣：-10 → -6.8（弧形外擴）
+ const XR=-17.8,ZS=-31.3,ZB=-21.4,ZT=-12.7,xl=z=>{const t=Math.max(0,(z-ZB)/(ZT-ZB));return -10+(-6.8+10)*Math.sin(t*Math.PI/2)*1+0*t}; // 左緣：-10 → -6.8（弧形外擴）
  flat(XR*-1-10,ZB-ZS,new T.MeshStandardMaterial({color:0x5a5d62,roughness:.9}),(XR-10)/2,(ZS+ZB)/2,.15);   // 進場段
  {const N=16,pos=[],idx=[];for(let i=0;i<=N;i++){const z=ZB+(ZT-ZB)*i/N;pos.push(xl(z),.16,z,XR,.16,z)}
   for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
@@ -339,16 +343,16 @@ strip(-44,-38,13,71,M.road,0.065);                    // 文化路二段548巷
    gAdd(new T.BoxGeometry(5.4,.3,5),M.stone,bx,H+3.5,bz)}
   for(let i=0;i<3;i++)flat(2.6,2.6,lawn,X0-5+i*3.6,Z0+1,H+.03)}                            // 屋頂小綠化（示意）
  // 喬木位置（給下方樹木產生器）
- window.__GTREES=[[33,-13.5],[33,-26],[25,-26],[17,-26],[3,-26],[-4,-13.8],[16,-14],[4,-14]];
+ window.__GTREES=[[24,-13],[21.5,-21],[22,-29.5],[14,-30],[3,-26],[-4,-13.8],[16,-14],[4,-14]];
  window.__GLOCAL=(x,z)=>{const v=new T.Vector3(x,0,z).applyEuler(g.rotation).add(g.position);return[v.x,v.z]};
 }
-strip(-46,46,12.6,13,new T.MeshStandardMaterial({color:0x9a958c}),0.12); // 路緣石
+strip(-46,58,12.6,13,new T.MeshStandardMaterial({color:0x9a958c}),0.12); // 路緣石
 // 植栽槽與矮籬
-for(let du=-40;du<=40;du+=10){if(Math.abs(du)<=10)continue;const[x,z]=SW(du,15);add(new T.BoxGeometry(2.2,.5,2.2),M.stone,x,.3,z,{ry:-Math.atan2(RD[1],RD[0])})}
-for(const du0 of[-44,14]){const[x,z]=SW(du0+15,20.6);add(new T.BoxGeometry(26,.8,.8),new T.MeshStandardMaterial({color:0x4e7a3c,roughness:1}),x,.45,z,{ry:-Math.atan2(RD[1],RD[0])})}
+for(let du=-40;du<=50;du+=10){if(Math.abs(du)<=10||du===-30)continue;const[x,z]=SW(du,15);add(new T.BoxGeometry(2.2,.5,2.2),M.stone,x,.3,z,{ry:-Math.atan2(RD[1],RD[0])})}
+for(const du of[-19,16]){const[x,z]=SW(du,25.2);add(new T.BoxGeometry(13,.8,.8),new T.MeshStandardMaterial({color:0x4e7a3c,roughness:1}),x,.45,z,{ry:-Math.atan2(RD[1],RD[0])})}
 // 文化路標線：雙黃線、車道虛線、機慢車道線、路口斑馬線（路寬感）
 const RDY=-Math.atan2(RD[1],RD[0]);
-{const duOf=q=>(q[0]-SITE.x)*RD[0]+(q[1]-SITE.z)*RD[1];
+{const duOf=q=>(q[0]-SITE0.x)*RD[0]+(q[1]-SITE0.z)*RD[1];
  // 沿文化路實際（平滑）中心線放標線：s=沿路距離、v=距中心線（往基地為正）
  const WP=mkPath(ROADS[0].p.map(q=>[q[0],q[1],q[2]]));let sA=0,sB=0;{let a=0;for(let i=0;i<WP.p.length-1;i++){const l=WP.seg[i][1];if(WP.p[i][1]>.05||WP.p[i+1][1]>.05){sB=a;break}a+=l}}
  sA=10;sB-=4;

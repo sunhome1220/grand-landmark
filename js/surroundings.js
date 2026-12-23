@@ -75,10 +75,10 @@ JN.sm.forEach(m=>dimN(m,.42));
  /* 沒查過外觀的一般房子只畫實心的真實輪廓，不加示意的窗、屋突、水塔、加蓋（Sean 2026/12/23：「沒研究細節的就直接用輪廓就好」）；夜裡用燈點 */
  const city=[[],[],[],[]],npt=[];
  /* 帝景 8 號基地上的現有公寓：實體模式要拆掉（8 巷那排只拆基地內那段），虛線模式照現況 */
- const old=[[],[],[],[]],cut=[[],[],[],[]],loc=f=>{const r=[];for(let i=0;i<f.length;i+=2){const v=tower.worldToLocal(new T.Vector3(f[i],0,f[i+1]));r.push([v.x,-v.z])}return r};
+ const old=[[],[],[],[]],cut=[[],[],[],[]],/* 換成 js/dijing8.js 的本地座標（原點 8.2, 6.3） */loc=f=>{const r=[];for(let i=0;i<f.length;i+=2){const v=tower.worldToLocal(new T.Vector3(f[i]+SITE.x-8.2,0,f[i+1]+SITE.z-6.3));r.push([v.x,-v.z])}return r};
  const inD8=p=>{const x=p.reduce((a,q)=>a+q[0],0)/p.length,k=p.reduce((a,q)=>a+q[1],0)/p.length;return(k>62&&k<91&&x>-36&&x<21)||(k>40&&k<=62&&x>-40&&x<2)};
  for(const q of D.N){const h=q[0],f=q.slice(2),p8=loc(f),d8=inD8(p8),a=d8?old:city,w=WALL[(cr()*WALL.length)|0],rf=ROOF[(cr()*ROOF.length)|0];JN.prism(f,h,3,a[0],a[1],null,a[3],w,rf);
-  if(d8){const X=-22.8,o=[];p8.forEach((A,i)=>{const B=p8[(i+1)%p8.length],ia=A[0]<=X,ib=B[0]<=X;if(ia)o.push(A);if(ia!==ib){const t=(X-A[0])/(B[0]-A[0]);o.push([X,A[1]+(B[1]-A[1])*t])}});if(p8.some(v=>v[1]<62)&&o.length>2)JN.prism(o.flatMap(([x,k])=>{const v=LW(x,0,-k);return[v[0],v[2]]}),h,3,cut[0],cut[1],null,cut[3],w,rf);continue}
+  if(d8){const X=-22.8,o=[];p8.forEach((A,i)=>{const B=p8[(i+1)%p8.length],ia=A[0]<=X,ib=B[0]<=X;if(ia)o.push(A);if(ia!==ib){const t=(X-A[0])/(B[0]-A[0]);o.push([X,A[1]+(B[1]-A[1])*t])}});if(p8.some(v=>v[1]<62)&&o.length>2)JN.prism(o.flatMap(([x,k])=>{const v=LW(x,0,-k);return[v[0]-SITE.x+8.2,v[2]-SITE.z+6.3]}),h,3,cut[0],cut[1],null,cut[3],w,rf);continue}
   for(const e of JNF.edges(f))if(e.L>3)for(let n=Math.min(6,Math.ceil(e.L*h/520));n--;){const t=1+cr()*(e.L-2);npt.push([e.x0+e.ux*t+e.nx*.4,2+cr()*Math.max(1,h-3),e.z0+e.uz*t+e.nz*.4])}}
  const cm=new T.MeshStandardMaterial({vertexColors:true,roughness:.9});dimN(cm,.42);
  const msh=a=>{if(!a[0].length)return null;const o=new T.Mesh(JN.mk(a[0],a[1],null,a[3]),cm);o.castShadow=o.receiveShadow=true;return o};
@@ -212,7 +212,7 @@ const LMK=[];
  const wh=ROADS[0].p;
  for(let i=0;i<2;i++){const a=wh[i],b=wh[i+1],L=Math.hypot(b[0]-a[0],b[2]-a[2]);
    for(let t=0;t<L;t+=11){const x=a[0]+(b[0]-a[0])*t/L,z=a[2]+(b[2]-a[2])*t/L;for(const s of[-1,1]){const px=x+s*NR[0]*15,pz=z+s*NR[1]*15;if(Math.hypot(px-SITE.x,pz-SITE.z)>62&&!inPoly(px,pz,PARK))pts.push([px,pz])}}}
- for(let du=-40;du<=40;du+=10)if(Math.abs(du)>10)pts.push(SW(du,15));
+ for(let du=-40;du<=50;du+=10)if(Math.abs(du)>10&&du!==-30)pts.push(SW(du,15));
  __GTREES.forEach(([x,z])=>pts.push(__GLOCAL(x,z)));
  for(let i=0;i<40;i++){const u=rnd(),w=rnd()*(1-u);const p=[0,1].map(k=>PARK[0][k]*(1-u-w)+PARK[1][k]*u+PARK[2][k]*w);if(Math.hypot(p[0]-__PARKC[0],p[1]-__PARKC[1])>7)pts.push(p)}
  /* 河濱與公園的樹改由 js/cityfar.js 依實際位置種 */

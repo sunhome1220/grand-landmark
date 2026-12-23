@@ -1,7 +1,8 @@
 // 帝景 8 號都更案（江子翠段第三崁小段 148-12 地號等 17 筆）完工模擬：依 2024/9 都更計畫書
 // 量體與高度＝圖 11-10、11-21、表 11-2；外牆＝圖 12-2；樹木與綠地＝圖 12-10、12-11（34 株）。尚在審議，細部比例為目測
 {
-  const G = new T.Group(); G.position.copy(tower.position); G.rotation.copy(tower.rotation); G.scale.copy(tower.scale); JN.d8.solid.add(G);
+  const G = new T.Group(); G.position.set(8.2, 0, 6.3);   /* 位置照都更計畫書圖 5-4、11-10 換算，不跟著雄鋒走 */
+  G.rotation.copy(tower.rotation); G.scale.copy(tower.scale); JN.d8.solid.add(G);
   /* 座標沿用本案大樓：x＝＋548 巷側、K＝大樓背後的距離（26 巷方向），畫的時候 z＝−K */
   const X0 = -24.5, X1 = 12.7, K0 = 66, K1 = 84.7, W = X1 - X0, DP = K1 - K0, cx = (X0 + X1) / 2, ck = (K0 + K1) / 2, FH8 = 3.2, B0 = 10.6, H8 = 81.4, NF8 = 22;
   const o = { pos: [], nor: [], col: [] }, C = h => JNF.col(h), box = (x, y, k, w, h, d, c) => JNF.obox(o, x, y, -k, 1, 0, w, h, d, C(c));
