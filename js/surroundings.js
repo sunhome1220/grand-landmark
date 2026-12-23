@@ -259,6 +259,8 @@ const TER={};
   for(let k=0;k<n;k++){const i=k%q.NX,j=(k/q.NX)|0,f=B.charCodeAt(2*k)+B.charCodeAt(2*k+1)*256,w=Math.min(1,Math.min(i,j,q.NX-1-i,q.NZ-1-j)/3);q.H[k]=f;
    const h=w<1?coarse(q.la1-(q.la1-q.la0)*j/(q.NZ-1),q.lo0+(q.lo1-q.lo0)*i/(q.NX-1))*(1-w)+f*w:f;P.setY(k,h<25?-8:h+1);tint(h,cl,k)}
   g.setAttribute('color',new T.BufferAttribute(cl,3));g.computeVertexNormals();const o=new T.Mesh(g,m.material);o.position.set((X0+X1)/2,0,(Z0+Z1)/2);S.add(o)}
+ /* 粗網格畫出來的地面高（跟畫面上的三角形一致；低於 0 表示在平地下、看不到） */
+ TER.mesh=(x,z)=>{const u=(x-x0)/(x1-x0)*(HF.NX-1),v=(z-z0)/(z1-z0)*(HF.NZ-1),i=u|0,j=v|0;if(u<0||v<0||i>HF.NX-2||j>HF.NZ-2)return-8;const a=u-i,b=v-j,g=(m,n)=>p.getY(n*HF.NX+m),A=g(i,j),B=g(i,j+1),C=g(i+1,j+1),D=g(i+1,j);return a+b<=1?A+a*(D-A)+b*(B-A):C+(1-a)*(B-C)+(1-b)*(D-C)};
  /* 細網格範圍內的地面高（公尺） */
  TER.at=(x,z)=>{const lo=x/100890+121.4766518,la=25.0342874-z/111320,q=FP.find(q=>la>q.la0&&la<q.la1&&lo>q.lo0&&lo<q.lo1);if(!q)return 0;const u=(lo-q.lo0)/(q.lo1-q.lo0)*(q.NX-1),v=(q.la1-la)/(q.la1-q.la0)*(q.NZ-1),i=Math.min(q.NX-2,u|0),j=Math.min(q.NZ-2,v|0),a=u-i,b=v-j,g=(m,n)=>q.H[n*q.NX+m];return(g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b+1};
  /* 標籤高度：取細網格 200 m 內最高點 */

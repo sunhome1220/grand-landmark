@@ -1,4 +1,4 @@
 // 由 tools/sync.sh（tools/bump_version.js）產生，請勿手動修改
-const VERSION = '2026-12-23.2239';
-const HASH = '66e30611';
-const NOTE = "照都更計畫書實測圖把雄鋒往 548 巷側修正約 20 公尺，帝景 8、巷道和旁邊房子一起對正；雄鋒狀態改標「興建中」";
+const VERSION = '2026-12-23.2247';
+const HASH = '1aa0ef8b';
+const NOTE = "加入板橋、三重、萬華、中和、中正區 230 多個公園綠地，可以搜尋，點標籤就飛過去";
