@@ -1,4 +1,4 @@
 // 由 tools/sync.sh（tools/bump_version.js）產生，請勿手動修改
-const VERSION = '2026-12-23.1910';
-const HASH = '47401126';
-const NOTE = "新巨蛋照實景重畫（四棟、金色圓筒、圓圈外牆），文化路接好，周邊換成真實街道與建物";
+const VERSION = '2026-12-23.1943';
+const HASH = '4a0866cd';
+const NOTE = "查不到開工的建案改標「規劃中」，點開卡片會說明目前查到哪一步；台北幾棟新高樓的完工年一併更新";

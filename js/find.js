@@ -12,7 +12,7 @@ const FIND = (() => {
   D.P.forEach((p, i) => { const b = []; D.B.forEach((q, k) => { if (q[0] === i) b.push([q[3], q[1], flr(q[1], FLOORS[k][0], q[2], FLOORS[k][1])]) }); if (b.length) add(p[0], [p[0] === '久泰宸品' ? '即將完工' : p[1], p[2]].filter(Boolean).join(' '), 'b', b) });
   { const q = items.find(i => i.n === '麗翠珍寶'); if (q) q.va = 1.35 }   /* 從河岸側看，南邊緊鄰新濠一川 */
   add('三輝玳門', '已完工', 'b', [[OLDFP.sh, 108, flr(108, 32, 3.2, 0)]]); add('昇陽立都', '已完工', 'b', [[OLDFP.y35, 119, flr(119, 35, 3.25, 0)], [OLDFP.y27, 91, flr(91, 27, 3.2, 0)]]);
-  FUTW.forEach(o => add(o.n.replace(/ (約 )?\d.*$/, ''), (/規劃/.test(o.n) ? '規劃中' : '興建中 ' + (o.n.match(/（(\d+)/) || ['', ''])[1]), 'l', [[sq(o.x, o.z, 22), o.h]]));
+  FUTW.forEach(o => add(o.n.replace(/ (約 )?\d.*$/, ''), (/規劃/.test(o.n) ? '規劃中' : '興建中 ' + (o.n.match(/(\d{4})）/) || ['', ''])[1]), 'l', [[sq(o.x, o.z, 22), o.h]]));
   SWB.forEach(b => { add(b.n, '已完工', 'b', (b.B || [[b.f, b.h, b.fl]]).map(([f, h, fl]) => [f, h, flr(h, fl, 3.2, 0)]), b.a); Object.assign(items[items.length - 1], { va: b.va, bn: b.bn }); if (b.B) { const q = items[items.length - 1]; q.x = q.cx; q.z = q.cz } });
   LMK.forEach(l => { if (/^新巨蛋/.test(l.name)) return; if (l.y0) { add(l.name.replace(/（.*$/, ''), '地標', 'p', [[sq(l.x, l.z, l.r), l.top - l.y0]], l.a); Object.assign(items[items.length - 1], { y0: l.y0, vd: l.vd, va: l.va }) } else if (/總統府|紀念堂|國家/.test(l.name)) add(l.name.replace(/（.*$/, ''), '地標', 'p', [[sq(l.x, l.z, 58), l.top]], '兩廳院'); else if (!/摩天輪|大巨蛋/.test(l.name)) add(l.name.replace(/（.*$/, ''), '', 'l', [[sq(l.x, l.z, 20), l.top]]) });
   add('台北 101', '', 'l', [[sq(T101[0], T101[1], 24), 455]], 'taipei101'); add('台北雙星 D1', '興建中', 'l', [[sq(TW_D1[0], TW_D1[1], 30), 360]], '台北雙子星'); add('台北雙星 C1', '興建中', 'l', [[sq(TW_C1[0], TW_C1[1], 28), 280]], '台北雙子星');
@@ -190,7 +190,7 @@ const FIND = (() => {
     const halo = gmesh(P, C, glow); mk.add(halo); glow.opacity = 1;
     if (P2.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const up = gmesh(P2, C2, beam), g = mk, t0 = performance.now(); mk.add(up); const step = () => { if (mk !== g) return; const t = (performance.now() - t0) / 1000 - .9; if (t > 1.7) { g.remove(up); up.geometry.dispose(); return } up.visible = t > 0; const k = Math.max(0, t) / 1.7; up.position.y = (1 - (1 - k) ** 2) * i.h; beam.opacity = 1 - k * k * k; mkT = requestAnimationFrame(step) }; step() }
     if (i === items[0]) return;   /* 雄鋒本來就有金色主標籤 */
-    const d = document.createElement('div'); d.className = 'lbl hit'; d.textContent = '📍 ' + i.n; d.style.setProperty('--L', '23px'); d.style.setProperty('--a', '30deg'); hud.appendChild(d); lab = { d, p: new T.Vector3(i.x, (i.y0 || 0) + i.h + 6, i.z), mx: 1e9, gap: 20, dx: 12, pri: 9 }; const o = L.find(l => ofLabel(l) === i); if (o) { twin = [o, o.mx]; o.mx = 0 } L.push(lab)   /* 同一棟原本的標籤先收起 */
+    const d = document.createElement('div'); d.className = 'lbl hit'; d.textContent = '📍 ' + i.n; if (/興建|預售|規劃|即將/.test(i.s)) { const b = document.createElement('b'), s = document.createElement('i'); b.textContent = d.textContent; s.textContent = i.s; d.textContent = ''; d.append(b, s); d.classList.add('two') } d.style.setProperty('--L', '23px'); d.style.setProperty('--a', '30deg'); hud.appendChild(d); lab = { d, p: new T.Vector3(i.x, (i.y0 || 0) + i.h + 6, i.z), mx: 1e9, gap: 20, dx: 12, pri: 9 }; const o = L.find(l => ofLabel(l) === i); if (o) { twin = [o, o.mx]; o.mx = 0 } L.push(lab)   /* 同一棟原本的標籤先收起 */
   }
   /* ---- 視角 ---- */
   function outside(i) {
@@ -205,7 +205,7 @@ const FIND = (() => {
   const lift = (q, k) => { const [x, y, z] = q.p, dx = q.t[0] - x, dz = q.t[2] - z, L = Math.hypot(dx, dz), half = Math.atan(Math.tan(cam.fov * Math.PI / 360) / q.zoom), a = Math.atan2(q.t[1] - y, L) - Math.atan((1 - 2 * k) * Math.tan(half)); q.t = [q.t[0], y + Math.tan(a) * L, q.t[2]]; return q };
   function show(v, n) {
     const i = st.cur; if (!i) return; if (i.x > 4200) CITYNEAR.load().catch(() => window.__share.toast('台北市區的建物沒載到，請檢查網路')); if (i === T101I && v !== 'out') { obs(OB.f, OB.d); return } st.view = v; if (v === 'win') { rail = drop(rail); winInit(i); winGo(false); return } indoor(); if (i === items[0]) tower.visible = true; for (const l of L) l.blk = false; let q, msg = '';
-    if (v === 'out') { q = outside(i); msg = [i.s, i.k === 'p' ? '' : i === T101I ? '高 508 m' : `高約 ${Math.round(i.h)} m`, dist(i)].filter(Boolean).join('・'); const g = JNF.get(i.n, 0); if (g && g.guess) msg += '\n' + g.guess }
+    if (v === 'out') { q = outside(i); msg = [i.s, i.k === 'p' ? '' : i === T101I ? '高 508 m' : `高約 ${Math.round(i.h)} m`, dist(i)].filter(Boolean).join('・'); const g = JNF.get(i.n, 0); for (const t of [STAGE[i.n], g && g.guess]) if (t) msg += '\n' + t }
     else {
       analyse(i);
       if (v === 'riv') { const r = i.r, e = spot(i, r.f, r.h, r.a), dx = Math.sin(r.a), dz = -Math.cos(r.a); q = FP(e, [e[0] + dx * 100, e[1] - 5, e[2] + dz * 100]); q.zoom = 1; lift(q, .4); st.rf = [r.f, r.h, i.k === 'b' && i !== items[0]]; msg = r.v < .12 ? '河面被周圍的樓擋住，幾乎看不到' : `河面在${CD8(r.a)}邊，${r.v > 2.2 ? '開闊' : r.v > .8 ? '看得到一段' : '只露出一小段'}` }
@@ -315,7 +315,7 @@ const FIND = (() => {
   }
   /* 分享預覽（Sean 2026/12/23：「分享後的預覽中文文字可以是分享的那個建案？」）：LINE 等軟體收不到 # 後面的內容，所以每個建案、每種視角各有一個小頁 s/代碼-視角.html（tools/gen-share.js 產生），文字寫在裡面，打開後帶著 # 轉回主頁 */
   const VN = { out: 'o', win: 'w', riv: 'r', city: 'c', obs: 'b' }, page = () => { const i = st.cur; return i && curK === 'bld' ? `s/${hs(i.n)}-${VN[st.view]}.html` : '' };
-  const dump = () => { build(); return items.map(i => { const p = i.k === 'p'; if (!p) analyse(i); return { c: hs(i.n), n: i.n, s: i.s, k: i.k, d: dist(i), h: p || i.y0 ? 0 : Math.round(i.h), w: !!i.b[0][2], g: (JNF.get(i.n, 0) || {}).guess ? 1 : 0, r: p ? null : [CD8(i.r.a), i.r.v > 2.2 ? 3 : i.r.v > .8 ? 2 : i.r.v >= .12 ? 1 : 0], t: p ? [] : i.c.filter(c => c.s > .3).map(c => c.n), ob: i === T101I } }) };
+  const dump = () => { build(); return items.map(i => { const p = i.k === 'p'; if (!p) analyse(i); return { c: hs(i.n), n: i.n, s: i.s, e: STAGE[i.n] || '', k: i.k, d: dist(i), h: p || i.y0 ? 0 : Math.round(i.h), w: !!i.b[0][2], g: (JNF.get(i.n, 0) || {}).guess ? 1 : 0, r: p ? null : [CD8(i.r.a), i.r.v > 2.2 ? 3 : i.r.v > .8 ? 2 : i.r.v >= .12 ? 1 : 0], t: p ? [] : i.c.filter(c => c.s > .3).map(c => c.n), ob: i === T101I } }) };
   const title = () => { const i = st.cur; if (!i || curK !== 'bld') return ''; return i.n + (st.view === 'win' ? ` ${W.f}F 朝${CD8(i.w[W.bi][W.fi].a)}窗外` : st.view === 'obs' ? `觀景台 ${OB.f}F・看${OD[OB.d][0]}` : st.view === 'riv' ? '・頂樓河景' : st.view === 'city' ? '・頂樓看' + st.tgt : i.k === 'b' ? '・外觀' : '') };
   { const l = L.find(l => l.d.classList.contains('main')); if (l) l.mx = 22000 }   /* 從 101 也看得到雄鋒的標籤 */
   $('v-obs').addEventListener('click', () => { pick(T101I); CITYNEAR.load().catch(() => { }); obs(91, 0) });

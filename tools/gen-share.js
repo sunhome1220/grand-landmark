@@ -22,7 +22,7 @@ const page = (f, title, desc, hash) => `<!doctype html>
   fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out); let n = 0; const w = (i, v, t, d, h) => { const f = `${i.c}-${v}.html`; fs.writeFileSync(path.join(out, f), page(f, i.n + '｜' + t, d, `#v=bld&b=${i.c}&w=${h}`)); n++ };
   for (const i of L) {
     const info = [i.s, i.ob ? '高 508 m' : i.h ? `高約 ${i.h} m` : '', i.d].filter(Boolean).join('・');
-    w(i, 'o', i.k === 'p' ? '3D 周邊' : '3D 外觀', [info, i.g ? '外觀為示意' : '', '可旋轉、縮放'].filter(Boolean).join('・'), 'out'); if (i.k === 'p') continue;
+    w(i, 'o', i.k === 'p' ? '3D 周邊' : '3D 外觀', [info, i.e.replace(/。$/, ''), i.g ? '外觀為示意' : '', '可旋轉、縮放'].filter(Boolean).join('・'), 'out'); if (i.k === 'p') continue;
     if (i.w) w(i, 'w', '窗外視野', `選樓層和朝向，看窗外被哪棟擋住、看得到哪些地標（3D 模擬）・${info}`, 'win');
     if (i.ob) { w(i, 'b', '觀景台視野', '站在 89F 室內、91F 戶外觀景台往外看（3D 模擬）', 'obs.91.0'); continue }
     w(i, 'r', '頂樓河景', `${i.r[1] ? `河面在${i.r[0]}邊，${['', '露出一小段', '看得到一段', '視野開闊'][i.r[1]]}` : '河面被周圍的樓擋住'}（3D 模擬）・${info}`, 'riv');
