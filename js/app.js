@@ -43,7 +43,7 @@ const L = [
   ['RF 空中電動車道（依原規劃圖）', '', [...((p) => [p[0], p[1] + 3, p[2]])(LW(0, CORE_TOP + 1.4, 6.2))], 260],
   ['2F 影音室・兒童保齡球・高爾夫', '', [...LW(9, PH - 6, -14)], 160],
   ['3F 拳擊擂台・健身區・兒童遊戲區', '', [...LW(-9, PH - 1.5, -14)], 160]
-].map(([t, c, p, mx]) => { const d = document.createElement('div'); d.className = 'lbl ' + c; d.textContent = t; { const g = c === 'far' ? 28 : 14, dx = c === 'far' ? 22 : 12; d.style.setProperty('--L', Math.hypot(g, dx) + 'px'); d.style.setProperty('--a', (Math.atan2(dx, g) * 180 / Math.PI) + 'deg') } hud.appendChild(d); return { d, p: new T.Vector3(...p), mx: mx || 3200, gap: c === 'road' ? 0 : c === 'far' ? 28 : 14, dx: c === 'road' ? 0 : c === 'far' ? 22 : 12, yb: c === 'yb' } });
+].map(([t, c, p, mx, o]) => { const d = document.createElement('div'); d.className = 'lbl ' + c; d.textContent = t; { const g = o ? o.gap : c === 'far' ? 28 : 14, dx = o ? o.dx : c === 'far' ? 22 : 12; d.style.setProperty('--L', Math.hypot(g, dx) + 'px'); d.style.setProperty('--a', (Math.atan2(dx, g) * 180 / Math.PI) + 'deg') } hud.appendChild(d); return { d, p: new T.Vector3(...p), mx: mx || 3200, pri: o ? 1 : /^台北 101|雙星 D1/.test(t) ? 2 : 0, gap: o ? o.gap : c === 'road' ? 0 : c === 'far' ? 28 : 14, dx: o ? o.dx : c === 'road' ? 0 : c === 'far' ? 22 : 12, yb: c === 'yb' } });
 function roomLabels() {
   for (let i = L.length - 1; i >= 0; i--)if (L[i].room) { L[i].d.remove(); L.splice(i, 1) }
   for (const [t, x, z, y] of IN.R) { const d = document.createElement('div'); d.className = 'lbl room'; { const [n, m] = t.split('\n'); const bn = document.createElement('b'); bn.textContent = n; d.appendChild(bn); if (m) { const im = document.createElement('i'); im.textContent = m; d.appendChild(im) } else d.classList.add('nd'); if (/比例尺/.test(n)) d.classList.add('sb') } d.style.setProperty('--L', Math.hypot(10, 8) + 'px'); d.style.setProperty('--a', (Math.atan2(8, 10) * 180 / Math.PI) + 'deg'); hud.appendChild(d); L.push({ d, p: new T.Vector3(...LW(x, IN.FY + (y == null ? .4 : y), z)), mx: 80, gap: 10, dx: 8, room: 1, ln: t.split('\n'), pri: /\n|比例尺/.test(t) ? 1 : 0 }) }
@@ -71,7 +71,8 @@ function labels() {
   { const az = Math.atan2(camDir.x, camDir.z), po = Math.asin(Math.max(-1, Math.min(1, camDir.y))), ds = cam.position.distanceTo(ctl.target) + .01; let da = LK && Math.abs(az - LK.az); if (da > Math.PI) da = 2 * Math.PI - da;
     if (!LK || anim || LK.k !== curK || LK.n !== L.length || da > Math.PI / 4 || Math.abs(po - LK.po) > .35 || ds / LK.ds > 1.4 || LK.ds / ds > 1.4) LK = { az, po, ds, k: curK, n: L.length, m: new Map() } }
   /* 遠處標籤別擋到近景（Sean）：比大樓遠的標籤，框框蓋到大樓（塔身、基座兩個框）在畫面上的範圍就不顯示 */
-  const tRs = []; let tD = 0; if (tower.visible) { if (!TBX) TBX = [[-17, PH, -13.4, 17, CORE_TOP + 22, 13.4], [-18, 0, -13.4, 18, PH + 6, 17]]; tD = cam.position.distanceTo(SITE.p3 || (SITE.p3 = new T.Vector3(SITE.x, 60, SITE.z))) + 20;
+  const tRs = []; let tD = 0; if (tower.visible && Math.hypot(cam.position.x - SITE.x, cam.position.z - SITE.z) > 24) {   /* 人就站在大樓上（頂樓）時不套用，否則 101 等標籤全部消失 */
+    if (!TBX) TBX = [[-17, PH, -13.4, 17, CORE_TOP + 22, 13.4], [-18, 0, -13.4, 18, PH + 6, 17]]; tD = cam.position.distanceTo(SITE.p3 || (SITE.p3 = new T.Vector3(SITE.x, 60, SITE.z))) + 20;
     for (const q of TBX) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9, front = false; for (let i = 0; i < 8; i++) { v3.set(q[i & 1 ? 3 : 0], q[i & 2 ? 4 : 1], q[i & 4 ? 5 : 2]); tower.localToWorld(v3); if (v3.clone().sub(cam.position).dot(camDir) > 0) front = true; v3.project(cam); const x = (v3.x * .5 + .5) * w, y = (-v3.y * .5 + .5) * h; a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y) } if (front) tRs.push([a, b, c, d]) } }
   for (const l of cand) {
     if (LK.m.has(l)) { const on = LK.m.get(l); l.d.style.display = on ? '' : 'none'; if (on) { l.d.style.transform = `translate(${l.sx}px,${l.sy}px) translate(calc(-50% + ${l.dx}px),calc(-100% - ${l.gap}px))`; const x0 = l.sx + l.dx - l.W / 2, y0 = l.sy - l.gap - l.H; placed.push([x0, y0, x0 + l.W, y0 + l.H]) } continue }
@@ -141,6 +142,9 @@ const V = {
   lobby: { p: LW(5.6, 2, 13.5), t: LW(-1.5, 3, 4.5) },
   get a1f() { return AMEN.view(1) }, get a2f() { return AMEN.view(2) }, get a3f() { return AMEN.view(3) },
   plan: { p: [sx + 120, 2300, sz + 40], t: [sx + 120, 0, sz] },
+  /* 台北市新高樓：信義計畫區從江子翠方向（西側）看、台北車站從南側看 */
+  xy: { p: [7450, 330, 60], t: [8950, 130, -20] },
+  ts: { p: [3700, 330, -20], t: [3700, 130, -1520] },
   ybv: { p: [sx + 40, 1150, sz + 620], t: [sx, 0, sz + 60] }
 };
 let anim = null;
