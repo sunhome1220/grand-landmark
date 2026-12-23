@@ -45,6 +45,8 @@ const files = [
   'js/moon.js',
   'js/myhome.js',
   'js/find.js',
+  'js/share-boot.js',
+  'js/share.js',
   'js/amenity.js',
   'js/changelog.js',
 ];

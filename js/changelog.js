@@ -26,5 +26,5 @@
   $('v-log').addEventListener('click', () => { if (typeof closeTogM === 'function') closeTogM(); full() });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) close() });
   /* __seenVer：index.html 的版本檢查在改寫前留下的「上次看過的版本」；第一次開頁面沒有值，不跳出來 */
-  if (window.__seenVer) { seen0 = window.__seenVer; recent(seen0) }
+  if (window.__seenVer && !(typeof SHARE !== 'undefined' && SHARE.opened)) { seen0 = window.__seenVer; recent(seen0) }
 }

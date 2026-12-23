@@ -153,7 +153,7 @@ const FIND = (() => {
     r.forEach((i, k) => { if (rec.length && k === 0) head('最近搜尋', true); if (rec.length && k === rec.length) head('全部建案（由近到遠）'); const b = document.createElement('button'), a = document.createElement('b'), s = document.createElement('span'); b.type = 'button'; a.textContent = i.n; s.textContent = [i.s, dist(i)].filter(Boolean).join('・'); b.append(a, s); b.addEventListener('click', () => pick(i)); ls.appendChild(b) }); ls.scrollTop = 0
   }
   function open() { if (typeof closeTogM === 'function') closeTogM(); if (MODE !== 'full') setMode('full'); if (curT === 'a7') tab('nbh'); fp.hidden = false; inp.value = ''; list(); inp.focus({ preventScroll: true }) }
-  function pick(i) { fp.hidden = true; inp.blur(); if (typeof MYHOME !== 'undefined' && MYHOME.state.on) MYHOME.exit(); if (/興建|預售|規劃/.test(i.s) && !JN.todo.visible && i.k !== 'p') $('v-jn').click(); st.cur = i; histSave([i.n, ...hist.filter(n => n !== i.n)].slice(0, 8)); other(); mark(i); show('out'); if (!raf) { raf = 1; follow() } }
+  function pick(i, quiet) { fp.hidden = true; inp.blur(); if (typeof MYHOME !== 'undefined' && MYHOME.state.on) MYHOME.exit(); if (/興建|預售|規劃/.test(i.s) && !JN.todo.visible && i.k !== 'p') $('v-jn').click(); st.cur = i; if (!quiet) histSave([i.n, ...hist.filter(n => n !== i.n)].slice(0, 8)); other(); mark(i); show('out'); if (!raf) { raf = 1; follow() } }
   /* 按 ✕ 只收起卡片與金框，鏡頭留在原地（Sean 2026/12/23） */
   function close() { unmark(); st.cur = null; bp.hidden = true; other() }
   /* 看其他建案時用簡單介面（Sean 2026/12/23）：只留建案卡，雄鋒專屬的模式、分頁、戶別、下方資料都收起來；按「回僑蓮雄鋒」才恢復。
@@ -171,5 +171,26 @@ const FIND = (() => {
   bp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.bv) show(b.dataset.bv); else if (b.id === 'bw-dn' || b.id === 'bw-up') { W.f += b.id === 'bw-up' ? 1 : -1; winGo(true) } else if (b.dataset.wd) { W.fi = +b.dataset.wd; winGo(false) } else if (b.dataset.bt) show('city', b.dataset.bt); else if (b.id === 'bld-x') { if (st.cur === items[0]) close(); sheetOff = true; sheetSync() } else if (b.id === 'bld-f') open() });
   $('bw-s').addEventListener('input', e => { W.f = +e.target.value; winGo(true) }); $('bw-f').addEventListener('change', e => { W.f = +e.target.value; winGo(true) });
   $('bw-b').addEventListener('change', e => { const i = st.cur, a = i.w[W.bi][W.fi].a; W.bi = +e.target.value; const n = i.w[W.bi]; W.fi = n.reduce((m, w, k) => Math.cos(w.a - a) > Math.cos(n[m].a - a) ? k : m, 0); winGo(false) });
-  return { items, search, pick, show, W, get state() { return st } }
+  /* 點畫面上的標籤＝搜尋那一棟（Sean 2026/12/23），條件是屋頂看得到河景或市景。標籤本身不攔觸控，拖曳仍可從標籤上開始 */
+  const ofLabel = l => { if (l.d.classList.contains('hit')) return null; if (l.d.classList.contains('main')) return items[0]; const t = l.d.textContent.trim(); let b = null; for (const i of items) if (i.k !== 'p' && Math.hypot(l.p.x - i.x, l.p.z - i.z) < 90 && t.startsWith(i.n) && (!b || i.n.length > b.n.length)) b = i; return b };
+  /* 原本沒有標籤的建案補上（靠近 700 m 內才顯示），才點得到 */
+  { const had = new Set(L.map(ofLabel)); for (const i of items) if (i.k === 'b' && !had.has(i)) { const d = document.createElement('div'), un = !/已完工/.test(i.s); d.className = 'lbl ' + (un ? 'jn' : 'jnb'); d.textContent = i.n + (un ? `（${i.s}）` : ''); d.style.setProperty('--L', '17px'); d.style.setProperty('--a', '30deg'); hud.appendChild(d); L.push({ d, p: new T.Vector3(i.x, i.h + 5, i.z), mx: 700, gap: 15, dx: 9 }) } }
+  const hasView = i => { analyse(i); return i.r.v >= .12 || i.c.some(c => c.s > .3) };
+  { let d = null; const cv = R.domElement;
+    cv.addEventListener('pointerdown', e => { d = e.isPrimary ? [e.clientX, e.clientY, performance.now()] : null });
+    cv.addEventListener('pointerup', e => {
+      if (!d || !e.isPrimary || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 8 || performance.now() - d[2] > 450 || MODE !== 'full' || isI(curK) || HQ.on || HQ.pano || hud.style.display === 'none') return;
+      let hit = null, m = 1e9; for (const l of L) { if (l.d.style.display === 'none' || l.room) continue; const r = l.d.getBoundingClientRect(); if (!r.width || getComputedStyle(l.d).visibility === 'hidden') continue; const o = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (o < 9 && o < m) { m = o; hit = l } }
+      const i = hit && ofLabel(hit); if (!i || i === st.cur && curK === 'bld' && st.view === 'out') return;
+      if (hasView(i)) { fp.hidden = true; pick(i) } else window.__share.toast('這棟屋頂沒有河景或市景')
+    }) }
+  /* 分享連結用：建案代碼＝名稱雜湊（清單增減不影響舊連結），視角＝out／riv／city.第幾個目標／win.棟.面.樓 */
+  const hs = n => { let h = 2166136261; for (const c of n) h = Math.imul(h ^ c.codePointAt(0), 16777619); return (h >>> 0).toString(36) };
+  const code = () => { const i = st.cur; return i && curK === 'bld' ? [hs(i.n), st.view === 'win' ? `win.${W.bi}.${W.fi}.${W.f}` : st.view === 'city' ? 'city.' + CT.findIndex(c => c[0] === st.tgt) : st.view] : null };
+  function restore(c, w) {
+    const i = items.find(q => hs(q.n) === c); if (!i) return false; pick(i, true); const a = w.split('.'), n = a.slice(1).map(Number);
+    if (a[0] === 'win' && i.b[0][2]) { winInit(i); if (i.b[n[0]] && i.w[n[0]][n[1]]) { W.bi = n[0]; W.fi = n[1]; W.f = n[2] || W.f } show('win') } else if (i.k !== 'p' && a[0] === 'riv') show('riv'); else if (i.k !== 'p' && a[0] === 'city') show('city', (CT[n[0]] || [])[0]); return true
+  }
+  const title = () => { const i = st.cur; if (!i || curK !== 'bld') return ''; return i.n + (st.view === 'win' ? ` ${W.f}F 朝${CD8(i.w[W.bi][W.fi].a)}窗外` : st.view === 'riv' ? '・頂樓河景' : st.view === 'city' ? '・頂樓看' + st.tgt : i.k === 'b' ? '・外觀' : '') };
+  return { ofLabel, hasView, code, restore, title, items, search, pick, show, W, get state() { return st } }
 })();

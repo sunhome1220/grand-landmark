@@ -808,7 +808,7 @@ const HQ = { on: false, pano: false, mode: 'multi', n: 0, N: 24, idx: 0, total: 
   modal.addEventListener('click', e => { if (e.target === modal) closeModal() });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeModal() });
   syncBtns();
-  if (!isStandalone && !hasSeen()) {
+  if (!isStandalone && !hasSeen() && !SHARE.opened) {
     setTimeout(() => { if (!isStandalone && !hasSeen() && modal.hidden) banner.hidden = false }, 2200);
   }
 })();
@@ -1091,10 +1091,10 @@ document.getElementById('modesw').addEventListener('click', e => { const b = e.t
   let ps = null; try { ps = JSON.parse(localStorage.getItem('qiaolian-pose') || 'null'); localStorage.removeItem('qiaolian-pose'); if (ps && !(Date.now() - ps.at < 120000)) ps = null } catch (_) { }
   const um = (new URLSearchParams(location.search).get('mode') || '').toLowerCase(), m = MODES[um] && um !== 'full' ? um : 'full';
   if (ps && UNITS[ps.U]) { UF = ps.F; UU = ps.U; setUnit(true) }
-  else if (m !== 'full') { UF = 24; UU = 'A7'; setUnit(true) }   /* 專用網址：直接進自己家 */
+  else if (m !== 'full' && !SHARE.q) { UF = 24; UU = 'A7'; setUnit(true) }   /* 專用網址：直接進自己家 */
   else if (sv && UNITS[sv.U] && sv.F >= 5 && sv.F <= 35) { UF = sv.F; UU = sv.U; setUnit(true) }
   const k = sv && V[sv.k] ? sv.k : 'hero', t = sv && document.querySelector(`#tabs button[data-tab="${sv.t}"]`) ? sv.t : 'ext';
-  setTimeout(() => {
+  if (!SHARE.q) setTimeout(() => {   /* 有分享連結時由 js/share.js 還原 */
     if (m !== 'full') { if (ps && isI(ps.k)) MST[m] = ps; else go('iplan'); if (ps && ps.cat && ps.cat !== 'air') MST.deco = { cat: ps.cat }; setMode(m, true) }
     else if (ps && V[ps.k]) { tab(ps.t); if (ps.cat && ps.t === 'a7') setCat(ps.cat); poseGo(ps); modeUI() }
     else { tab(t); go(k); modeUI() }
