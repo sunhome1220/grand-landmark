@@ -76,7 +76,7 @@ const FIND = (() => {
     const k = [JN.todo.visible, JN.d8.solid.visible].join(); if (grid && gk === k) return; gk = k; grid = new Map(); own = new Map(); box = []; pol = []; cel = new Map(); xyIn = false;
     CITYDATA.N.forEach(q => poly(q.slice(2), q[0])); CITYDATA.F.forEach(q => rect(q[0], q[1], q[2], q[3], q[4] * Math.PI / 180, q[5]));
     const b = atob(CITYFAR.B), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); const v = new DataView(u.buffer); for (let i = 0; i < u.length; i += 8) rect(v.getInt16(i, true), v.getInt16(i + 2, true), u[i + 4], u[i + 5], u[i + 6] * Math.PI / 180, u[i + 7]);
-    const todo = s => s !== '已完工'; D.B.forEach(q => { const p = D.P[q[0]]; if (/^帝景8號/.test(p[0]) ? JN.d8.solid.visible : JN.todo.visible || !todo(p[1])) poly(q[3], q[1] + (/^帝景8號/.test(p[0]) ? 9 : 4)) });   /* 資料樓高不含屋突：帝景8 計畫書寫屋突 9 m，其他抓 4 m */
+    const todo = s => s !== '已完工'; D.B.forEach(q => { const p = D.P[q[0]]; if (p[1] === '規劃中' ? JN.plan.visible : JN.todo.visible || !todo(p[1])) poly(q[3], q[1] + (/^帝景8號/.test(p[0]) ? 9 : 4)) });   /* 資料樓高不含屋突：帝景8 計畫書寫屋突 9 m，其他抓 4 m */
     items.forEach(i => { if (i.k !== 'p' && !D.P.some(p => p[0] === i.n)) i.b.forEach(q => poly(q[0], q[1])) })
   }
   /* ---- 屋頂邊緣站位與視線 ---- */
@@ -286,7 +286,7 @@ const FIND = (() => {
     r.forEach((i, k) => { if (rec.length && k === 0) head('最近搜尋', true); if (rec.length && k === rec.length) head('全部建案（由近到遠）'); const b = document.createElement('button'), a = document.createElement('b'), s = document.createElement('span'); b.type = 'button'; a.textContent = i.n; s.textContent = [i.s, dist(i)].filter(Boolean).join('・'); b.append(a, s); b.addEventListener('click', () => pick(i)); ls.appendChild(b) }); ls.scrollTop = 0
   }
   function open() { if (typeof closeTogM === 'function') closeTogM(); if (MODE !== 'full') setMode('full'); if (curT === 'a7') tab('nbh'); fp.hidden = false; inp.value = ''; list(); inp.focus({ preventScroll: true }) }
-  function pick(i, quiet) { fp.hidden = true; inp.blur(); if (typeof MYHOME !== 'undefined' && MYHOME.state.on) MYHOME.exit(); if (i.go) { if (st.cur) close(); go(i.go); return } if (/興建|預售|規劃/.test(i.s) && !JN.todo.visible && i.k !== 'p') $('v-jn').click(); if (i.yb && !YB.visible) $('v-yb').click(); st.cur = i; if (!quiet) histSave([i.n, ...hist.filter(n => n !== i.n)].slice(0, 8)); other(); mark(i); show('out'); if (!raf) { raf = 1; follow() } }
+  function pick(i, quiet) { fp.hidden = true; inp.blur(); if (typeof MYHOME !== 'undefined' && MYHOME.state.on) MYHOME.exit(); if (i.go) { if (st.cur) close(); go(i.go); return } if (i.k !== 'p') { if (/規劃/.test(i.s)) { if (!JN.plan.visible && !JN.d8.dash.visible) setD8('solid') } else if (/興建|預售/.test(i.s) && !JN.todo.visible) $('v-jn').click() } if (i.yb && !YB.visible) $('v-yb').click(); st.cur = i; if (!quiet) histSave([i.n, ...hist.filter(n => n !== i.n)].slice(0, 8)); other(); mark(i); show('out'); if (!raf) { raf = 1; follow() } }
   /* 按 ✕ 只收起卡片與金框，鏡頭留在原地（Sean 2026/12/23） */
   function indoorOff() { if (curK === 'bld') raf = requestAnimationFrame(() => { raf = 0; indoorOff() }); else { indoor(); raf = 0 } }   /* 收起卡片後鏡頭還在原地：離開這個視角才還原 */
   function close() { unmark(); st.cur = null; bp.hidden = true; other() }

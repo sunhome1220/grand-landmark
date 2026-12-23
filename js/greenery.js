@@ -23,7 +23,9 @@
        o.rotation.set(0,0,0);o.position.set(x,y/2,z);o.scale.set(1,y,1);o.updateMatrix();Tr.setMatrixAt(n++,o.matrix)});
      C.frustumCulled=false;G.add(C)}
    Tr.frustumCulled=false;G.add(Tr)};
- for(const g of['done','todo']){const q=D[g],G=new T.Group();for(const k of['pave','lawn','path','pool','sport'])flat(q[k],k,G);trees(q.T,G);JN[g].add(G)}
+ /* 規劃中建案的綠化跟著「規劃中」開關：看離哪一棟最近 */
+ const PLN=JNDATA.B.filter(b=>JNDATA.P[b[0]][1]!=='已完工').map(b=>[...JNF.cent(b[3]),JNDATA.P[b[0]][1]==='規劃中']),pl=(x,z)=>PLN.reduce((m,p)=>{const d=Math.hypot(p[0]-x,p[1]-z);return d<m[0]?[d,p[2]]:m},[1e9,false])[1],plR=r=>pl(...JNF.cent(r[0])),part=(q,on)=>Object.fromEntries(Object.entries(q).map(([k,v])=>[k,v.filter(e=>(k==='T'?pl(e[0],e[1]):Array.isArray(e[0])?plR(e):plR([e]))===on)]));
+ for(const[g,q]of[['done',D.done],['todo',part(D.todo,false)],['plan',part(D.todo,true)]]){const G=new T.Group();for(const k of['pave','lawn','path','pool','sport'])flat(q[k],k,G);trees(q.T,G);JN[g].add(G)}
  /* 文中9 */
  const z=D.z9;flat(z.lawn,'grass',S);flat(z.lot,'lot',S);
  {const P=[],N=[],seg=(x,z0,w,d)=>{for(const[a,b]of[[0,0],[0,1],[1,0],[1,0],[0,1],[1,1]]){P.push(x+a*w,.24,z0+b*d);N.push(0,1,0)}};
