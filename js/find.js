@@ -13,8 +13,8 @@ const FIND = (() => {
   { const q = items.find(i => i.n === '麗翠珍寶'); if (q) q.va = 1.35 }   /* 從河岸側看，南邊緊鄰新濠一川 */
   add('三輝玳門', '已完工', 'b', [[OLDFP.sh, 108, flr(108, 32, 3.2, 0)]]); add('昇陽立都', '已完工', 'b', [[OLDFP.y35, 119, flr(119, 35, 3.25, 0)], [OLDFP.y27, 91, flr(91, 27, 3.2, 0)]]);
   FUTW.forEach(o => add(o.n.replace(/ (約 )?\d.*$/, ''), (/規劃/.test(o.n) ? '規劃中' : '興建中 ' + (o.n.match(/（(\d+)/) || ['', ''])[1]), 'l', [[sq(o.x, o.z, 22), o.h]]));
-  SWB.forEach(b => { add(b.n, '已完工', 'b', [[b.f, b.h, flr(b.h, b.fl, 3.2, 0)]], b.a); items[items.length - 1].va = b.va });
-  LMK.forEach(l => { if (l.y0) { add(l.name.replace(/（.*$/, ''), '地標', 'p', [[sq(l.x, l.z, l.r), l.top - l.y0]], l.a); Object.assign(items[items.length - 1], { y0: l.y0, vd: l.vd, va: l.va }) } else if (/總統府|紀念堂|國家/.test(l.name)) add(l.name.replace(/（.*$/, ''), '地標', 'p', [[sq(l.x, l.z, 58), l.top]], '兩廳院'); else if (!/摩天輪|大巨蛋/.test(l.name)) add(l.name.replace(/（.*$/, ''), '', 'l', [[sq(l.x, l.z, 20), l.top]]) });
+  SWB.forEach(b => { add(b.n, '已完工', 'b', (b.B || [[b.f, b.h, b.fl]]).map(([f, h, fl]) => [f, h, flr(h, fl, 3.2, 0)]), b.a); Object.assign(items[items.length - 1], { va: b.va, bn: b.bn }); if (b.B) { const q = items[items.length - 1]; q.x = q.cx; q.z = q.cz } });
+  LMK.forEach(l => { if (/^新巨蛋/.test(l.name)) return; if (l.y0) { add(l.name.replace(/（.*$/, ''), '地標', 'p', [[sq(l.x, l.z, l.r), l.top - l.y0]], l.a); Object.assign(items[items.length - 1], { y0: l.y0, vd: l.vd, va: l.va }) } else if (/總統府|紀念堂|國家/.test(l.name)) add(l.name.replace(/（.*$/, ''), '地標', 'p', [[sq(l.x, l.z, 58), l.top]], '兩廳院'); else if (!/摩天輪|大巨蛋/.test(l.name)) add(l.name.replace(/（.*$/, ''), '', 'l', [[sq(l.x, l.z, 20), l.top]]) });
   add('台北 101', '', 'l', [[sq(T101[0], T101[1], 24), 455]], 'taipei101'); add('台北雙星 D1', '興建中', 'l', [[sq(TW_D1[0], TW_D1[1], 30), 360]], '台北雙子星'); add('台北雙星 C1', '興建中', 'l', [[sq(TW_C1[0], TW_C1[1], 28), 280]], '台北雙子星');
   CITYFAR.C.forEach(c => add(c.n, '學校', 'p', [[c.g[0], 16]]));
   JN.labels.forEach(l => { if (l[1] === 'pk') add(l[0].replace('🌳 ', ''), '公園', 'p', [[sq(l[2][0], l[2][2], l[3] > 4000 ? 260 : 70), 6]]) });
@@ -173,10 +173,10 @@ const FIND = (() => {
   }
   /* 窗外視野時，被樓擋住的地方不放標籤，免得以為看得到 */
   function hideBlocked(e, f) { self = f; for (const l of L) { const dx = l.p.x - e[0], dz = l.p.z - e[2], D = Math.hypot(dx, dz); let b = false; for (let r = 12; r < D - 45 && !b; r += 12) { const h = gh(e[0] + dx * r / D, e[2] + dz * r / D); if (h && h > e[1] + (l.p.y - e[1]) * r / D) b = true } l.blk = b } self = null; LK = null }
-  const bnm = (i, k) => { if (i.b.length < 2) return ''; const n = i.b.map(q => { const c = cen(q[0]); return Math.hypot(c[0] - i.cx, c[1] - i.cz) < 6 ? '中' : CD8(Math.atan2(c[0] - i.cx, -(c[1] - i.cz))) }); return n.filter(q => q === n[k]).length > 1 ? n[k] + '側' + (n.slice(0, k).filter(q => q === n[k]).length + 1) : n[k] + '棟' };
+  const bnm = (i, k) => { if (i.b.length < 2) return ''; if (i.bn) return i.bn[k]; const n = i.b.map(q => { const c = cen(q[0]); return Math.hypot(c[0] - i.cx, c[1] - i.cz) < 6 ? '中' : CD8(Math.atan2(c[0] - i.cx, -(c[1] - i.cz))) }); return n.filter(q => q === n[k]).length > 1 ? n[k] + '側' + (n.slice(0, k).filter(q => q === n[k]).length + 1) : n[k] + '棟' };
   /* ---- 標示：選到時一道柔光沿外牆由下往上掃過，之後只在地面留一圈淡淡的光暈＋標籤（Sean 2026/12/23：「選取時的方框很醜」） ---- */
-  let mk = null, lab = null, mkT = 0; const glow = new T.MeshBasicMaterial({ color: 0xffb93a, vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, fog: false }), beam = glow.clone();
-  const unmark = () => { cancelAnimationFrame(mkT); if (mk) { S.remove(mk); mk.traverse(m => m.geometry && m.geometry.dispose()); mk = null } if (lab) { lab.d.remove(); const k = L.indexOf(lab); if (k >= 0) L.splice(k, 1); lab = null } };
+  let mk = null, lab = null, mkT = 0, twin = null; const glow = new T.MeshBasicMaterial({ color: 0xffb93a, vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, fog: false }), beam = glow.clone();
+  const unmark = () => { cancelAnimationFrame(mkT); if (mk) { S.remove(mk); mk.traverse(m => m.geometry && m.geometry.dispose()); mk = null } if (lab) { lab.d.remove(); const k = L.indexOf(lab); if (k >= 0) L.splice(k, 1); lab = null } if (twin) { twin[0].mx = twin[1]; twin = null } };
   /* 輪廓往外推 w：各角沿角平分線（尖角限制長度），凹角也適用 */
   function grow(f, w) { const n = f.length / 2; let A = 0; for (let k = 0; k < n; k++) { const j = (k + 1) % n; A += f[2 * k] * f[2 * j + 1] - f[2 * j] * f[2 * k + 1] } const s = A > 0 ? 1 : -1, q = []; const nr = (a, b) => { const x = f[2 * b] - f[2 * a], z = f[2 * b + 1] - f[2 * a + 1], l = Math.hypot(x, z) || 1; return [z / l * s, -x / l * s] };
     for (let k = 0; k < n; k++) { const a = nr((k + n - 1) % n, k), b = nr(k, (k + 1) % n); let x = a[0] + b[0], z = a[1] + b[1]; const l2 = Math.max(.7, (x * x + z * z) / 2); x = x / l2 * w; z = z / l2 * w; q.push(f[2 * k] + x, f[2 * k + 1] + z) } return q }
@@ -190,7 +190,7 @@ const FIND = (() => {
     const halo = gmesh(P, C, glow); mk.add(halo); glow.opacity = 1;
     if (P2.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const up = gmesh(P2, C2, beam), g = mk, t0 = performance.now(); mk.add(up); const step = () => { if (mk !== g) return; const t = (performance.now() - t0) / 1000 - .9; if (t > 1.7) { g.remove(up); up.geometry.dispose(); return } up.visible = t > 0; const k = Math.max(0, t) / 1.7; up.position.y = (1 - (1 - k) ** 2) * i.h; beam.opacity = 1 - k * k * k; mkT = requestAnimationFrame(step) }; step() }
     if (i === items[0]) return;   /* 雄鋒本來就有金色主標籤 */
-    const d = document.createElement('div'); d.className = 'lbl hit'; d.textContent = '📍 ' + i.n; d.style.setProperty('--L', '23px'); d.style.setProperty('--a', '30deg'); hud.appendChild(d); lab = { d, p: new T.Vector3(i.x, (i.y0 || 0) + i.h + 6, i.z), mx: 1e9, gap: 20, dx: 12, pri: 9 }; L.push(lab)
+    const d = document.createElement('div'); d.className = 'lbl hit'; d.textContent = '📍 ' + i.n; d.style.setProperty('--L', '23px'); d.style.setProperty('--a', '30deg'); hud.appendChild(d); lab = { d, p: new T.Vector3(i.x, (i.y0 || 0) + i.h + 6, i.z), mx: 1e9, gap: 20, dx: 12, pri: 9 }; const o = L.find(l => ofLabel(l) === i); if (o) { twin = [o, o.mx]; o.mx = 0 } L.push(lab)   /* 同一棟原本的標籤先收起 */
   }
   /* ---- 視角 ---- */
   function outside(i) {

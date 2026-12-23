@@ -120,15 +120,50 @@ const WHST = { tick() { } }, SWB = [
     for (const s of [-1, 1]) K.box(25, -9.4 + s * 6, H, 1.2, 1.2, 6, cr); K.box(22, -9.4, H + 5.4, 8, 14, .8, cr); for (let k = -4; k <= 4; k++) K.box(27, -9.4 + k * 1.5, H + 1, .3, .3, 4.6, cr);
     K.mesh(mat({ roughness: .6 }));
   }
+  /* ---- 新巨蛋（Sean 2026/12/23 指出舊版方框對不上、壓到路）：輪廓照 OSM；B 46F 屋頂 168 m＋金色圓筒到 189 m、C D 43F、A 40F 156 m（維基百科、OSM）；
+     外觀照維基共享資源 2020 年實景照：B C D 白色直橫框、中央弧形陽台、北面屋頂的金色圓筒；A 棟玻璃帷幕，靠文化路一面是一格格圓圈 ---- */
+  {
+    const X = -745, Z = 1210, K = TK2(X, Z, 0), o = K.o, wh = C('#e4e3de'), wh2 = C('#c9c8c3'), dk = C('#262b30'), dk2 = C('#3a4046'), gls = C('#3c4e58'), gd = C('#b7a57f'), gd2 = C('#7f7050'), tl = C('#2f5563'), tl2 = C('#4d7a88'), pod = C('#a9a49b'), q0 = [-798, 1177, -805, 1222, -780, 1226, -773, 1180];
+    const T4 = [['A棟', q0, 155.7, 40], ['B棟', [-744, 1194, -767, 1188, -775, 1220, -751, 1224], 168.3, 46], ['C棟', [-710, 1201, -738, 1195, -745, 1226, -716, 1231], 156.5, 43], ['D棟', [-675, 1207, -704, 1202, -709, 1233, -681, 1238], 156.5, 43]], P0 = [-775, 1220, -680, 1240, -675, 1207, -767, 1188, -776, 1187, -775, 1180, -798, 1177, -805, 1222, -781, 1226, -780, 1219];
+    const ring = (f, y) => { const r = []; for (let i = 0; i < f.length; i += 2) r.push([Z - f[i + 1], y, f[i] - X]); return r }, prism = (f, a, b, c) => K.loft([ring(f, a), ring(f, b)], c, true), on = (e, t, y, w, h, d, c, off = 0) => JNF.obox(o, e.x0 + e.ux * t + e.nx * (d / 2 - .05 + off), y, e.z0 + e.uz * t + e.nz * (d / 2 - .05 + off), e.ux, e.uz, w, h, d, c), lp = (e, t, y, r) => lamp(K, Z - e.z0 - e.uz * t - e.nz * .4, y, e.x0 + e.ux * t + e.nx * .4 - X, r);
+    /* 裙樓三層 */
+    const wall = f => { const n = f.length / 2; for (let i = 0; i < n; i++) { const j = (i + 1) % n, a = [Z - f[2 * i + 1], 0, f[2 * i] - X], b = [Z - f[2 * j + 1], 0, f[2 * j] - X], A = [a[0], 12, a[2]], B = [b[0], 12, b[2]], up = [-(b[2] - a[2]), 0, b[0] - a[0]]; K.tri(a, b, A, pod, up); K.tri(b, B, A, pod, up) } }; wall(P0);
+    { const v = []; for (let i = 0; i < P0.length; i += 2) v.push(new T.Vector2(P0[i], P0[i + 1])); for (const t of T.ShapeUtils.triangulateShape(v, [])) K.tri(...t.map(i => [Z - v[i].y, 12, v[i].x - X]), wh2, [0, 1, 0]) }
+    for (const e of JNF.edges(P0)) if (e.L > 14) { const n = Math.round(e.L / 6); for (let k = 0; k < n; k++) for (const [y, h] of [[2.3, 3.6], [6.4, 2.2], [9.6, 2.2]]) on(e, e.L * (k + .5) / n, y, e.L / n * .8, h, .3, y < 3 ? C('#4c4a44') : gls) }
+    T4.forEach(([nm, f, H, nf], bi) => {
+      const E = JNF.edges(f), y0 = 12, fh = (H - y0) / (nf - 3), N = nf - 3; prism(f, y0, H, bi ? dk : tl);
+      if (!bi) {   /* A 棟 */
+        for (const e of E) { const west = e.nx < -.7, n = Math.round(e.L / 3); if (!west) { for (let k = 0; k <= n; k++) on(e, e.L * k / n, (y0 + H) / 2, .22, H - y0, .3, tl2); for (let k = 1; k <= N; k++) { on(e, e.L / 2, y0 + k * fh, e.L, .35, .3, k % 3 ? tl2 : wh2); for (let j = 0; j < n; j++) lp(e, e.L * (j + .5) / n, y0 + k * fh - 1.6, .16) } continue }
+          const hh = H - 10; on(e, e.L * .5, (y0 + hh) / 2, e.L * .94, hh - y0, 2.4, dk2); const c = 6, d = e.L * .94 / c, m = Math.floor((hh - y0) / d);
+          for (let k = 0; k < m; k++) for (let j = 0; j < c; j++) { const t = e.L * .03 + d * (j + .5), px = e.x0 + e.ux * t + e.nx * 2.5, pz = e.z0 + e.uz * t + e.nz * 2.5, y = y0 + d * (k + .5), S1 = 14, r1 = d * .47, r2 = d * .36; lp(e, t, y, .25);
+            for (let s = 0; s < S1; s++) { const p = (a, r) => { const g = a / S1 * 6.2832, w = Math.cos(g) * r; return [Z - pz - e.uz * w, y + Math.sin(g) * r, px + e.ux * w - X] }, a = p(s, r1), b = p(s + 1, r1), a2 = p(s, r2), b2 = p(s + 1, r2), up = [-e.nz, 0, e.nx]; K.tri(a, b, a2, wh2, up); K.tri(b, b2, a2, wh2, up) } } }
+        prism(JNF.scale(f, .6), H, H + 3, dk2); return
+      }
+      E.forEach(e => {
+        const L = e.L, face = Math.abs(e.nz) > .7;
+        if (!face) { for (let k = 0; k <= 6; k++) on(e, L * k / 6, (y0 + H) / 2, k % 6 ? .6 : 1.4, H - y0, k % 6 ? .5 : .9, k % 6 ? dk2 : wh); for (let k = 1; k <= N; k++) { on(e, L / 2, y0 + k * fh - .3, L, .45, .6, k % 3 ? dk2 : wh2); for (let j = 0; j < 6; j++) lp(e, L * (j + .5) / 6, y0 + k * fh - 1.7, .14) } return }
+        for (const t of [.03, .15, .27, .73, .85, .97]) on(e, L * t, (y0 + H + 3) / 2, 1.25, H + 3 - y0, 1.1, wh); for (const s of [.15, .85]) on(e, L * s, H + 3, L * .28, 1.2, 1.1, wh);
+        for (let k = 1; k <= N; k++) { const y = y0 + k * fh; for (const s of [.15, .85]) { on(e, L * s, y - .3, L * .26, k % 3 === 0 ? 1.1 : .35, k % 3 === 0 ? 1 : .5, k % 3 === 0 ? wh : dk2); for (const q of [-.06, .06]) lp(e, L * (s + q), y - 1.8, .18) } lp(e, L * .42, y - 1.8, .2); lp(e, L * .58, y - 1.8, .2);
+          /* 中央弧形陽台：平面往外鼓 */
+          const m = 6, w = L * .42; for (let j = 0; j < m; j++) { const q = (j + .5) / m * 2 - 1, d0 = 2 * (1 - q * q); on(e, L / 2 + q * w / 2, y - fh + .55, w / m + .15, k % 2 ? 1.15 : .5, .5, k % 2 ? wh : dk2, d0); on(e, L / 2 + q * w / 2, y - fh + .05, w / m + .1, .2, d0 + .3, wh2) } }
+      });
+      /* 屋突、金色圓筒（靠北面） */
+      prism(JNF.scale(f, .62), H, H + 4, dk2); const e = E.filter(e => e.nz < -.7)[0], r = e.L * .31, h = nm === 'B棟' ? 17.5 : 17, cx = e.mx - e.nx * (r - 1), cz = e.mz - e.nz * (r - 1), P = y => [Z - cz, y, cx - X];
+      put(K, cyl(r, r, h, 36), gd, P(H + h / 2)); put(K, sph(r, 36, 6), gd, P(H + h), null, [1, .3, 1]); for (let k = 0; k < 36; k++) { const a = k * Math.PI / 18; K.box(Z - cz + Math.cos(a) * r, cx - X + Math.sin(a) * r, H, .18, .18, h, gd2) } for (let k = 0; k <= 9; k++) put(K, cyl(r + .12, r + .12, .2, 36), gd2, P(H + h * k / 9))
+    });
+    /* 高樓層的空橋 */
+    for (const [a, b] of [[0, 1], [1, 2], [2, 3]]) { const c = i => JNF.cent(T4[i][1]), p = c(a), q = c(b), L = Math.hypot(q[0] - p[0], q[1] - p[1]); JNF.obox(o, (p[0] + q[0]) / 2, 142, (p[1] + q[1]) / 2, (q[0] - p[0]) / L, (q[1] - p[1]) / L, L * .7, 3.2, 3, dk2) }
+    K.mesh(mat({ roughness: .55, side: T.DoubleSide })); SWB.push({ n: '新巨蛋', a: '三圓 Neo Sky Dome 新埔', va: .1, bn: T4.map(t => t[0]), B: T4.map(t => [t[1], t[2], t[3]]) })
+  }
   /* ---- 街道（Sean 2026/12/23：「周邊的街道補充一下」）：萬華、西門 data/citywh.js；江翠北側 G 區 data/citygq.js（儷堤珍寶、麗翠珍寶周邊）。靠近才顯示 ---- */
   const WHT = [];
-  for (const [D, HX, HZ, HR, RL] of [[CITYWH, 2540, -620, 1900, [['長沙街二段', 2499, -710], ['康定路', 2554, -600], ['貴陽街二段', 2438, -659], ['桂林路', 2569, -449], ['西園路一段', 2329, -450], ['內江街', 2501, -832], ['成都路', 2702, -1008], ['昆明街', 2789, -662], ['環河南路一段', 2325, -812], ['西寧南路', 2975, -647]]], [CITYGQ, 520, 330, 2200, CITYGQ.L]]) {
+  for (const [D, HX, HZ, HR, RL] of [[CITYWH, 2540, -620, 1900, [['長沙街二段', 2499, -710], ['康定路', 2554, -600], ['貴陽街二段', 2438, -659], ['桂林路', 2569, -449], ['西園路一段', 2329, -450], ['內江街', 2501, -832], ['成都路', 2702, -1008], ['昆明街', 2789, -662], ['環河南路一段', 2325, -812], ['西寧南路', 2975, -647]]], [CITYGQ, 520, 330, 2200, CITYGQ.L], [CITYBQ, -760, 1230, 1900, CITYBQ.L]]) {
     const G = new T.Group(); S.add(G); const fm = (c, k = .42) => { const m = new T.MeshStandardMaterial({ color: c, roughness: 1 }); dimN(m, k); return m }, up = P => { const g = new T.BufferGeometry(), N = new Float32Array(P.length); for (let i = 1; i < N.length; i += 3) N[i] = 1; g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); return g }, put2 = (P, m) => { m.side = T.DoubleSide; const o = new T.Mesh(up(P), m); o.receiveShadow = true; G.add(o) };
     const flat = (list, y) => { const P = []; for (const rs of list) { const v = r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push(new T.Vector2(r[i] / 2, r[i + 1] / 2)); return o }, ct = v(rs[0]), hs = rs.slice(1).map(v); if (T.ShapeUtils.isClockWise(ct)) ct.reverse(); hs.forEach(h => { if (!T.ShapeUtils.isClockWise(h)) h.reverse() }); const a = ct.concat(...hs); for (const t of T.ShapeUtils.triangulateShape(ct, hs)) for (const i of [t[0], t[2], t[1]]) P.push(a[i].x, y, a[i].y) } return P };
     put2(flat(D.S, .22), fm(0xc9bda4)); put2(flat(D.G, .26), fm(0x7c9c54)); put2(flat(D.W, .3), fm(0xb9b4aa)); put2(flat(D.A, .42), fm(0x5b5e63)); put2(flat(D.P, .46), fm(0xa98a7c));
     /* 標線：分向線（寬路畫雙黃線與車道虛線）、斑馬線 */
     const Y = [], WL = [], q = (P, x, z, ux, uz, l, w, y) => { const nx = -uz * w / 2, nz = ux * w / 2, a = ux * l / 2, b = uz * l / 2, c = [[x - a + nx, z - b + nz], [x + a + nx, z + b + nz], [x + a - nx, z + b - nz], [x - a - nx, z - b - nz]]; for (const k of [0, 1, 2, 0, 2, 3]) P.push(c[k][0], y, c[k][1]) };
-    for (const m of D.M) for (let i = 1; i + 3 < m.length; i += 2) { const [a, b, c, d] = m.slice(i, i + 4), l = Math.hypot(c - a, d - b); if (l < 1) continue; const ux = (c - a) / l, uz = (d - b) / l; if (m[0]) { for (const s of [-.22, .22]) q(Y, (a + c) / 2 - uz * s, (b + d) / 2 + ux * s, ux, uz, l, .16, .5); for (let t = 3; t < l - 2; t += 8) for (const s of [-3.6, 3.6]) q(WL, a + ux * t - uz * s, b + uz * t + ux * s, ux, uz, 3.4, .18, .5) } else for (let t = 2; t < l - 1; t += 6) q(Y, a + ux * t, b + uz * t, ux, uz, 3, .18, .5) }
+    for (const m of D.M) for (let i = 1; i + 3 < m.length; i += 2) { const [a, b, c, d] = m.slice(i, i + 4), l = Math.hypot(c - a, d - b); if (l < 1) continue; const ux = (c - a) / l, uz = (d - b) / l; if (m[0] === 2) { for (let t = 3; t < l - 2; t += 8) for (const s of [-2.6, 2.6]) q(WL, a + ux * t - uz * s, b + uz * t + ux * s, ux, uz, 3.4, .18, .5) } else if (m[0]) { for (const s of [-.22, .22]) q(Y, (a + c) / 2 - uz * s, (b + d) / 2 + ux * s, ux, uz, l, .16, .5); for (let t = 3; t < l - 2; t += 8) for (const s of [-3.6, 3.6]) q(WL, a + ux * t - uz * s, b + uz * t + ux * s, ux, uz, 3.4, .18, .5) } else for (let t = 2; t < l - 1; t += 6) q(Y, a + ux * t, b + uz * t, ux, uz, 3, .18, .5) }
     for (const [x, z, a, w] of D.Z) { const t = a * Math.PI / 180, ux = Math.cos(t), uz = Math.sin(t), n = Math.max(3, Math.floor(w / 1.1)); for (let k = 0; k < n; k++) { const s = (k - (n - 1) / 2) * 1.1; q(WL, x - uz * s, z + ux * s, ux, uz, 3, .55, .54) } }
     put2(Y, fm(0xd9b04a, .5)); put2(WL, fm(0xf1efe9, .5));
     /* 高架：環河快速道路、中興橋、忠孝橋（橋面高約 9 m 為示意） */
