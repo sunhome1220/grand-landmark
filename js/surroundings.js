@@ -60,6 +60,10 @@ const ANG=-Math.atan2(RD[1],RD[0]);
 const dimN=(m,k)=>{const c=m.color.clone();let e=0;nightMats.push({get emissiveIntensity(){return e},set emissiveIntensity(v){e=v;m.color.copy(c).multiplyScalar(1-(1-k)*Math.min(1,v/.75))}})};
 /* ---------- 周邊一般建物（data/city.js）：實際輪廓＋樓層。560 m 內：窗格貼圖合成兩個網格，外牆顏色查不到，用一般住宅常見的米、灰、磚色示意；
    更遠：單色方塊（一次繪製），不畫窗，夜景改用燈點 ---------- */
+/* 單獨建模的地標：城市輪廓裡同一棟的方塊拿掉 */
+{const AT=[[-958,2357,34],[-740,1210,62],[-1346,2456,46],[-1127,2426,70],[-1410,2531,34],[-1287,2223,66],[3900,-1300,36]],out=(x,z)=>!AT.some(p=>Math.hypot(x-p[0],z-p[1])<p[2]);
+ CITYDATA.N=CITYDATA.N.filter(q=>out(...JNF.cent(q.slice(2))));CITYDATA.F=CITYDATA.F.filter(q=>out(q[0],q[1]));
+ const b=atob(CITYFAR.B),v=new DataView(Uint8Array.from(b,c=>c.charCodeAt(0)).buffer);let q='';for(let i=0;i<b.length;i+=8)if(out(v.getInt16(i,true),v.getInt16(i+2,true)))q+=b.substr(i,8);CITYFAR.B=btoa(q)}
 {const inS=(x,z)=>CITYFAR.C.some(c=>{const r=c.g[0],q=[];if(Math.hypot(x-c.c[0],z-c.c[1])>260)return false;for(let i=0;i<r.length;i+=2)q.push([r[i],r[i+1]]);return inPoly(x,z,q)}),D={N:CITYDATA.N.filter(q=>!inS(...JNF.cent(q.slice(2)))),F:CITYDATA.F.filter(q=>!inS(q[0],q[1]))};   /* 校園範圍改由 js/campus.js 畫 */
  let cs=5;const cr=()=>(cs=(cs*16807)%2147483647)/2147483647,lin=h=>new T.Color(h).convertSRGBToLinear();
  const WALL=['#e3ddd1','#d8d2c7','#cfc7ba','#c9c9c6','#dcd6cc','#c8b6a4','#b9a79a','#d3cfc9','#bfc3c4','#cdbfae'].map(lin),ROOF=['#a9a69f','#9d9b96','#b3afa6','#8f9a92','#a08f86'].map(lin),SHED=['#7f9c8c','#8f6a5e','#8b97a3','#b9b7b0'].map(lin);
@@ -139,14 +143,16 @@ const LMK=[];
  const B=(x,z,w,d,h,m,y=0,ry=0)=>{const o=add(new T.BoxGeometry(w,h,d),m,x,y+h/2,z);o.rotation.y=ry;return o};
  // 截頭方錐（屋頂、斜牆）：底 w0×d0、頂 w1×d1
  const FR=(x,y,z,w0,d0,w1,d1,h,m)=>{const g=new T.BoxGeometry(1,1,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const t=p.getY(i)>0;p.setXYZ(i,p.getX(i)*(t?w1:w0),(p.getY(i)+.5)*h,p.getZ(i)*(t?d1:d0))}g.computeVertexNormals();return add(g,m,x,y,z)};
+ /* LX：直接給世界座標與方位（位置、大小取自 OSM 輪廓，2026/12/23 核對後改正） */
+ const LX=(name,x,z,deg,f)=>{const top=f(x,z,-deg*Math.PI/180);LMK.push({name,x,z,top})};
  const L=(name,lat,lon,f)=>{const[x,z]=GEO(lat,lon);const top=f(x,z);LMK.push({name,x,z,top})};
  // 板橋
- L('百揚大樓（220.6 m）',25.0130,121.4663,(x,z)=>{B(x,z,40,40,190,G.blue);B(x,z,30,30,23,G.blue,190);add(new T.CylinderGeometry(.6,2,20,8),G.light,x,223,z);return 222});
- L('新巨蛋（B棟 189 m）',25.0222,121.4677,(x,z)=>{B(x-35,z-25,30,26,156,G.light);B(x+5,z-35,32,28,189,G.light);B(x+38,z,30,26,177,G.light);B(x+10,z+32,30,26,177,G.light);for(const[a,b,h]of[[-35,-25,156],[5,-35,189],[38,0,177],[10,32,177]])add(new T.SphereGeometry(10,16,8,0,Math.PI*2,0,Math.PI/2),G.teal,x+a,h,z+b);return 200});
- L('板信雙子星（183 m）',25.0123,121.4633,(x,z)=>{B(x,z,36,30,168,G.dark);B(x,z,24,20,8,G.gold,168);add(new T.CylinderGeometry(.5,1.8,14,8),G.light,x,183,z);B(x+55,z+10,30,24,123,G.light);return 186});
- L('新北市政府（140.5 m）',25.0120,121.4650,(x,z)=>{for(const s of[-1,1])B(x+s*16,z,20,46,130,G.light);B(x,z,52,46,10,G.light,130);B(x,z,12,46,22,G.white,118);return 143});
- L('板橋凱撒大飯店（141 m）',25.0140,121.4625,(x,z)=>{B(x,z,46,24,141,G.teal);return 143});
- L('板橋車站（117 m）',25.0145,121.4640,(x,z)=>{B(x,z,120,60,40,G.light);B(x,z,60,40,117,G.blueR);return 119});
+ LX('百揚大樓（220.6 m）',-958,2357,-31,(x,z,a)=>{B(x,z,66,58,14,G.light,0,a);B(x,z,40,40,190,G.blue,0,a);B(x,z,30,30,23,G.blue,190,a);add(new T.CylinderGeometry(.6,2,20,8),G.light,x,223,z);return 222});
+ LX('新巨蛋（B棟 189 m）',-740,1210,10,(x,z,a)=>{B(x,z,127,47,12,G.light,0,a);for(const[X,Z,h]of[[-787,1202,154],[-759,1206,189],[-727,1213,177],[-692,1220,177]]){B(X,Z,26,26,h,G.light,0,a);add(new T.SphereGeometry(10,16,8,0,Math.PI*2,0,Math.PI/2),G.teal,X,h,Z)}return 200});
+ LX('板信雙子星（183 m）',-1346,2456,-51,(x,z,a)=>{B(x,z,99,38,14,G.light,0,a);B(-1329,2434,36,34,168,G.dark,0,a);B(-1329,2434,24,20,8,G.gold,168,a);add(new T.CylinderGeometry(.5,1.8,14,8),G.light,-1329,183,2434);B(-1364,2479,30,29,123,G.light,0,a);return 186});
+ LX('新北市政府（140.5 m）',-1127,2426,141,(x,z,a)=>{B(x,z,150,70,18,G.light,0,a);const c=Math.cos(a),q=Math.sin(a);for(const k of[-1,1])B(x+c*k*16,z-q*k*16,20,46,130,G.light,0,a);B(x,z,52,46,10,G.light,130,a);B(x,z,12,46,22,G.white,118,a);return 143});
+ LX('板橋凱撒大飯店（141 m）',-1410,2531,-51,(x,z,a)=>{B(x,z,74,23,141,G.teal,0,a);return 143});
+ LX('板橋車站（117 m）',-1287,2223,128,(x,z,a)=>{B(x,z,190,116,26,G.light,0,a);B(x,z,60,40,91,G.blueR,26,a);return 119});
  L('馥華艾美（172 m）',25.0108,121.4618,(x,z)=>{B(x,z,34,30,172,G.gold);B(x,z,24,22,6,G.white,172);return 178});
  // 三重
  L('群光電子總部（181.6 m）',25.0655,121.4598,(x,z)=>{B(x,z,44,34,170,G.blue);B(x,z,30,24,12,G.light,170);return 182});
@@ -157,7 +163,7 @@ const LMK=[];
  L('宏匯 i-Tower（180.6 m）',25.0612,121.4478,(x,z)=>{B(x,z,90,70,40,G.dark);B(x,z,40,34,180,G.blue);return 182});
  L('中悅天匯（123.5 m）',25.0588,121.4505,(x,z)=>{B(x,z,30,26,123.5,G.light);return 125});
  // 臺北市
- L('新光摩天大樓（244 m）',25.0458,121.5150,(x,z)=>{   // 粉棕色花崗石：裙樓、直上的塔身、頂部逐層內收
+ LX('新光摩天大樓（244 m）',3898,-1300,0,(x,z)=>{   // 粉棕色花崗石：裙樓、直上的塔身、頂部逐層內收
   const S1=new T.MeshStandardMaterial({color:0xb79c88,roughness:.65,emissive:0xffd9a0,emissiveIntensity:0,emissiveMap:wl}),S2=new T.MeshStandardMaterial({color:0x8d6f60,roughness:.7});nightMats.push(S1);dimN(S2,.45);
   B(x,z,72,58,50,S1);B(x,z,64,50,8,S2,50);B(x,z,46,38,170,S1,46);for(const s of[-1,1]){B(x+s*23.3,z,.8,16,166,S2,48);B(x,z+s*19.3,20,.8,166,S2,48)}B(x,z,42,34,10,S1,216);B(x,z,34,26,7,S2,226);FR(x,233,z,28,20,8,6,8,S1);add(new T.CylinderGeometry(.4,1.6,5,8),S2,x,242,z);return 246});
  /* 總統府、中正紀念堂、兩廳院：細緻模型在 js/tpelm.js，位置與尺寸照 OSM 輪廓 */
@@ -171,12 +177,17 @@ const LMK=[];
   FR(x,y+54,z,130,38,114,26,5,G.yellow);B(x,z,106,20,6,G.redC,y+59);B(x,z,107,21,.8,G.cream,y+64.2);
   FR(x,y+65,z,120,32,82,3,15,G.yellow);B(x,z,84,2.4,1.8,G.yellow,y+80);for(const s of[-1,1])add(new T.ConeGeometry(1.2,4,6),G.goldT,x+s*42,y+83,z);
   return y+86});
- L('臺北大巨蛋',25.0436,121.5604,(x,z)=>{const d=add(new T.SphereGeometry(1,32,12,0,Math.PI*2,0,Math.PI/2),G.white,x,0,z);d.scale.set(130,60,115);return 64});
+ LX('臺北大巨蛋',8366,-900,4,(x,z,a)=>{const d=add(new T.SphereGeometry(1,40,12,0,Math.PI*2,0,Math.PI/2),G.white,x,18,z);d.scale.set(103,46,80);d.rotation.y=a;const w=add(new T.CylinderGeometry(1,1,18,40,1,true),G.light,x,9,z);w.scale.set(105,1,82);w.rotation.y=a;return 66});
  L('美麗華摩天輪（100 m）',25.0834,121.5575,(x,z)=>{B(x,z,60,40,30,G.light);const w=add(new T.TorusGeometry(35,1.4,8,40),G.red,x,65,z);for(let i=0;i<12;i++){const s=add(new T.BoxGeometry(.6,70,.6),G.light,x,65,z);s.rotation.z=i*Math.PI/12}return 102});
- L('南山廣場（272 m）',25.0340,121.5656,(x,z)=>{add(new T.CylinderGeometry(20,32,272,4),G.teal,x,136,z).rotation.y=Math.PI/4;return 274});
- L('國泰置地廣場（212 m）',25.0366,121.5668,(x,z)=>{B(x,z,40,30,212,G.dark);return 214});
+ LX('南山廣場（272 m）',9129,-12,91,(x,z,a)=>{   // 兩片往上收、像合掌的塔身，東側三層樓高的商場
+  for(const[X,k]of[[9111,-1],[9148,1]]){const g=new T.BoxGeometry(1,1,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const t=p.getY(i)>0,o=p.getX(i)*k>0,hz=p.getZ(i);p.setXYZ(i,(o?(t?6:19):-18)*k,(p.getY(i)+.5)*(k>0?272:262),hz*(t?34:56))}g.computeVertexNormals();add(g,G.teal,X,0,z)}
+  B(9129,z,8,30,236,G.dark);B(9200,-12,54,32,24,G.light);return 274});
+ LX('國泰置地廣場（212 m）',9100,-677,1,(x,z,a)=>{B(9098,-684,112,60,24,G.light,0,a);B(x,z,52,34,190,G.dark,22,a);return 214});
+ /* 國父紀念館：翹起的黃瓦大屋頂 */
+ {const[x,z]=[8437,-638],Y=G.yellow;B(x,z,92,92,16,G.cream);FR(x,16,z,104,104,60,60,8,Y);FR(x,24,z,60,60,34,8,7,Y)}
 }
-{const city=[];for(let i=0;i<900;i++){const a=-1.1+rnd()*2.1,r=1800+rnd()*8200,x=Math.cos(a)*r,z=Math.sin(a)*r*.9;if(x<5300&&z>-7700||x<1500)continue;
+{const city=[];for(let i=0;i<900;i++){const a=-1.1+rnd()*2.1,r=1800+rnd()*8200,x=Math.cos(a)*r,z=Math.sin(a)*r*.9;if(x<5300&&z>-7700||x<1500||x<14000&&z>-6100&&z<5400)continue;   // 101 周邊用 data/cityxy.js 的實際輪廓
+   
    if(Math.hypot(x-T101[0],z-T101[1])<120||Math.hypot(x-TW_D1[0],z-TW_D1[1])<130||Math.hypot(x-TW_C1[0],z-TW_C1[1])<130||LMK.some(l=>Math.hypot(x-l.x,z-l.z)<170)||FUTW.some(l=>Math.hypot(x-l.x,z-l.z)<130))continue;city.push([x,z])}
  const lp=[],lc=[];let ls=17;const lr=()=>(ls=(ls*16807)%2147483647)/2147483647;
  const cg=new T.BoxGeometry(1,1,1),im=new T.InstancedMesh(cg,new T.MeshStandardMaterial({color:0xd8d6d0,roughness:.9}),city.length),o=new T.Object3D();
