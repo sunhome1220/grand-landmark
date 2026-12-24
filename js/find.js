@@ -348,9 +348,11 @@ const FIND = (() => {
   /* 分享預覽（Sean 2026/12/23：「分享後的預覽中文文字可以是分享的那個建案？」）：LINE 等軟體收不到 # 後面的內容，所以每個建案、每種視角各有一個小頁 s/代碼-視角.html（tools/gen-share.js 產生），文字寫在裡面，打開後帶著 # 轉回主頁 */
   const VN = { out: 'o', win: 'w', riv: 'r', city: 'c', obs: 'b' }, page = () => { const i = st.cur; return i && !i.np && curK === 'bld' ? `s/${hs(idn(i))}-${VN[st.view]}.html` : '' };
   const dump = () => { build(); return items.filter(i => !i.np).map(i => { const p = i.k === 'p'; if (!p) analyse(i); return { c: hs(idn(i)), n: i.n, s: i.s, e: STAGE[i.n] || '', k: i.k, d: dist(i), h: p || i.y0 ? 0 : Math.round(i.h), w: !!i.b[0][2], g: (JNF.get(i.n, 0) || {}).guess ? 1 : 0, r: p ? null : [CD8(i.r.a), i.r.v > 2.2 ? 3 : i.r.v > .8 ? 2 : i.r.v >= .12 ? 1 : 0], t: p ? [] : i.c.filter(c => c.s > .3).map(c => c.n), ob: i === T101I } }) };
+  /* 畫面角落的常駐小字（js/caption.js）用：人在哪裡 */
+  const place = () => { const i = st.cur; return !i ? '' : st.view === 'win' ? `${i.n} ${W.f}F 窗邊` : st.view === 'obs' ? `台北 101 ${OB.f}F 觀景台` : st.view === 'out' ? `從外面看${i.n}` : i.n + ' 頂樓' };
   const title = () => { const i = st.cur; if (!i || curK !== 'bld') return ''; return i.n + (st.view === 'win' ? ` ${W.f}F 朝${CD8(i.w[W.bi][W.fi].a)}窗外` : st.view === 'obs' ? `觀景台 ${OB.f}F・看${OD[OB.d][0]}` : st.view === 'riv' ? '・頂樓河景' : st.view === 'city' ? '・頂樓看' + st.tgt : i.k === 'b' ? '・外觀' : '') };
   { const l = L.find(l => l.d.classList.contains('main')); if (l) l.mx = 22000 }   /* 從 101 也看得到雄鋒的標籤 */
   $('v-obs').addEventListener('click', () => { pick(T101I); CITYNEAR.load().catch(() => { }); obs(91, 0) });
   setTimeout(() => CITYNEAR.load().catch(() => { }), 5000);
-  return { page, dump, roof, stroll, hidden, ofLabel, hasView, code, restore, title, items, search, pick, show, W, get state() { return st } }
+  return { page, place, dump, roof, stroll, hidden, ofLabel, hasView, code, restore, title, items, search, pick, show, W, get state() { return st } }
 })();
