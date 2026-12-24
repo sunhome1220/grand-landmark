@@ -30,7 +30,7 @@ const L = [
   ['觀音山 硬漢嶺（616 m）', 'far', TER.peak(25.1358, 121.4263), 40000],
   ['新北大橋（塔高 136 m）', 'far', [NB.top.x, NB.top.y + 4, NB.top.z], 9000],
   ['淡江大橋（被觀音山遮住）', 'far', [TK.c.x, 215, TK.c.z], 30000],
-  ['大稻埕煙火施放河段', 'far', [...((q) => [q[0], 60, q[1]])(GEO(25.0594, 121.5067))], 30000],
+  ['大稻埕煙火施放河段', 'far', [...((q) => [q[0], 60, q[1]])(GEO(25.0538, 121.5028))], 30000],
   ['環河快速道路', 'road', [P(805, 760)[0], 16, P(805, 760)[1]]],
   ['華翠大橋', 'road', [P(880, 880)[0], 22, P(880, 880)[1]]],
   ['台北 101（508 m）', 'far', [T101[0], 512, T101[1]], 20000],
@@ -159,7 +159,7 @@ function IVIEWS() {
   return o
 }
 const V = {
-  ...IVIEWS(), bq: (() => { const [x, z] = GEO(25.016, 121.465); return RE(x, 90, z, 1.3) })(), tp: (() => { const [x, z] = GEO(25.045, 121.52); return RE(x, 90, z, 1.5) })(), xz: (() => { const [x, z] = GEO(25.061, 121.452); return RE(x, 110, z, 1.3) })(), mtn: (() => { const q = TER.peak(25.1766, 121.5222); return RE(q[0], 500, q[2], 1.4) })(), fwv: (() => { const [dx, dz] = GEO(25.0594, 121.5067); return RE(dx, 190, dz, 1.6) })(), tk: RE(TK.c.x, 230, TK.c.z, 2.4), rooftop: { p: LW(-14, CORE_TOP + 30, -30), t: LW(0, CORE_TOP, 0) }, drive: { p: [...((p) => [p[0], 9, p[1]])(__GLOCAL(-9, -46))], t: [...((p) => [p[0], 1, p[1]])(__GLOCAL(-13, -15))] },
+  ...IVIEWS(), bq: (() => { const [x, z] = GEO(25.016, 121.465); return RE(x, 90, z, 1.3) })(), tp: (() => { const [x, z] = GEO(25.045, 121.52); return RE(x, 90, z, 1.5) })(), xz: (() => { const [x, z] = GEO(25.061, 121.452); return RE(x, 110, z, 1.3) })(), mtn: (() => { const q = TER.peak(25.1766, 121.5222); return RE(q[0], 500, q[2], 1.4) })(), fwv: (() => { const [dx, dz] = GEO(25.0538, 121.5028); return RE(dx, 150, dz, 2.3) })(), tk: RE(TK.c.x, 230, TK.c.z, 2.4), rooftop: { p: LW(-14, CORE_TOP + 30, -30), t: LW(0, CORE_TOP, 0) }, drive: { p: [...((p) => [p[0], 9, p[1]])(__GLOCAL(-9, -46))], t: [...((p) => [p[0], 1, p[1]])(__GLOCAL(-13, -15))] },
   roof: RE(T101[0], 170, T101[1], 3),   // 站在屋頂平台欄杆邊朝 101
   unit: null,
   offi: { p: LW(-40, 26, 165), t: LW(0, 58, 0), zoom: 1.12 },
@@ -862,6 +862,8 @@ document.getElementById('v-yb').addEventListener('click', e => { YB.visible = !Y
 }
 document.getElementById('v-jn').addEventListener('click', e => { JN.todo.visible = !JN.todo.visible; e.currentTarget.classList.toggle('on', JN.todo.visible); e.currentTarget.textContent = '🏗 興建中・預售：' + (JN.todo.visible ? '顯示' : '隱藏'); document.body.classList.toggle('nojn', !JN.todo.visible); JN.d8.apply() });
 fwBtn.addEventListener('click', () => { FW.on = !FW.on; FW.t101 = 0; fwBtn.classList.toggle('on', FW.on); if (FW.on && !night) document.getElementById('v-night').click() });
+/* 「大稻埕煙火」視角：順便切夜景、放煙火，從第一段開始 */
+document.getElementById('v-fwv').addEventListener('click', () => { if (!FW.on) fwBtn.click(); FW.tD = 0 });
 
 S.traverse(o => { [].concat(o.material || []).forEach(m => { if (m.__lin) return; m.__lin = 1; if (m.color) m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear() }) });
 cam.position.set(...V.aerial.p); ctl.target.set(...V.aerial.t);
@@ -1022,7 +1024,7 @@ const WC = (() => {
   }));
   sky.frustumCulled = false; sky.renderOrder = -1e9; sky.layers.set(3); S.add(sky);
   const at = new T.Vector3(1e9, 0, 0), lp = new T.Vector3(); let on = false, sig = '', still = 0, n = 0;
-  const key = () => [UF, UU, night, curK === 'iplan' || curK === 'icook', sun.position.x.toFixed(0), sun.position.y.toFixed(0), sun.position.z.toFixed(0), sun.intensity.toFixed(2), hemi.intensity.toFixed(2), R.toneMappingExposure, S.background.getHexString(), YB.visible, JN.todo.visible, JN.d8.dash.visible, JN.d8.solid.visible].join('|');
+  const key = () => [UF, UU, night, curK === 'iplan' || curK === 'icook', sun.position.x.toFixed(0), sun.position.y.toFixed(0), sun.position.z.toFixed(0), sun.intensity.toFixed(2), hemi.intensity.toFixed(2), R.toneMappingExposure, S.background.getHexString(), YB.visible, JN.todo.visible, JN.d8.dash.visible, JN.d8.solid.visible, typeof RIVER !== 'undefined' ? RIVER.n : 0].join('|');
   function capture() {
     tower.traverse(o => o.layers.enable(3)); RING.layers.enable(3); S.traverse(o => { if (o.isLight) o.layers.enable(3) });
     const hide = [tower, RING, IG, sky].map(o => [o, o.visible]); hide.forEach(([o]) => o.visible = false);
@@ -1074,6 +1076,7 @@ function loop(now) {
   /* 看室內時收起塔樓自己在那一戶的窗框（不能只放在找我家裡，沒開那個功能就不會執行） */
   if (typeof TFAC !== 'undefined') { const c = IG.visible && IN.P ? IN.PT(...IN.P.c) : null; c ? TFAC.hole(UF, Math.sign(c[0]), Math.sign(c[1])) : TFAC.hole(null) }
   if (!HQ.on) KWIN.tick();
+  if (!HQ.on && typeof RIVER !== 'undefined') RIVER.tick(dt);
   if (HQ.pano) { HQ.renderPano() } else if (HQ.on && !anim) { HQ.step() } else { if (HQ.on && anim) HQ.stop(); R.shadowMap.needsUpdate = SHD.s; SHD.s = false; if (WC.on) WC.render(); else R.render(S, cam); if (IG.visible) { R.shadowMap.needsUpdate = SHD.is; SHD.is = false; R.autoClear = false; R.render(IS, cam); R.autoClear = true } miniMap() }
   if (RING.userData.fade && RING.material.opacity > 0) RING.material.opacity = Math.max(0, RING.material.opacity - dt * 1.2); if (!HQ.pano) { labels(); compass(); if (typeof CAP !== 'undefined') CAP.tick(now) } requestAnimationFrame(loop)
 }

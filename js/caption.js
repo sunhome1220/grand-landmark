@@ -16,6 +16,7 @@ const CAP = (() => {
   function when() {
     if (SUNSET.state.on) { const q = SUNSET.state; return `${q.m}/${q.d} 夕陽 ${hm(SUNSET.sunsetMin(q.m, q.d) + q.off)}` }
     if (MOON.state.on) return `2027 中秋 9/15 ${hm(MOON.state.t)}`;
+    if (night && FW.on && curK === 'fwv') return '大稻埕夏日節煙火 20:00（示意）';
     if (night) return '夜景 ' + ['18–21 點', '21–24 點', '0–6 點'][NP.p] + (FW.on ? '・煙火' : '');
     const q = DAYLIGHT.getState(), t = { morn: '上午 9:00', noon: '中午 12:00', aft: '下午 3:30' }[q.time]; return q.time === 'overcast' ? '白天・陰天' : t ? `${{ eq: '春秋分', sum: '夏至', win: '冬至' }[q.season]} ${t}` : '白天'
   }
