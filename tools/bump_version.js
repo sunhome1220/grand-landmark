@@ -60,7 +60,7 @@ const files = [
   'js/myhome.js',
   'js/find.js',
   'js/share-boot.js',
-  'js/caption.js', 'js/share.js',
+  'js/river.js', 'js/caption.js', 'js/share.js',
   'js/amenity.js',
   'js/changelog.js',
 ];

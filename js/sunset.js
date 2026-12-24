@@ -81,8 +81,8 @@ const SUNSET = (() => {
     const ln = Math.max(0, Math.min(1, (-s.alt + .5) / 5));   /* 日落後逐漸點燈 */
     nightMats.forEach(m => m.emissiveIntensity = .75 * ln); M.gold.emissiveIntensity = .8 * ln; TNL.visible = ln > .35; lamps.visible = ln > .2; if (typeof NL !== 'undefined') NL.visible = ln > .35;
     R.toneMappingExposure = 1 + .15 * ln;
-    /* 水面：低粗糙度＋偏暖的自發光，模擬映出晚霞（r128 的 PMREM 環境圖會和場景裡的面光源 shader 衝突，所以不用 envMap） */
-    M.water.metalness = .6; M.water.roughness = .18; M.water.color.setRGB(.36 - .2 * f, .3 - .16 * f, .34 - .1 * f); M.water.emissive.setRGB(.42 * (1 - f * .6), .22 * (1 - f * .5), .16); M.water.emissiveIntensity = 1;
+    /* 水面：晚霞與太陽的倒影由 js/river.js 算，這裡只留水本身的暗色 */
+    M.water.color.setRGB(.09 - .04 * f, .1 - .05 * f, .13 - .05 * f);
     if (typeof markShadow === 'function') markShadow(true, false); R.shadowMap.needsUpdate = true;
     ui();
   }
@@ -90,7 +90,7 @@ const SUNSET = (() => {
     if (st.on) { apply(); return }
     saved = { bg: S.background, fog: S.fog.color.clone(), vb: view.style.background, sp: sun.position.clone(), sc: sun.color.clone(), si: sun.intensity, st: sun.target.position.clone(),
       hc: hemi.color.clone(), hg: hemi.groundColor.clone(), hi: hemi.intensity, ex: R.toneMappingExposure, ni: nightMats.map(m => m.emissiveIntensity), gi: M.gold.emissiveIntensity,
-      tn: TNL.visible, lv: lamps.visible, nl: typeof NL !== 'undefined' ? NL.visible : null, w: { m: M.water.metalness, r: M.water.roughness, c: M.water.color.clone(), e: M.water.emissive.clone(), ei: M.water.emissiveIntensity } };
+      tn: TNL.visible, lv: lamps.visible, nl: typeof NL !== 'undefined' ? NL.visible : null, w: M.water.color.clone() };
     NP.hold(true);
     st.on = true; document.body.classList.add('sunset'); document.getElementById('sunp').hidden = false; apply(); watch();
   }
@@ -100,7 +100,7 @@ const SUNSET = (() => {
     const s = saved; S.background = s.bg; S.fog.color.copy(s.fog); view.style.background = s.vb; sun.position.copy(s.sp); sun.color.copy(s.sc); sun.intensity = s.si; sun.target.position.copy(s.st); sun.target.updateMatrixWorld();
     hemi.color.copy(s.hc); hemi.groundColor.copy(s.hg); hemi.intensity = s.hi; R.toneMappingExposure = s.ex; nightMats.forEach((m, i) => m.emissiveIntensity = s.ni[i]); M.gold.emissiveIntensity = s.gi;
     TNL.visible = s.tn; lamps.visible = s.lv; if (s.nl != null) NL.visible = s.nl;
-    M.water.metalness = s.w.m; M.water.roughness = s.w.r; M.water.color.copy(s.w.c); M.water.emissive.copy(s.w.e); M.water.emissiveIntensity = s.w.ei;
+    M.water.color.copy(s.w);
     if (typeof markShadow === 'function') markShadow(true, false); R.shadowMap.needsUpdate = true;
   }
   /* 天空球跟著鏡頭；離開這個視角就還原 */
