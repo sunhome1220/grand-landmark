@@ -24,7 +24,7 @@ const SUNSET = (() => {
   function sunsetMin(m, d) { let a = 960, b = 1200; for (let i = 0; i < 30; i++) { const c = (a + b) / 2; if (solar(m, d, c).geo > -.833) a = c; else b = c } return (a + b) / 2 }
   const hm = x => { x = Math.round(x); return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0') };
   /* 方位對照（由本案頂樓量起，見 tools 與記憶：觀音山硬漢嶺 335.8°、板信雙子星 209°、101 90°） */
-  const MARKS = [['板信雙子星', 208.8], ['觀音山', 335.8], ['新北大橋', 24.4]];
+  const MARKS = [['板信雙子星', 208.8], ['觀音山', 335.8], ['新北大橋', 26.4]];
   const near = az => MARKS.filter(([, a]) => Math.abs(((a - az + 540) % 360) - 180) < 45).map(([n, a]) => `${n} 在${((a - az + 540) % 360) - 180 > 0 ? '右' : '左'} ${Math.abs(Math.round(((a - az + 540) % 360) - 180))}°`);
   const PRESETS = [
     { k: 'sum', m: 6, d: 21, lab: '夏至前後', why: '日落最晚、最偏西北，觀音山稜線進到畫面右側' },
@@ -86,16 +86,19 @@ const SUNSET = (() => {
     if (typeof markShadow === 'function') markShadow(true, false); R.shadowMap.needsUpdate = true;
     ui();
   }
-  function enter() {
+  function enter(x) {
+    if (st.x && !x) exit();
     if (st.on) { apply(); return }
     saved = { bg: S.background, fog: S.fog.color.clone(), vb: view.style.background, sp: sun.position.clone(), sc: sun.color.clone(), si: sun.intensity, st: sun.target.position.clone(),
       hc: hemi.color.clone(), hg: hemi.groundColor.clone(), hi: hemi.intensity, ex: R.toneMappingExposure, ni: nightMats.map(m => m.emissiveIntensity), gi: M.gold.emissiveIntensity,
       tn: TNL.visible, lv: lamps.visible, nl: typeof NL !== 'undefined' ? NL.visible : null, w: M.water.color.clone() };
     NP.hold(true);
-    st.on = true; document.body.classList.add('sunset'); document.getElementById('sunp').hidden = false; apply(); watch();
+    st.on = true; if (!st.x) { document.body.classList.add('sunset'); document.getElementById('sunp').hidden = false } apply(); watch();
   }
+  /* 其他建案頂樓（js/find.js 的「夕陽與河、橋」）：只換天空與光線，不開夕陽面板；離開時還原原本選的日期 */
+  function ext(m, d, off) { if (st.on && !st.x) exit(); const old = st.x || { m: st.m, d: st.d, off: st.off }; Object.assign(st, { m, d, off }); if (st.on) { apply(); return } st.x = old; enter(true) }
   function exit() {
-    if (!st.on) return; st.on = false; NP.hold(false); cancelAnimationFrame(raf); document.body.classList.remove('sunset'); document.getElementById('sunp').hidden = true;
+    if (!st.on) return; st.on = false; if (st.x) { Object.assign(st, st.x); st.x = null } NP.hold(false); cancelAnimationFrame(raf); document.body.classList.remove('sunset'); document.getElementById('sunp').hidden = true;
     if (sky) sky.visible = false;
     const s = saved; S.background = s.bg; S.fog.color.copy(s.fog); view.style.background = s.vb; sun.position.copy(s.sp); sun.color.copy(s.sc); sun.intensity = s.si; sun.target.position.copy(s.st); sun.target.updateMatrixWorld();
     hemi.color.copy(s.hc); hemi.groundColor.copy(s.hg); hemi.intensity = s.hi; R.toneMappingExposure = s.ex; nightMats.forEach((m, i) => m.emissiveIntensity = s.ni[i]); M.gold.emissiveIntensity = s.gi;
@@ -104,7 +107,7 @@ const SUNSET = (() => {
     if (typeof markShadow === 'function') markShadow(true, false); R.shadowMap.needsUpdate = true;
   }
   /* 天空球跟著鏡頭；離開這個視角就還原 */
-  function watch() { cancelAnimationFrame(raf); const f = () => { if (!st.on) return; if (curK !== 'sunset') { exit(); return } if (sky) sky.position.copy(cam.position); raf = requestAnimationFrame(f) }; raf = requestAnimationFrame(f) }
+  function watch() { cancelAnimationFrame(raf); const f = () => { if (!st.on) return; if (st.x ? curK !== 'bld' || FIND.state.view !== 'sr' : curK !== 'sunset') { exit(); return } if (sky) sky.position.copy(cam.position); raf = requestAnimationFrame(f) }; raf = requestAnimationFrame(f) }
 
   function ui() {
     const p = document.getElementById('sunp'); if (!p) return; const { ss, t, s, s0 } = info();
@@ -133,7 +136,7 @@ const SUNSET = (() => {
       p.querySelector('#sun-t').addEventListener('input', e => { st.off = +e.target.value; save(); apply() });
     }
     const vb = document.getElementById('v-sunset');
-    if (vb) vb.addEventListener('click', () => { go2(); enter() });
+    if (vb) vb.addEventListener('click', () => { if (st.x) exit(); go2(); enter() });
   }
-  return { solar, sunsetMin, enter, exit, apply, get state() { return st } };
+  return { solar, sunsetMin, enter, exit, ext, apply, get state() { return st } };
 })();

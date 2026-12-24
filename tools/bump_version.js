@@ -58,6 +58,8 @@ const files = [
   'js/sunset.js',
   'js/moon.js',
   'js/myhome.js',
+  'js/skycalc.js',
+  'js/phototime.js',
   'js/find.js',
   'js/share-boot.js',
   'js/river.js', 'js/caption.js', 'js/share.js',

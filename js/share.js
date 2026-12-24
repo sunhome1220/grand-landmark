@@ -8,11 +8,11 @@
   function pack() {
     const p = [], a = (k, v) => p.push(k + '=' + v), P = anim ? anim.p1 : cam.position, G = anim ? anim.t1 : ctl.target,   /* 還在飛的時候記終點 */
       d = G.clone().sub(P), L = d.length() || 1, dg = inside() ? 2 : 1;
-    a('v', curK); if (MODE !== 'full') a('m', MODE); if (curT !== 'ext') a('t', curT); if (curT === 'a7' && decoCat !== 'decor') a('g', decoCat); if (inside() || curK === 'home' || MODE !== 'full' || (MOON.state.on && MOON.state.spot === 'a7')) a('u', UF + UU);   /* 樓層戶號只在畫面用得到時才帶，看外觀或其他建案不帶 */
+    a('v', curK); if (MODE !== 'full') a('m', MODE); if (curT !== 'ext') a('t', curT); if (curT === 'a7' && decoCat !== 'decor') a('g', decoCat); if (inside() || curK === 'home' || MODE !== 'full' || (MOON.state.on && !MOON.state.x && MOON.state.spot === 'a7')) a('u', UF + UU);   /* 樓層戶號只在畫面用得到時才帶，看外觀或其他建案不帶 */
     a('c', [f(P.x, dg), f(P.y, dg), f(P.z, dg), f(Math.atan2(d.x, -d.z) * D, 2), f(Math.asin(d.y / L) * D, 2), f(L, L < 2 ? 2 : 0)].join(',')); if (Math.abs(cam.zoom - 1) > .01) a('z', f(cam.zoom, 2));
     const moon = MOON.state.on; if (night && !moon) a('n', 1); if (FW.on) a('fw', 1); if (!JN.todo.visible) a('jn', 0); if (YB.visible) a('yb', 1); if (lblM()) a('l', lblM());
     const b = FIND.code(); if (b) { a('b', b[0]); a('w', b[1]) }
-    if (curK === 'home') a('hv', MYHOME.state.view); if (moon) a('mo', MOON.state.t + '.' + MOON.state.spot);
+    if (curK === 'home') a('hv', MYHOME.state.view); if (moon && !MOON.state.x) a('mo', MOON.state.t + '.' + MOON.state.spot);
     const s = SHARE.pack(inside()); if (s) a('s', s); return SHARE.wrap(p.join('&'))
   }
   const setCam = c => { const a = c.split(',').map(Number); if (a.length !== 6 || !a.every(Number.isFinite) || Math.hypot(a[0], a[1], a[2]) > 12000 || a[5] <= 0 || a[5] > 9000) return; const y = a[3] / D, p = a[4] / D, h = Math.cos(p) * a[5]; anim = null; cam.position.set(a[0], a[1], a[2]); ctl.target.set(a[0] + Math.sin(y) * h, a[1] + Math.sin(p) * a[5], a[2] - Math.cos(y) * h); cam.lookAt(ctl.target) };

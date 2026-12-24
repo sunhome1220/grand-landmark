@@ -569,3 +569,8 @@ body.other #v-fs{display:none}
 #cap b{font-size:13.5px;font-weight:700}
 #cap span{opacity:.92}
 #cap.low b{display:none}
+
+/* 頂樓拍照選項（js/phototime.js）：日期可左右滑，時刻固定在右邊 */
+#bldp #bld-s{margin-top:8px}#bldp #bld-s button{min-height:36px}#bld-r{display:flex;align-items:center;gap:8px}#bld-r #bld-c{flex:1;min-width:0}
+#bld-k{flex:none;display:flex;margin-top:8px;border:1px solid rgba(255,255,255,.25);border-radius:17px;overflow:hidden}#bld-k[hidden]{display:none}#bld-k button{border:0;background:none;color:#f3ead9;min-height:34px;padding:0 9px;font-size:12.5px}#bld-k button.on{background:rgba(255,194,61,.22);color:#ffd57a}
+@media (max-height:500px) and (orientation:landscape){#bldp #bld-s{margin-top:5px}#bldp #bld-s button{min-height:32px}#bld-k{margin-top:5px}#bld-k button{min-height:30px}}

@@ -114,7 +114,7 @@ const FIND = (() => {
     return b ? b.p : e0
   }
   /* 在屋頂上走動（Sean 2026/12/23）：從現在的位置直線走向 p，遇到護欄、女兒牆、屋突或高低差就停在前面 */
-  const roof = () => !!st.cur && (st.view === 'riv' || st.view === 'city') && !!st.rf;
+  const roof = () => !!st.cur && /^(riv|city|mn|sr)$/.test(st.view) && !!st.rf;
   function stroll(p) {
     const [f, h, py] = st.rf, o = mine(f, h), y = cam.position.y, fy = y - 1.65, E = JNF.edges(f), q = [], c = cam.position.clone(); for (let k = 0; k < f.length; k += 2) q.push([f[k], f[k + 1]]);
     const near = (x, z) => { let b = null; for (const e of E) { const t = Math.min(e.L, Math.max(0, (x - e.x0) * e.ux + (z - e.z0) * e.uz)), d = Math.hypot(x - e.x0 - e.ux * t, z - e.z0 - e.uz * t); if (!b || d < b.d) b = { d, e } } return b }, r0 = Math.min(1.2, near(c.x, c.z).d - .02);
@@ -224,8 +224,9 @@ const FIND = (() => {
   /* 把目標往上移，避開下方面板：k＝目標在畫面的高度（0 上緣、.5 正中） */
   const lift = (q, k) => { const [x, y, z] = q.p, dx = q.t[0] - x, dz = q.t[2] - z, L = Math.hypot(dx, dz), half = Math.atan(Math.tan(cam.fov * Math.PI / 360) / q.zoom), a = Math.atan2(q.t[1] - y, L) - Math.atan((1 - 2 * k) * Math.tan(half)); q.t = [q.t[0], y + Math.tan(a) * L, q.t[2]]; return q };
   function show(v, n) {
-    const i = st.cur; if (!i) return; if (i.x > 4200) CITYNEAR.load().catch(() => window.__share.toast('台北市區的建物沒載到，請檢查網路')); if (i === T101I && v !== 'out') { obs(OB.f, OB.d); return } st.view = v; if (v === 'win') { rail = drop(rail); winInit(i); winGo(false); return } indoor(); if (mine0(i)) tower.visible = true; for (const l of L) l.blk = false; let q, msg = '';
+    const i = st.cur; if (!i) return; if (i.x > 4200) CITYNEAR.load().catch(() => window.__share.toast('台北市區的建物沒載到，請檢查網路')); if (i === T101I && v !== 'out') { obs(OB.f, OB.d); return } st.view = v; if (v !== 'mn') { if (MOON.state.x) MOON.exit() } if (v !== 'sr') { if (SUNSET.state.x) SUNSET.exit() } if (v === 'win') { rail = drop(rail); winInit(i); winGo(false); return } indoor(); if (mine0(i)) tower.visible = true; for (const l of L) l.blk = false; let q, msg = '';
     if (v === 'out') { q = outside(i); msg = [i.s, i.k === 'p' ? '' : i === T101I ? '高 508 m' : `高約 ${Math.round(i.h)} m`, dist(i)].filter(Boolean).join('・'); const g = JNF.get(i.n, 0); for (const t of [STAGE[i.n], g && g.guess, i.note]) if (t) msg += '\n' + t }
+    else if (v === 'mn' || v === 'sr') { photo(i, v, n); return }
     else {
       analyse(i);
       if (v === 'riv') { const r = i.r, e = spot(i, r.f, r.h, r.a), dx = Math.sin(r.a), dz = -Math.cos(r.a); q = FP(e, [e[0] + dx * 100, e[1] - 5, e[2] + dz * 100]); q.zoom = 1; lift(q, .4); st.rf = [r.f, r.h, i.k === 'b' && i !== items[0]]; msg = r.v < .12 ? '河面被周圍的樓擋住，幾乎看不到' : `河面在${CD8(r.a)}邊，${r.v > 2.2 ? '開闊' : r.v > .8 ? '看得到一段' : '只露出一小段'}` }
@@ -235,6 +236,26 @@ const FIND = (() => {
     }
     if (typeof closeTogM === 'function') closeTogM(); V.bld = q; go('bld'); if (mk) mk.visible = v === 'out'; if (lab) { lab.mx = v === 'out' ? 1e9 : 0 }
     ui(msg)
+  }
+  /* ---- 月亮與 101、夕陽與河橋（Sean 2026/12/24：「到頂樓時出現這兩個選項」） ---- 算法在 js/phototime.js。n＝選第幾個日期，st.pk＝第幾個時刻 */
+  const PT = { mn: { n: 0, k: 1 }, sr: { n: 0, k: 0 } };
+  function photo(i, v, n) {
+    analyse(i); const o = PT[v]; let e, q, msg, f, h;
+    if (!i.ph || i.ph.gk !== gk) i.ph = { gk }; const fresh = !i.ph[v];
+    if (v === 'mn') {
+      if (fresh) { let b = null; for (const [F, H] of i.b) { const c = cen(F), a = Math.atan2(T101[0] - c[0], -(T101[1] - c[1])), p = spot(i, F, H, a), r = PHOTO.moon(p, hidden); if (!b || r.vis > b.vis) b = Object.assign(r, { p, f: F, h: H }) } i.ph.mn = b }
+      const r = i.ph.mn, E = r.ev; if (fresh && n == null) { o.n = Math.max(0, E.findIndex(q => q.best)); o.k = 1 } else if (n != null) o.n = Math.max(0, Math.min(E.length - 1, n)); e = r.p; f = r.f; h = r.h; const g = E[o.n], a = r.az * Math.PI / 180, km = (r.L / 1000).toFixed(1);
+      if (g) { const ms = g.ms + (o.k - 1) * 9e5, m = Object.assign(PHOTO.moonAt(e, ms, r.off), { ms }), sp = Math.max(g.alt, r.alt) + 1.2; q = FP(e, [e[0] + Math.sin(a) * 100, e[1] + Math.tan(sp * .45 * Math.PI / 180) * 100, e[2] - Math.cos(a) * 100]); q.zoom = Math.max(1.4, Math.min(5, 45 / (sp * 2.6))); lift(q, .33); msg = PHOTO.moonText(g) + `\n101 在 ${km} km 外${r.vis > .8 ? '' : '，下半部被樓擋住'}`; MOON.ext(m) }
+      else { q = FP(e, [T101[0], 220, T101[1]]); q.zoom = Math.max(1, Math.min(2.4, r.L / 3200)); lift(q, .4); msg = r.tip ? '兩年內月亮不會經過 101 的方向' : `101 在 ${km} km 外，塔尖被前面的樓擋住，從這裡拍不到月亮與 101`; if (MOON.state.x) MOON.exit() }
+      if (SUNSET.state.x) SUNSET.exit()
+    } else {
+      if (fresh) { let b = null; for (const [F, H] of i.b) { let s = 0; self = F; for (let a = 242; a <= 298; a += 4) s += river(eye(F, H, a * Math.PI / 180), a * Math.PI / 180); self = null; if (!b || s > b.s) b = { s, f: F, h: H } } const p = spot(i, b.f, b.h, 1.5 * Math.PI); self = b.f; i.ph.sr = Object.assign(PHOTO.sun(p, hidden, a => river(p, a * Math.PI / 180)), b, { p }); self = null }
+      const r = i.ph.sr, E = r.opt; if (fresh && n == null) { o.n = 0; o.k = 0 } else if (n != null) o.n = Math.max(0, Math.min(E.length - 1, n)); const g = E[o.n], d = g ? g.q : r.eq, a = d.a * Math.PI / 180, T0 = [0, 1, 2].map(k => PHOTO.sunOff(d, k, r.rg(d.a))); f = r.f; h = r.h; e = i === items[0] ? r.p : spot(i, f, h, a);
+      q = FP(e, [e[0] + Math.sin(a) * 100, e[1], e[2] - Math.cos(a) * 100]); q.zoom = g ? 1.7 : 1.2; lift(q, .3); SUNSET.ext(d.m, d.d, T0[o.k][0]);
+      msg = g ? `${g.n === '河面最長' ? '對著最長的河面' : '對著' + g.n}：${g.r.join('、')}\n${d.m}/${d.d} 倒影 ${PHOTO.mh(T0[0][1])}・落山 ${PHOTO.mh(T0[1][1])}・藍調 ${PHOTO.mh(T0[2][1])}` : r.blk ? '夕陽方向有河，但太陽落下前就被樓擋住，拍不到夕陽與河' : '全年的夕陽方向（西南到西北）都看不到河面，這裡只有夕陽，沒有河'; if (MOON.state.x) MOON.exit()
+    }
+    st.rf = [f, h, i.k === 'b' && i !== items[0]]; if (i.k === 'b' && i !== items[0]) railOn(f, q.p[1] - 1.65);
+    if (typeof closeTogM === 'function') closeTogM(); V.bld = q; go('bld'); if (mk) mk.visible = false; if (lab) lab.mx = 0; ui(msg)
   }
   /* ---- 台北 101 觀景台（Sean 2026/12/23：「可以去101的觀景台看景？」） ----
      89F 室內樓面 382 m、91F 戶外平台 391.8 m（維基百科）；眼睛高出樓面 1.6 m。窗框、地板、護欄是示意 */
@@ -264,7 +285,9 @@ const FIND = (() => {
     const i = st.cur; $('bld-t').textContent = '📍 ' + i.n; { const w = st.view === 'win', p = w ? winInfo(i) : [msg]; st.msg = msg; $('bld-info').textContent = p.join('\n') } bp.querySelectorAll('[data-bv]').forEach(b => { b.classList.toggle('on', b.dataset.bv === st.view); b.hidden = i.k === 'p' && b.dataset.bv !== 'out' || b.dataset.bv === 'win' && !i.b[0][2] || i === T101I && b.dataset.bv !== 'out' }); bp.querySelectorAll('[data-ob]').forEach(b => { b.hidden = i !== T101I; b.classList.toggle('on', st.view === 'obs' && +b.dataset.ob === OB.f) });
     bp.querySelector('.chips').hidden = i.k === 'p';   /* 學校、公園只有外觀，不用切換列 */
     $('bld-w').hidden = $('bw-n').hidden = st.view !== 'win'; if (st.view === 'win') winUi(i);
-    const t = $('bld-c'); t.textContent = ''; t.hidden = st.view !== 'city' && st.view !== 'obs'; if (st.view === 'obs') OD.forEach(([n], k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.dataset.od = k; b.classList.toggle('on', k === OB.d); t.appendChild(b); if (k === OB.d) requestAnimationFrame(() => { t.scrollLeft = b.offsetLeft - 60 }) }); if (st.view === 'city') i.c.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c.n + (c.s > .04 ? '' : '（擋住）'); b.dataset.bt = c.n; b.classList.toggle('on', c.n === st.tgt); t.appendChild(b) })
+    const t = $('bld-c'), tk = $('bld-k'), pv = PT[st.view], pe = pv ? st.view === 'mn' ? i.ph.mn.ev : i.ph.sr.opt : []; $('bld-s').hidden = !/^(riv|city|mn|sr)$/.test(st.view); t.textContent = ''; t.hidden = st.view !== 'city' && st.view !== 'obs' && !pe.length; tk.textContent = ''; tk.hidden = !pe.length;
+    if (pe.length) { const add = (p, x, k, n, on) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x; b.dataset[k] = n; b.classList.toggle('on', on); p.appendChild(b); if (on && p === t) requestAnimationFrame(() => { t.scrollLeft = b.offsetLeft - t.offsetLeft - 40 }) };
+      pe.forEach((q, k) => add(t, st.view === 'mn' ? (q.best ? '★ ' : '') + q.lab : `${q.n} ${q.q.m}/${q.q.d}`, 'pn', k, k === pv.n)); (st.view === 'mn' ? ['−15分', '對準', '+15分'] : ['倒影', '落山', '藍調']).forEach((x, k) => add(tk, x, 'pk', k, k === pv.k)) } if (st.view === 'obs') OD.forEach(([n], k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.dataset.od = k; b.classList.toggle('on', k === OB.d); t.appendChild(b); if (k === OB.d) requestAnimationFrame(() => { t.scrollLeft = b.offsetLeft - 60 }) }); if (st.view === 'city') i.c.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c.n + (c.s > .04 ? '' : '（擋住）'); b.dataset.bt = c.n; b.classList.toggle('on', c.n === st.tgt); t.appendChild(b) })
   }
   /* 樓層列與朝向列 */
   function winUi(i) {
@@ -304,7 +327,7 @@ const FIND = (() => {
   $('v-find').addEventListener('click', () => { if (fp.hidden) open(); else fp.hidden = true }); $('find-x').addEventListener('click', () => { fp.hidden = true; inp.blur() });
   inp.addEventListener('input', list); inp.addEventListener('keydown', e => { if (e.isComposing) return; if (e.key === 'Enter') { const r = search(inp.value)[0] || near(inp.value)[0]; if (r) pick(r) } else if (e.key === 'Escape') fp.hidden = true });
   for (const e of [fp, bp]) for (const t of ['pointerdown', 'wheel', 'touchstart']) e.addEventListener(t, q => q.stopPropagation(), { passive: true });
-  bp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.bv) show(b.dataset.bv); else if (b.dataset.ob) obs(+b.dataset.ob, OB.d); else if (b.dataset.od) obs(OB.f, +b.dataset.od); else if (b.id === 'bw-dn' || b.id === 'bw-up') { W.f += b.id === 'bw-up' ? 1 : -1; winGo(true) } else if (b.dataset.wd) { W.fi = +b.dataset.wd; winGo(false) } else if (b.dataset.bt) show('city', b.dataset.bt); else if (b.id === 'bld-x') { if (mine0(st.cur)) close(); sheetOff = true; sheetSync() } else if (b.id === 'bld-f') open() });
+  bp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.bv) show(b.dataset.bv); else if (b.dataset.ob) obs(+b.dataset.ob, OB.d); else if (b.dataset.od) obs(OB.f, +b.dataset.od); else if (b.id === 'bw-dn' || b.id === 'bw-up') { W.f += b.id === 'bw-up' ? 1 : -1; winGo(true) } else if (b.dataset.wd) { W.fi = +b.dataset.wd; winGo(false) } else if (b.dataset.bt) show('city', b.dataset.bt); else if (b.dataset.pn) show(st.view, +b.dataset.pn); else if (b.dataset.pk) { PT[st.view].k = +b.dataset.pk; show(st.view, PT[st.view].n) } else if (b.id === 'bld-x') { if (mine0(st.cur)) close(); sheetOff = true; sheetSync() } else if (b.id === 'bld-f') open() });
   $('bw-s').addEventListener('input', e => { W.f = +e.target.value; winGo(true) }); $('bw-f').addEventListener('change', e => { W.f = +e.target.value; winGo(true) });
   $('bw-b').addEventListener('change', e => { const i = st.cur, a = i.w[W.bi][W.fi].a; W.bi = +e.target.value; const n = i.w[W.bi]; W.fi = n.reduce((m, w, k) => Math.cos(w.a - a) > Math.cos(n[m].a - a) ? k : m, 0); winGo(false) });
   /* 點畫面上的標籤＝飛到那裡（Sean 2026/12/23：「任何標籤都能點擊後抵達」）。標籤本身不攔觸控，拖曳仍可從標籤上開始 */
@@ -340,17 +363,18 @@ const FIND = (() => {
   /* 分享連結用：建案代碼＝名稱雜湊（清單增減不影響舊連結），視角＝out／riv／city.第幾個目標／win.棟.面.樓 */
   const OLDN = { '麗翠珍寶': '珍寶環翠段案' };   /* 改過名的案：舊分享連結仍可開 */
   const idn = i => i.cn || i.n, hs = n => { let h = 2166136261; for (const c of n) h = Math.imul(h ^ c.codePointAt(0), 16777619); return (h >>> 0).toString(36) };
-  const code = () => { const i = st.cur; return i && curK === 'bld' ? [hs(idn(i)), st.view === 'win' ? `win.${W.bi}.${W.fi}.${W.f}` : st.view === 'obs' ? `obs.${OB.f}.${OB.d}` : st.view === 'city' ? 'city.' + CT.findIndex(c => c[0] === st.tgt) : st.view] : null };
+  const phc = i => { const v = st.view, q = i.ph && i.ph[v], g = q && (v === 'mn' ? q.ev : q.opt)[PT[v].n]; return !g ? 0 : v === 'mn' ? Math.round(g.ms / 6e4) : g.q.m * 31 + g.q.d };   /* 日期存進連結，日後打開仍是同一天 */
+  const code = () => { const i = st.cur; return i && curK === 'bld' ? [hs(idn(i)), st.view === 'win' ? `win.${W.bi}.${W.fi}.${W.f}` : st.view === 'obs' ? `obs.${OB.f}.${OB.d}` : st.view === 'city' ? 'city.' + CT.findIndex(c => c[0] === st.tgt) : PT[st.view] ? `${st.view}.${phc(i)}.${PT[st.view].k}` : st.view] : null };
   function restore(c, w) {
     const i = items.find(q => hs(idn(q)) === c || OLDN[q.n] && hs(OLDN[q.n]) === c); if (!i) return false; pick(i, true); const a = w.split('.'), n = a.slice(1).map(Number);
-    if (a[0] === 'win' && i.b[0][2]) { winInit(i); if (i.b[n[0]] && i.w[n[0]][n[1]]) { W.bi = n[0]; W.fi = n[1]; W.f = n[2] || W.f } show('win') } else if (i === T101I && a[0] === 'obs') obs(n[0], n[1]); else if (i.k !== 'p' && a[0] === 'riv') show('riv'); else if (i.k !== 'p' && a[0] === 'city') show('city', (CT[n[0]] || [])[0]); return true
+    if (a[0] === 'win' && i.b[0][2]) { winInit(i); if (i.b[n[0]] && i.w[n[0]][n[1]]) { W.bi = n[0]; W.fi = n[1]; W.f = n[2] || W.f } show('win') } else if (i === T101I && a[0] === 'obs') obs(n[0], n[1]); else if (i.k !== 'p' && a[0] === 'riv') show('riv'); else if (i.k !== 'p' && PT[a[0]]) { const v = a[0], o = PT[v]; show(v); const E = v === 'mn' ? i.ph.mn.ev.map(q => Math.abs(q.ms / 6e4 - n[0])) : i.ph.sr.opt.map(q => Math.abs(q.q.m * 31 + q.q.d - n[0])), k = E.indexOf(Math.min(...E)); if (k >= 0 && E[k] < (v === 'mn' ? 1440 : 9)) { o.k = n[1] === 0 || n[1] === 2 ? n[1] : v === 'mn' ? 1 : n[1] ? 1 : 0; show(v, k) } } else if (i.k !== 'p' && a[0] === 'city') show('city', (CT[n[0]] || [])[0]); return true
   }
   /* 分享預覽（Sean 2026/12/23：「分享後的預覽中文文字可以是分享的那個建案？」）：LINE 等軟體收不到 # 後面的內容，所以每個建案、每種視角各有一個小頁 s/代碼-視角.html（tools/gen-share.js 產生），文字寫在裡面，打開後帶著 # 轉回主頁 */
-  const VN = { out: 'o', win: 'w', riv: 'r', city: 'c', obs: 'b' }, page = () => { const i = st.cur; return i && !i.np && curK === 'bld' ? `s/${hs(idn(i))}-${VN[st.view]}.html` : '' };
+  const VN = { out: 'o', win: 'w', riv: 'r', city: 'c', obs: 'b', mn: 'c', sr: 'r' }, page = () => { const i = st.cur; return i && !i.np && curK === 'bld' ? `s/${hs(idn(i))}-${VN[st.view]}.html` : '' };
   const dump = () => { build(); return items.filter(i => !i.np).map(i => { const p = i.k === 'p'; if (!p) analyse(i); return { c: hs(idn(i)), n: i.n, s: i.s, e: STAGE[i.n] || '', k: i.k, d: dist(i), h: p || i.y0 ? 0 : Math.round(i.h), w: !!i.b[0][2], g: (JNF.get(i.n, 0) || {}).guess ? 1 : 0, r: p ? null : [CD8(i.r.a), i.r.v > 2.2 ? 3 : i.r.v > .8 ? 2 : i.r.v >= .12 ? 1 : 0], t: p ? [] : i.c.filter(c => c.s > .3).map(c => c.n), ob: i === T101I } }) };
   /* 畫面角落的常駐小字（js/caption.js）用：人在哪裡 */
   const place = () => { const i = st.cur; return !i ? '' : st.view === 'win' ? `${i.n} ${W.f}F 窗邊` : st.view === 'obs' ? `台北 101 ${OB.f}F 觀景台` : st.view === 'out' ? `從外面看${i.n}` : i.n + ' 頂樓' };
-  const title = () => { const i = st.cur; if (!i || curK !== 'bld') return ''; return i.n + (st.view === 'win' ? ` ${W.f}F 朝${CD8(i.w[W.bi][W.fi].a)}窗外` : st.view === 'obs' ? `觀景台 ${OB.f}F・看${OD[OB.d][0]}` : st.view === 'riv' ? '・頂樓河景' : st.view === 'city' ? '・頂樓看' + st.tgt : i.k === 'b' ? '・外觀' : '') };
+  const title = () => { const i = st.cur; if (!i || curK !== 'bld') return ''; return i.n + (st.view === 'win' ? ` ${W.f}F 朝${CD8(i.w[W.bi][W.fi].a)}窗外` : st.view === 'obs' ? `觀景台 ${OB.f}F・看${OD[OB.d][0]}` : st.view === 'riv' ? '・頂樓河景' : st.view === 'mn' ? '・頂樓拍月亮與 101' : st.view === 'sr' ? '・頂樓拍夕陽' : st.view === 'city' ? '・頂樓看' + st.tgt : i.k === 'b' ? '・外觀' : '') };
   { const l = L.find(l => l.d.classList.contains('main')); if (l) l.mx = 22000 }   /* 從 101 也看得到雄鋒的標籤 */
   $('v-obs').addEventListener('click', () => { pick(T101I); CITYNEAR.load().catch(() => { }); obs(91, 0) });
   setTimeout(() => CITYNEAR.load().catch(() => { }), 5000);

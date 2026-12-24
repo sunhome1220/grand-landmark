@@ -15,6 +15,7 @@ const CAP = (() => {
   function facing() { cam.getWorldDirection(F); return F.y < -.87 ? '俯視' : '朝' + D8[Math.round(((Math.atan2(F.x, -F.z) * 180 / Math.PI + 360) % 360) / 45) % 8] }
   function when() {
     if (SUNSET.state.on) { const q = SUNSET.state; return `${q.m}/${q.d} 夕陽 ${hm(SUNSET.sunsetMin(q.m, q.d) + q.off)}` }
+    if (MOON.state.on && MOON.state.x) return `${PHOTO.md(MOON.state.x.ms)} ${PHOTO.hm(MOON.state.x.ms)} 月亮`;
     if (MOON.state.on) return `2027 中秋 9/15 ${hm(MOON.state.t)}`;
     if (night && FW.on && curK === 'fwv') return '大稻埕夏日節煙火 20:00（示意）';
     if (night) return '夜景 ' + ['18–21 點', '21–24 點', '0–6 點'][NP.p] + (FW.on ? '・煙火' : '');
