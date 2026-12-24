@@ -48,6 +48,7 @@ const files = [
   'js/cityxy.js',
   'js/futuretw.js',
   'js/oldtowers.js',
+  'js/kitchenwin.js',
   'js/interior-plans.js',
   'js/interior-core.js',
   'js/daylight.js',
