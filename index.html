@@ -23,7 +23,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-24.0820">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-24.0826">
 </head>
 
 <body>
@@ -64,6 +64,7 @@
       <button id="v-more" aria-expanded="false" aria-label="更多工具"><span>工具</span></button>
       <div id="togm" hidden role="menu">
         <button id="v-night">🌙 夜景</button>
+        <div id="npr" hidden role="group" aria-label="夜景時段"><button data-np="0">18–21</button><button data-np="1">21–24</button><button data-np="2">0–6 點</button></div>
         <button id="v-fw">🎆 煙火</button>
         <button id="v-yb">🚲 YouBike</button>
         <button id="v-jn" class="on">🏗 興建中・預售：顯示</button>
@@ -557,50 +558,50 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="js/share-boot.js?v=2026-12-24.0820"></script>
-  <script src="data/terrain.js?v=2026-12-24.0820"></script>
-  <script src="data/peaks.js?v=2026-12-24.0820"></script>
-  <script src="data/geo.js?v=2026-12-24.0820"></script>
-  <script src="data/jiangcui.js?v=2026-12-24.0820"></script>
-  <script src="data/floors.js?v=2026-12-24.0820"></script>
-  <script src="data/city.js?v=2026-12-24.0820"></script>
-  <script src="data/cityfar.js?v=2026-12-24.0820"></script>
-  <script src="data/parks.js?v=2026-12-24.0820"></script>
-  <script src="data/citywh.js?v=2026-12-24.0820"></script>
-  <script src="data/citygq.js?v=2026-12-24.0820"></script>
-  <script src="data/citybq.js?v=2026-12-24.0820"></script>
-  <script src="data/newbuild.js?v=2026-12-24.0820"></script>
-  <script src="data/near1k.js?v=2026-12-24.0820"></script>
-  <script src="data/nearroof.js?v=2026-12-24.0820"></script>
-  <script src="data/jngreen.js?v=2026-12-24.0820"></script>
-  <script src="data/futuretw.js?v=2026-12-24.0820"></script>
-  <script src="js/core.js?v=2026-12-24.0820"></script>
-  <script src="js/tower.js?v=2026-12-24.0820"></script>
-  <script src="js/facades.js?v=2026-12-24.0820"></script>
-  <script src="js/tpelm.js?v=2026-12-24.0820"></script>
-  <script src="js/roofs.js?v=2026-12-24.0820"></script>
-  <script src="js/surroundings.js?v=2026-12-24.0820"></script>
-  <script src="js/southwest.js?v=2026-12-24.0820"></script>
-  <script src="js/dijing8.js?v=2026-12-24.0820"></script>
-  <script src="js/greenery.js?v=2026-12-24.0820"></script>
-  <script src="js/campus.js?v=2026-12-24.0820"></script>
-  <script src="js/cityfar.js?v=2026-12-24.0820"></script>
-  <script src="js/parks.js?v=2026-12-24.0820"></script>
-  <script src="js/cityxy.js?v=2026-12-24.0820"></script>
-  <script src="js/futuretw.js?v=2026-12-24.0820"></script>
-  <script src="js/oldtowers.js?v=2026-12-24.0820"></script>
-  <script src="js/interior-plans.js?v=2026-12-24.0820"></script>
-  <script src="js/interior-core.js?v=2026-12-24.0820"></script>
-  <script src="js/daylight.js?v=2026-12-24.0820"></script>
-  <script src="js/vent.js?v=2026-12-24.0820"></script>
-  <script src="js/amenity.js?v=2026-12-24.0820"></script>
-  <script src="js/airflow.js?v=2026-12-24.0820"></script>
-  <script src="js/app.js?v=2026-12-24.0820"></script>
-  <script src="js/sunset.js?v=2026-12-24.0820"></script>
-  <script src="js/moon.js?v=2026-12-24.0820"></script>
-  <script src="js/myhome.js?v=2026-12-24.0820"></script>
-  <script src="js/find.js?v=2026-12-24.0820"></script>
-  <script src="js/share.js?v=2026-12-24.0820"></script>
+  <script src="js/share-boot.js?v=2026-12-24.0826"></script>
+  <script src="data/terrain.js?v=2026-12-24.0826"></script>
+  <script src="data/peaks.js?v=2026-12-24.0826"></script>
+  <script src="data/geo.js?v=2026-12-24.0826"></script>
+  <script src="data/jiangcui.js?v=2026-12-24.0826"></script>
+  <script src="data/floors.js?v=2026-12-24.0826"></script>
+  <script src="data/city.js?v=2026-12-24.0826"></script>
+  <script src="data/cityfar.js?v=2026-12-24.0826"></script>
+  <script src="data/parks.js?v=2026-12-24.0826"></script>
+  <script src="data/citywh.js?v=2026-12-24.0826"></script>
+  <script src="data/citygq.js?v=2026-12-24.0826"></script>
+  <script src="data/citybq.js?v=2026-12-24.0826"></script>
+  <script src="data/newbuild.js?v=2026-12-24.0826"></script>
+  <script src="data/near1k.js?v=2026-12-24.0826"></script>
+  <script src="data/nearroof.js?v=2026-12-24.0826"></script>
+  <script src="data/jngreen.js?v=2026-12-24.0826"></script>
+  <script src="data/futuretw.js?v=2026-12-24.0826"></script>
+  <script src="js/core.js?v=2026-12-24.0826"></script>
+  <script src="js/tower.js?v=2026-12-24.0826"></script>
+  <script src="js/facades.js?v=2026-12-24.0826"></script>
+  <script src="js/tpelm.js?v=2026-12-24.0826"></script>
+  <script src="js/roofs.js?v=2026-12-24.0826"></script>
+  <script src="js/surroundings.js?v=2026-12-24.0826"></script>
+  <script src="js/southwest.js?v=2026-12-24.0826"></script>
+  <script src="js/dijing8.js?v=2026-12-24.0826"></script>
+  <script src="js/greenery.js?v=2026-12-24.0826"></script>
+  <script src="js/campus.js?v=2026-12-24.0826"></script>
+  <script src="js/cityfar.js?v=2026-12-24.0826"></script>
+  <script src="js/parks.js?v=2026-12-24.0826"></script>
+  <script src="js/cityxy.js?v=2026-12-24.0826"></script>
+  <script src="js/futuretw.js?v=2026-12-24.0826"></script>
+  <script src="js/oldtowers.js?v=2026-12-24.0826"></script>
+  <script src="js/interior-plans.js?v=2026-12-24.0826"></script>
+  <script src="js/interior-core.js?v=2026-12-24.0826"></script>
+  <script src="js/daylight.js?v=2026-12-24.0826"></script>
+  <script src="js/vent.js?v=2026-12-24.0826"></script>
+  <script src="js/amenity.js?v=2026-12-24.0826"></script>
+  <script src="js/airflow.js?v=2026-12-24.0826"></script>
+  <script src="js/app.js?v=2026-12-24.0826"></script>
+  <script src="js/sunset.js?v=2026-12-24.0826"></script>
+  <script src="js/moon.js?v=2026-12-24.0826"></script>
+  <script src="js/myhome.js?v=2026-12-24.0826"></script>
+  <script src="js/find.js?v=2026-12-24.0826"></script>
+  <script src="js/share.js?v=2026-12-24.0826"></script>
   <div id="clog" hidden role="dialog" aria-labelledby="clog-t">
     <div class="clog-h"><b id="clog-t"></b><button id="clog-x" type="button" aria-label="關閉">✕</button></div>
     <div id="clog-l"></div>
@@ -612,7 +613,7 @@
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版時「重新整理」鈕變紅（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-24.0820', NOTE = "1 公里內老房子的屋頂照空拍圖拼出不同顏色、新舊的鐵皮，加上浪板紋、鏽斑和髒污；樓頂補上水塔、鴿舍等雜物", box = document.getElementById('newver');
+      const VERSION = '2026-12-24.0826', NOTE = "夜景分三個時段（18–21、21–24、0–6 點）：全部建築逐戶熄燈，地標、外牆燈和車流也跟著變；在「工具 → 夜景」下方切換", box = document.getElementById('newver');
       try {
         const seen = localStorage.getItem('qiaolian-seen-ver');
         if (seen && seen !== VERSION) window.__seenVer = seen;   /* js/changelog.js 依此列出最近幾次更新 */
@@ -632,8 +633,8 @@
       }
     })();
   </script>
-  <script src="data/changelog.js?v=2026-12-24.0820"></script>
-  <script src="js/changelog.js?v=2026-12-24.0820"></script>
+  <script src="data/changelog.js?v=2026-12-24.0826"></script>
+  <script src="js/changelog.js?v=2026-12-24.0826"></script>
 </body>
 
 </html>

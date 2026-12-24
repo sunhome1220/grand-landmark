@@ -124,7 +124,7 @@ const TWR={BX:5.4,CX:15.7,XW:14.95,ZW:11.05,ZC:13.27,S1:10.4,S2:12.8,WL:-5.4,WR:
  const prism=(pts,h)=>{const g=new T.ExtrudeGeometry(new T.Shape(pts.map(([x,z])=>new T.Vector2(x,-z))),{depth:h,bevelEnabled:false});g.rotateX(-Math.PI/2);return g};
  const mB=new T.MeshStandardMaterial({color:0x2f2c2b,roughness:.7,metalness:.1}),mBand=new T.MeshStandardMaterial({color:0x4a4543,roughness:.55,metalness:.12}),mOrn=new T.MeshStandardMaterial({color:0x322f2e,roughness:.45,metalness:.3}),
   mRl=new T.MeshStandardMaterial({color:0x8d95a3,roughness:.25,metalness:.25}),mFr=new T.MeshStandardMaterial({color:0x777a7e,roughness:.5,metalness:.3}),
-  mGl=new T.MeshStandardMaterial({color:0x46525d,roughness:.12,metalness:.45}),mGL=new T.MeshStandardMaterial({color:0x4a545c,roughness:.15,metalness:.4,emissive:0xffc884,emissiveIntensity:0});nightMats.push(mGL);
+  mGl=new T.MeshStandardMaterial({color:0x46525d,roughness:.12,metalness:.45}),mGL=new T.MeshStandardMaterial({color:0x4a545c,roughness:.15,metalness:.4,emissive:0xffc884,emissiveIntensity:0});nightMats.push(mGL);NP.winI(mGL);
  {const b=new T.Mesh(prism(out,H),[M.roof,mB]);b.position.y=PH;b.castShadow=b.receiveShadow=true;tower.add(b);window.TBODY=b}
  const L=new Map(),put=(m,k,s,t,w,h,d,x,y,z,ry)=>{let a=L.get(m);if(!a)L.set(m,a=[]);a.push({k,s,t,v:[w,h,d,x,PH+k*FH+y,z,ry||0]})};
  const G2=new Set([mGl,mGL]);let sd=11;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -189,7 +189,7 @@ const TWR={BX:5.4,CX:15.7,XW:14.95,ZW:11.05,ZC:13.27,S1:10.4,S2:12.8,WL:-5.4,WR:
  }
  for(const s of[-1,1]){beam([[15.1,-4.12],[16.92,-4.12],[16.92,-2.9],[17.35,0],[16.92,2.9],[16.92,4.12],[15.1,4.12]].map(([x,q])=>[s*x,q]),1.3,CORE_TOP+5.7,M.stone);for(let z=-2.4;z<=2.4;z+=.6)tAdd(new T.BoxGeometry(.25,8,.13),fin,s*16,CORE_TOP+2.6,z);flower(s*17.05,CORE_TOP+3.6,0,1.6,Math.PI/2)}
  // 夜間照明：飾柱由上往下的暖色洗牆、頂冠格柵背光、尖頂點光（只在夜景顯示）
- {const g=new T.Group();g.visible=false;tower.add(g);window.TNL=g;
+ {const g=new T.Group();g.visible=false;tower.add(g);window.TNL=g;NP.reg(i=>g.children.forEach(m=>{m.visible=i===0||i===1&&m.position.y>CORE_TOP}));   /* 雄鋒外觀燈：21 點後只留頂冠，24 點後全熄（示意） */
   const grad=(stops)=>{const[c,x]=cvs(8,256);const lg=x.createLinearGradient(0,0,0,256);stops.forEach(([o,a])=>lg.addColorStop(o,`rgba(255,214,150,${a})`));x.fillStyle=lg;x.fillRect(0,0,8,256);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t};
   const add=(w,h,x,y,z,ry,mat)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),mat);m.position.set(x,y,z);m.rotation.y=ry;m.renderOrder=3;g.add(m);return m};
   const wash=new T.MeshBasicMaterial({map:grad([[0,.95],[.12,.55],[.35,.12],[.8,.05],[.94,.2],[1,.45]]),transparent:true,blending:T.AdditiveBlending,depthWrite:false});

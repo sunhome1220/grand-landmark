@@ -381,6 +381,11 @@ document.getElementById('v-night').addEventListener('click', e => {
   nightMats.forEach(m => m.emissiveIntensity = night ? .75 : 0); M.stone.emissiveIntensity = night ? .025 : 0; TNL.visible = night; M.gold.emissiveIntensity = night ? .8 : 0;
   M.water.color.set(night ? 0x1b3448 : 0x2e7194).convertSRGBToLinear(); lamps.visible = night; R.toneMappingExposure = night ? 1.15 : 1; NL.visible = night; if (!night) { NB.cab.material.color.set(0xf4f4f4); FW.on = false; fwBtn.classList.remove('on') } markShadow(true, true); if (typeof MM !== 'undefined') MM.dirty = true
 });
+/* 夜景時段：工具選單「夜景」下方三顆，只在夜景出現；車流也跟著變少 */
+const npUI = () => { const r = document.getElementById('npr'); r.hidden = !night; r.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.np === NP.p)) };
+NP.reg(i => cars.forEach((c, k) => { c.m.visible = !night || k * 7 % 16 < [16, 9, 3][i] })); NP.run();
+document.getElementById('npr').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; NP.set(+b.dataset.np); npUI(); if (typeof MM !== 'undefined') MM.dirty = true });
+document.getElementById('v-night').addEventListener('click', () => { NP.run(); npUI() });
 const fwBtn = document.getElementById('v-fw');
 // 室內燈光：時段（沿用夜景開關）＋室內燈 全開／氛圍燈（間接照明、暖色低亮）／關燈（只剩窗外天光或夜色）
 // 室內第一人稱的視角寬度（水平視角：標準 60°、廣角 80°、超廣角 100°），預設廣角

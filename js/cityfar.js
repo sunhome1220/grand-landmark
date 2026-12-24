@@ -20,7 +20,7 @@
   A[k]=c*w;A[k+2]=-s*w;A[k+5]=h+2.5;A[k+8]=s*d;A[k+10]=c*d;A[k+12]=x;A[k+13]=-2.5;A[k+14]=z;A[k+15]=1;im.setColorAt(i,FC[(rn()*FC.length)|0]);
   for(let q=Math.min(LITE?1:5,Math.ceil((w+d)*h/1300));q--;){const e=(rn()*4)|0,u=rn()-.5,lx=e<2?u*w:(e===2?.5:-.5)*w+(e===2?.5:-.5),lz=e<2?(e?.5:-.5)*d+(e?.5:-.5):u*d,b=.35+rn()*.5,l=LC[(rn()*3)|0];pts.push(x+lx*c+lz*s,2+rn()*Math.max(1,h-3),z-lx*s+lz*c);pc.push(l[0]*b,l[1]*b,l[2]*b)}}
  im.frustumCulled=false;S.add(im);dimN(bm,.42);
- {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setAttribute('color',new T.Float32BufferAttribute(pc,3));const pm=new T.PointsMaterial({size:1.6,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false}),P0=new T.Points(g,pm);P0.visible=false;S.add(P0);let e=0;
+ {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setAttribute('color',new T.Float32BufferAttribute(pc,3));const pm=new T.PointsMaterial({size:1.6,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false}),P0=new T.Points(g,pm);P0.visible=false;NP.pts(P0);S.add(P0);let e=0;
   nightMats.push({get emissiveIntensity(){return e},set emissiveIntensity(q){e=q;P0.visible=q>.03;pm.opacity=Math.min(1,q*1.3)}})}
  /* 樹（資料由近到遠）：550 m 內用葉團、有樹幹 */
  {const t=bin(D.T),N=Math.min(t.byteLength/4,LITE?4000:IOS?11000:1e9);let near=0;while(near<N&&Math.hypot(t.getInt16(near*4,true)-SITE.x,t.getInt16(near*4+2,true)-SITE.z)<550)near++;

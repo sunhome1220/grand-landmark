@@ -8,7 +8,7 @@
     if(night){g.fillStyle='#000';g.fillRect(0,0,64,64);for(let i=0;i<4;i++)for(let j=0;j<4;j++)if((i*7+j*5+(i^j))%5<2){g.fillStyle=lit;g.fillRect(i*16+2,j*16+4,12,8)}}
     else{g.fillStyle=c1;g.fillRect(0,0,64,64);g.fillStyle=c0;if(hs)for(let i=0;i<4;i++)g.fillRect(0,i*16+8,64,8);else for(let i=0;i<4;i++)g.fillRect(i*16+8,0,8,64);g.fillStyle=frame;for(let i=0;i<4;i++){if(vs)g.fillRect(i*16,0,vs,64);if(hs)g.fillRect(0,i*16,64,hs)}}
     const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.encoding=T.sRGBEncoding;t.anisotropy=8;return t};
-   const m=fresnelGlass(new T.MeshStandardMaterial({map:mk(0),roughness:.3,metalness:.1,side:T.DoubleSide,emissive:0xffffff,emissiveMap:mk(1),emissiveIntensity:0}),{refl:.7,edge:.2});nightMats.push(m);return m};
+   const m=fresnelGlass(new T.MeshStandardMaterial({map:mk(0),roughness:.3,metalness:.1,side:T.DoubleSide,emissive:0xffffff,emissiveMap:mk(1),emissiveIntensity:0}),{refl:.7,edge:.2});nightMats.push(m);return NP.win(m,4,4,'office')};
  const flat=(c,k=.5)=>{const m=new T.MeshStandardMaterial({color:c,roughness:.6,side:T.DoubleSide});dimN(m,k);return m};
  const roof=flat(0xaeb6ba),dark=flat(0x34373c),steel=flat(0xe3e6e6),orange=flat(0xd98a2b),stone=flat(0xcdb98f),leaf=flat(0x6f9a52);
  /* 斷面放樣：f(t,a) 回傳 [x,z,y]，t＝0–1 由下往上，a＝第幾個角點；最上圈加頂蓋 */

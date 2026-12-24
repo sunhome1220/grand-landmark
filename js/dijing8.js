@@ -106,9 +106,9 @@
     alu: fresnelGlass(new T.MeshStandardMaterial({ map: aluT, vertexColors: true, roughness: .42, metalness: .2 }), { refl: .22, edge: .15 }), win: fresnelGlass(new T.MeshStandardMaterial({ map: lit.map, roughness: .15, metalness: .1 }), { refl: .55, edge: .2 }), lit,
     rail: fresnelGlass(new T.MeshStandardMaterial({ color: new T.Color('#5b7f9f').convertSRGBToLinear(), transparent: true, opacity: .42, roughness: .1, metalness: .1, depthWrite: false }), { refl: .7, edge: .4 })
   };
-  for (const n in B8) { const q = B8[n], c = n === 'tile' || n === 'alu' || n === 'flat', o = new T.Mesh(JN.mk(q.pos, q.nor, q.uv, c ? q.col : null), MT[n]); o.castShadow = n !== 'rail'; o.receiveShadow = true; G.add(o) }
-  /* 夜間照明：照計畫書圖 12-3 的 18:00–21:00 時段（全開）。燈位由立面圖量得；圖上只有 8 巷側，其他三面沒有資料所以不加。
-     21:00 後計畫只留頂冠和入口、24:00 後只留入口，頁面的夜景沒有時刻，一律畫全開 */
+  for (const n in B8) { const q = B8[n], c = n === 'tile' || n === 'alu' || n === 'flat', o = new T.Mesh(JN.mk(q.pos, q.nor, q.uv, c ? q.col : null), MT[n]); o.castShadow = n !== 'rail'; o.receiveShadow = true; if (n === 'lit') NP.boxes(o, 36); G.add(o) }
+  /* 夜間照明：照計畫書圖 12-3，18–21 點全開。燈位由立面圖量得；圖上只有 8 巷側，其他三面沒有資料所以不加。
+     21–24 點只留頂冠和入口、0–6 點只留入口 */
   {
     const WM = [1, .9, .7], CW = [.8, .9, 1], dot = [], wash = [], add = (L, t, y, dp, w, h, c, a) => L.push([X0 + t, y, K0 + dp, w, h, c.map(v => v * a)]);
     for (let n = 2; n < 26; n++) for (const [t, c] of [[6.9, WM], [9.77, WM], [12.87, WM], [17.3, WM], [21.25, CW], [27.4, WM]]) if (n > 2 || t > 7) add(dot, t, FL(n) + 2.05, -.1, 4.4, 4.4, c, .85);   // 陽台天花燈
@@ -116,12 +116,13 @@
     for (const t of [.6, 11.3, 18.68, 25.7, 36.6]) { add(dot, t, 3.1, -.16, 2.2, 5, WM, .9); add(wash, t, 3.1, -.17, 4.6, 6, WM, .45) }                                                     // 一樓柱上壁燈
     for (const [t, c] of [[12.4, WM], [15, WM], [17.2, CW], [20.2, CW], [22.2, CW], [24.2, CW]]) { add(wash, t, 84.2, -.14, 4.4, 3.6, c, .5); add(wash, t, 84, 3.3, 5, 5, c, .6) }        // 頂冠橫梁下的燈，也打在後面的屋突牆上
     for (const t of [9.95, 27.4]) add(wash, t, 82.9, -.14, 3.6, 3, WM, .7);
+    const od = q => q[1] < 5 ? 0 : q[1] > 80 ? 1 : 2; dot.sort((a, b) => od(a) - od(b)); wash.sort((a, b) => od(a) - od(b));
     const im = [[dot, [[0, 1], [.07, .95], [.13, .42], [.32, .2], [.62, .06], [1, 0]]], [wash, [[0, .8], [.3, .55], [.6, .2], [.85, .04], [1, 0]]]].map(([Q, st]) => {
       const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'), rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
       for (const [t, a] of st) rg.addColorStop(t, `rgba(255,255,255,${a})`); g.fillStyle = rg; g.fillRect(0, 0, 64, 64);
       const m = new T.MeshBasicMaterial({ map: new T.CanvasTexture(cv), transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false, side: T.DoubleSide }), o = new T.InstancedMesh(new T.PlaneGeometry(1, 1), m, Q.length), q = new T.Object3D(), k = new T.Color();
       Q.forEach(([x, y, kk, w, h, c], i) => { q.position.set(x, y, -kk); q.scale.set(w, h, 1); q.updateMatrix(); o.setMatrixAt(i, q.matrix); o.setColorAt(i, k.setRGB(...c)) });
-      o.visible = false; o.raycast = () => { }; G.add(o); return o
+      const N1 = [0, 1, 2].map(p => Q.filter(q => p === 0 || q[1] < 5 || p === 1 && q[1] > 80).length); NP.reg(p => { o.count = N1[p] }); o.visible = false; o.raycast = () => { }; G.add(o); return o
     });
     let e = 0; nightMats.push({ get emissiveIntensity() { return e }, set emissiveIntensity(v) { e = v; for (const o of im) { o.visible = v > .03; o.material.opacity = Math.min(1, v * 1.3) } } })
   }
