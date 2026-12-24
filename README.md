@@ -7,9 +7,17 @@
 ## 檔案結構
 
 - `index.html`：主頁面與控制列
-- `css/style.css`：樣式
+- `css/style.css`（基本）、`css/panels.css`（面板、標籤）、`css/layout.css`（手機與橫拿版面，最後載入）
 - `data/terrain.js`、`data/geo.js`：地形高程、YouBike 與戶別資料
-- `js/core.js`、`js/tower.js`、`js/surroundings.js`、`js/interior-plans.js`、`js/interior-core.js`、`js/daylight.js`、`js/app.js`：3D 場景、室內格局、日照與互動程式（依序載入）
+- `js/`：依 `index.html` 的順序載入，前面的檔案不能在載入當下用到後面檔案的東西
+  - 建築與基地：`core`、`podium`、`tower`、`site`、`facades`、`roofs`
+  - 周邊：`surroundings`、`skyline`、`terrain`、`fireworks`、`traffic`、`river` 等
+  - 室內：`interior-plans`（格局）、`interior-mep`（管線）、`interior-core`（材質與設定）、`interior-furniture／fixtures／storage／doors／lobby`（各步驟），`interior-build` 依序呼叫，共用物件是 `ROOM`
+  - 氣流：`vent`、`airflow-base／field／cook／smoke／legend`、`airflow`，共用物件是 `AIRX`
+  - 操作：`labels`、`views`、`panels`、`lighting`、`hq`、`install`、`stage`、`walk`、`airflow-ui`、`app`（主迴圈）
+  - 搜尋建案：`find-items`、`find-sight`、`find-view`、`find`，共用物件是 `FINDX`
+
+單一程式檔以 30 KB 左右為原則，明顯超過就依功能拆開；`vent`、`interior-plans`、`southwest`、`hq` 內容單一，暫不拆（`data/` 是工具產生的資料，不受此限）。新增檔案要同時加進 `index.html` 和 `tools/bump_version.js`。
 - `og.png`：分享預覽圖
 - `version.js`：版本號與更新提示（由工具產生，勿手動修改）
 
