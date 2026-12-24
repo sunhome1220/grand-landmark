@@ -21,7 +21,7 @@
     on(e,1.6,h/2+.9,3.2,h+1.8,1.25,ac)}                                                                                     // 端部樓梯間（彩色）
    const e=E.sort((p,q)=>q.L-p.L)[0],[cx,cz]=JNF.cent(f);if(e&&!gym&&e.L>20)JNF.obox(ex,cx+e.ux*e.L*.3,h+1.4,cz+e.uz*e.L*.3,e.ux,e.uz,5,2.8,5,W[ci%W.length])}
   JN.labels.push(['🏫 '+c.n,'sch',[c.c[0],20,c.c[1]],2200])});
- const[t,te]=JN.facTex('#ffffff','#dcdcd8','#5b7078'),m=new T.MeshStandardMaterial({map:t,emissiveMap:te,emissive:0xffffff,emissiveIntensity:0,vertexColors:true,roughness:.85});nightMats.push(m);
+ const[t,te]=JN.facTex('#ffffff','#dcdcd8','#5b7078'),m=new T.MeshStandardMaterial({map:t,emissiveMap:te,emissive:0xffffff,emissiveIntensity:0,vertexColors:true,roughness:.85});nightMats.push(m);NP.win(m,4,4);NP.dim(m,[1,.35,.12]);
  const o=new T.Mesh(JN.mk(a[0],a[1],a[2],a[3]),m);o.castShadow=o.receiveShadow=true;S.add(o);
  const x=new T.Mesh(JN.mk(ex.pos,ex.nor,null,ex.col),new T.MeshStandardMaterial({vertexColors:true,roughness:.85}));x.castShadow=x.receiveShadow=true;S.add(x);dimN(x.material,.5);
 }

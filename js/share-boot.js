@@ -2,8 +2,8 @@
    網址 # 後面有畫面資料時，把裡面的設定疊在這次瀏覽上，不改動看的人自己存的設定。還原鏡頭在 js/share.js */
 const SHARE = (() => {
   /* 會影響畫面的設定，順序就是網址裡的代號：只能往後加，不能改順序，否則舊連結會錯位 */
-  const KEYS = ['plan', 'style', 'dining', 'r3', 'ins', 'stor', 'dust', 'vac', 'doors', 'barh', 'frd', 'mep', 'mepb', 'mepc', 'mepd', 'mepk', 'fov', 'lbm', 'lit', 'time', 'season', 'heat', 'air', 'airh', 'cmode', 'hood', 'makeup', 'wind', 'nbr', 'vent', 'd8', 'sunset'];
-  const OUT = ['d8', 'sunset'], U = 'qiaolian-url', F = 'qiaolian-shared';
+  const KEYS = ['plan', 'style', 'dining', 'r3', 'ins', 'stor', 'dust', 'vac', 'doors', 'barh', 'frd', 'mep', 'mepb', 'mepc', 'mepd', 'mepk', 'fov', 'lbm', 'lit', 'time', 'season', 'heat', 'air', 'airh', 'cmode', 'hood', 'makeup', 'wind', 'nbr', 'vent', 'd8', 'sunset', 'np'];
+  const OUT = ['d8', 'sunset', 'np'], U = 'qiaolian-url', F = 'qiaolian-shared';
   const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const dec = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))));
   /* 連結是別人給的：只收白名單的設定、長度有限、不含可夾帶網頁碼的字元 */
@@ -26,6 +26,6 @@ const SHARE = (() => {
     }
   } else ss(F, null);
   /* 目前設定 → 代號字串；室內才帶全部，戶外只帶帝景8／夕陽 */
-  const pack = inside => { const o = inside ? { f: 1 } : {}; KEYS.forEach((k, i) => { if (!inside && !OUT.includes(k)) return; let v = null; try { v = localStorage.getItem('qiaolian-' + k) } catch (_) { } if (v != null && !(k === 'd8' && v === 'solid') && !(k === 'sunset' && !inside && curK !== 'sunset') && safe(v)) o[i.toString(36)] = v }); return Object.keys(o).length ? enc(o) : '' };
+  const pack = inside => { const o = inside ? { f: 1 } : {}; KEYS.forEach((k, i) => { if (!inside && !OUT.includes(k)) return; let v = null; try { v = localStorage.getItem('qiaolian-' + k) } catch (_) { } if (v != null && !(k === 'd8' && v === 'solid') && !(k === 'np' && (v === '0' || !night)) && !(k === 'sunset' && !inside && curK !== 'sunset') && safe(v)) o[i.toString(36)] = v }); return Object.keys(o).length ? enc(o) : '' };
   return { q, shared, opened, pack, wrap, mark: h => ss(U, h) }
 })();

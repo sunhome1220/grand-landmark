@@ -1,7 +1,7 @@
 /* ---------- 文化路上的兩棟老地標（Sean 2026/12/23 用街景照圈出）：三輝玳門、昇陽立都 ----------
    位置與輪廓：OpenStreetMap。外觀：三輝玳門依都更顧問公開的完工照與剖面圖；昇陽立都依街景照與社區照片，細部開窗為示意 */
 {const C=JNF.col,o={pos:[],nor:[],col:[]},lit={pos:[],nor:[],col:[]};let sd=31;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;   /* lit：夜裡亮燈的窗格 */
- const body=(f,h,fh,c0,c1,gl)=>{const p=[[],[],[]];JN.prism(f,h,fh,p[0],p[1],p[2]);const[t,te]=JN.facTex(c0,c1,gl),m=new T.MeshStandardMaterial({map:t,emissiveMap:te,emissive:0xffffff,emissiveIntensity:0,roughness:.6});nightMats.push(m);
+ const body=(f,h,fh,c0,c1,gl)=>{const p=[[],[],[]];JN.prism(f,h,fh,p[0],p[1],p[2]);const[t,te]=JN.facTex(c0,c1,gl),m=new T.MeshStandardMaterial({map:t,emissiveMap:te,emissive:0xffffff,emissiveIntensity:0,roughness:.6});nightMats.push(m);NP.win(m,4,4);
    const b=new T.Mesh(JN.mk(p[0],p[1],p[2]),m);b.castShadow=b.receiveShadow=true;S.add(b)};
  /* ===== 三輝玳門：地上 32 層、2020 完工。窄面朝文化路兩端，白色石材外框，上下兩段「回」字框，頂部開大方口 ===== */
  {const cx=-472.15,cz=584.85,ux=-.595,uz=.8037,vx=-uz,vz=ux,LA=49.6,LB=22,FH=3.3,TOP=108,WT='#eceae5',W2='#d9d8d3',DK='#39434c';
@@ -40,4 +40,4 @@
   JNF.edges(f35).concat(JNF.edges(f27)).forEach((e,i)=>{JNF.obox(o,e.mx+e.nx*.5,8.3,e.mz+e.nz*.5,e.ux,e.uz,e.L+.8,1.2,1.4,C('#cfc6ba'))});
   JN.labels.push(['昇陽立都（35F）','jnb',[-530,134,549],1900])}
  const m=new T.Mesh(JN.mk(o.pos,o.nor,null,o.col),new T.MeshStandardMaterial({vertexColors:true,roughness:.7}));m.castShadow=m.receiveShadow=true;S.add(m);
- const lm=new T.MeshStandardMaterial({vertexColors:true,roughness:.4,emissive:0xffdca8,emissiveIntensity:0});nightMats.push(lm);S.add(new T.Mesh(JN.mk(lit.pos,lit.nor,null,lit.col),lm))}
+ const lm=new T.MeshStandardMaterial({vertexColors:true,roughness:.4,emissive:0xffdca8,emissiveIntensity:0});nightMats.push(lm);S.add(NP.boxes(new T.Mesh(JN.mk(lit.pos,lit.nor,null,lit.col),lm),36))}

@@ -35,7 +35,7 @@ const JN=(()=>{const D=typeof JNDATA!=='undefined'?JNDATA:{P:[],B:[]},out={label
  const mk=(pos,nor,uv,col)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));if(uv)g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));if(col)g.setAttribute('color',new T.Float32BufferAttribute(col,3));return g};
  const todoMat=fresnelGlass(new T.MeshStandardMaterial({color:0xcfe0ee,transparent:true,opacity:.55,roughness:.2,metalness:.1,depthWrite:false}),{refl:.5,edge:.4});
  const plain=()=>[[],[],[]],simple={done:plain(),todo:plain(),plan:plain()},glassy={todo:plain(),plan:plain()},det={done:{pos:[],nor:[],col:[]},todo:{pos:[],nor:[],col:[]},plan:{pos:[],nor:[],col:[]}},tall={},mats={},kth={};out.seen=[];out.npt=[];out.sm=[];   /* npt：素面量體的夜間燈點 */
- const winMat=(c0,c1,gl)=>{const k=c0+c1+gl;if(mats[k])return mats[k];const[t,te]=facTex(c0,c1,gl),m=new T.MeshStandardMaterial({map:t,emissiveMap:te,emissive:0xffffff,emissiveIntensity:0,roughness:.7});nightMats.push(m);return mats[k]=m};
+ const winMat=(c0,c1,gl)=>{const k=c0+c1+gl;if(mats[k])return mats[k];const[t,te]=facTex(c0,c1,gl),m=new T.MeshStandardMaterial({map:t,emissiveMap:te,emissive:0xffffff,emissiveIntensity:0,roughness:.7});nightMats.push(m);return mats[k]=NP.win(m,4,4)};
  /* 規劃中建案（帝景 8 號等）的虛線模式（Sean 2026/12/23）：輪廓、每 5 層一圈、屋突，都畫成虛線，不擋視線 */
  const d8dash=(f,h)=>{const n=f.length/2,v=[],seg=(a,b)=>v.push(...a,...b),ring=(q,y)=>{for(let i=0;i<n;i++){const j=(i+1)%n;seg([q[2*i],y,q[2*i+1]],[q[2*j],y,q[2*j+1]])}},post=(q,a,b)=>{for(let i=0;i<n;i++)seg([q[2*i],a,q[2*i+1]],[q[2*i],b,q[2*i+1]])},g=JNF.scale(f,.45);
    post(f,.2,h);ring(f,.2);for(let k=1;k<5;k++)ring(f,h*k/5);ring(f,h);post(g,h,h+9);ring(g,h+9);
@@ -100,7 +100,7 @@ JN.sm.forEach(m=>dimN(m,.42));
  for(const p of npt.concat(JN.npt)){pts.push(...p);const c=LC[(cr()*3)|0],b=.45+cr()*.55;pc.push(c[0]*b,c[1]*b,c[2]*b)}
  im.receiveShadow=true;S.add(im);dimN(im.material,.42);dimN(M.ground,.42);
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setAttribute('color',new T.Float32BufferAttribute(pc,3));
- const pm=new T.PointsMaterial({size:2,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false}),P0=new T.Points(g,pm);P0.visible=false;S.add(P0);let ei=0;
+ const pm=new T.PointsMaterial({size:2,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false}),P0=new T.Points(g,pm);P0.visible=false;NP.pts(P0);S.add(P0);let ei=0;
  nightMats.push({get emissiveIntensity(){return ei},set emissiveIntensity(v){ei=v;P0.visible=v>.03;pm.opacity=Math.min(1,v*1.3)}})}   /* 跟著夜景、夕陽一起亮 */
 
 /* ---------- 遠景：台北 101、台北雙星、台北市天際線、遠山（依實際經緯度換算） ---------- */
@@ -118,7 +118,7 @@ window.T101=TPELM.t101(DAY101);   // 台北 101 模型在 js/tpelm.js
  const nt=new T.CanvasTexture(nx);nt.wrapS=nt.wrapT=T.RepeatWrapping;nt.encoding=T.sRGBEncoding;nt.anisotropy=8;
  const gl=fresnelGlass(new T.MeshStandardMaterial({map:tx,roughness:.25,metalness:.1,emissive:0xffffff,emissiveIntensity:0}),{refl:.8,edge:.2});
  /* r128 的貼圖共用一組縮放，窗燈要放大 4 倍，所以在著色器裡另外取樣 */
- {const u={value:0},o=gl.onBeforeCompile;gl.onBeforeCompile=(sh,rr)=>{if(o)o.call(gl,sh,rr);sh.uniforms.uNt={value:nt};sh.uniforms.uNk=u;sh.fragmentShader='uniform sampler2D uNt;uniform float uNk;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n if(uNk>0.)totalEmissiveRadiance+=pow(texture2D(uNt,vUv*.25).rgb,vec3(2.2))*uNk;')};const k0=gl.customProgramCacheKey;gl.customProgramCacheKey=()=>'twin'+(k0?k0.call(gl).length:'');let e=0;nightMats.push({get emissiveIntensity(){return e},set emissiveIntensity(v){e=v;u.value=v*1.1}})}
+ {const u={value:0},o=gl.onBeforeCompile;gl.onBeforeCompile=(sh,rr)=>{if(o)o.call(gl,sh,rr);sh.uniforms.uNt={value:nt};sh.uniforms.uNk=u;sh.fragmentShader='uniform sampler2D uNt;uniform float uNk;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n if(uNk>0.)totalEmissiveRadiance+=pow(texture2D(uNt,vUv*.25).rgb,vec3(2.2))*uNk;')};const k0=gl.customProgramCacheKey;gl.customProgramCacheKey=()=>'twin'+(k0?k0.call(gl).length:'');let e=0;const en={get emissiveIntensity(){return e},set emissiveIntensity(v){e=v;u.value=v*1.1}};nightMats.push(en);NP.dim(en,[1,.35,.1])}
  const crn=new T.MeshStandardMaterial({color:0xdfeaf2,roughness:.3,transparent:true,opacity:.6,side:T.DoubleSide}),
   band=mt('#ece6dc'),pg=mt('#a9b9bd',{roughness:.3}),cop=mt('#a88a70',{roughness:.45}),grn=mt('#7da04f'),cap=mt('#c5cbd0');
  [band,pg,cop,grn,cap].forEach(m=>dimN(m,.5));
@@ -150,7 +150,7 @@ const LMK=[];
 {const mat=(c,m=.6,r=.25)=>new T.MeshStandardMaterial({color:c,metalness:m,roughness:r,emissive:0xffd9a0,emissiveIntensity:0}),G={blue:mat(0x5f87a6),teal:mat(0x6f9aa0),dark:mat(0x3d4652,.5,.35),light:mat(0xd9d6cf,.2,.6),gold:mat(0x9b8358,.7,.3),white:mat(0xf2f0ea,.1,.6),red:mat(0xa8423a,.1,.7),green:mat(0x3f7a5a,.2,.5),blueR:mat(0x2f5fa0,.3,.4),yellow:mat(0xd9a23c,.25,.45),redC:mat(0xb3352c,.1,.7),cream:mat(0xeadfc6,.1,.7),blueT:mat(0x1d4d9c,.15,.55),goldT:mat(0xd6b04a,.8,.3)};
  /* 夜景：一格一格的窗燈（原本整面發亮，晚上像一塊白板） */
  const wl=(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,64,128);for(let i=0;i<8;i++)for(let j=0;j<16;j++)if((i*5+j*3+(i^j)*7)%11<4){g.fillStyle=(i+j)%3?'#c9a878':'#8d7a60';g.fillRect(i*8+2,j*8+2,4,4)}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2,5);return t})();
- Object.values(G).forEach(m=>{m.emissiveMap=wl;nightMats.push(m)});
+ Object.values(G).forEach(m=>{m.emissiveMap=wl;nightMats.push(m);NP.win(m,8,16,'office')});
  const B=(x,z,w,d,h,m,y=0,ry=0)=>{const o=add(new T.BoxGeometry(w,h,d),m,x,y+h/2,z);o.rotation.y=ry;return o};
  // 截頭方錐（屋頂、斜牆）：底 w0×d0、頂 w1×d1
  const FR=(x,y,z,w0,d0,w1,d1,h,m)=>{const g=new T.BoxGeometry(1,1,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const t=p.getY(i)>0;p.setXYZ(i,p.getX(i)*(t?w1:w0),(p.getY(i)+.5)*h,p.getZ(i)*(t?d1:d0))}g.computeVertexNormals();return add(g,m,x,y,z)};
@@ -176,7 +176,7 @@ const LMK=[];
  L('中悅天匯（123.5 m）',25.0588,121.4505,(x,z)=>{B(x,z,30,26,123.5,G.light);return 125});
  // 臺北市
  LX('新光摩天大樓（244 m）',3898,-1300,0,(x,z)=>{   // 粉棕色花崗石：裙樓、直上的塔身、頂部逐層內收
-  const S1=new T.MeshStandardMaterial({color:0xb79c88,roughness:.65,emissive:0xffd9a0,emissiveIntensity:0,emissiveMap:wl}),S2=new T.MeshStandardMaterial({color:0x8d6f60,roughness:.7});nightMats.push(S1);dimN(S2,.45);
+  const S1=new T.MeshStandardMaterial({color:0xb79c88,roughness:.65,emissive:0xffd9a0,emissiveIntensity:0,emissiveMap:wl}),S2=new T.MeshStandardMaterial({color:0x8d6f60,roughness:.7});nightMats.push(S1);NP.win(S1,8,16,'office');dimN(S2,.45);
   B(x,z,72,58,50,S1);B(x,z,64,50,8,S2,50);B(x,z,46,38,170,S1,46);for(const s of[-1,1]){B(x+s*23.3,z,.8,16,166,S2,48);B(x,z+s*19.3,20,.8,166,S2,48)}B(x,z,42,34,10,S1,216);B(x,z,34,26,7,S2,226);FR(x,233,z,28,20,8,6,8,S1);add(new T.CylinderGeometry(.4,1.6,5,8),S2,x,242,z);return 246});
  /* 總統府、中正紀念堂、兩廳院：細緻模型在 js/tpelm.js，位置與尺寸照 OSM 輪廓 */
  {const o=TPELM.office();LMK.push({name:'總統府',x:o.x,z:o.z,top:o.top});const c=TPELM.cks();LMK.push({name:'中正紀念堂（70 m）',x:c.x,z:c.z,top:c.top});TPELM.gate();TPELM.park();
@@ -205,7 +205,7 @@ const LMK=[];
  const cg=new T.BoxGeometry(1,1,1),im=new T.InstancedMesh(cg,new T.MeshStandardMaterial({color:0xd8d6d0,roughness:.9}),city.length),o=new T.Object3D();
  city.forEach(([x,z],i)=>{const w=25+rnd()*35,h=20+rnd()*rnd()*110;o.position.set(x,h/2,z);o.scale.set(w,h,w*.8);o.updateMatrix();im.setMatrixAt(i,o.matrix);
    for(let n=Math.min(9,Math.ceil(h/9));n--;){const q=lr()*4|0,u=lr()-.5;lp.push(x+(q<2?u:(q===2?.51:-.51))*w,3+lr()*(h-4),z+(q<2?(q?.51:-.51):u)*w*.8);const b=.35+lr()*.5;lc.push(b,b*.84,b*.6)}});S.add(im);dimN(im.material,.42);
- {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(lp,3));g.setAttribute('color',new T.Float32BufferAttribute(lc,3));const m=new T.PointsMaterial({size:1.6,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false}),q=new T.Points(g,m);q.visible=false;S.add(q);let e=0;nightMats.push({get emissiveIntensity(){return e},set emissiveIntensity(v){e=v;q.visible=v>.03;m.opacity=Math.min(1,v*1.3)}})}   /* 台北市側遠處燈點 */
+ {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(lp,3));g.setAttribute('color',new T.Float32BufferAttribute(lc,3));const m=new T.PointsMaterial({size:1.6,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false}),q=new T.Points(g,m);q.visible=false;NP.pts(q);S.add(q);let e=0;nightMats.push({get emissiveIntensity(){return e},set emissiveIntensity(v){e=v;q.visible=v>.03;m.opacity=Math.min(1,v*1.3)}})}   /* 台北市側遠處燈點 */
  const mt=new T.MeshStandardMaterial({color:0x6f8a78,roughness:1,flatShading:true});
  }
 /* ---------- 學校、捷運 ---------- */
@@ -283,7 +283,7 @@ const TK={};
  for(const s of[-1,1]){const m=new T.Mesh(new T.CylinderGeometry(1.5,5,211,6),tM);m.position.copy(py).addScaledVector(n,s*4).setY(105);m.rotation.set(0,0,0);m.rotateOnWorldAxis(n,s*0.02);S.add(m)}
  TK.c=py;TK.u=u}
 /* ---------- 夜間燈光：101 依星期換色（一紅、二橙、三黃、四綠、五藍、六靛、日紫），雙星為示意 ---------- */
-const NL=new T.Group();NL.visible=false;S.add(NL);
+const NL=new T.Group();NL.visible=false;S.add(NL);NP.reg(i=>NL.traverse(m=>{if(m!==NL)m.visible=i===0}));
 {const wm=new T.LineBasicMaterial({color:0xfff2d8,fog:false});
  /* 101 周圍的光暈（霧氣散射），顏色跟著當天燈光 */
  {const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d');g.scale(1,2);const q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,255,255,.5)');q.addColorStop(.45,'rgba(255,255,255,.16)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64);

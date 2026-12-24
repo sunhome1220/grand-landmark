@@ -91,10 +91,11 @@ const SUNSET = (() => {
     saved = { bg: S.background, fog: S.fog.color.clone(), vb: view.style.background, sp: sun.position.clone(), sc: sun.color.clone(), si: sun.intensity, st: sun.target.position.clone(),
       hc: hemi.color.clone(), hg: hemi.groundColor.clone(), hi: hemi.intensity, ex: R.toneMappingExposure, ni: nightMats.map(m => m.emissiveIntensity), gi: M.gold.emissiveIntensity,
       tn: TNL.visible, lv: lamps.visible, nl: typeof NL !== 'undefined' ? NL.visible : null, w: { m: M.water.metalness, r: M.water.roughness, c: M.water.color.clone(), e: M.water.emissive.clone(), ei: M.water.emissiveIntensity } };
+    NP.hold(true);
     st.on = true; document.body.classList.add('sunset'); document.getElementById('sunp').hidden = false; apply(); watch();
   }
   function exit() {
-    if (!st.on) return; st.on = false; cancelAnimationFrame(raf); document.body.classList.remove('sunset'); document.getElementById('sunp').hidden = true;
+    if (!st.on) return; st.on = false; NP.hold(false); cancelAnimationFrame(raf); document.body.classList.remove('sunset'); document.getElementById('sunp').hidden = true;
     if (sky) sky.visible = false;
     const s = saved; S.background = s.bg; S.fog.color.copy(s.fog); view.style.background = s.vb; sun.position.copy(s.sp); sun.color.copy(s.sc); sun.intensity = s.si; sun.target.position.copy(s.st); sun.target.updateMatrixWorld();
     hemi.color.copy(s.hc); hemi.groundColor.copy(s.hg); hemi.intensity = s.hi; R.toneMappingExposure = s.ex; nightMats.forEach((m, i) => m.emissiveIntensity = s.ni[i]); M.gold.emissiveIntensity = s.gi;
