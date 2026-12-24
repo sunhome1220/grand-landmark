@@ -238,8 +238,9 @@ const LMK=[];
 
 /* ---------- 新北大橋（環河快速道路，跨二重疏洪道）：倒 Y 型單塔對稱斜張橋，塔高 135.75 m，左右各 13 對鋼纜共 52 束 ---------- */
 const NB={};
-{road('新北大橋・重翠大橋',[[738,240,10],[780,40,16],[818,-173,20],[866,-418,16],[885,-518,0]],40);
- const C=P(818,-173),u=new T.Vector3(866-818,0,-418+173).normalize(),n=new T.Vector3(-u.z,0,u.x),c0=new T.Vector3(C[0],20,C[1]);
+/* 線形照 OSM 道路中心線、塔位照空拍（25.04714,121.48389）；Sean 2026/12/24 要做「夕陽與橋」時查出舊版橋身畫成南北向、塔偏西約 80 m，改正成東西向。橋面高為示意 */
+{road('新北大橋',[[722.3,-179.4,21],[797.7,-176.7,22],[856.3,-169.3,22],[922.0,-161.9,22],[971.9,-157.7,20],[1036.6,-172.5,16],[1074.9,-191.5,13]],36);road('新北大橋',[[1074.9,-191.5,13],[1163.6,-259.8,10],[1194.6,-267.7,9],[1243.1,-261.7,9]],18);road('新北環快・重翠大橋',[[738.0,240.2,10],[708.9,210.1,12],[687.2,143.1,14],[636.4,39.1,14],[607.7,-21.9,14],[600.3,-51.0,14],[602.2,-89.3,14],[623.9,-136.0,15],[659.0,-167.9,16],[693.2,-180.4,19],[722.3,-179.4,21]],22);
+ const C=[730,-1431],u=new T.Vector3(269,0,32).normalize(),n=new T.Vector3(-u.z,0,u.x),c0=new T.Vector3(C[0],20,C[1]);
  const pyM=new T.MeshStandardMaterial({color:0xeeeeea,roughness:.5,emissive:0xffffff,emissiveIntensity:0});nightMats.push(pyM);NB.pyM=pyM;
  const beam=(a,b,w)=>{const m=new T.Mesh(new T.BoxGeometry(w,w,a.distanceTo(b)),pyM);m.position.copy(a).add(b).multiplyScalar(.5);m.lookAt(b);m.castShadow=true;S.add(m);return m};
  const top=new T.Vector3(C[0],136,C[1]),fork=new T.Vector3(C[0],78,C[1]);
@@ -247,7 +248,6 @@ const NB={};
  beam(fork,top,4.6);beam(new T.Vector3(C[0],30,C[1]).addScaledVector(n,-17),new T.Vector3(C[0],30,C[1]).addScaledVector(n,17),3);
  const pts=[];for(const side of[-1,1])for(const e of[-1,1])for(let k=0;k<13;k++){const a=new T.Vector3(C[0],86+k*3.6,C[1]),b=c0.clone().addScaledVector(u,side*(22+k*13.5)).addScaledVector(n,e*19);b.y=21;pts.push(a.x,a.y,a.z,b.x,b.y,b.z)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));
- {const fl=new T.Mesh(new T.PlaneGeometry(520,900),M.grass);fl.rotation.x=-Math.PI/2;fl.rotation.z=Math.atan2(u.x,-u.z);fl.position.set(C[0],.04,C[1]);fl.receiveShadow=true;S.add(fl)}  // 二重疏洪道綠地
  NB.cab=new T.LineSegments(g,new T.LineBasicMaterial({color:0xf4f4f4}));S.add(NB.cab);NB.top=top}
 /* ---------- 周邊山脈實際地形（AWS Terrain Tiles 高程，約 250 m 網格，範圍約 55×55 公里）：大屯山、七星山、觀音山、林口台地、南側丘陵 ---------- */
 const TER={};

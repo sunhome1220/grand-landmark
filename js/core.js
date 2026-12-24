@@ -62,7 +62,7 @@ const nightMats=[];
 /* 夜景時段（Sean 2026/12/24：「夜景也區分時段？會影響全部建築的燈光」）：0＝18–21 點、1＝21–24 點、2＝0–6 點。
    窗戶逐戶熄燈（不是整片變暗），比例是示意；有依據的熄燈時間：帝景 8（都更計畫書圖 12-3）、總統府（24 時後全關，2025/3 起） */
 const NP=(()=>{const FS=[],K={home:[1,.5,.1],office:[1,.3,.06],city:[1,.6,.2]},U={home:{value:1},office:{value:1}};let p=0,hold=false;try{p=Math.max(0,Math.min(2,+localStorage.getItem('qiaolian-np')||0))}catch(_){}
- const cur=()=>hold?0:p,reg=f=>{FS.push(f);f(cur());return f},shuf=n=>{const a=new Uint32Array(n);let s=97;for(let i=0;i<n;i++)a[i]=i;for(let i=n-1;i>0;i--){s=s*16807%2147483647;const j=s%(i+1),t=a[i];a[i]=a[j];a[j]=t}return a};
+ const cur=()=>hold===false?p:hold===true?0:hold,reg=f=>{FS.push(f);f(cur());return f},shuf=n=>{const a=new Uint32Array(n);let s=97;for(let i=0;i<n;i++)a[i]=i;for(let i=n-1;i>0;i--){s=s*16807%2147483647;const j=s%(i+1),t=a[i];a[i]=a[j];a[j]=t}return a};
  const o={K,cur,reg,
   /* 重複貼圖的窗：依格子編號決定哪幾格亮，cu×cv＝一張貼圖有幾格 */
   win(m,cu,cv,k='home'){const a=m.onBeforeCompile,q=Object.prototype.hasOwnProperty.call(m,'customProgramCacheKey')?m.customProgramCacheKey():'',u=U[k];m.onBeforeCompile=(sh,r)=>{if(a)a.call(m,sh,r);sh.uniforms.uNp=u;sh.fragmentShader='uniform float uNp;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\n totalEmissiveRadiance*=step(fract(sin(dot(mod(floor(vUv*vec2(${cu}.,${cv}.)),289.),vec2(12.9898,78.233)))*43758.5453),uNp);`)};m.customProgramCacheKey=()=>q+'np'+cu+'x'+cv;return m},
@@ -204,7 +204,8 @@ road('文新路',[[546,450],[740,502]],10);
 road('仁化街',[[386,636],[502,610],[633,475]],9);
 road('松柏街',[[374,759],[531,670]],9);
 road('文聖街',[[437,573],[539,680],[617,836],[706,946]],9);
-road('台64',[[-500,640,16],[0,480,16],[300,385,16],[540,325,16],[650,300,16],[700,262,18],[708,150,20],[690,0,20],[660,-150,20]],24);
+/* 過大漢溪的重翠大橋段照 OSM 中心線（2026/12/24 改正） */
+road('台64',[[-500,640,16],[0,480,16],[300,385,16],[538.4,319.6,16],[667.8,297.9,16],[689.1,288.2,16],[708.5,271.1,17],[720.9,249.4,18],[726.5,215.2,19],[721.4,190.2,20],[692.3,129.2,21],[628.1,-1.5,22],[614.2,-42.2,22],[615.1,-83.8,22],[648.9,-161.9,23],[657.2,-192.4,22],[658.6,-256.2,20],[623.0,-401.3,18],[586.9,-503.4,16]],24);
 road('環河快速道路',[[738,240,10],[745,420,10],[762,560,10],[800,700,9],[860,900,9],[915,1100,9],[960,1300,9]],22);
 road('華翠大橋',[[560,950,0],[640,930,8],[760,905,14],[1000,850,14],[1150,830,10],[1250,820,0]],26);
 
