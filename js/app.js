@@ -1,6 +1,8 @@
 // HUD 標籤、指北針、視角(V)、裝潢面板(STY/門櫃/燈光/FOV)、HQ 高畫質累積渲染、街景移動、小地圖(MM)與主迴圈
 const MM = { on: false, x: 12, y: 76, w: 128, h: 128, cam: new T.OrthographicCamera(-5, 5, 5, -5, .05, 3), rt: null, dirty: true, key: '' }; MM.cam.layers.enable(1);
 /* ---------- 標籤 ---------- */
+/* 標高只留高山（600 m 以上）和特別高的樓（240 m 以上），其他標籤不寫（Sean 2026/12/24）；點開後的資料卡仍有高度 */
+const noH = t => t.replace(/ ?(?:約 ?|塔高 ?|[A-Z]棟 ?)?(\d+(?:\.\d+)?)(?:／\d+)? m(?![a-z])/g, (a, h) => +h >= 240 ? a : '').replace(/（・/, '（').replace(/・）/, '）').replace(/（）/, '');
 const L = [
   ['僑蓮雄鋒', 'main', [SITE.x, CORE_TOP + 20, SITE.z]],
   ['🌳 資訊公園', 'pk', [__PARKC[0], 9, __PARKC[1]], 700],
@@ -40,7 +42,7 @@ const L = [
   ['RF 空中電動車道（依原規劃圖）', '', [...((p) => [p[0], p[1] + 3, p[2]])(LW(0, CORE_TOP + 1.4, 6.2))], 260],
   ['2F 影音室・兒童保齡球・高爾夫', '', [...LW(9, PH - 6, -14)], 160],
   ['3F 拳擊擂台・健身區・兒童遊戲區', '', [...LW(-9, PH - 1.5, -14)], 160]
-].map(([t, c, p, mx, o]) => { const d = document.createElement('div'); d.className = 'lbl ' + c; d.textContent = t; { const g = o ? o.gap : c === 'far' ? 28 : 14, dx = o ? o.dx : c === 'far' ? 22 : 12; d.style.setProperty('--L', Math.hypot(g, dx) + 'px'); d.style.setProperty('--a', (Math.atan2(dx, g) * 180 / Math.PI) + 'deg') } hud.appendChild(d); return { d, p: new T.Vector3(...p), mx: mx || 3200, pri: o ? 1 : /^台北 101|雙星 D1/.test(t) ? 2 : 0, gap: o ? o.gap : c === 'road' ? 0 : c === 'far' ? 28 : 14, dx: o ? o.dx : c === 'road' ? 0 : c === 'far' ? 22 : 12, yb: c === 'yb' } });
+].map(([t, c, p, mx, o]) => { if (/far|jn/.test(c)) t = noH(t); const d = document.createElement('div'); d.className = 'lbl ' + c; d.textContent = t; { const g = o ? o.gap : c === 'far' ? 28 : 14, dx = o ? o.dx : c === 'far' ? 22 : 12; d.style.setProperty('--L', Math.hypot(g, dx) + 'px'); d.style.setProperty('--a', (Math.atan2(dx, g) * 180 / Math.PI) + 'deg') } hud.appendChild(d); return { d, p: new T.Vector3(...p), mx: mx || 3200, pri: o ? 1 : /^台北 101|雙星 D1/.test(t) ? 2 : 0, gap: o ? o.gap : c === 'road' ? 0 : c === 'far' ? 28 : 14, dx: o ? o.dx : c === 'road' ? 0 : c === 'far' ? 22 : 12, yb: c === 'yb' } });
 function roomLabels() {
   for (let i = L.length - 1; i >= 0; i--)if (L[i].room) { L[i].d.remove(); L.splice(i, 1) }
   for (const [t, x, z, y] of IN.R) { const d = document.createElement('div'); d.className = 'lbl room'; { const [n, m] = t.split('\n'); const bn = document.createElement('b'); bn.textContent = n; d.appendChild(bn); if (m) { const im = document.createElement('i'); im.textContent = m; d.appendChild(im) } else d.classList.add('nd'); if (/比例尺/.test(n)) d.classList.add('sb') } d.style.setProperty('--L', Math.hypot(10, 8) + 'px'); d.style.setProperty('--a', (Math.atan2(8, 10) * 180 / Math.PI) + 'deg'); hud.appendChild(d); L.push({ d, p: new T.Vector3(...LW(x, IN.FY + (y == null ? .4 : y), z)), mx: 80, gap: 10, dx: 8, room: 1, ln: t.split('\n'), pri: /\n|比例尺/.test(t) ? 1 : 0 }) }
