@@ -1,4 +1,4 @@
 // 由 tools/sync.sh（tools/bump_version.js）產生，請勿手動修改
-const VERSION = '2026-12-24.1646';
-const HASH = 'b8333765';
-const NOTE = "標籤更清爽：只有高山和特別高的建築（240 公尺以上）保留高度，其他只寫名稱；點開後仍看得到高度";
+const VERSION = '2026-12-24.2218';
+const HASH = '5f8463d8';
+const NOTE = "畫面角落常駐一行小字，寫明現在是在哪裡、朝哪個方向、什麼時間看到的景觀";

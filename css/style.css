@@ -511,7 +511,7 @@ body.other #view{height:100dvh!important;max-height:none}
 body.other #v-fs{display:none}
 /* 分享 */
 #v-share{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 14.5V3.5M8 7l4-4 4 4M7.5 10.5H5.5V20.5h13V10.5h-2'/%3E%3C/svg%3E")}
-#toast{position:absolute;left:50%;top:calc(64px + env(safe-area-inset-top,0px) + var(--st,0px));transform:translateX(-50%);z-index:45;background:rgba(16,20,26,.92);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:9px 16px;font:500 13.5px "Noto Sans TC",sans-serif;white-space:nowrap;pointer-events:none}#toast[hidden]{display:none}
+#toast{position:absolute;left:50%;top:calc(102px + env(safe-area-inset-top,0px) + var(--st,0px));transform:translateX(-50%);z-index:45;background:rgba(16,20,26,.92);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:9px 16px;font:500 13.5px "Noto Sans TC",sans-serif;white-space:nowrap;pointer-events:none}#toast[hidden]{display:none}
 @media (max-width:700px),(max-height:500px){body.airfocus #v-rel{display:none}}
 /* ---------- 手機滿版（Sean 2026/12/23）：3D 用滿整個螢幕，建案資料收進「⋯」 ---------- */
 #info-h,#v-info{display:none}
@@ -561,3 +561,11 @@ body.other #v-fs{display:none}
  #bld-w{margin-top:6px}.bw-r button,.bw-r select,.bw-r input,.bw-r #bw-b,#bw-d button,.bw-r #bw-d button{height:32px;min-height:0}.bw-r>button{width:32px}
  #findp{left:calc(10px + var(--sl));right:auto;width:min(420px,70%);max-height:calc(100dvh - 20px)}
 }
+
+/* 常駐小字：地點・朝向・時間（js/caption.js） */
+#cap{position:absolute;left:0;top:0;z-index:12;pointer-events:none;color:#fff;font:500 12px/1.35 "Noto Sans TC",sans-serif;background:rgba(14,18,24,.58);border-radius:12px;padding:4px 11px}
+#cap[hidden]{display:none}
+#cap b,#cap span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cap b{font-size:13.5px;font-weight:700}
+#cap span{opacity:.92}
+#cap.low b{display:none}

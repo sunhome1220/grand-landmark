@@ -90,7 +90,7 @@ function labels() {
   for (let i = cand.length; i--;) if (cand[i].bh) { cand[i].d.style.display = 'none'; cand.splice(i, 1) }
   const placed = [];
   /* 介面避讓（Sean 2026/12/23）：標題、模式切換、右上按鈕、下方控制列的範圍不放標籤 */
-  if (!UIR || lf % 20 === 1) { const v = view.getBoundingClientRect(); UIR = []; for (const q of ['#top h1', '#top p', '#modesw', '#compass', '#tog>button', '#togm', '#bar', '#mmap', '#bldp', '#homep', '#backb', '#bldmin']) for (const e of document.querySelectorAll(q)) { const b = e.getBoundingClientRect(); if (b.width && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > .05) { let x1 = b.right; if (/^#top/.test(q)) { const g = document.createRange(); g.selectNodeContents(e); x1 = Math.min(x1, g.getBoundingClientRect().right) } UIR.push([b.left - v.left, b.top - v.top, x1 - v.left, b.bottom - v.top]) } } const m = document.getElementById('compass').getBoundingClientRect(); if (m.height && m.top - v.top > 20) UIR.push([0, 0, w, m.top - v.top - 4]) }   /* 狀態列與它下方的模糊區也不放標籤 */
+  if (!UIR || lf % 20 === 1) { const v = view.getBoundingClientRect(); UIR = []; for (const q of ['#top h1', '#top p', '#modesw', '#compass', '#tog>button', '#togm', '#bar', '#mmap', '#bldp', '#homep', '#backb', '#bldmin', '#cap']) for (const e of document.querySelectorAll(q)) { const b = e.getBoundingClientRect(); if (b.width && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > .05) { let x1 = b.right; if (/^#top/.test(q)) { const g = document.createRange(); g.selectNodeContents(e); x1 = Math.min(x1, g.getBoundingClientRect().right) } UIR.push([b.left - v.left, b.top - v.top, x1 - v.left, b.bottom - v.top]) } } const m = document.getElementById('compass').getBoundingClientRect(); if (m.height && m.top - v.top > 20) UIR.push([0, 0, w, m.top - v.top - 4]) }   /* 狀態列與它下方的模糊區也不放標籤 */
   const off = (x, W) => x < -W * .3 || x + W > w + W * .3;   /* 超過三成在畫面外就不顯示 */
   const onUI = (a, b, c, d) => UIR.some(p => a < p[2] + 3 && c > p[0] - 3 && b < p[3] + 3 && d > p[1] - 3);
   /* 標籤穩定（Sean 12/22）：鏡頭轉不到 45°、俯仰不到 20°、遠近不到 1.4 倍時，沿用上次顯示/隱藏的決定，只跟著移動，不重新避讓 */
@@ -190,13 +190,12 @@ let curK = 'hero';
 /* 建案／找我家的資訊面板＝底部卡片：開著時取代戶別與視角兩列，只留分頁列；點分頁就收起卡片（Sean 2026/12/23 版面優化） */
 let sheetOff = false;
 function sheetSync() { document.body.classList.toggle('sheet', !sheetOff && (curK === 'home' || curK === 'bld')); document.body.classList.toggle('shome', !sheetOff && curK === 'home'); }
-/* 左上文字（Sean 2026/12/23：適時顯示、隱藏或變動）：首頁顯示建案名，動手轉畫面後淡出；換視角時改顯示視角名稱與朝向，4 秒後淡出；底部卡片已有名稱時不顯示 */
+/* 左上文字（Sean 2026/12/23：適時顯示、隱藏或變動）：首頁顯示建案名，動手轉畫面後淡出，改由常駐小字（js/caption.js）寫地點、朝向、時間 */
 const TTL = { e: document.getElementById('top'), h: document.querySelector('#top h1'), s: document.querySelector('#top p'), t: 0 }; TTL.h0 = TTL.h.textContent; TTL.s0 = TTL.s.textContent;
 function titleFor(k) {
-  clearTimeout(TTL.t); const card = k === 'home' || k === 'bld', b = document.getElementById('v-' + k), v = V[k];
+  clearTimeout(TTL.t);
   if (k === 'hero') { TTL.h.textContent = TTL.h0; TTL.s.textContent = TTL.s0 }
-  else if (b && !card) { const dx = v.t[0] - v.p[0], dz = v.t[2] - v.p[2], down = (v.p[1] - v.t[1]) / (Math.hypot(dx, dz) + .01); TTL.h.textContent = b.textContent.trim(); TTL.s.textContent = down > 1.5 ? '俯視' : '朝' + ['北', '東北', '東', '東南', '南', '西南', '西', '西北'][Math.round(((Math.atan2(dx, -dz) * 180 / Math.PI + 360) % 360) / 45) % 8] }
-  TTL.e.classList.toggle('tfade', card || !b && k !== 'hero'); if (k !== 'hero') TTL.t = setTimeout(() => TTL.e.classList.add('tfade'), 4000)
+  TTL.e.classList.toggle('tfade', k !== 'hero')
 }
 view.addEventListener('pointerdown', e => { if (curK === 'hero' && e.target.tagName === 'CANVAS') { clearTimeout(TTL.t); TTL.t = setTimeout(() => TTL.e.classList.add('tfade'), 600) } });
 function sheetPos(p, k) { const on = curK === k && !sheetOff; if (p.hidden === on) p.hidden = !on; if (!on) return; const u = document.getElementById('unitp').getBoundingClientRect(), a = u.height ? u : document.getElementById('tabs').getBoundingClientRect(), y = a.height ? Math.round(view.getBoundingClientRect().bottom - a.top + 7) + 'px' : 'calc(10px + env(safe-area-inset-bottom, 0px))'; if (p.style.bottom !== y) p.style.bottom = y }
@@ -1076,7 +1075,7 @@ function loop(now) {
   if (typeof TFAC !== 'undefined') { const c = IG.visible && IN.P ? IN.PT(...IN.P.c) : null; c ? TFAC.hole(UF, Math.sign(c[0]), Math.sign(c[1])) : TFAC.hole(null) }
   if (!HQ.on) KWIN.tick();
   if (HQ.pano) { HQ.renderPano() } else if (HQ.on && !anim) { HQ.step() } else { if (HQ.on && anim) HQ.stop(); R.shadowMap.needsUpdate = SHD.s; SHD.s = false; if (WC.on) WC.render(); else R.render(S, cam); if (IG.visible) { R.shadowMap.needsUpdate = SHD.is; SHD.is = false; R.autoClear = false; R.render(IS, cam); R.autoClear = true } miniMap() }
-  if (RING.userData.fade && RING.material.opacity > 0) RING.material.opacity = Math.max(0, RING.material.opacity - dt * 1.2); if (!HQ.pano) { labels(); compass() } requestAnimationFrame(loop)
+  if (RING.userData.fade && RING.material.opacity > 0) RING.material.opacity = Math.max(0, RING.material.opacity - dt * 1.2); if (!HQ.pano) { labels(); compass(); if (typeof CAP !== 'undefined') CAP.tick(now) } requestAnimationFrame(loop)
 }
 mergeStatic(); zoneInstances([tower, IG]);
 document.getElementById('load').remove();
