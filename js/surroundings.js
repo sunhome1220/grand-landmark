@@ -64,7 +64,7 @@ JN.sm.forEach(m=>dimN(m,.42));
    更遠：單色方塊（一次繪製），不畫窗，夜景改用燈點 ---------- */
 /* 單獨建模的地標：城市輪廓裡同一棟的方塊拿掉 */
 {const AT=[[-958,2357,34],[-740,1210,62],[-1346,2456,46],[-1127,2426,70],[-1410,2531,34],[-1287,2223,66],[3900,-1300,36],[2504,-683,26],[2583,-551,34]],out=(x,z)=>!AT.some(p=>Math.hypot(x-p[0],z-p[1])<p[2])&&Math.hypot(x-2540,z+620)>430&&Math.hypot(x+760,z-1230)>400;   /* 萬華 430 m 內、新巨蛋周邊 400 m 內改用實際輪廓（data/citywh.js、citybq.js） */
- for(const b of NEAR1K.B){let x=0,z=0;const h=b[0]/10,q=[h,Math.round(h/3.2)],bs=[];for(let i=4;i<b.length;i+=3){x+=b[i];z+=b[i+1];q.push(x/10,z/10);bs.push(b[i+2]<0?-1:b[i+2]/10)}q.k={body:b[1]<0?-1:b[1]/10,r:b[2],wi:b[3],base:bs};CITYDATA.N.push(q)}
+ NEAR1K.B.forEach((b,bi)=>{let x=0,z=0;const h=b[0]/10,q=[h,Math.round(h/3.2)],bs=[];for(let i=4;i<b.length;i+=3){x+=b[i];z+=b[i+1];q.push(x/10,z/10);bs.push(b[i+2]<0?-1:b[i+2]/10)}q.k={body:b[1]<0?-1:b[1]/10,r:b[2],wi:b[3],base:bs,i:bi,o:[q[2],q[3]]};CITYDATA.N.push(q)});
  CITYDATA.N=CITYDATA.N.filter(q=>out(...JNF.cent(q.slice(2))));CITYDATA.F=CITYDATA.F.filter(q=>out(q[0],q[1]));
  const b=atob(CITYFAR.B),v=new DataView(Uint8Array.from(b,c=>c.charCodeAt(0)).buffer);let q='';for(let i=0;i<b.length;i+=8)if(out(v.getInt16(i,true),v.getInt16(i+2,true)))q+=b.substr(i,8);CITYFAR.B=btoa(q);CITYDATA.N.push(...CITYWH.N,...CITYBQ.N)}
 {const inS=(x,z)=>CITYFAR.C.some(c=>{const r=c.g[0],q=[];if(Math.hypot(x-c.c[0],z-c.c[1])>260)return false;for(let i=0;i<r.length;i+=2)q.push([r[i],r[i+1]]);return inPoly(x,z,q)}),D={N:CITYDATA.N.filter(q=>!inS(...JNF.cent(q.slice(2)))),F:CITYDATA.F.filter(q=>!inS(q[0],q[1]))};
@@ -76,20 +76,22 @@ JN.sm.forEach(m=>dimN(m,.42));
  /* 沒查過外觀的一般房子只畫實心的真實輪廓，不加示意的窗、屋突、水塔、加蓋（Sean 2026/12/23：「沒研究細節的就直接用輪廓就好」）；夜裡用燈點 */
  const city=[[],[],[],[]],npt=[];
  /* 帝景 8 號基地上的現有公寓：實體模式要拆掉（8 巷那排只拆基地內那段），虛線模式照現況 */
- const old=[[],[],[],[]],cut=[[],[],[],[]],/* 換成 js/dijing8.js 的本地座標（原點 8.2, 6.3） */loc=f=>{const r=[];for(let i=0;i<f.length;i+=2){const v=tower.worldToLocal(new T.Vector3(f[i]+SITE.x-8.2,0,f[i+1]+SITE.z-6.3));r.push([v.x,-v.z])}return r};
+ const E5=()=>[[],[],[],[],[]],old=E5(),cut=E5(),nearR=E5(),oldR=E5(),cutR=E5(),/* 換成 js/dijing8.js 的本地座標（原點 8.2, 6.3） */loc=f=>{const r=[];for(let i=0;i<f.length;i+=2){const v=tower.worldToLocal(new T.Vector3(f[i]+SITE.x-8.2,0,f[i+1]+SITE.z-6.3));r.push([v.x,-v.z])}return r};
  const inD8=p=>{const x=p.reduce((a,q)=>a+q[0],0)/p.length,k=p.reduce((a,q)=>a+q[1],0)/p.length;return(k>62&&k<91&&x>-36&&x<21)||(k>40&&k<=62&&x>-40&&x<2)};
  /* 1 公里內（data/near1k.js，Sean 2026/12/24：「鐵皮屋或舊大樓也能如實呈現嗎」）：實測高度、分棟輪廓、屋頂顏色；頂樓加蓋和鐵皮屋的牆用屋頂同色鐵皮。牆色仍是示意 */
- const RC=NEAR1K.C.map(c=>lin(c).multiplyScalar(.6)),MC=NEAR1K.C.map(c=>lin(c).multiplyScalar(.5));
- const real=(f,h,k,a)=>{const n=f.length/2,wd=JNF.wind(f),top=k.body<0?0:k.body||h,tri=(A,B,C,N,c)=>{const y=(B[1]-A[1])*(C[2]-A[2])-(B[2]-A[2])*(C[1]-A[1]),z=(B[2]-A[2])*(C[0]-A[0])-(B[0]-A[0])*(C[2]-A[2]),x=(B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0]);for(const v of y*N[0]+z*N[1]+x*N[2]>=0?[A,B,C]:[A,C,B]){a[0].push(...v);a[1].push(...N);a[3].push(c.r,c.g,c.b)}};
-  for(let i=0;i<n;i++){const j=(i+1)%n,b=k.base?k.base[i]:0,x=f[2*i],z=f[2*i+1],X=f[2*j],Z=f[2*j+1],L=Math.hypot(X-x,Z-z);if(b<0||L<.05)continue;const N=[(Z-z)/L*wd,0,-(X-x)/L*wd];
-   for(const[u,v,c]of[[b,top,k.w],[Math.max(b,top),h,MC[k.r]]])if(v-u>.05){tri([x,u,z],[X,u,Z],[X,v,Z],N,c);tri([x,u,z],[X,v,Z],[x,v,z],N,c)}}
-  const v=[];for(let i=0;i<n;i++)v.push(new T.Vector2(f[2*i],f[2*i+1]));for(const t of T.ShapeUtils.triangulateShape(v,[]))tri(...t.map(i=>[v[i].x,h,v[i].y]),[0,1,0],RC[k.r])};
- for(const q of D.N){const h=q[0],f=q.slice(2),k=q.k,p8=loc(f),d8=inD8(p8),a=d8?old:city,w=k?WALL[k.wi]:WALL[(cr()*WALL.length)|0],rf=ROOF[(cr()*ROOF.length)|0];if(k){k.w=w;real(f,h,k,a)}else JN.prism(f,h,3,a[0],a[1],null,a[3],w,rf);
-  if(d8){const X=-22.8,o=[];p8.forEach((A,i)=>{const B=p8[(i+1)%p8.length],ia=A[0]<=X,ib=B[0]<=X;if(ia)o.push(A);if(ia!==ib){const t=(X-A[0])/(B[0]-A[0]);o.push([X,A[1]+(B[1]-A[1])*t])}});if(p8.some(v=>v[1]<62)&&o.length>2){const g=o.flatMap(([x,k])=>{const v=LW(x,0,-k);return[v[0]-SITE.x+8.2,v[2]-SITE.z+6.3]});k?real(g,h,{body:k.body,r:k.r,w},cut):JN.prism(g,h,3,cut[0],cut[1],null,cut[3],w,rf)}continue}
+ const MC=NEAR1K.C.map(c=>lin(c).multiplyScalar(.5));
+ const real=(f,h,k,a)=>{let U=null,K=[0,0,0];const n=f.length/2,wd=JNF.wind(f),top=k.body<0?0:k.body||h,tri=(A,B,C,N,c)=>{const y=(B[1]-A[1])*(C[2]-A[2])-(B[2]-A[2])*(C[1]-A[1]),z=(B[2]-A[2])*(C[0]-A[0])-(B[0]-A[0])*(C[2]-A[2]),x=(B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0]);for(const v of y*N[0]+z*N[1]+x*N[2]>=0?[A,B,C]:[A,C,B]){a[0].push(...v);a[1].push(...N);a[3].push(c.r,c.g,c.b);a[2].push(...U(v));a[4].push(...K)}};const pn=ROOFS.panels(f,k.i,k.o),dt=h>30?0:pn.length?pn.reduce((m,p)=>m+p.d,0)/pn.length:.3,ru=pn.length?pn.reduce((m,p)=>m+p.r,0)/pn.length:.2;
+  for(let i=0;i<n;i++){const j=(i+1)%n,b=k.base?k.base[i]:0,x=f[2*i],z=f[2*i+1],X=f[2*j],Z=f[2*j+1],L=Math.hypot(X-x,Z-z);if(b<0||L<.05)continue;const N=[(Z-z)/L*wd,0,-(X-x)/L*wd];U=v=>[(v[0]-x)*(X-x)/L+(v[2]-z)*(Z-z)/L+x+z*2,v[1]];
+   for(const[u,v,c,mt]of[[b,top,k.w,0],[Math.max(b,top),h,MC[k.r],1]])if(v-u>.05){K=[mt,dt,ru];tri([x,u,z],[X,u,Z],[X,v,Z],N,c);tri([x,u,z],[X,v,Z],[x,v,z],N,c)}}
+  for(const p of pn){const v=p.xz.map(q=>new T.Vector2(...q)),ca=Math.cos(NEARROOF.B[k.i][0]*Math.PI/1800),sa=Math.sin(NEARROOF.B[k.i][0]*Math.PI/1800);U=w=>[w[0]*ca+w[2]*sa,-w[0]*sa+w[2]*ca];K=[k.body?1:2,p.d,p.r];for(const t of T.ShapeUtils.triangulateShape(v,[]))tri(...t.map(i=>[v[i].x,h,v[i].y]),[0,1,0],p.c)}};
+ for(const q of D.N){const h=q[0],f=q.slice(2),k=q.k,p8=loc(f),d8=inD8(p8),a=d8?old:city,w=k?WALL[k.wi]:WALL[(cr()*WALL.length)|0],rf=ROOF[(cr()*ROOF.length)|0];if(k){k.w=w;real(f,h,k,d8?oldR:nearR)}else JN.prism(f,h,3,a[0],a[1],null,a[3],w,rf);
+  if(d8){const X=-22.8,o=[];p8.forEach((A,i)=>{const B=p8[(i+1)%p8.length],ia=A[0]<=X,ib=B[0]<=X;if(ia)o.push(A);if(ia!==ib){const t=(X-A[0])/(B[0]-A[0]);o.push([X,A[1]+(B[1]-A[1])*t])}});if(p8.some(v=>v[1]<62)&&o.length>2){const g=o.flatMap(([x,k])=>{const v=LW(x,0,-k);return[v[0]-SITE.x+8.2,v[2]-SITE.z+6.3]});k?real(g,h,{body:k.body,r:k.r,w,i:k.i,o:k.o},cutR):JN.prism(g,h,3,cut[0],cut[1],null,cut[3],w,rf)}continue}
   for(const[i,e]of JNF.edges(f).entries())if(e.L>3&&!(k&&k.base[i]))for(let n=Math.min(k?3:6,Math.ceil(e.L*h/520));n--;){const t=1+cr()*(e.L-2);npt.push([e.x0+e.ux*t+e.nx*.4,2+cr()*Math.max(1,h-3),e.z0+e.uz*t+e.nz*.4])}}
  const cm=new T.MeshStandardMaterial({vertexColors:true,roughness:.9});dimN(cm,.42);
  const msh=a=>{if(!a[0].length)return null;const o=new T.Mesh(JN.mk(a[0],a[1],null,a[3]),cm);o.castShadow=o.receiveShadow=true;return o};
  S.add(msh(city),JN.d8.old);{const x=msh(old),y=msh(cut);if(x)JN.d8.old.add(x);if(y)JN.d8.solid.add(y)}
+ dimN(ROOFS.mat,.42);[[nearR,S],[oldR,JN.d8.old],[cutR,JN.d8.solid]].forEach(([a,g])=>{const m=ROOFS.mesh(a);if(m)g.add(m)});
+ ROOFS.items((x,z)=>{const p=loc([x,z])[0];return inD8([p])?p[1]<62?null:JN.d8.old:S},dimN);
  const o=new T.Object3D(),um=new T.BoxGeometry(1,1,1);
  const F=D.F;
  const im=new T.InstancedMesh(um,new T.MeshStandardMaterial({color:0xffffff,roughness:.9}),F.length),FC=['#d9d5cd','#cfccc5','#c6c4bf','#d2cabf','#bfc1c1'].map(lin),pts=[],pc=[],LC=[[1,.78,.47],[1,.87,.67],[.86,.9,1]];
