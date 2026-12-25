@@ -2,20 +2,21 @@
 // 1. 兩岸的樓、燈、橋、天空：從水面下的鏡像位置拍一張小圖，靜止時不重拍，移動時隔幾格才拍。
 // 2. 太陽、月亮、101 煙火：依「水波斜率分布」算閃光，位置和拉長的程度跟觀看角度一致（河面微風，單軸斜率標準差約 3.7°，推估）。
 //    光源被樓擋住的水面不亮：河面每 40 m 一點，拉線到光源檢查（FIND.hidden 用的實際輪廓）。
-// 3. 大稻埕煙火（Sean 2026/12/24：「倒影和真實不太一樣？這種的比較像夕陽？」）：每格從水面下的鏡像位置把煙火粒子拍成一張上下壓扁的小圖，
-//    再依水波斜率上下拉長、用橫向水紋打散，所以形狀、顏色、明滅都跟著天上那幾朵；離對岸越遠越淡。
+// 3. 大稻埕煙火：每格從水面下的鏡像位置把煙火粒子拍成一張上下壓扁的小圖，所以形狀、顏色、明滅都跟著天上那幾朵。
+// 4. 夜間光帶（Sean 2026/12/25「倒影修正指令」）：把 1、3 的亮點另外做成「光帶圖」，每個亮點往觀看者方向拖一條細長、漸淡的光（js/river-streaks.js），
+//    水面再用橫向水紋切斷、左右輕晃。橋依實際線形與高度擋住它後方的光；橋燈與近岸的燈另走一個通道。可調參數都在 WATER_FX。
 const RIVER = (() => {
   const N = 128, X0 = -2600, Z0 = -4000, SZ = 5120, CE = SZ / N;
   const data = new Uint8Array(N * N * 4), tex = new T.DataTexture(data, N, N, T.RGBAFormat); tex.magFilter = tex.minFilter = T.LinearFilter; tex.needsUpdate = true;
-  const u = { rvM: { value: new T.Matrix4() }, rvR: { value: null }, rvK: { value: 0 }, rvF: { value: 1 }, rvT: { value: 0 }, rvB: { value: 0 }, rvS: { value: new T.Color(DAY.sky) }, rvV: { value: tex }, rvD: { value: new T.Vector3(0, 1, 0) }, rvDc: { value: new T.Color(0) }, rvFw: { value: null }, rvFm: { value: new T.Matrix4() }, rvFk: { value: 0 }, rvFf: { value: 1 }, rvP2: { value: new T.Vector3(0, 450, 0) }, rvC2: { value: new T.Color(0) } };
+  const u = { rvM: { value: new T.Matrix4() }, rvR: { value: null }, rvK: { value: 0 }, rvF: { value: 1 }, rvT: { value: 0 }, rvS: { value: new T.Color(DAY.sky) }, rvV: { value: tex }, rvD: { value: new T.Vector3(0, 1, 0) }, rvDc: { value: new T.Color(0) }, rvFw: { value: null }, rvFm: { value: new T.Matrix4() }, rvFk: { value: 0 }, rvFf: { value: 1 }, rvSt: { value: null }, rvLit: { value: 0 }, rvNt: { value: 0 }, rvAl: { value: 1 }, rvBs: { value: Array.from({ length: 8 }, () => new T.Vector4()) }, rvBh: { value: new Float32Array(8) }, rvFe: { value: .07 }, ...STREAK.uniforms, rvP2: { value: new T.Vector3(0, 450, 0) }, rvC2: { value: new T.Color(0) } };
   const m = M.water; m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u); sh.vertexShader = 'varying vec3 rvW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n rvW=(modelMatrix*vec4(transformed,1.)).xyz;');
-    sh.fragmentShader = `uniform mat4 rvM;uniform mat4 rvFm;uniform sampler2D rvR,rvV,rvFw;uniform float rvK,rvF,rvT,rvB,rvFk,rvFf;uniform vec3 rvS,rvD,rvDc,rvP2,rvC2;varying vec3 rvW;
+    sh.fragmentShader = `uniform mat4 rvM;uniform mat4 rvFm;uniform sampler2D rvR,rvV,rvFw,rvSt;uniform float rvK,rvF,rvT,rvFk,rvFf,rvLit,rvNt,rvAl,rvFe,rvBh[8];uniform vec4 rvBs[8];uniform vec3 rvS,rvD,rvDc,rvP2,rvC2;varying vec3 rvW;
 float rvH(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}   /* 要夠亂：前一版有規律，水波會偏一邊，倒影整條歪掉 */
 float rvN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rvH(i),rvH(i+vec2(1.,0.)),f.x),mix(rvH(i+vec2(0.,1.)),rvH(i+vec2(1.,1.)),f.x),f.y);}
 const float rvQ=.0042;
 float rvG(vec3 v,vec3 l,vec2 w,float q){vec3 h=normalize(v+l);if(l.y<=0.)return 0.;vec2 s=h.xz/h.y-w;float c=clamp(dot(h,v),0.,1.);return exp(-dot(s,s)/(2.*q))/(6.2832*q)*(.02+.98*pow(1.-c,5.))/(4.*max(v.y,.07)*h.y*h.y*h.y*h.y);}
-` + sh.fragmentShader.replace('#include <encodings_fragment>', `#include <encodings_fragment>
+` + STREAK.glsl + sh.fragmentShader.replace('#include <encodings_fragment>', `#include <encodings_fragment>
  vec3 rvE=cameraPosition-rvW,rvL=normalize(rvE);float rvd=length(rvE);
  /* 波紋：看得出來的距離內才加，太遠時一個像素涵蓋很多波，改併入分布 */
  vec2 rvw;float rvb;{float t=rvT;vec2 p=rvW.xz*.16+vec2(t*.22,-t*.3),r=rvW.xz*.045+vec2(-t*.05,t*.07);float e=.6,a=rvN(p)+.8*rvN(r*2.),f=clamp(1.-length(fwidth(p))*.9,0.,1.);
@@ -25,31 +26,32 @@ float rvG(vec3 v,vec3 l,vec2 w,float q){vec3 h=normalize(v+l);if(l.y<=0.)return 
  float rvs=0.;{vec2 a=vec2(atan(rvE.x,rvE.z)*70.,log(rvd)*85.);float t=rvT;rvs=.6*rvN(a+vec2(t*.35,t*.9))+.4*rvN(a*vec2(2.3,2.1)+vec2(-t*.5,t*1.3));rvs=mix(rvs,.5,clamp(length(fwidth(a))*.9-.35,0.,1.));}   /* rvs：水面橫向細紋，遠近看起來一樣扁 */
  float rvq=rvQ-.45*rvQ*step(.0001,dot(rvw,rvw));
  float rvf=.02+.98*pow(1.-clamp(rvL.y+.07,0.,1.),5.);   /* 有波的水面，貼近水平看時反射率不會到 1 */
+ /* 天光：夜裡不是死黑，低頭看是深藍，越貼近水平越亮 */
+ gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(wxDeep,wxGlow,pow(1.-clamp(rvL.y,0.,1.),4.))*(1.+(rvb-.95)*.22+dot(rvw,vec2(1.6,2.2))),rvNt);
  {vec3 s=vec3(0.);
   if(rvK>.5){vec4 q=rvM*vec4(rvW,1.);vec2 b=q.xy/q.w;b.x+=rvw.x*.25*rvF;float wt=0.;
    for(int i=0;i<RVT;i++){float k=(float(i)+.5+(rvs-.5)*1.1)/float(RVT)*2.-1.,g=exp(-k*k*2.2);vec2 c=b+vec2(0.,(k*.13+dot(rvw,rvL.xz)*1.4)*rvF);
-    vec2 o=step(vec2(.002),c)*step(c,vec2(.998));vec3 e=mix(rvS,texture2D(rvR,clamp(c,.002,.998),2.2).rgb,o.x*o.y*step(0.,q.w));e*=e;float l=max(e.r,max(e.g,e.b));s+=e*(1.+rvB*smoothstep(.12,.7,l))*g;wt+=g;}s=sqrt(s/wt);float h=max(s.r,max(s.g,s.b));s/=1.+rvB*.45*max(0.,h-.16);}   /* 燈點拉成長條會被攤薄，先按亮度補回來；整片都亮時再壓低，河面不會比岸上的燈搶眼 */
+    vec2 o=step(vec2(.002),c)*step(c,vec2(.998));vec3 e=mix(rvS,texture2D(rvR,clamp(c,.002,.998),2.2).rgb,o.x*o.y*step(0.,q.w));e*=e;
+    e/=1.+rvLit*max(0.,max(e.r,max(e.g,e.b))-.03)*20.;s+=e*g;wt+=g;}s=sqrt(s/wt);}   /* 晚上這一層只留樓、橋、山的暗影，燈交給光帶 */
   else s=rvS;
-  gl_FragColor.rgb=mix(gl_FragColor.rgb,s,clamp(rvf*1.15,0.,.85));}
+  gl_FragColor.rgb=mix(gl_FragColor.rgb,s,clamp(rvf*1.15,0.,.85)*(1.-.45*rvNt));}
 `).replace('#include <fog_fragment>', `#include <fog_fragment>
  {vec2 q=(rvW.xz-vec2(${X0}.,${Z0}.))/${SZ}.;vec3 vs=q.x>0.&&q.y>0.&&q.x<1.&&q.y<1.?texture2D(rvV,q).rgb:vec3(0.);
   vec3 g=rvDc*(rvG(rvL,rvD,rvw,rvq)*vs.r);
-  if(rvC2.r+rvC2.g+rvC2.b>0.){vec3 d=rvP2-rvW;float r=dot(d,d);g+=rvC2*(rvG(rvL,normalize(d),rvw,rvq)*vs.b*1e6/(r+4e4));}
+  if(rvC2.r+rvC2.g+rvC2.b>0.){vec3 d=rvP2-rvW;float r=dot(d,d),o=1.8/${N}.;   /* 只從樓縫漏出來的一線光（一格寬）不畫，否則會變成斜斜一條亮帶 */
+   float vb=(vs.b+texture2D(rvV,q+vec2(o,0.)).b+texture2D(rvV,q-vec2(o,0.)).b+texture2D(rvV,q+vec2(0.,o)).b+texture2D(rvV,q-vec2(0.,o)).b)*.2;g+=rvC2*(rvG(rvL,normalize(d),rvw,rvq)*vs.b*smoothstep(.55,.95,vb)*1e6/(r+4e4));}
   g*=rvb*exp(-rvd/9000.);float M=max(g.r,max(g.g,g.b));if(M>1e-5){vec3 c=g/M;float k=pow(1.-exp(-M),.4545);gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(c,vec3(1.),smoothstep(2.,9.,M)*.45),k*k*.95)+c*k*(1.-k)*.35;}
-  if(rvFk>0.&&vs.g>.01){vec4 e=rvFm*vec4(rvW,1.);vec2 b=e.xy/e.w;b.x+=(rvs-.5)*.012;vec3 f=vec3(0.);
-   for(int i=0;i<RVT;i++){float k=(float(i)+.5+(rvs-.5)*1.4)/float(RVT)*2.-1.;vec2 c=b+vec2(0.,(k*.33+dot(rvw,rvL.xz)*.8)*rvFf),o=step(vec2(.004),c)*step(c,vec2(.996));f+=texture2D(rvFw,c).rgb*(exp(-k*k*3.2)*o.x*o.y);}
-   f*=rvFk/float(RVT)*vs.g*(.2+2.*smoothstep(.4,.72,rvs))*(.55+.45*rvb);
-   gl_FragColor.rgb+=(1.-exp(-f))*(1.-gl_FragColor.rgb*.6);}}
-`) }; m.defines = Object.assign(m.defines || {}, { RVT: LITE ? 4 : IOS ? 7 : 11 }); m.extensions = { derivatives: true }; m.customProgramCacheKey = () => 'river'; m.needsUpdate = true;
+  if(rvLit>0.||rvFk>0.)gl_FragColor.rgb+=wxStreaks(rvW,rvE,rvL,rvd,rvb,vs.g)*(1.-gl_FragColor.rgb*.6);}
+`) }; m.defines = Object.assign(m.defines || {}, { RVT: LITE ? 4 : IOS ? 5 : 7 }); m.extensions = { derivatives: true }; m.customProgramCacheKey = () => 'river'; m.needsUpdate = true;
 
   /* ---- 河面格點與遮擋 ---- */
   const inP = (f, x, z) => { let r = false; for (let i = 0, j = f.length - 2; i < f.length; j = i, i += 2) if (f[i + 1] > z !== f[j + 1] > z && x < (f[j] - f[i]) * (z - f[i + 1]) / (f[j + 1] - f[i + 1]) + f[i]) r = !r; return r };
-  let cells = null, near = null;
+  let cells = null, near = null, wet = null;
   function mask() {
     cells = []; const box = CITYFAR.W.map(p => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; const f = p[0]; for (let i = 0; i < f.length; i += 2) { a = Math.min(a, f[i]); c = Math.max(c, f[i]); b = Math.min(b, f[i + 1]); d = Math.max(d, f[i + 1]) } return [a, b, c, d, p] }), W = (x, z) => box.some(([a, b, c, d, p]) => x > a && x < c && z > b && z < d && p.reduce((s, r) => s !== inP(r, x, z), false)), w = new Uint8Array(N * N);
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (W(X0 + (i + .5) * CE, Z0 + (j + .5) * CE)) w[j * N + i] = 1;
     for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) { const k = j * N + i; if (w[k] || w[k - 1] || w[k + 1] || w[k - N] || w[k + N]) cells.push(k) }   /* 岸邊多算一格，內插才不會變暗 */
-    near = cells.filter((k, i) => w[k] && i % 7 === 0).map(k => new T.Vector3(X0 + (k % N + .5) * CE, 0, Z0 + ((k / N | 0) + .5) * CE)); cells.sort((a, b) => { const d = k => (X0 + k % N * CE - SITE.x) ** 2 + (Z0 + (k / N | 0) * CE - SITE.z) ** 2; return d(a) - d(b) })
+    wet = W; STREAK.lights(W, (x, z) => { const i = Math.floor((x - X0) / CE), j = Math.floor((z - Z0) / CE); return i >= 0 && j >= 0 && i < N && j < N && w[j * N + i] }); near = cells.filter((k, i) => w[k] && i % 7 === 0).map(k => new T.Vector3(X0 + (k % N + .5) * CE, 0, Z0 + ((k / N | 0) + .5) * CE)); cells.sort((a, b) => { const d = k => (X0 + k % N * CE - SITE.x) ** 2 + (Z0 + (k / N | 0) * CE - SITE.z) ** 2; return d(a) - d(b) })
   }
   /* 三個通道：太陽或月亮、大稻埕煙火、101 煙火。每幀最多算 4 ms，慢慢補齊 */
   const FD = [FW.DD[1][0], 190, FW.DD[1][1]], FL = [], ch = [{ k: '' }, { k: '' }, { k: '' }];
@@ -62,7 +64,7 @@ float rvG(vec3 v,vec3 l,vec2 w,float q){vec3 h=normalize(v+l);if(l.y<=0.)return 
   }
 
   /* ---- 鏡像圖 ---- */
-  let rt = null, last = '', done = '', wait = 0, frame = 0, tagged = 0; const vc = new T.PerspectiveCamera(), fr = new T.Frustum(), mt = new T.Matrix4(), A = new T.Vector3(), B = new T.Vector3(), LY = 6;
+  let rt = null, map = null, last = '', done = '', wait = 0, frame = 0, tagged = 0; const vc = new T.PerspectiveCamera(), fr = new T.Frustum(), mt = new T.Matrix4(), A = new T.Vector3(), B = new T.Vector3(), LY = 6;
   const PM = new Set();   /* 遠處燈點的材質 */
   /* 只拍會映在水上的東西：樓、橋、山、燈點。地面、樹、車、室內、人物都不畫，省時間 */
   function tag() {
@@ -82,20 +84,22 @@ float rvG(vec3 v,vec3 l,vec2 w,float q){vec3 h=normalize(v+l);if(l.y<=0.)return 
   let fr2 = null; const FS = new T.Scene(); FS.autoUpdate = false;
   function fire() {
     if (!FL.length) { u.rvFk.value = 0; return }
-    const w = IOS || LITE ? 256 : 400, h = 56, el = R.domElement; if (!fr2) { fr2 = new T.WebGLRenderTarget(w, h, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false, stencilBuffer: false }); fr2.texture.encoding = R.outputEncoding; u.rvFw.value = fr2.texture }
+    const w = LITE ? 256 : IOS ? 320 : 480, h = 56, el = R.domElement; if (!fr2) { fr2 = new T.WebGLRenderTarget(w, h, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false, stencilBuffer: false }); fr2.texture.encoding = R.outputEncoding; }
     u.rvFf.value = mirror(u.rvFm.value, cam.aspect); vc.layers.set(0); const k = w / el.width / 1.18, o = FL.map(b => [b.u.uScale.value, b.u.uMin.value]); FL.forEach(b => { b.u.uScale.value *= k; b.u.uMin.value = 1.2 }); FS.children = FL.map(b => b.p);
     const t0 = R.getRenderTarget(), ac = R.autoClear, col = R.getClearColor(new T.Color()), al = R.getClearAlpha(), sm = R.shadowMap.needsUpdate, au = R.shadowMap.autoUpdate;
-    R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = false; R.autoClear = true; R.setClearColor(0, 0); R.setRenderTarget(fr2); R.clear(); R.render(FS, vc); R.setRenderTarget(t0); R.setClearColor(col, al); R.autoClear = ac; R.shadowMap.needsUpdate = sm; R.shadowMap.autoUpdate = au;
-    FL.forEach((b, i) => { b.u.uScale.value = o[i][0]; b.u.uMin.value = o[i][1] }); FS.children = []; u.rvFk.value = 5.5
+    R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = false; R.autoClear = true; R.setClearColor(0, 0); R.setRenderTarget(fr2); R.clear(); R.render(FS, vc); u.rvFw.value = STREAK.fire(fr2, u.rvFf.value); R.setRenderTarget(t0); R.setClearColor(col, al); R.autoClear = ac; R.shadowMap.needsUpdate = sm; R.shadowMap.autoUpdate = au;
+    FL.forEach((b, i) => { b.u.uScale.value = o[i][0]; b.u.uMin.value = o[i][1] }); FS.children = []; u.rvFk.value = 1; u.rvFe.value = 170 / Math.hypot(cam.position.x - FD[0], cam.position.z - FD[2])
   }
   function shoot() {
-    const L = IOS ? 420 : 900, a = cam.aspect, w = Math.round(a > 1 ? L : L * a), h = Math.round(a > 1 ? L / a : L); if (!rt) { rt = new T.WebGLRenderTarget(w, h, { minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true }); rt.texture.encoding = T.sRGBEncoding; u.rvR.value = rt.texture } else if (rt.width !== w || rt.height !== h) rt.setSize(w, h);
+    const L = IOS ? WATER_FX.size.ios : WATER_FX.size.pc, a = cam.aspect, w = Math.round(a > 1 ? L : L * a), h = Math.round(a > 1 ? L / a : L); if (!rt) { rt = new T.WebGLRenderTarget(w, h, { minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true }); rt.texture.encoding = T.sRGBEncoding; u.rvR.value = rt.texture } else if (rt.width !== w || rt.height !== h) rt.setSize(w, h);
     u.rvF.value = mirror(u.rvM.value, a); vc.layers.set(LY);
     const bg = S.background, sm = R.shadowMap.needsUpdate, au = R.shadowMap.autoUpdate, t0 = R.getRenderTarget(), ac = R.autoClear, col = R.getClearColor(new T.Color()), al = R.getClearAlpha();
     S.background = null; R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = false; R.autoClear = true; R.setClearColor(u.rvS.value, 1); R.setRenderTarget(rt); R.clear();
-    /* 燈點大小是固定像素，小圖只有畫面的幾分之一，照原大小畫會糊成一片白（Sean 2026/12/25：「河的反光有點over」）：依比例縮小，縮到不足一點時改降亮度 */
-    const pr = R.getPixelRatio(), k = w / R.domElement.width / 1.18, keep = [...PM].map(m => [m, m.size, m.opacity]); for (const [m, z, q] of keep) { const px = z * pr * k; m.size = Math.max(1, px) / pr; m.opacity = q * Math.min(1, px ** 1.3) }
-    R.render(S, vc); for (const [m, z, q] of keep) { m.size = z; m.opacity = q } R.setRenderTarget(t0); R.setClearColor(col, al); R.autoClear = ac; R.shadowMap.needsUpdate = sm; R.shadowMap.autoUpdate = au; S.background = bg; u.rvK.value = 1
+    /* 燈點大小是固定像素，小圖只有畫面的幾分之一，照原大小畫會糊成一片白（Sean 2026/12/25：「河的反光有點over」）：依比例縮小，縮到不足一點時改降亮度（光帶只認亮點，所以不能降太多） */
+    const pr = R.getPixelRatio(), k = w / R.domElement.width / 1.18, keep = [...PM].map(m => [m, m.size, m.opacity]); for (const [m, z, q] of keep) { const px = z * pr * k; m.size = Math.max(1, px) / pr; m.opacity = q * Math.min(1, px ** .5) }
+    const bc = M.bridge.color.clone(); M.bridge.color.multiplyScalar(1 - .85 * u.rvLit.value);   /* 晚上橋身在水裡是暗的剪影，不是一條亮帶 */
+    R.render(S, vc); M.bridge.color.copy(bc); for (const [m, z, q] of keep) { m.size = z; m.opacity = q }
+    if (u.rvLit.value > 0) u.rvSt.value = (map = STREAK.build(map, rt, vc, u.rvF.value)).texture; R.setRenderTarget(t0); R.setClearColor(col, al); R.autoClear = ac; R.shadowMap.needsUpdate = sm; R.shadowMap.autoUpdate = au; S.background = bg; u.rvK.value = 1
   }
 
   /* ---- 光源 ---- */
@@ -118,13 +122,15 @@ float rvG(vec3 v,vec3 l,vec2 w,float q){vec3 h=normalize(v+l);if(l.y<=0.)return 
   function seen() { fr.setFromProjectionMatrix(mt.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const r = 90 / (cam.zoom || 1); for (const v of near) { const d = v.distanceToSquared(cam.position); if (d < 3.6e7) { let ok = true; for (const pl of fr.planes) if (pl.distanceToPoint(v) < -r) { ok = false; break } if (ok) return true } } return false }
   function tick(dt) {
     if (HQ.pano || typeof FIND === 'undefined') return; if (!cells) { mask(); return } u.rvT.value = (u.rvT.value + dt) % 2000; frame++;
-    if (/^i(plan|cook)$|^a[123]f$/.test(curK)) return; lights(); solve(); fire(); u.rvB.value = night ? 5 : 0;
+    if (/^i(plan|cook)$|^a[123]f$/.test(curK)) return; lights(); solve();
+    /* 亮燈程度：夜景 1、夕陽模式日落後漸亮、白天 0（白天沒有光帶） */
+    const lit = Math.min(1, M.gold.emissiveIntensity / .8); u.rvLit.value = LITE ? 0 : lit; u.rvNt.value = night ? 1 : 0; u.rvAl.value = [1, .65, .4][NP.cur()]; if (lit) STREAK.bridges(u.rvBs.value, u.rvBh.value); fire();
     if (S.background && S.background.isColor) u.rvS.value.copy(S.background); else u.rvS.value.copy(S.fog.color);
     if (LITE) return; if (tagged !== S.children.length) tag();
-    const c = cam.position, s = [c.x, c.y, c.z, cam.quaternion.x, cam.quaternion.y, cam.quaternion.z, cam.quaternion.w].map(v => v.toFixed(3)).join() + cam.zoom.toFixed(2) + cam.aspect.toFixed(2) + cam.fov.toFixed(1), w = s + [night, NP.cur(), JN.todo.visible, JN.d8.solid.visible, u.rvS.value.getHexString()].join();
+    const c = cam.position, s = [c.x, c.y, c.z, cam.quaternion.x, cam.quaternion.y, cam.quaternion.z, cam.quaternion.w].map(v => v.toFixed(3)).join() + cam.zoom.toFixed(2) + cam.aspect.toFixed(2) + cam.fov.toFixed(1), w = s + [night, lit.toFixed(1), NP.cur(), JN.todo.visible, JN.d8.solid.visible, u.rvS.value.getHexString()].join();
     if (w === done) return; if (s !== last) { last = s; wait = 0 } else wait += dt;
     const room = isI(curK) || curK === 'unit'; if (wait < .15 && (room || frame % (IOS ? 6 : 3))) return;   /* 室內只在停下來時拍 */
     if (wait >= .15) done = w; if (!seen()) return; shoot()
   }
-  return { tick, u, get n() { return n }, get rt() { return rt }, cells: () => cells, FD, data, get busy() { return ch.some(q => q.k && q.i < cells.length) } }
+  return { tick, u, get n() { return n }, get rt() { return rt }, cells: () => cells, wet: (x, z) => wet && wet(x, z), FD, data, get busy() { return ch.some(q => q.k && q.i < cells.length) } }
 })();
