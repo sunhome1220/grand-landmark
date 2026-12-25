@@ -33,6 +33,9 @@ body.sheet:not(.shome) #unitp,body.sheet #views,body.sheet #stylep,body.sheet #b
 #bldp #bld-c button.on{background:rgba(255,194,61,.18);color:#ffd57a;border-color:#ffc23d}
 @media (min-width:701px) and (min-height:501px){#homep,#bldp{max-width:460px;margin:0;right:auto;width:460px}}
 /* iPhone 加到主畫面時，系統會把狀態列下緣再往下約 30px 一起模糊，按鈕要再讓開 */
+/* 手機版面的全螢幕高度：一般網頁用 100dvh（網址列會伸縮）；從主畫面開啟時 iOS 的 100dvh 會少算狀態列那一段，下方留一條黑邊，改用 100vh */
+:root{--vh:100dvh}
+@media (display-mode:standalone){:root{--vh:100vh}}
 @supports (-webkit-touch-callout:none){@media (display-mode:standalone) and (orientation:portrait){:root{--st:28px}}}
 #modesw,#airbar,#tog,#compass{margin-top:calc(env(safe-area-inset-top,0px) + var(--st,0px))}
 body.sunset #sunp{bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
@@ -63,7 +66,7 @@ body.hasback:not(.other) #backb{width:38px;height:38px;padding:0;justify-content
 #bldmin{position:absolute;left:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:12;height:44px;padding:0 16px;border-radius:22px;border:1px solid #ffc23d;background:rgba(16,20,26,.88);color:#fff;font:600 14px "Noto Sans TC",sans-serif;cursor:pointer}
 #bldmin[hidden],body:not(.other) #bldmin,body.hqpano #backb,body.hqpano #bldmin{display:none!important}
 body.other #modesw,body.other #bar,body.other main,body.other #deco,body.other #top h1,body.other #top p{display:none!important}
-body.other #view{height:100dvh!important;max-height:none}
+body.other #view{height:var(--vh)!important;max-height:none}
 body.other #v-fs{display:none}
 /* 分享 */
 #v-share{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 14.5V3.5M8 7l4-4 4 4M7.5 10.5H5.5V20.5h13V10.5h-2'/%3E%3C/svg%3E")}
@@ -72,7 +75,7 @@ body.other #v-fs{display:none}
 /* ---------- 手機滿版（Sean 2026/12/23）：3D 用滿整個螢幕，建案資料收進「⋯」 ---------- */
 #info-h,#v-info{display:none}
 @media (max-width:700px),(max-height:500px){
- body:not(.deco) #view{height:100dvh;max-height:none;min-height:0}
+ body:not(.deco) #view{height:var(--vh);max-height:none;min-height:0}
  body:not(.info) main{display:none}
  #togm #v-info{display:flex}
  body:not(.deco):not(.fs) #v-fs{display:none}
@@ -99,7 +102,7 @@ body.other #v-fs{display:none}
 :root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 #tog,#compass{right:calc(10px + var(--sr))}#backb,#bldmin{left:calc(10px + var(--sl))}
 @media (max-height:500px) and (orientation:landscape){
- #view,body.deco #view{height:100dvh!important;min-height:0!important;max-height:none!important}
+ #view,body.deco #view{height:var(--vh)!important;min-height:0!important;max-height:none!important}
  #top{padding:calc(54px + env(safe-area-inset-top,0px)) 70px 10px calc(14px + var(--sl))}
  #top h1{font-size:16px}#top p{font-size:12px}
  body.other #top{display:none}
