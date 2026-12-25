@@ -30,7 +30,7 @@
     CITYDATA.N.forEach(q => poly(q.slice(2), q[0])); CITYDATA.F.forEach(q => rect(q[0], q[1], q[2], q[3], q[4] * Math.PI / 180, q[5]));
     const b = atob(CITYFAR.B), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); const v = new DataView(u.buffer); for (let i = 0; i < u.length; i += 8) rect(v.getInt16(i, true), v.getInt16(i + 2, true), u[i + 4], u[i + 5], u[i + 6] * Math.PI / 180, u[i + 7]);
     const todo = s => s !== '已完工'; D.B.forEach(q => { const p = D.P[q[0]]; if (p[1] === '規劃中' ? JN.plan.visible : JN.todo.visible || !todo(p[1])) poly(q[3], q[1] + (/^帝景8號/.test(p[0]) ? 9 : 4)) });   /* 資料樓高不含屋突：帝景8 計畫書寫屋突 9 m，其他抓 4 m */
-    items.forEach(i => { if (i.k !== 'p' && !D.P.some(p => p[0] === i.n)) i.b.forEach(q => poly(q[0], q[1])) })
+    items.forEach(i => { if (i.k !== 'p' && (JN.plan.visible || !/規劃/.test(i.s)) && !D.P.some(p => p[0] === i.n)) i.b.forEach(q => poly(q[0], q[1])) })
   }
   /* ---- 屋頂邊緣站位與視線 ---- */
   function eye(f, h, a) { const [cx, cz] = cen(f), dx = Math.sin(a), dz = -Math.cos(a); let t = 0; for (let i = 0; i < f.length; i += 2) { const j = (i + 2) % f.length, ex = f[j] - f[i], ez = f[j + 1] - f[i + 1], det = ex * dz - ez * dx; if (Math.abs(det) < 1e-6) continue; const wx = f[i] - cx, wz = f[i + 1] - cz, r = (ex * wz - ez * wx) / det, s = (dx * wz - dz * wx) / det; if (s >= -.001 && s <= 1.001 && r > t) t = r } t = Math.max(t * .6, t - 1.3); return [cx + dx * t, h + 1.65, cz + dz * t] }
