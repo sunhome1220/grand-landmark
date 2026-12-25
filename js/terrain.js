@@ -9,9 +9,7 @@
 
 /* ---------- 行道樹、公園樹 ---------- */
 {const pts=[];
- const wh=ROADS[0].p;
- for(let i=0;i<2;i++){const a=wh[i],b=wh[i+1],L=Math.hypot(b[0]-a[0],b[2]-a[2]);
-   for(let t=0;t<L;t+=11){const x=a[0]+(b[0]-a[0])*t/L,z=a[2]+(b[2]-a[2])*t/L;for(const s of[-1,1]){const px=x+s*NR[0]*15,pz=z+s*NR[1]*15;if(Math.hypot(px-SITE.x,pz-SITE.z)>62&&!inPoly(px,pz,PARK))pts.push([px,pz])}}}
+ /* 文化路行道樹改照空拍圖的實際位置：js/streetside.js；這裡只種基地前、中庭與公園 */
  for(let du=-40;du<=50;du+=10)if(Math.abs(du)>10&&du!==-30)pts.push(SW(du,15));
  __GTREES.forEach(([x,z])=>pts.push(__GLOCAL(x,z)));
  for(let i=0;i<40;i++){const u=rnd(),w=rnd()*(1-u);const p=[0,1].map(k=>PARK[0][k]*(1-u-w)+PARK[1][k]*u+PARK[2][k]*w);if(Math.hypot(p[0]-__PARKC[0],p[1]-__PARKC[1])>7)pts.push(p)}
@@ -19,7 +17,7 @@
  /* 近處（距基地 450 m 內）用多團葉冠、圓冠／高冠兩種；遠處用單團低面數，iPhone 也負擔得起 */
  const n=pts.length,tg=new T.CylinderGeometry(.25,.35,1,5),near=([x,z])=>Math.hypot(x-SITE.x,z-SITE.z)<450,G3={round:crownGeo('round'),tall:crownGeo('tall'),far:crownGeo('far')};
  const kindOf=(p,i)=>near(p)?(i%3===0?'tall':'round'):'far',cnt={round:0,tall:0,far:0};pts.forEach((p,i)=>cnt[kindOf(p,i)]++);
- const CM={};for(const k in G3){CM[k]=new T.InstancedMesh(G3[k],LEAFV,Math.max(1,cnt[k]));CM[k].count=cnt[k];CM[k].castShadow=k!=='far';cnt[k]=0}
+ const CM={};for(const k in G3){CM[k]=new T.InstancedMesh(G3[k],LEAFV,Math.max(1,cnt[k]));CM[k].setColorAt(0,new T.Color(1,1,1));CM[k].count=cnt[k];CM[k].castShadow=k!=='far';cnt[k]=0}
  const Tr=new T.InstancedMesh(tg,M.trunk,n),o=new T.Object3D(),col=new T.Color();
  pts.forEach((p,i)=>{const[x,z]=p,k=kindOf(p,i),s=2.6+rnd()*2.2,ty=k==='tall'?1.45:1.1;o.position.set(x,2.2+s*.8*(k==='tall'?1.2:1),z);o.rotation.set(0,rnd()*6.28,0);o.scale.set(k==='tall'?s*.8:s,s*ty,k==='tall'?s*.8:s);o.updateMatrix();CM[k].setMatrixAt(cnt[k],o.matrix);
   col.setHSL(.24+rnd()*.08,.28+rnd()*.16,.24+rnd()*.1).convertSRGBToLinear();CM[k].setColorAt(cnt[k],col);cnt[k]++;

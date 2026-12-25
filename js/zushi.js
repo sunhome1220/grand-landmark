@@ -14,15 +14,41 @@ const ZUSHI = (() => {
   const GONE = [2605.2, -644.1, 2608.8, -663.3, 2615, -662, 2611.4, -643.1];
   const SQ = [2574.6, -684, 2578.5, -687, 2616, -684.6, 2620.6, -661.6, 2616.4, -642.4, 2601.6, -644.9, 2603.8, -657.2, 2582.8, -660.9, 2582.4, -670.2, 2572.8, -671.6];
   const now = new T.Group(), fut = new T.Group(); let mode = 0; fut.visible = false;
-  function gable(K, cu, cv, y, a, b, H, c, cd, wall, along) {   /* 硬山：屋脊沿 u（along）或沿 v；a＝脊向半長、b＝坡向半寬 */
+  function gable(K, cu, cv, y, a, b, H, c, cd, wall, along, tk = 1, hk = tk < 1 ? tk * .65 : 1) {   /* 硬山：屋脊沿 u（along）或沿 v；a＝脊向半長、b＝坡向半寬 */
     const P = (s, y1, t) => along ? [cu + s, y1, cv + t] : [cu + t, y1, cv + s], N = Math.max(4, Math.round(a * 2 / .9)), lift = s => H * .16 * Math.pow(Math.abs(s) / a, 3), hy = t => { const k = Math.abs(t) / b; return y + H * (1 - k) * (1 - .22 * k) };
     for (let i = 0; i < N; i++) { const s0 = -a + 2 * a * i / N, s1 = -a + 2 * a * (i + 1) / N; for (const g of [-1, 1]) for (const [p, q] of [[1, .5], [.5, 0]]) { const A = P(s0, hy(p * b) + lift(s0) * (1 - p * .5), g * p * b), B = P(s1, hy(p * b) + lift(s1) * (1 - p * .5), g * p * b), D = P(s1, hy(q * b) + lift(s1) * (1 - q * .5), g * q * b), E = P(s0, hy(q * b) + lift(s0) * (1 - q * .5), g * q * b), up = P(0, 0, 0), n = along ? [0, 1, g * .5] : [g * .5, 1, 0], w = i % 2 ? c : cd; K.tri(A, B, D, w, n); K.tri(A, D, E, w, n) } }
     for (const s of [-1, 1]) { const w = s * (a - .5), n = along ? [s, 0, 0] : [0, 0, s]; K.tri(P(w, y - .05, -b * .96), P(w, y - .05, b * .96), P(w, y + H * .98, 0), wall, n) }
     /* 燕尾脊：兩端往上翹、分岔 */
-    const M = 14; for (let i = 0; i < M; i++) { const s = -a + 2 * a * (i + .5) / M, L = 2 * a / M + .05; along ? K.box(cu + s, cv, y + H + lift(s) - .1, L, .42, .75, RD) : K.box(cu, cv + s, y + H + lift(s) - .1, .42, L, .75, RD) }
-    for (const s of [-1, 1]) { const p = P(s * a, y + H * 1.16 + .1, 0), q = P(s * a, y + H * 1.16 + .75, 0); for (const d of [-.35, .35]) { const r = P(s * (a + 1.7), y + H * 1.16 + 1.7, d), m = along ? [0, 0, Math.sign(d)] : [Math.sign(d), 0, 0]; K.tri(p, q, r, RD, m); K.tri(p, q, r, RD, m.map(v => -v)) } }
+    const M = 14; for (let i = 0; i < M; i++) { const s = -a + 2 * a * (i + .5) / M, L = 2 * a / M + .05; along ? K.box(cu + s, cv, y + H + lift(s) - .1, L, .42 * tk, .75 * tk, RD) : K.box(cu, cv + s, y + H + lift(s) - .1, .42, L, .75, RD) }
+    for (const s of [-1, 1]) { const p = P(s * a, y + H * 1.16 + .1 * tk, 0), q = P(s * a, y + H * 1.16 + .75 * tk, 0); for (const d of [-.35 * tk, .35 * tk]) { const r = P(s * (a + 1.7 * hk), y + H * 1.16 + 1.7 * hk, d), m = along ? [0, 0, Math.sign(d)] : [Math.sign(d), 0, 0]; K.tri(p, q, r, RD, m); K.tri(p, q, r, RD, m.map(v => -v)) } }
   }
   let RD;
+  /* 康定路口的牌樓與石碑（Sean 2026/12/25：「祖師廟的牌樓和石碑」）。照參觀者拍的實景照：四柱三間、灰色石柱刻金字對聯、中間高兩側低的燕尾脊、剪黏雙龍與火珠；
+     橫匾外側「艋舺清水巖祖師廟」、內側「清水祖師」，都由右往左讀。石碑在牌樓內側靠北，深灰石、分層底座。尺寸由照片中的人與柱子比例估算。
+     廟方沒公布牌樓去留，完工後的模擬先保留 */
+  function gate(ll) {
+    const C = TPELM.C, K = TPELM.kit(...ll, AZ), V = -68.9, ST = C('#b4afa5'), S2 = C('#9d988f'), GO = C('#c9972f'), G2 = C('#8f5f1f'), RT = C('#b0563c'), R2 = C('#8f3f2b'), DR = C('#7a2a20'), BL = C('#2c5f9e'), GR = C('#3f8f5a'), YL = C('#d8b13f'), rd = RD;
+    for (const u of [-4.05, -2.15, 2.15, 4.05]) { const o = Math.abs(u) > 3, h = o ? 3.7 : 4.4; K.box(u, V, .16, .78, .78, .42, S2); K.box(u, V, .5, o ? .44 : .5, o ? .44 : .5, h - .34, ST); for (let k = 0; k < 9; k++) for (const s of [-1, 1]) K.box(u, V + s * (o ? .225 : .255), 1.05 + k * .24, .13, .02, .15, GO) }   /* 對聯只示意，不是原文 */
+    K.box(0, V, 3.35, 3.85, .42, 1, ST); for (const s of [-1, 1]) { K.box(s * 3.1, V, 3, 1.5, .24, .16, GO); K.box(s * 3.1, V, 3.62, 1.6, .36, .3, ST); for (const [d, h] of [[.5, .3], [.95, .18]]) K.box(s * (2.15 - d + .1), V, 3.35 - h, .5, .2, h, GO) }
+    /* 金色斗栱、吊筒 */
+    for (const [c, w, y, n] of [[0, 5.2, 4.42, 6], [-3.55, 2.6, 3.92, 3], [3.55, 2.6, 3.92, 3]]) { K.box(c, V, y, w, .5, .22, G2); K.box(c, V, y + .22, w + .3, .95, .2, DR); K.box(c, V, y + .42, w + .5, 1.35, .16, GO); for (let k = 0; k < n; k++) for (const s of [-1, 1]) { const u = c - w / 2 + w * (k + .5) / n; K.box(u, V + s * .62, y - .16, .2, .2, .42, GO); K.box(u, V + s * .36, y + .1, .14, .5, .16, GO) } }
+    RD = BL; gable(K, -3.95, V, 4.5, 1.75, 1.15, .8, RT, R2, GR, true, .55); gable(K, 3.95, V, 4.5, 1.75, 1.15, .8, RT, R2, GR, true, .55); gable(K, 0, V, 5.02, 3.15, 1.35, 1, RT, R2, GR, true, .75); RD = rd;
+    /* 瓦溝 */
+    for (const [c, a, b, y, H] of [[0, 3, 1.35, 5.02, 1], [-3.95, 1.65, 1.15, 4.5, .8], [3.95, 1.65, 1.15, 4.5, .8]]) { const n = Math.round(a * 2 / .34); for (let i = 0; i <= n; i++) { const u = c - a + 2 * a * i / n; for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { const t = (k + .5) / 4; K.box(u, V + s * b * t, y + H * (1 - t) * (1 - .22 * t) + .02, .13, b / 4 + .03, .09, k & 1 ? R2 : RT) } K.box(u, V - b, y - .04, .16, .06, .16, R2); K.box(u, V + b, y - .04, .16, .06, .16, R2) } }
+    /* 脊上的剪黏：雙龍搶珠、花鳥 */
+    for (const s of [-1, 1]) { for (let k = 0; k < 11; k++) { const t = k / 10, u = s * (.65 + t * 1.9), y = 6.55 + Math.sin(t * 9) * .13 + t * .1; K.box(u, V, y, .24, .22 - t * .08, .28 - t * .1, [BL, GR, BL, YL][k % 4]); if (k % 2) K.box(u, V, y + .26, .07, .06, .16, DR) } K.box(s * .6, V, 6.78, .3, .26, .28, BL); K.box(s * .5, V, 7.02, .1, .3, .16, YL); for (let k = 0; k < 4; k++) { K.box(s * (2.9 + k * .18), V, 6.1 + k * .16, .2, .2, .3, [YL, GR, DR, BL][k]); K.box(s * (5.1 + k * .15), V, 5.35 + k * .13, .17, .17, .26, [GR, YL, DR, YL][k]) } }
+    K.box(0, V, 6.45, .3, .24, .4, DR); K.box(0, V, 6.85, .42, .3, .4, C('#d0452f')); for (const [u, y] of [[0, 7.3], [-.28, 7.18], [.28, 7.18]]) K.box(u, V, y, .1, .1, .26, YL);
+    /* 石碑 */
+    { const u = 3.45, v = V + 2.7, D1 = C('#5d6365'), D2 = C('#4c5254'), D3 = C('#6d7375'); K.box(u, v, .16, 1.5, .95, .26, D3); K.box(u, v, .42, 1.25, .75, .24, D1); K.box(u, v, .66, 1.05, .55, .16, D3); K.box(u, v, .82, .92, .36, 1.35, D2); K.box(u, v, 2.17, 1.08, .5, .14, D1); K.box(u, v, 2.31, .8, .36, .12, D3); for (let i = 0; i < 5; i++) K.box(u - .3 + i * .15, v + .185, 1, .05, .02, .98, C('#8f9698')) }
+    /* 柱外側寬約 7.4 m，剛好卡在兩側店面之間（官方輪廓量得的空隙 7.9 m） */
+    const [o0, , o2] = K.W(0, 0, 0), [q0, , q2] = K.W(1, 0, 0), ux = q0 - o0, uz = q2 - o2, fit = p => { for (let i = 0; i < p.length; i += 3) { const u = (p[i] - o0) * ux + (p[i + 2] - o2) * uz, d = .35 - .12 * u; p[i] += ux * d; p[i + 2] += uz * d } return p }; fit(K.o.pos);
+    const m = TPELM.glowMat(K, (a, y, v, c) => y > 3.3 && y < 5.1 && v < V + 1.6 ? .5 : 0, 0xffc070); m.material.side = T.DoubleSide; m.castShadow = m.receiveShadow = true;
+    for (const [t, s] of [['艋舺清水巖祖師廟', -1], ['清水祖師', 1]]) {
+      const c = document.createElement('canvas'); c.width = 1024; c.height = 240; const g = c.getContext('2d'); g.fillStyle = '#b4afa5'; g.fillRect(0, 0, 1024, 240); g.fillStyle = '#b98a22'; g.font = '700 ' + (t.length > 5 ? 104 : 116) + 'px "Noto Serif TC","Songti TC","PMingLiU",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const n = t.length, w = t.length > 5 ? 116 : 190; [...t].forEach((k, i) => g.fillText(k, 512 + (n - 1) / 2 * w - i * w, 124));
+      const x = new T.CanvasTexture(c); x.anisotropy = 4; x.encoding = T.sRGBEncoding; const mt = new T.MeshStandardMaterial({ map: x, roughness: .8 }); dimN(mt, .9); const G = new T.BufferGeometry(), P = [], v = V + s * .222, uu = s < 0 ? 1.85 : -1.85;   /* 從外側看，北在左 */
+      for (const [a, y] of [[uu, 3.42], [-uu, 3.42], [-uu, 4.28], [uu, 4.28]]) P.push(...fit(K.W(a, y, v))); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); G.setIndex([0, 1, 2, 0, 2, 3]); G.computeVertexNormals(); S.add(new T.Mesh(G, mt))
+    }
+  }
   function build() {
     const C = TPELM.C, ll = [25.0342874 - Z / 111320, 121.4766518 + X / 100890], K = TPELM.kit(...ll, AZ), R1 = C('#b5563a'), R2 = C('#9a452f'), BR = C('#8d4a37'), ST = C('#b9b3a6'), WD = C('#5a2f22'), DR = C('#7d1f1a'), GO = C('#c79a4a'), FL = C('#a7a297'), WL = C('#d6cdbd'); RD = C('#a8412c');
     /* u＝北、v＝東；廟門朝 −v */
@@ -38,7 +64,7 @@ const ZUSHI = (() => {
     const pr = (Q, f, a, b, c) => { const r = y => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([Z - f[i + 1], y, f[i] - X]); return o }; Q.loft([r(a), r(b)], c, true) }, at = (Q, x, z, y, w, d, h, c) => Q.box(Z - z, x - X, y, d, w, h, c);
     const A = TPELM.kit(...ll, 0), WS = [C('#cfc6b6'), C('#c2bdb2'), C('#b7b3a9')], GD = C('#4b5057'), SG = [C('#b8332b'), C('#d9b23c'), C('#2f6f8f'), C('#e3e0d8')];
     SHOP.forEach(([h, c, ...f], i) => { pr(A, f, 0, h, WS[i % 3]); pr(A, JNF.scale(f, 1.03), h, h + .22, C(c)); for (const e of JNF.edges(f)) for (let t = 2.2, k = i; t < e.L - 1.5; t += 4, k++) { const on = (y, w, hh, d, cc) => JNF.obox(A.o, e.x0 + e.ux * t + e.nx * d / 2, y, e.z0 + e.uz * t + e.nz * d / 2, e.ux, e.uz, w, hh, d, cc); on(1.45, 3.1, 2.5, .12, GD); on(3, 3.7, .75, .35, SG[k % 4]) } });
-    for (const z of [-677.2, -672]) at(A, 2573.6, z, 0, .5, .5, 4.2, DR); at(A, 2573.6, -674.6, 4.2, .6, 6, .9, DR); at(A, 2573.6, -674.6, 5.1, 1.4, 6.6, .3, R1);   /* 康定路口的窄巷入口（示意） */
+gate(ll);
     const F = TPELM.kit(...ll, 0), PV = C('#c4beb2'), P2 = C('#b1aa9d'), P3 = C('#8f887d'), GN = [C('#5d7f46'), C('#6f9152'), C('#547440')], TK = C('#6a5644'), LP = C('#e9dcc0'); pr(F, SQ, 0, .56, PV);
     const inP = (x, z) => { let r = false; for (let i = 0, n = SQ.length / 2, j = n - 1; i < n; j = i++) { const a = SQ[2 * i], b = SQ[2 * i + 1], c = SQ[2 * j], d = SQ[2 * j + 1]; if (b > z !== d > z && x < (c - a) * (z - b) / (d - b) + a) r = !r } return r };
     const cs = Math.cos(AZ * Math.PI / 180), sn = Math.sin(AZ * Math.PI / 180), w = (u, v) => [X + sn * u + cs * v, Z - cs * u + sn * v];
