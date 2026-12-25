@@ -87,7 +87,7 @@
   const lift = (q, k) => { const [x, y, z] = q.p, dx = q.t[0] - x, dz = q.t[2] - z, L = Math.hypot(dx, dz), half = Math.atan(Math.tan(cam.fov * Math.PI / 360) / q.zoom), a = Math.atan2(q.t[1] - y, L) - Math.atan((1 - 2 * k) * Math.tan(half)); q.t = [q.t[0], y + Math.tan(a) * L, q.t[2]]; return q };
   function show(v, n) {
     const i = st.cur; if (!i) return; if (i.x > 4200) CITYNEAR.load().catch(() => window.__share.toast('台北市區的建物沒載到，請檢查網路')); if (i === T101I && v !== 'out') { obs(OB.f, OB.d); return } st.view = v; if (v !== 'mn') { if (MOON.state.x) MOON.exit() } if (v !== 'sr') { if (SUNSET.state.x) SUNSET.exit() } if (v === 'win') { FINDX.rail = drop(FINDX.rail); winInit(i); winGo(false); return } indoor(); if (mine0(i)) tower.visible = true; for (const l of L) l.blk = false; let q, msg = '';
-    if (v === 'out') { q = outside(i); msg = [i.s, i.k === 'p' ? '' : i === T101I ? '高 508 m' : `高約 ${Math.round(i.h)} m`, dist(i)].filter(Boolean).join('・'); const g = JNF.get(i.n, 0); for (const t of [STAGE[i.n], g && g.guess, i.note]) if (t) msg += '\n' + t }
+    if (v === 'out') { q = outside(i); msg = [i.s, i.k === 'p' ? '' : i === T101I ? '高 508 m' : `高約 ${Math.round(i.h)} m`, dist(i)].filter(Boolean).join('・'); const g = JNF.get(i.n, 0); for (const t of [STAGE[i.n], g && g.guess, i.note, i.alt && i.alt.note()]) if (t) msg += '\n' + t }
     else if (v === 'mn' || v === 'sr') { photo(i, v, n); return }
     else {
       analyse(i);

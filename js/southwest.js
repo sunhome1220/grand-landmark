@@ -2,7 +2,7 @@
    位置、輪廓：Overture 2026-12-16（OSM）。大土地公 109 台尺＝33 m、座標：現場立牌。山坡地形 data/peaks.js（zh）。
    外觀照實景照（udn、vocus 遊記）與建商示意圖（樂居、pixnet）目測；朝向由輪廓與階梯方向推估；飛龍長度、兩棟大樓的高度為推估 */
 const WHST = { tick() { } }, SWB = [
-  { n: '新碩鼎和', a: '新碩建設', h: 64, fl: 18, f: [], va: 1.95 }, { n: '台北晶麒', a: '興富發', h: 88, fl: 26, f: [], va: 4.35 }
+  { n: '新碩鼎和', a: '新碩建設 長沙街 貴陽街', s: '已完工 2019', dt: '萬華', note: '總高為官方實測；頂樓花園位置為推估', h: 64, fl: 18, f: [], va: 1.95 }, { n: '台北晶麒', a: '興富發', h: 88, fl: 26, f: [], va: 4.35 }
 ];
 {
   const HS = [[1621, 5595, 14, 25, -23], [1641, 5627, 11, 13, -18], [1609, 5637, 17, 10, -20], [1674, 5646, 9, 14, -33], [1649, 5658, 18, 13, -21], [1627, 5665, 17, 10, -20], [1604, 5668, 17, 10, -10], [1600, 5699, 9, 10, -14], [1618, 5695, 15, 10, -14], [1644, 5686, 12, 6, -20], [1598, 5682, 12, 10, -12], [1557, 5769, 27, 17, 14]];
@@ -70,40 +70,7 @@ const WHST = { tick() { } }, SWB = [
   /* ---- 萬華 ---- */
   const pts = [], pc = [], lamp = (K, u, y, v, r) => { const h = Math.abs(Math.sin(u * 12.9 + y * 78.2 + v * 37.7) * 43758.5) % 1; if (h > r) return; pts.push(...K.W(u, y, v)); const b = .5 + h, k = h * 50 % 1 < .7; pc.push(b, b * (k ? .84 : .92), b * (k ? .58 : .95)) };
   const foot = (K, r) => r.flatMap(([u, v]) => { const p = K.W(u, 0, v); return [p[0], p[2]] });
-  /* 新碩鼎和：18F。位置、裙樓輪廓照 OSM；外觀照信義房屋街景照（2022）。平面是一把往西張開的扇子：南翼貼齊長沙街（面東 90°）、北翼貼齊北側道路（面東偏南 116°），
-     兩翼在正面夾出內折的凹角；屋頂等高（轉角看起來像尖角是透視）。4–18F 每兩層一組：整面玻璃窗一層、玻璃欄杆陽台一層 */
-  {
-    const X = 2519, Z = -679.7, L = 10.7, D = 31.5, y0 = 8.4, y1 = 11.8, fh = 3.2, NF = 15, H = y1 + NF * fh, TOP = 64, fin = C('#cdcac2'), fin2 = C('#b9b6ae'), drk = C('#23262a'), slab = C('#6f6d69'), sl2 = C('#4b4a48'), gl = C('#34506e'), gl2 = C('#4a6a8a'), rail = C('#6d8ca8'), stn = C('#57534f'), st2 = C('#6d6862');
-    const K0 = TK2(X, Z, 90), K1 = TK2(X, Z, 115.8), FP = [[2485, -667], [2520, -667], [2523, -670], [2524, -679], [2526, -688], [2525, -691], [2494, -706], [2493, -704], [2487, -693], [2485, -685]];
-    const loc = (x, y, z) => [x - X, y, z - Z], ring = (P, y) => P.map(([x, z]) => loc(x, y, z)), scl = (P, k) => { const c = P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0]); return P.map(p => [c[0] + (p[0] - c[0]) * k, c[1] + (p[1] - c[1]) * k]) }, wp = (K, u, v) => { const q = K.W(u, 0, v); return [q[0], q[2]] };
-    const plan = (f, s) => [wp(K0, -D, L - s), wp(K0, -f, L - s), wp(K0, -f, .5), wp(K1, -f, -.5), wp(K1, -f, s - L), wp(K1, -D, s - L), wp(K1, -D, -.5), wp(K0, -D, .5)]; SWB[0].f = plan(0, 0).flat();
-    /* 裙樓：1–2F 深灰石材柱框、店面；2F 頂露台玻璃欄杆；3F 退縮一圈 */
-    K0.loft([ring(scl(FP, .965), 0), ring(scl(FP, .965), 6.4)], drk); K0.loft([ring(FP, 6.3), ring(FP, y0)], st2, true); K0.loft([ring(scl(FP, .985), y0), ring(scl(FP, .985), y0 + 1.1)], rail); K0.loft([ring(scl(FP, 1.004), 3.6), ring(scl(FP, 1.004), 4.1)], stn);
-    FP.forEach((a, i) => { const b = FP[(i + 1) % FP.length], q = Math.hypot(b[0] - a[0], b[1] - a[1]); if (q < 3) return; const ux = (b[0] - a[0]) / q, uz = (b[1] - a[1]) / q, n = Math.max(1, Math.round(q / 5)); for (let k = 0; k <= n; k++) JNF.obox(K0.o, a[0] + ux * q * k / n, 3.2, a[1] + uz * q * k / n, ux, uz, 1.1, 6.4, 1.1, stn); for (let k = 0; k < n; k++) { const t = q * (k + .5) / n, m = [a[0] + ux * t, a[1] + uz * t]; if (q > 6) JNF.obox(K0.o, m[0], 3.1, m[1], ux, uz, q / n - 1.8, .9, .5, C(['#c9743c', '#b9b4a8', '#8f2f35', '#6b7f8c'][(i * 3 + k) % 4])); pts.push(m[0] - uz * -.7, 2.2, m[1] + ux * -.7); pc.push(1, .8, .5) } });
-    K0.loft([ring(plan(-1.2, -.9), y0), ring(plan(-1.2, -.9), y1)], st2, true);
-    /* 塔樓量體 */
-    K0.loft([ring(plan(2, 1.3), y1), ring(plan(2, 1.3), H)], drk, true); K0.loft([ring(plan(9, 5), H), ring(plan(9, 5), H + 5.5)], sl2, true);
-    for (const [K, s] of [[K0, 1], [K1, -1]]) {
-      const V = v => s * v, b = (u, v, y, lu, lv, h, c) => K.box(u, V(v), y, lu, lv, h, c);
-      for (const v of [1.9, 3.4, 5, 6.6]) b(-.02, v + .5, y0 + 1, .1, 1.1, 1.9, drk);
-      /* 正面：外側 2.8 m 寬的淺色立牆，頂部橫樑與格柵開口 */
-      b(-1, L - 1.4, y1, 2, 2.8, TOP - y1, fin); b(-.5, (L - 2) / 2, TOP - 1.3, 1, L - 1.6, 1.3, fin); b(-.7, (L - 2.8) / 2, H - .35, 1.4, L - 2.8, 1.1, slab);
-      for (let f = 0; f < NF; f++) {
-        const y = y1 + f * fh; if (f % 2 === 0) { for (let k = 0; k < 4; k++) { b(-.35, 2.2 + k * 1.36 + .68, y + .35, .16, 1.28, 2.35, k % 2 ? gl : gl2); lamp(K, -.2, y + 1.5, V(2.9 + k * 1.36), .22) } b(-.9, .95, y + .1, .6, 1.7, .9, fin2); b(-.7, (L - 2.8) / 2, y - .12, 1.2, L - 2.8, .24, drk) }
-        else { b(-.7, (L - 2.8) / 2, y - .35, 1.6, L - 2.7, .75, slab); b(.05, (L - 2.8) / 2, y + .4, .1, L - 2.8, 1.05, rail); lamp(K, -1.9, y + 1.8, V(4), .3) }
-      }
-      /* 側面：三組淺色門形框（前兩組與正面等高，最後一組較低），框內深色陽台層板，框與框之間內凹 */
-      for (const [a, e, h] of [[0, 9.6, TOP], [12.6, 21.4, TOP], [24.2, 31, TOP - 9.6]]) {
-        if (a) b(-a, L - .7, y0, 1.4, 1.6, h - y0, fin); b(-e, L - .7, y0, 1.2, 1.6, h - y0, fin); b(-(a + e) / 2, L - .35, h - 1.3, e - a, .9, 1.3, fin); for (let k = 1; k < 6; k++) b(-(a + e) / 2, L - .9 - k * .8, h - .9, e - a, .22, .5, fin2); if (a) b(-a - .3, L - 2.6, h - 1.3, .9, 3.4, 1.3, fin); b(-(a + e) / 2, L - 2.4, H - 3, e - a - 1, 1.4, h > 60 ? .6 : .1, sl2);
-        for (let f = 0; f < NF; f++) { const y = y1 + f * fh; if (y > h - 4) break; b(-(a + e) / 2, L - .75, y - .3, e - a - .9, 1.5, .35, slab); b(-(a + e) / 2 + (f % 2 ? .9 : -.9), L - .2, y, (e - a) * .62, .5, 1, f % 2 ? sl2 : slab); for (const q of [.3, .7]) { b(-a - (e - a) * q, L - 1.32, y + .9, 2, .12, 1.7, gl); lamp(K, -a - (e - a) * q, y + 1.7, V(L - 1.1), .2) } }
-      }
-      for (const u of [11.1, 22.8]) for (let f = 0; f < NF; f++) b(-u, L - 1.1, y1 + f * fh, 1.7, .8, 1, sl2);
-      /* 背面 */
-      for (const v of [2.5, 8, 13]) if (v < L + 1) b(-D, v, y1, .7, 1.4, H - y1 - 6, fin2); for (let f = 0; f < NF; f++) b(-D, L / 2, y1 + f * fh - .3, .6, L - 1, .5, slab)
-    }
-    K0.loft([ring([wp(K0, -D + .2, .1), wp(K1, -D + .2, -.1), wp(K1, -9, -.1), wp(K0, -9, .1)], y1), ring([wp(K0, -D + .2, .1), wp(K1, -D + .2, -.1), wp(K1, -9, -.1), wp(K0, -9, .1)], H)], sl2, true);
-    const m = mat({ roughness: .5, side: T.DoubleSide }); K0.mesh(m); K1.mesh(m);
-  }
+  DINGHE.build(pts, pc);   /* 新碩鼎和：js/dinghe.js */
   /* ---- 新巨蛋（Sean 2026/12/23 指出舊版方框對不上、壓到路）：輪廓照 OSM；B 46F 屋頂 168 m＋金色圓筒到 189 m、C D 43F、A 40F 156 m（維基百科、OSM）；
      外觀照維基共享資源 2020 年實景照：B C D 白色直橫框、中央弧形陽台、北面屋頂的金色圓筒；A 棟玻璃帷幕，靠文化路一面是一格格圓圈 ---- */
   {
@@ -162,5 +129,5 @@ const WHST = { tick() { } }, SWB = [
   JINGQI.build(pts, pc);   /* 台北晶麒：js/jingqi.js */
   { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); g.setAttribute('color', new T.Float32BufferAttribute(pc, 3)); const m = new T.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false }), o = new T.Points(g, m); o.visible = false; NP.pts(o); S.add(o); let e = 0; nightMats.push({ get emissiveIntensity() { return e }, set emissiveIntensity(q) { e = q; o.visible = q > .03; m.opacity = Math.min(1, q * 1.3) } }) }
 }
-KANGD.build();   /* 冠德植心町、長虹MVP */
+KANGD.build(); NHD.build(); ZUSHI.build();   /* 冠德植心町、長虹MVP */
 ZHONGHE.build();   /* 映象太和、OOOPEN CITY */

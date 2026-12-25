@@ -14,7 +14,7 @@ const FIND = (() => {
     $('bld-w').hidden = $('bw-n').hidden = st.view !== 'win'; if (st.view === 'win') winUi(i);
     const t = $('bld-c'), tk = $('bld-k'), pv = PT[st.view], pe = pv ? st.view === 'mn' ? i.ph.mn.ev : i.ph.sr.opt : []; $('bld-s').hidden = !/^(riv|city|mn|sr)$/.test(st.view); t.textContent = ''; t.hidden = st.view !== 'city' && st.view !== 'obs' && !pe.length; tk.textContent = ''; tk.hidden = !pe.length;
     if (pe.length) { const add = (p, x, k, n, on) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x; b.dataset[k] = n; b.classList.toggle('on', on); p.appendChild(b); if (on && p === t) requestAnimationFrame(() => { t.scrollLeft = b.offsetLeft - t.offsetLeft - 40 }) };
-      pe.forEach((q, k) => add(t, st.view === 'mn' ? (q.best ? '★ ' : '') + q.lab : `${q.n} ${q.q.m}/${q.q.d}`, 'pn', k, k === pv.n)); (st.view === 'mn' ? ['−15分', '對準', '+15分'] : ['倒影', '落山', '藍調']).forEach((x, k) => add(tk, x, 'pk', k, k === pv.k)) } if (st.view === 'obs') OD.forEach(([n], k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.dataset.od = k; b.classList.toggle('on', k === OB.d); t.appendChild(b); if (k === OB.d) requestAnimationFrame(() => { t.scrollLeft = b.offsetLeft - 60 }) }); if (st.view === 'city') i.c.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c.n + (c.s > .04 ? '' : '（擋住）'); b.dataset.bt = c.n; b.classList.toggle('on', c.n === st.tgt); t.appendChild(b) })
+      pe.forEach((q, k) => add(t, st.view === 'mn' ? (q.best ? '★ ' : '') + q.lab : `${q.n} ${q.q.m}/${q.q.d}`, 'pn', k, k === pv.n)); (st.view === 'mn' ? ['−15分', '對準', '+15分'] : ['倒影', '落山', '藍調']).forEach((x, k) => add(tk, x, 'pk', k, k === pv.k)) } if (st.view === 'obs') OD.forEach(([n], k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.dataset.od = k; b.classList.toggle('on', k === OB.d); t.appendChild(b); if (k === OB.d) requestAnimationFrame(() => { t.scrollLeft = b.offsetLeft - 60 }) }); if (i.alt && st.view === 'out') { t.hidden = false; i.alt.names.forEach((x, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x; b.dataset.alt = k; b.classList.toggle('on', k === i.alt.get()); t.appendChild(b) }) } if (st.view === 'city') i.c.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c.n + (c.s > .04 ? '' : '（擋住）'); b.dataset.bt = c.n; b.classList.toggle('on', c.n === st.tgt); t.appendChild(b) })
   }
   /* 樓層列與朝向列 */
   function winUi(i) {
@@ -40,10 +40,11 @@ const FIND = (() => {
   /* 按 ✕ 只收起卡片與金框，鏡頭留在原地（Sean 2026/12/23） */
   function indoorOff() { if (curK === 'bld') raf = requestAnimationFrame(() => { raf = 0; indoorOff() }); else { indoor(); raf = 0 } }   /* 收起卡片後鏡頭還在原地：離開這個視角才還原 */
   function close() { unmark(); st.cur = null; bp.hidden = true; other() }
-  /* 看其他建案時用簡單介面（Sean 2026/12/23）：只留建案卡，雄鋒專屬的模式、分頁、戶別、下方資料都收起來；按「回僑蓮雄鋒」才恢復。
+  /* 看其他建案時用簡單介面（Sean 2026/12/23）：只留建案卡，雄鋒專屬的模式、分頁、戶別、下方資料都收起來；按左上返回鈕離開才恢復。
      這時按 ✕ 是把卡片縮成一顆小標籤 */
   function other() { const on = !!st.cur && !mine0(st.cur); if (document.body.classList.contains('other') !== on) { document.body.classList.toggle('other', on); if (on) window.scrollTo(0, 0); requestAnimationFrame(() => size()) } $('bldmin-t').textContent = st.cur ? st.cur.n : '' }
-  $('backb').addEventListener('click', () => { close(); fp.hidden = true; for (const l of L) l.blk = false; tab('ext'); go('hero') });
+  /* 離開目前建案（返回鈕用，js/back.js） */
+  const leave = () => { close(); fp.hidden = true; for (const l of L) l.blk = false };
   $('bldmin').addEventListener('click', () => { if (curK === 'bld') { sheetOff = false; sheetSync() } else show(st.view) });
   /* 面板跟著視角顯示：切到別的視角就收起，金框保留到按 ✕ */
   let raf = 0; const fv = new T.Vector3();
@@ -54,7 +55,7 @@ const FIND = (() => {
   $('v-find').addEventListener('click', () => { if (fp.hidden) open(); else fp.hidden = true }); $('find-x').addEventListener('click', () => { fp.hidden = true; inp.blur() });
   inp.addEventListener('input', list); inp.addEventListener('keydown', e => { if (e.isComposing) return; if (e.key === 'Enter') { const r = search(inp.value)[0] || near(inp.value)[0]; if (r) pick(r) } else if (e.key === 'Escape') fp.hidden = true });
   for (const e of [fp, bp]) for (const t of ['pointerdown', 'wheel', 'touchstart']) e.addEventListener(t, q => q.stopPropagation(), { passive: true });
-  bp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.bv) show(b.dataset.bv); else if (b.dataset.ob) obs(+b.dataset.ob, OB.d); else if (b.dataset.od) obs(OB.f, +b.dataset.od); else if (b.id === 'bw-dn' || b.id === 'bw-up') { W.f += b.id === 'bw-up' ? 1 : -1; winGo(true) } else if (b.dataset.wd) { W.fi = +b.dataset.wd; winGo(false) } else if (b.dataset.bt) show('city', b.dataset.bt); else if (b.dataset.pn) show(st.view, +b.dataset.pn); else if (b.dataset.pk) { PT[st.view].k = +b.dataset.pk; show(st.view, PT[st.view].n) } else if (b.id === 'bld-x') { if (mine0(st.cur)) close(); sheetOff = true; sheetSync() } else if (b.id === 'bld-f') open() });
+  bp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.alt) { st.cur.alt.set(+b.dataset.alt); show('out') } else if (b.dataset.bv) show(b.dataset.bv); else if (b.dataset.ob) obs(+b.dataset.ob, OB.d); else if (b.dataset.od) obs(OB.f, +b.dataset.od); else if (b.id === 'bw-dn' || b.id === 'bw-up') { W.f += b.id === 'bw-up' ? 1 : -1; winGo(true) } else if (b.dataset.wd) { W.fi = +b.dataset.wd; winGo(false) } else if (b.dataset.bt) show('city', b.dataset.bt); else if (b.dataset.pn) show(st.view, +b.dataset.pn); else if (b.dataset.pk) { PT[st.view].k = +b.dataset.pk; show(st.view, PT[st.view].n) } else if (b.id === 'bld-x') { if (mine0(st.cur)) close(); sheetOff = true; sheetSync() } else if (b.id === 'bld-f') open() });
   $('bw-s').addEventListener('input', e => { W.f = +e.target.value; winGo(true) }); $('bw-f').addEventListener('change', e => { W.f = +e.target.value; winGo(true) });
   $('bw-b').addEventListener('change', e => { const i = st.cur, a = i.w[W.bi][W.fi].a; W.bi = +e.target.value; const n = i.w[W.bi]; W.fi = n.reduce((m, w, k) => Math.cos(w.a - a) > Math.cos(n[m].a - a) ? k : m, 0); winGo(false) });
   /* 點畫面上的標籤＝飛到那裡（Sean 2026/12/23：「任何標籤都能點擊後抵達」）。標籤本身不攔觸控，拖曳仍可從標籤上開始 */
@@ -91,9 +92,9 @@ const FIND = (() => {
   const OLDN = { '麗翠珍寶': '珍寶環翠段案' };   /* 改過名的案：舊分享連結仍可開 */
   const idn = i => i.cn || i.n, hs = n => { let h = 2166136261; for (const c of n) h = Math.imul(h ^ c.codePointAt(0), 16777619); return (h >>> 0).toString(36) };
   const phc = i => { const v = st.view, q = i.ph && i.ph[v], g = q && (v === 'mn' ? q.ev : q.opt)[PT[v].n]; return !g ? 0 : v === 'mn' ? Math.round(g.ms / 6e4) : g.q.m * 31 + g.q.d };   /* 日期存進連結，日後打開仍是同一天 */
-  const code = () => { const i = st.cur; return i && curK === 'bld' ? [hs(idn(i)), st.view === 'win' ? `win.${W.bi}.${W.fi}.${W.f}` : st.view === 'obs' ? `obs.${OB.f}.${OB.d}` : st.view === 'city' ? 'city.' + CT.findIndex(c => c[0] === st.tgt) : PT[st.view] ? `${st.view}.${phc(i)}.${PT[st.view].k}` : st.view] : null };
+  const code = () => { const i = st.cur; return i && curK === 'bld' ? [hs(idn(i)), st.view === 'win' ? `win.${W.bi}.${W.fi}.${W.f}` : st.view === 'obs' ? `obs.${OB.f}.${OB.d}` : st.view === 'city' ? 'city.' + CT.findIndex(c => c[0] === st.tgt) : PT[st.view] ? `${st.view}.${phc(i)}.${PT[st.view].k}` : i.alt && i.alt.get() ? st.view + '.' + i.alt.get() : st.view] : null };
   function restore(c, w) {
-    const i = items.find(q => hs(idn(q)) === c || OLDN[q.n] && hs(OLDN[q.n]) === c); if (!i) return false; pick(i, true); const a = w.split('.'), n = a.slice(1).map(Number);
+    const i = items.find(q => hs(idn(q)) === c || OLDN[q.n] && hs(OLDN[q.n]) === c); if (!i) return false; pick(i, true); const a = w.split('.'), n = a.slice(1).map(Number); if (i.alt) { i.alt.set(n[0] || 0); show('out') }
     if (a[0] === 'win' && i.b[0][2]) { winInit(i); if (i.b[n[0]] && i.w[n[0]][n[1]]) { W.bi = n[0]; W.fi = n[1]; W.f = n[2] || W.f } show('win') } else if (i === T101I && a[0] === 'obs') obs(n[0], n[1]); else if (i.k !== 'p' && a[0] === 'riv') show('riv'); else if (i.k !== 'p' && PT[a[0]]) { const v = a[0], o = PT[v]; show(v); const E = v === 'mn' ? i.ph.mn.ev.map(q => Math.abs(q.ms / 6e4 - n[0])) : i.ph.sr.opt.map(q => Math.abs(q.q.m * 31 + q.q.d - n[0])), k = E.indexOf(Math.min(...E)); if (k >= 0 && E[k] < (v === 'mn' ? 1440 : 9)) { o.k = n[1] === 0 || n[1] === 2 ? n[1] : v === 'mn' ? 1 : n[1] ? 1 : 0; show(v, k) } } else if (i.k !== 'p' && a[0] === 'city') show('city', (CT[n[0]] || [])[0]); return true
   }
   /* 分享預覽（Sean 2026/12/23：「分享後的預覽中文文字可以是分享的那個建案？」）：LINE 等軟體收不到 # 後面的內容，所以每個建案、每種視角各有一個小頁 s/代碼-視角.html（tools/gen-share.js 產生），文字寫在裡面，打開後帶著 # 轉回主頁 */
@@ -106,5 +107,5 @@ const FIND = (() => {
   $('v-obs').addEventListener('click', () => { pick(T101I); CITYNEAR.load().catch(() => { }); obs(91, 0) });
   setTimeout(() => CITYNEAR.load().catch(() => { }), 5000);
   Object.assign(FINDX, { ofLabel });
-  return { page, place, dump, roof, stroll, hidden, ofLabel, hasView, code, restore, title, items, search, pick, show, W, get state() { return st } }
+  return { leave, page, place, dump, roof, stroll, hidden, ofLabel, hasView, code, restore, title, items, search, pick, show, W, get state() { return st } }
 })();

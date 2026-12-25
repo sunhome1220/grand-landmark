@@ -42,7 +42,7 @@ const files = [
   'js/facades.js',
   'js/tpelm.js',
   'js/nanhai.js', 'js/pier.js',
-  'js/kangding.js', 'js/jingqi.js', 'js/zhonghe.js',
+  'js/kangding.js', 'js/jingqi.js', 'js/zhonghe.js', 'js/dinghe.js', 'js/nanhaiduan.js', 'js/zushi.js',
   'js/roofs.js',
   'js/surroundings.js',
   'js/skyline.js',
@@ -96,7 +96,7 @@ const files = [
   'js/find-view.js',
   'js/find.js',
   'js/share-boot.js',
-  'js/river-streaks.js', 'js/river.js', 'js/caption.js', 'js/share.js',
+  'js/river-streaks.js', 'js/river.js', 'js/caption.js', 'js/share.js', 'js/back.js',
   'js/amenity.js',
   'js/changelog.js',
 ];
