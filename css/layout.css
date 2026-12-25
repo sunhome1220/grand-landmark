@@ -55,7 +55,11 @@ body:not(.shome):not([data-tab=vw]):not([data-tab=a7]) #unitp{display:none!impor
 #find-l .find-s button{width:auto;align-items:center;min-height:32px;border:0;padding:0 6px;font-size:12.5px;color:#b9bec7}
 /* 看其他建案：簡單介面 */
 #backb{display:none;position:absolute;left:10px;top:8px;z-index:13;height:40px;padding:0 16px 0 12px;border-radius:20px;border:1px solid rgba(255,255,255,.28);background:rgba(14,18,24,.72);color:#fff;font:600 14px "Noto Sans TC",sans-serif;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);margin-top:calc(env(safe-area-inset-top,0px) + var(--st,0px))}
-body.other #backb{display:block}
+body.other #backb,body.hasback #backb{display:flex;align-items:center;gap:5px}#backb i{font-style:normal;font-size:19px;line-height:1;margin-top:-3px}#backb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(46vw,260px)}
+/* 返回鈕（Sean 2026/12/25：「改成回上一個觀看地，有點像瀏覽器」）：看其他建案時寫出要回哪裡；在雄鋒自己的畫面縮成圓鈕，放在模式切換左邊 */
+#homeb{display:none;position:absolute;top:8px;z-index:13;width:40px;height:40px;padding:0;border-radius:20px;border:1px solid rgba(255,255,255,.28);background:rgba(14,18,24,.72);font-size:16px;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);margin-top:calc(env(safe-area-inset-top,0px) + var(--st,0px))}
+body.other.far2 #homeb{display:block}
+body.hasback:not(.other) #backb{width:38px;height:38px;padding:0;justify-content:center;border-radius:19px}body.hasback:not(.other) #backb span{display:none}body.hasback:not(.other) #modesw{left:calc(54px + var(--sl,0px))}body.airfocus #backb,body.hqpano #homeb,body.mmbig #backb{display:none!important}
 #bldmin{position:absolute;left:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:12;height:44px;padding:0 16px;border-radius:22px;border:1px solid #ffc23d;background:rgba(16,20,26,.88);color:#fff;font:600 14px "Noto Sans TC",sans-serif;cursor:pointer}
 #bldmin[hidden],body:not(.other) #bldmin,body.hqpano #backb,body.hqpano #bldmin{display:none!important}
 body.other #modesw,body.other #bar,body.other main,body.other #deco,body.other #top h1,body.other #top p{display:none!important}

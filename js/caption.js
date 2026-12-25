@@ -26,7 +26,7 @@ const CAP = (() => {
   function tick(now) {
     if (now - last < 250) return; last = now; const B = document.body.classList, top = document.getElementById('top'), wide = view.clientHeight <= 500 && view.clientWidth > view.clientHeight;
     /* 首頁的建案標題還在時、氣流模式、高畫質環景不顯示 */
-    const title = !wide && curK === 'hero' && !B.contains('deco') && !top.classList.contains('tfade'), off = title || B.contains('airfocus') || B.contains('hqpano') || HQ.pano, low = B.contains('deco') && !wide && view.clientWidth < 700, a = !off && (low ? vis('usum') : vis('backb') || vis('modesw')); if (e.hidden !== !a) e.hidden = !a; if (!a) return;
+    const title = !wide && curK === 'hero' && !B.contains('deco') && !top.classList.contains('tfade'), off = title || B.contains('airfocus') || B.contains('hqpano') || HQ.pano, low = B.contains('deco') && !wide && view.clientWidth < 700, a = !off && (low ? vis('usum') : (wide && vis('homeb')) || (document.body.classList.contains('hasback') && !B.contains('other') && wide && vis('modesw')) || vis('backb') || vis('modesw')); if (e.hidden !== !a) e.hidden = !a; if (!a) return;
     const w = where(), x = facing() + '・' + when(); if (w + x !== txt) { txt = w + x; b.textContent = w; s.textContent = x }
     const v = view.getBoundingClientRect(), l = Math.round(wide || low ? a.right - v.left + 8 : a.left - v.left), y = Math.round(wide || low ? a.top - v.top + a.height / 2 : a.bottom - v.top + 6), k = `translate(${l}px,${y}px)` + (wide || low ? ' translateY(-50%)' : ''), mw = Math.max(120, v.width - l - (low ? 8 : wide ? 70 : 64)) + 'px';
     if (e.style.transform !== k) e.style.transform = k; if (e.style.maxWidth !== mw) e.style.maxWidth = mw; e.classList.toggle('low', low);
