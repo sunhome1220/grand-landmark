@@ -116,7 +116,7 @@ h2{font-size:20px;line-height:1.2;margin:0 0 4px}
 #deco h2 i{margin-left:auto;font:500 12.5px "Noto Sans TC",sans-serif;font-style:normal;color:#cbb58a;border:1px solid #5a4f3c;border-radius:14px;padding:3px 10px}
 #deco.col #decoslot{display:none}
 body.deco.dcol #view{height:min(82svh,900px)}
-body.fs #view{position:fixed;inset:0;height:100dvh!important;min-height:0;z-index:50}
+body.fs #view{position:fixed;inset:0;height:var(--vh)!important;min-height:0;z-index:50}
 body.fs main,body.fs #deco{display:none!important}
 body.deco main{display:none}
 body.deco #view{height:min(64svh,760px);min-height:380px}

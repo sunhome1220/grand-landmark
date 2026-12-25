@@ -113,5 +113,5 @@ const ZHONGHE = (() => {
     done(); const t = []; for (const z of Z) for (const [f] of z.B) for (const e of JNF.edges(f)) if (e.L > 12) for (const k of [.2, .5, .8]) t.push([e.x0 + e.ux * e.L * k + e.nx * 8, e.z0 + e.uz * e.L * k + e.nz * 8]);
     const all = Z.flatMap(z => [...z.B, ...(z.X || [])].map(b => JNF.scale(b[0], 1.12))), inP = (f, x, z) => { let c = false; for (let i = 0, j = f.length - 2; i < f.length; j = i, i += 2) if (f[i + 1] > z !== f[j + 1] > z && x < (f[j] - f[i]) * (z - f[i + 1]) / (f[j + 1] - f[i + 1]) + f[i]) c = !c; return c }; trees(t.filter(p => !all.some(f => inP(f, ...p))), JN.plan)
   }
-  return { Z, old, build() { taihe(); ooopen() } }
+  return { Z, old, group, build() { taihe(); ooopen() } }
 })();

@@ -42,7 +42,7 @@ const files = [
   'js/facades.js',
   'js/tpelm.js',
   'js/nanhai.js', 'js/pier.js',
-  'js/mvp.js', 'js/kangding.js', 'js/jingqi.js', 'js/zhonghe.js', 'js/dinghe.js', 'js/nanhaiduan.js', 'js/zushi.js', 'js/zhmrt.js', 'js/streetside.js',
+  'js/mvp.js', 'js/kangding.js', 'js/jingqi.js', 'js/zhonghe.js', 'js/dinghe.js', 'js/nanhaiduan.js', 'js/wanhua-renew.js', 'js/zushi.js', 'js/zhmrt.js', 'js/streetside.js',
   'js/roofs.js',
   'js/surroundings.js',
   'js/skyline.js',
