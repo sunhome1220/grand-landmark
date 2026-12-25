@@ -63,7 +63,7 @@ JN.sm.forEach(m=>dimN(m,.42));
 /* ---------- 周邊一般建物（data/city.js）：實際輪廓＋樓層。560 m 內：實心的實際輪廓合成一個網格，不畫窗，牆色是示意；
    更遠：單色方塊（一次繪製），不畫窗，夜景改用燈點 ---------- */
 /* 單獨建模的地標：城市輪廓裡同一棟的方塊拿掉 */
-{const AT=[[-958,2357,34],[-740,1210,62],[-1346,2456,46],[-1127,2426,70],[-1410,2531,34],[-1287,2223,66],[3900,-1300,36],[2504,-683,26],[2583,-551,34]],out=(x,z)=>!AT.some(p=>Math.hypot(x-p[0],z-p[1])<p[2])&&Math.hypot(x-2540,z+620)>430&&Math.hypot(x+760,z-1230)>400;   /* 萬華 430 m 內、新巨蛋周邊 400 m 內改用實際輪廓（data/citywh.js、citybq.js） */
+{const AT=[[-958,2357,34],[-740,1210,62],[-1346,2456,46],[-1127,2426,70],[-1410,2531,34],[-1287,2223,66],[3900,-1300,36],[2504,-683,26],[2583,-551,34],[3535,262,125]],out=(x,z)=>!AT.some(p=>Math.hypot(x-p[0],z-p[1])<p[2])&&Math.hypot(x-2540,z+620)>430&&Math.hypot(x+760,z-1230)>400;   /* 萬華 430 m 內、新巨蛋周邊 400 m 內改用實際輪廓（data/citywh.js、citybq.js） */
  NEAR1K.B.forEach((b,bi)=>{let x=0,z=0;const h=b[0]/10,q=[h,Math.round(h/3.2)],bs=[];for(let i=4;i<b.length;i+=3){x+=b[i];z+=b[i+1];q.push(x/10,z/10);bs.push(b[i+2]<0?-1:b[i+2]/10)}q.k={body:b[1]<0?-1:b[1]/10,r:b[2],wi:b[3],base:bs,i:bi,o:[q[2],q[3]]};CITYDATA.N.push(q)});
  CITYDATA.N=CITYDATA.N.filter(q=>out(...JNF.cent(q.slice(2))));CITYDATA.F=CITYDATA.F.filter(q=>out(q[0],q[1]));
  const b=atob(CITYFAR.B),v=new DataView(Uint8Array.from(b,c=>c.charCodeAt(0)).buffer);let q='';for(let i=0;i<b.length;i+=8)if(out(v.getInt16(i,true),v.getInt16(i+2,true)))q+=b.substr(i,8);CITYFAR.B=btoa(q);CITYDATA.N.push(...CITYWH.N,...CITYBQ.N)}
