@@ -104,22 +104,6 @@ const WHST = { tick() { } }, SWB = [
     K0.loft([ring([wp(K0, -D + .2, .1), wp(K1, -D + .2, -.1), wp(K1, -9, -.1), wp(K0, -9, .1)], y1), ring([wp(K0, -D + .2, .1), wp(K1, -D + .2, -.1), wp(K1, -9, -.1), wp(K0, -9, .1)], H)], sl2, true);
     const m = mat({ roughness: .5, side: T.DoubleSide }); K0.mesh(m); K1.mesh(m);
   }
-  /* 台北晶麒：26F，U 形平面照標準層平面圖，米白直向框架、街角圓弧陽台、頂部格柵框 */
-  {
-    const K = TK2(2582, -551, 278), cr = C('#d9cfb8'), dkg = C('#3a434b'), bn = C('#8b7f6c'), gr = C('#6f6a62'), y2 = 14, H = 84, fh = 3.2, B = [[-27.8, 9.6, -25, -4.9, 78], [9.6, 23.2, -22.6, 14, H], [-.2, 10, -6.5, 5.4, H], [-27.8, 19.3, 3.4, 15.4, H], [-10.7, 27.9, 15.4, 25.2, 78]];
-    SWB[1].f = foot(K, [[27.8, 25], [27.8, -15.4], [10.7, -15.4], [10.7, -25.2], [-27.9, -25.2], [-27.9, -15.4], [-23.2, -14], [-23.2, 25]]);
-    for (const [e0, e1, s0, s1, h] of B) {
-      const u = -(e0 + e1) / 2, v = -(s0 + s1) / 2, lu = e1 - e0, lv = s1 - s0; K.box(u, v, 0, lu + .6, lv + .6, y2 - 1, gr); K.box(u, v, y2 - 1, lu + 1.4, lv + 1.4, 1, cr); K.box(u, v, y2, lu - 1.2, lv - 1.2, h - y2, dkg); K.box(u, v, h, lu - 5, lv - 5, 2.6, gr);
-      const nu = Math.max(2, Math.round(lu / 4.1)), nv = Math.max(2, Math.round(lv / 4.1)); for (const s of [-1, 1]) { for (let k = 0; k <= nu; k++) { const p = u - lu / 2 + lu * k / nu; K.box(p, v + s * lv / 2, 0, k % nu ? .8 : 1.5, 1.1, h + (k % 3 ? 0 : 1.6), cr) } for (let k = 0; k <= nv; k++) { const p = v - lv / 2 + lv * k / nv; K.box(u + s * lu / 2, p, 0, 1.1, k % nv ? .8 : 1.5, h + (k % 3 ? 0 : 1.6), cr) } }
-      for (let y = y2; y < h - 1; y += fh) { K.box(u, v, y, lu - .1, lv - .1, .5, bn); for (const s of [-1, 1]) { for (let k = 0; k < nu; k++) lamp(K, u - lu / 2 + lu * (k + .5) / nu, y + 1.8, v + s * (lv / 2 + .1), .16); for (let k = 0; k < nv; k++) lamp(K, u + s * (lu / 2 + .1), y + 1.8, v - lv / 2 + lv * (k + .5) / nv, .16) } }
-      K.box(u, v, h, lu, lv, .7, cr)
-    }
-    /* 西南街角的圓弧陽台 */
-    for (let y = y2; y < H - 1; y += fh) { put(K, cyl(3.6, 3.6, .5, 20), cr, [27.6, y + .25, -13.6]); put(K, cyl(3.4, 3.4, 1, 20), C('#8fa3ad'), [27.6, y + 1, -13.6]) } put(K, cyl(2.6, 2.6, H - y2, 16), dkg, [27, (H + y2) / 2, -13.6]);
-    /* 臨康定路頂部的格柵框 */
-    for (const s of [-1, 1]) K.box(25, -9.4 + s * 6, H, 1.2, 1.2, 6, cr); K.box(22, -9.4, H + 5.4, 8, 14, .8, cr); for (let k = -4; k <= 4; k++) K.box(27, -9.4 + k * 1.5, H + 1, .3, .3, 4.6, cr);
-    K.mesh(mat({ roughness: .6 }));
-  }
   /* ---- 新巨蛋（Sean 2026/12/23 指出舊版方框對不上、壓到路）：輪廓照 OSM；B 46F 屋頂 168 m＋金色圓筒到 189 m、C D 43F、A 40F 156 m（維基百科、OSM）；
      外觀照維基共享資源 2020 年實景照：B C D 白色直橫框、中央弧形陽台、北面屋頂的金色圓筒；A 棟玻璃帷幕，靠文化路一面是一格格圓圈 ---- */
   {
@@ -175,6 +159,7 @@ const WHST = { tick() { } }, SWB = [
     G.visible = false; WHT.push(() => { const on = Math.hypot(cam.position.x - HX, cam.position.z - HZ) < HR; if (on !== G.visible) G.visible = on })
   }
   WHST.tick = () => WHT.forEach(f => f());
+  JINGQI.build(pts, pc);   /* 台北晶麒：js/jingqi.js */
   { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); g.setAttribute('color', new T.Float32BufferAttribute(pc, 3)); const m = new T.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false }), o = new T.Points(g, m); o.visible = false; NP.pts(o); S.add(o); let e = 0; nightMats.push({ get emissiveIntensity() { return e }, set emissiveIntensity(q) { e = q; o.visible = q > .03; m.opacity = Math.min(1, q * 1.3) } }) }
 }
 KANGD.build();   /* 冠德植心町、長虹MVP */
