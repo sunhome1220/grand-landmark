@@ -72,6 +72,9 @@ const LMK=[];
  // 臺北市
  LX('新光摩天大樓（244 m）',3898,-1300,0,(x,z)=>{   // 粉棕色花崗石：裙樓、直上的塔身、頂部逐層內收
   const S1=new T.MeshStandardMaterial({color:0xb79c88,roughness:.65,emissive:0xffd9a0,emissiveIntensity:0,emissiveMap:wl}),S2=new T.MeshStandardMaterial({color:0x8d6f60,roughness:.7});nightMats.push(S1);NP.win(S1,8,16,'office');dimN(S2,.45);
+  /* 夜間（Sean 2026/12/25 實拍）：上半部打暖黃光，越往頂部越亮；24 點後關掉是示意 */
+  {const u={value:0};for(const m of[S1,S2]){const a=m.onBeforeCompile,q=Object.prototype.hasOwnProperty.call(m,'customProgramCacheKey')?m.customProgramCacheKey():'';m.onBeforeCompile=(s,r)=>{if(a)a.call(m,s,r);s.uniforms.uFl=u;s.vertexShader='varying float vWy;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vWy=(modelMatrix*vec4(position,1.)).y;');s.fragmentShader='uniform float uFl;varying float vWy;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=vec3(1.,.55,.2)*uFl*(.2*smoothstep(110.,205.,vWy)+.45*smoothstep(205.,232.,vWy));')};m.customProgramCacheKey=()=>q+'fl'}
+   let e=0;const en={get emissiveIntensity(){return e},set emissiveIntensity(v){e=v;u.value=v/.75}};nightMats.push(en);NP.dim(en,[1,.8,0])}
   B(x,z,72,58,50,S1);B(x,z,64,50,8,S2,50);B(x,z,46,38,170,S1,46);for(const s of[-1,1]){B(x+s*23.3,z,.8,16,166,S2,48);B(x,z+s*19.3,20,.8,166,S2,48)}B(x,z,42,34,10,S1,216);B(x,z,34,26,7,S2,226);FR(x,233,z,28,20,8,6,8,S1);add(new T.CylinderGeometry(.4,1.6,5,8),S2,x,242,z);return 246});
  /* 總統府、中正紀念堂、兩廳院：細緻模型在 js/tpelm.js，位置與尺寸照 OSM 輪廓 */
  {const o=TPELM.office();LMK.push({name:'總統府',x:o.x,z:o.z,top:o.top});const c=TPELM.cks();LMK.push({name:'中正紀念堂（70 m）',x:c.x,z:c.z,top:c.top});TPELM.gate();TPELM.park();
