@@ -96,7 +96,7 @@ const files = [
   'js/find-view.js',
   'js/find.js',
   'js/share-boot.js',
-  'js/river.js', 'js/caption.js', 'js/share.js',
+  'js/river-streaks.js', 'js/river.js', 'js/caption.js', 'js/share.js',
   'js/amenity.js',
   'js/changelog.js',
 ];
