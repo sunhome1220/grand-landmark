@@ -5,7 +5,7 @@
  const put=(g,m,x=0,y=0,z=0,ry=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry;grp.add(o);return o};
  /* 帷幕牆貼圖：一格＝4 層樓高 × 6 m 寬 */
  const wall=(c0,c1,frame,vs,hs,lit)=>{const mk=night=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
-    if(night){g.fillStyle='#000';g.fillRect(0,0,64,64);for(let i=0;i<4;i++)for(let j=0;j<4;j++)if((i*7+j*5+(i^j))%5<2){g.fillStyle=lit;g.fillRect(i*16+2,j*16+4,12,8)}}
+    if(night){g.fillStyle='#000';g.fillRect(0,0,64,64);for(let i=0;i<4;i++)for(let j=0;j<4;j++)if((i*7+j*5+(i^j))%7<2){g.fillStyle=lit;g.fillRect(i*16+2,j*16+4,12,8)}}
     else{g.fillStyle=c1;g.fillRect(0,0,64,64);g.fillStyle=c0;if(hs)for(let i=0;i<4;i++)g.fillRect(0,i*16+8,64,8);else for(let i=0;i<4;i++)g.fillRect(i*16+8,0,8,64);g.fillStyle=frame;for(let i=0;i<4;i++){if(vs)g.fillRect(i*16,0,vs,64);if(hs)g.fillRect(0,i*16,64,hs)}}
     const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.encoding=T.sRGBEncoding;t.anisotropy=8;return t};
    const m=fresnelGlass(new T.MeshStandardMaterial({map:mk(0),roughness:.3,metalness:.1,side:T.DoubleSide,emissive:0xffffff,emissiveMap:mk(1),emissiveIntensity:0}),{refl:.7,edge:.2});nightMats.push(m);return NP.win(m,4,4,'office')};

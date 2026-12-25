@@ -59,7 +59,7 @@ const JN=(()=>{const D=typeof JNDATA!=='undefined'?JNDATA:{P:[],B:[]},out={label
 const ANG=-Math.atan2(RD[1],RD[0]);
 /* 夜景時把不發光的面（地面、遠處樓房）調暗：借用 nightMats 的開關 */
 const dimN=(m,k)=>{const c=m.color.clone();let e=0;nightMats.push({get emissiveIntensity(){return e},set emissiveIntensity(v){e=v;m.color.copy(c).multiplyScalar(1-(1-k)*Math.min(1,v/.75))}})};
-JN.sm.forEach(m=>dimN(m,.42));
+JN.sm.forEach(m=>dimN(m,.42));dimN(M.grass,.5);dimN(LEAFV,.5);   /* 草地、樹在夜裡也要暗下來 */
 /* ---------- 周邊一般建物（data/city.js）：實際輪廓＋樓層。560 m 內：實心的實際輪廓合成一個網格，不畫窗，牆色是示意；
    更遠：單色方塊（一次繪製），不畫窗，夜景改用燈點 ---------- */
 /* 單獨建模的地標：城市輪廓裡同一棟的方塊拿掉 */

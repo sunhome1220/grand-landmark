@@ -61,13 +61,15 @@ function faceMat(F,key,extra){
 const nightMats=[];
 /* 夜景時段（Sean 2026/12/24：「夜景也區分時段？會影響全部建築的燈光」）：0＝18–21 點、1＝21–24 點、2＝0–6 點。
    窗戶逐戶熄燈（不是整片變暗），比例是示意；有依據的熄燈時間：帝景 8（都更計畫書圖 12-3）、總統府（24 時後全關，2025/3 起） */
-const NP=(()=>{const FS=[],K={home:[1,.5,.1],office:[1,.3,.06],city:[1,.6,.2]},U={home:{value:1},office:{value:1}};let p=0,hold=false;try{p=Math.max(0,Math.min(2,+localStorage.getItem('qiaolian-np')||0))}catch(_){}
+const NP=(()=>{const FS=[],K={home:[1,.5,.1],office:[1,.3,.06],city:[.8,.48,.16]},U={home:{value:1},office:{value:1}};let p=0,hold=false;try{p=Math.max(0,Math.min(2,+localStorage.getItem('qiaolian-np')||0))}catch(_){}
  const cur=()=>hold===false?p:hold===true?0:hold,reg=f=>{FS.push(f);f(cur());return f},shuf=n=>{const a=new Uint32Array(n);let s=97;for(let i=0;i<n;i++)a[i]=i;for(let i=n-1;i>0;i--){s=s*16807%2147483647;const j=s%(i+1),t=a[i];a[i]=a[j];a[j]=t}return a};
  const o={K,cur,reg,
   /* 重複貼圖的窗：依格子編號決定哪幾格亮，cu×cv＝一張貼圖有幾格 */
   win(m,cu,cv,k='home'){const a=m.onBeforeCompile,q=Object.prototype.hasOwnProperty.call(m,'customProgramCacheKey')?m.customProgramCacheKey():'',u=U[k];m.onBeforeCompile=(sh,r)=>{if(a)a.call(m,sh,r);sh.uniforms.uNp=u;sh.fragmentShader='uniform float uNp;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\n totalEmissiveRadiance*=step(fract(sin(dot(mod(floor(vUv*vec2(${cu}.,${cv}.)),289.),vec2(12.9898,78.233)))*43758.5453),uNp);`)};m.customProgramCacheKey=()=>q+'np'+cu+'x'+cv;return m},
   /* 燈點、窗片：打散順序後只畫前面幾成 */
-  pts(P,k='city'){const n=P.geometry.attributes.position.count;P.geometry.setIndex(new T.BufferAttribute(shuf(n),1));reg(i=>P.geometry.setDrawRange(0,Math.round(n*K[k][i])));return P},
+  pts(P,k='city'){const pm=P.material;   /* 燈點大小固定，遠了會比房子還大、整片泛白：依距離縮小變淡（亮燈比例依 Sean 2026/12/25 實拍，一般大樓只有少數窗亮） */
+   pm.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <logdepthbuf_vertex>','float npd=-mvPosition.z;gl_PointSize*=clamp(1.15-npd/8000.,.75,1.);vColor*=clamp(1.15-npd/6000.,.6,1.);\n#include <logdepthbuf_vertex>')};pm.customProgramCacheKey=()=>'nppts';
+   const n=P.geometry.attributes.position.count;P.geometry.setIndex(new T.BufferAttribute(shuf(n),1));reg(i=>P.geometry.setDrawRange(0,Math.round(n*K[k][i])));return P},
   boxes(M,v,k='home'){const n=M.geometry.attributes.position.count/v|0,x=new Uint32Array(n*v);shuf(n).forEach((b,i)=>{for(let j=0;j<v;j++)x[i*v+j]=b*v+j});M.geometry.setIndex(new T.BufferAttribute(x,1));reg(i=>M.geometry.setDrawRange(0,Math.round(n*K[k][i])*v));return M},
   /* 一扇窗一個 instance：依位置決定亮不亮 */
   winI(m,k='home'){m.onBeforeCompile=sh=>{sh.uniforms.uNp=U[k];sh.vertexShader='varying float vNp;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>

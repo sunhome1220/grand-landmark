@@ -54,7 +54,7 @@ const TER={};
  for(let i=0;i<p.count;i++){let h=H[i];const wx=p.getX(i)+cx,wz=p.getZ(i)+cz;if(h<25||Math.hypot(wx,wz)<2500)h=-8;p.setY(i,inP(HF.la1-(HF.la1-HF.la0)*((i/HF.NX)|0)/(HF.NZ-1),HF.lo0+(HF.lo1-HF.lo0)*(i%HF.NX)/(HF.NX-1),.0032)?Math.max(-8,h-140):h);
    tint(h,cols,i)}
  geo.setAttribute('color',new T.BufferAttribute(cols,3));geo.computeVertexNormals();
- const m=new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true}));m.material.__lin=1;m.position.set(cx,0,cz);S.add(m);
+ const m=new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true}));m.material.__lin=1;dimN(m.material,.3);m.position.set(cx,0,cz);S.add(m);
  for(const q of FP){const B=atob(q.B),n=q.NX*q.NZ,[X0,Z0]=GEO(q.la1,q.lo0),[X1,Z1]=GEO(q.la0,q.lo1),g=new T.PlaneGeometry(X1-X0,Z1-Z0,q.NX-1,q.NZ-1);g.rotateX(-Math.PI/2);const P=g.attributes.position,cl=new Float32Array(n*3);q.H=new Float32Array(n);
   for(let k=0;k<n;k++){const i=k%q.NX,j=(k/q.NX)|0,f=B.charCodeAt(2*k)+B.charCodeAt(2*k+1)*256,w=Math.min(1,Math.min(i,j,q.NX-1-i,q.NZ-1-j)/3);q.H[k]=f;
    const h=w<1?coarse(q.la1-(q.la1-q.la0)*j/(q.NZ-1),q.lo0+(q.lo1-q.lo0)*i/(q.NX-1))*(1-w)+f*w:f;P.setY(k,h<25?-8:h+1);tint(h,cl,k)}

@@ -32,6 +32,10 @@ const TPELM = (() => {
     return { o, W, tri, box, loft, rect, fr, roof, mesh, X, Z }
   }
   /* 夜間打燈：材質本身依頂點顏色發亮（uG 由夜景開關控制） */
+  /* 局部打燈：K＝kit，f(u,y,v,c)＝這個頂點有多亮（區域座標、頂點顏色）；只有燈照到的地方亮，屋頂維持暗 */
+  const glowMat = (K, f, tint, ph = [1, .6, 0]) => { const p = K.o.pos, c = K.o.col, n = p.length / 3, a = new Float32Array(n), [ux, , uz] = K.W(1, 0, 0), [vx, , vz] = K.W(0, 0, 1), U = [ux - K.X, uz - K.Z], V = [vx - K.X, vz - K.Z]; for (let i = 0; i < n; i++) { const x = p[i * 3] - K.X, z = p[i * 3 + 2] - K.Z; a[i] = f(x * U[0] + z * U[1], p[i * 3 + 1], x * V[0] + z * V[1], [c[i * 3], c[i * 3 + 1], c[i * 3 + 2]]) }
+    const u = { value: 0 }, t = new T.Color(tint).convertSRGBToLinear(), m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .75 }); m.onBeforeCompile = s => { s.uniforms.uG = u; s.uniforms.uTn = { value: t }; s.vertexShader = 'attribute float aG;varying float vG;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vG=aG;'); s.fragmentShader = 'uniform float uG;uniform vec3 uTn;varying float vG;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=(vColor*.8+.2)*uTn*vG*uG;') }; m.customProgramCacheKey = () => 'tpglow';
+    let e = 0; const en = { get emissiveIntensity() { return e }, set emissiveIntensity(v) { e = v; u.value = v / .75 } }; nightMats.push(en); NP.dim(en, ph); dimN(m, .5); const o = K.mesh(m); o.geometry.setAttribute('aG', new T.BufferAttribute(a, 1)); return o };
   const litMat = (k, tint = 0xffdfae, ph = [1, .6, 0]) => { const u = { value: 0 }, t = new T.Color(tint).convertSRGBToLinear(), m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .75 }); m.onBeforeCompile = s => { s.uniforms.uG = u; s.uniforms.uTn = { value: t }; s.fragmentShader = 'uniform float uG;uniform vec3 uTn;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vColor*uTn*uG;') }; m.customProgramCacheKey = () => 'tpelm'; let e = 0; const en = { get emissiveIntensity() { return e }, set emissiveIntensity(v) { e = v; u.value = v / .75 * k } }; nightMats.push(en); NP.dim(en, ph); return m };
 
   /* 中正紀念堂：三層白色台基 14.5 m、斜牆主體到 38.5 m、藍色八角重簷頂，總高 70 m；正面朝西北西（298°） */
@@ -149,5 +153,5 @@ const TPELM = (() => {
   }
   /* 遠景城市方塊裡，原本代表這幾棟的灰盒子拿掉 */
   { const AT = [[25.03528, 121.51820, 55], [25.03703, 121.51924, 55], [25.03665, 121.51772, 36], [25.03464, 121.52182, 66], [25.03998, 121.51198, 58], [25.03367, 121.56481, 45], [25.03412, 121.56433, 60]].map(([a, b, d]) => [...GEO(a, b), d]), b = atob(CITYFAR.B), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); const v = new DataView(u.buffer); let q = ''; for (let i = 0; i < u.length; i += 8) { const x = v.getInt16(i, true), z = v.getInt16(i + 2, true); if (!AT.some(p => Math.abs(x - p[0]) < p[2] && Math.abs(z - p[1]) < p[2] && Math.hypot(x - p[0], z - p[1]) < p[2])) q += b.substr(i, 8) } if (q.length !== b.length) CITYFAR.B = btoa(q) }
-  return { kit, C, litMat, cks, park, hall, gate, office, t101 }
+  return { kit, C, litMat, glowMat, cks, park, hall, gate, office, t101 }
 })();
