@@ -22,13 +22,13 @@ float rvG(vec3 v,vec3 l,vec2 w,float q){vec3 h=normalize(v+l);if(l.y<=0.)return 
   rvw=vec2(rvN(p+vec2(e,0.))+.8*rvN(r*2.+vec2(e*.6,0.))-a,rvN(p+vec2(0.,e))+.8*rvN(r*2.+vec2(0.,e*.6))-a)*.16*f;
   vec2 r3=rvW.xz*.85+vec2(t*.5,-t*.6);float a3=rvN(r3);rvw+=vec2(rvN(r3+vec2(.6,0.))-a3,rvN(r3+vec2(0.,.6))-a3)*.12*clamp(1.-length(fwidth(r3))*.8,0.,1.);
   vec2 b=rvW.xz*vec2(.021,.024)+vec2(t*.06,-t*.05);rvb=mix(1.,smoothstep(.18,.85,rvN(b)*.6+rvN(b*3.1+7.)*.4)*1.9,clamp(1.35-length(fwidth(b))*1.6,.35,1.));}   /* rvb：一陣一陣的風紋，閃光有斷續 */
- float rvs=0.;{vec2 a=vec2(atan(rvE.x,rvE.z)*70.,log(rvd)*85.);float t=rvT;rvs=.6*rvN(a+vec2(t*.35,t*.9))+.4*rvN(a*vec2(2.3,2.1)+vec2(-t*.5,t*1.3));}   /* rvs：水面橫向細紋，遠近看起來一樣扁 */
+ float rvs=0.;{vec2 a=vec2(atan(rvE.x,rvE.z)*70.,log(rvd)*85.);float t=rvT;rvs=.6*rvN(a+vec2(t*.35,t*.9))+.4*rvN(a*vec2(2.3,2.1)+vec2(-t*.5,t*1.3));rvs=mix(rvs,.5,clamp(length(fwidth(a))*.9-.35,0.,1.));}   /* rvs：水面橫向細紋，遠近看起來一樣扁 */
  float rvq=rvQ-.45*rvQ*step(.0001,dot(rvw,rvw));
  float rvf=.02+.98*pow(1.-clamp(rvL.y+.07,0.,1.),5.);   /* 有波的水面，貼近水平看時反射率不會到 1 */
  {vec3 s=vec3(0.);
   if(rvK>.5){vec4 q=rvM*vec4(rvW,1.);vec2 b=q.xy/q.w;b.x+=rvw.x*.25*rvF;float wt=0.;
    for(int i=0;i<RVT;i++){float k=(float(i)+.5+(rvs-.5)*1.1)/float(RVT)*2.-1.,g=exp(-k*k*2.2);vec2 c=b+vec2(0.,(k*.13+dot(rvw,rvL.xz)*1.4)*rvF);
-    vec2 o=step(vec2(.002),c)*step(c,vec2(.998));vec3 e=mix(rvS,texture2D(rvR,clamp(c,.002,.998),2.2).rgb,o.x*o.y*step(0.,q.w));e*=e;float l=max(e.r,max(e.g,e.b));s+=e*(1.+rvB*smoothstep(.12,.7,l))*g;wt+=g;}s=sqrt(s/wt);}   /* 燈點拉成長條會被攤薄，先按亮度補回來 */
+    vec2 o=step(vec2(.002),c)*step(c,vec2(.998));vec3 e=mix(rvS,texture2D(rvR,clamp(c,.002,.998),2.2).rgb,o.x*o.y*step(0.,q.w));e*=e;float l=max(e.r,max(e.g,e.b));s+=e*(1.+rvB*smoothstep(.12,.7,l))*g;wt+=g;}s=sqrt(s/wt);float h=max(s.r,max(s.g,s.b));s/=1.+rvB*.45*max(0.,h-.16);}   /* 燈點拉成長條會被攤薄，先按亮度補回來；整片都亮時再壓低，河面不會比岸上的燈搶眼 */
   else s=rvS;
   gl_FragColor.rgb=mix(gl_FragColor.rgb,s,clamp(rvf*1.15,0.,.85));}
 `).replace('#include <fog_fragment>', `#include <fog_fragment>
@@ -63,10 +63,11 @@ float rvG(vec3 v,vec3 l,vec2 w,float q){vec3 h=normalize(v+l);if(l.y<=0.)return 
 
   /* ---- 鏡像圖 ---- */
   let rt = null, last = '', done = '', wait = 0, frame = 0, tagged = 0; const vc = new T.PerspectiveCamera(), fr = new T.Frustum(), mt = new T.Matrix4(), A = new T.Vector3(), B = new T.Vector3(), LY = 6;
+  const PM = new Set();   /* 遠處燈點的材質 */
   /* 只拍會映在水上的東西：樓、橋、山、燈點。地面、樹、車、室內、人物都不畫，省時間 */
   function tag() {
-    tagged = S.children.length; const bx = new T.Box3();
-    const add = o => { if (o === IG || o === RING || o === tower || o.userData.noRefl) return; if (o.isLight) o.layers.enable(LY); else if (o.isPoints) { if (!o.material.uniforms || !o.material.uniforms.uMode) o.layers.enable(LY) } else if (o.isMesh && !(o.isInstancedMesh && (o.material === LEAFV || o.material === M.trunk)) && o.material !== M.water && o.material !== LEAFV) {
+    tagged = S.children.length; PM.clear(); const bx = new T.Box3();
+    const add = o => { if (o === IG || o === RING || o === tower || o.userData.noRefl) return; if (o.isLight) o.layers.enable(LY); else if (o.isPoints) { if (!o.material.uniforms) PM.add(o.material); if (!o.material.uniforms || !o.material.uniforms.uMode) o.layers.enable(LY) } else if (o.isMesh && !(o.isInstancedMesh && (o.material === LEAFV || o.material === M.trunk)) && o.material !== M.water && o.material !== LEAFV) {
       const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); if (o.isInstancedMesh) { const a = o.instanceMatrix.array; let h = 0; for (let i = 5; i < a.length; i += 16) h = Math.max(h, a[i] * (g.boundingBox.max.y - g.boundingBox.min.y)); if (h > 8) o.layers.enable(LY) } else { bx.copy(g.boundingBox).applyMatrix4(o.matrixWorld); if (bx.max.y > 9) o.layers.enable(LY) } }
       for (const c of o.children) add(c) };
     for (const o of S.children) add(o); sun.layers.enable(LY); hemi.layers.enable(LY); tower.traverse(o => { if (o.isLight) o.layers.enable(LY) })
@@ -91,7 +92,10 @@ float rvG(vec3 v,vec3 l,vec2 w,float q){vec3 h=normalize(v+l);if(l.y<=0.)return 
     const L = IOS ? 420 : 900, a = cam.aspect, w = Math.round(a > 1 ? L : L * a), h = Math.round(a > 1 ? L / a : L); if (!rt) { rt = new T.WebGLRenderTarget(w, h, { minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true }); rt.texture.encoding = T.sRGBEncoding; u.rvR.value = rt.texture } else if (rt.width !== w || rt.height !== h) rt.setSize(w, h);
     u.rvF.value = mirror(u.rvM.value, a); vc.layers.set(LY);
     const bg = S.background, sm = R.shadowMap.needsUpdate, au = R.shadowMap.autoUpdate, t0 = R.getRenderTarget(), ac = R.autoClear, col = R.getClearColor(new T.Color()), al = R.getClearAlpha();
-    S.background = null; R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = false; R.autoClear = true; R.setClearColor(u.rvS.value, 1); R.setRenderTarget(rt); R.clear(); R.render(S, vc); R.setRenderTarget(t0); R.setClearColor(col, al); R.autoClear = ac; R.shadowMap.needsUpdate = sm; R.shadowMap.autoUpdate = au; S.background = bg; u.rvK.value = 1
+    S.background = null; R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = false; R.autoClear = true; R.setClearColor(u.rvS.value, 1); R.setRenderTarget(rt); R.clear();
+    /* 燈點大小是固定像素，小圖只有畫面的幾分之一，照原大小畫會糊成一片白（Sean 2026/12/25：「河的反光有點over」）：依比例縮小，縮到不足一點時改降亮度 */
+    const pr = R.getPixelRatio(), k = w / R.domElement.width / 1.18, keep = [...PM].map(m => [m, m.size, m.opacity]); for (const [m, z, q] of keep) { const px = z * pr * k; m.size = Math.max(1, px) / pr; m.opacity = q * Math.min(1, px ** 1.3) }
+    R.render(S, vc); for (const [m, z, q] of keep) { m.size = z; m.opacity = q } R.setRenderTarget(t0); R.setClearColor(col, al); R.autoClear = ac; R.shadowMap.needsUpdate = sm; R.shadowMap.autoUpdate = au; S.background = bg; u.rvK.value = 1
   }
 
   /* ---- 光源 ---- */
