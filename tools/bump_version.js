@@ -41,7 +41,7 @@ const files = [
   'js/site.js',
   'js/facades.js',
   'js/tpelm.js',
-  'js/nanhai.js',
+  'js/nanhai.js', 'js/pier.js',
   'js/kangding.js',
   'js/roofs.js',
   'js/surroundings.js',
