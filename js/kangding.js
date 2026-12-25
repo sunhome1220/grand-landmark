@@ -2,8 +2,8 @@
    先於 surroundings.js 載入（要先拿掉基地上的舊房子），southwest.js 最後呼叫 build()。
    基地：國土測繪中心正射影像判讀（約 1–2 m 誤差）。植心町另以冠德官網工程照核對：臨康定路約 8 m 一柱、西側中段凸出；
    15 樓以上四面內縮、東面兩道凹槽、屋突偏西南，外牆白色與深灰長條磚、屋頂白框加黑色直格柵，都是照工程照（2024/10–2026/11）。
-   外牆深灰褐磚配通高白色直柱、三層紅白相間的仿古裙樓，2026/12/25 照報導的完工示意圖（聯合報）改正。低樓層仿古立面照 Sean 描述（「下方是仿古的風格，大稻埕有些建築也是這樣」），做成紅磚、洗石子柱帶、拱窗與山牆；做到幾樓（抓 3 樓）與細節為推估。樓層數：植心町 21F（報導）、長虹MVP 22F（591、PLEX）。
-   推估：兩案樓高（一樓約 7 m、其餘每層 3.2 m）、窗與陽台分割；長虹MVP 的外觀沒有資料，全部是示意 */
+   外牆深灰褐磚配通高白色直柱、三層紅白相間的仿古裙樓，2026/12/25 照報導的完工示意圖（聯合報）改正。低樓層仿古立面照 Sean 描述（「下方是仿古的風格，大稻埕有些建築也是這樣」），做成紅磚、洗石子柱帶、拱窗與山牆；做到幾樓（抓 3 樓）與細節為推估。樓層數：植心町 21F（報導）。
+   推估：兩案樓高（一樓約 7 m、其餘每層 3.2 m）、窗與陽台分割。長虹MVP 的外觀在 js/mvp.js */
 const KANGD = (() => {
   /* 植心町用沿康定路的座標：t＝從南端往北、d＝往西退。方位 8.9°＝國土測繪中心圖資上原有房子與南鄰的臨路面（2026/12/25 由 6° 改正，原本和路不平行） */
   const kd = a => { const o = []; for (let i = 0; i < a.length; i += 2) o.push(+(2567.2 + .1547 * a[i] - .988 * a[i + 1]).toFixed(2), +(-757.8 - .988 * a[i] - .1547 * a[i + 1]).toFixed(2)); return o };
@@ -12,9 +12,8 @@ const KANGD = (() => {
     { n: '冠德植心町', a: '冠德建設 萬華直興段 冠德直興案 康定路 內江街', s: '興建中', note: '樓高與立面細節為推估', h: 71, fl: 21, pd: 3, bay: 8.3, va: 1.25, lx: '（興建中）', old: 1, bn: ['15–21 樓', '2–14 樓'],
       T: [[kd([0, 0, 56.6, 0, 56.6, 26, 41, 26, 41, 31, 10, 31, 10, 21, 0, 21]), 4, 14], [kd([1.5, 3, 20, 3, 20, 5.5, 23, 5.5, 23, 3, 34, 3, 34, 5.5, 37, 5.5, 37, 3, 55.1, 3, 55.1, 25, 41, 25, 41, 30, 10, 30, 10, 20, 1.5, 20]), 15, 21]],
       top: kd([4, 8, 27, 8, 27, 28, 11, 28, 11, 18.5, 4, 18.5]), c: ['#ecebe6', '#5e5952', '#2c2f33', '#8d9499'] },
-    { n: '長虹MVP', a: '長虹建設 西門MVP 康定路 峨眉街', s: '興建中 預計 2028', note: '樓高與外觀為推估', h: 75, fl: 22, pd: 3, bay: 8, va: 1.25, lx: '（興建中，預計 2028）',
-      T: [[[2607.5, -1137, 2638.4, -1130.4, 2631.6, -1096.6, 2600.7, -1104.6], 4, 22]], c: ['#d5cfc4', '#8a8177', '#3a4148', '#a8b0b4'] }
-  ]; P.forEach(p => { p.f = p.T[0][0]; p.top = p.top || JNF.scale(p.f, .5); p.L1 = p.h - 3.2 * (p.fl - 1) });
+    { n: '長虹MVP', a: '長虹建設 西門MVP 康定路 峨眉街 消防隊 社會住宅', s: '興建中 預計 2028', note: '外觀照建商模擬圖，樓高為推估', h: MVPB.h, fl: 22, va: 1.0, lx: '（興建中，預計 2028）', bn: ['16–22 樓', '2–15 樓'], T: MVPB.T, own: 1 }   /* js/mvp.js */
+  ]; P.forEach(p => { p.f = p.T[0][0]; p.top = p.top || JNF.scale(p.f, .5); p.L1 = p.h - (p.own ? 3.3 : 3.2) * (p.fl - 1) });
   const near = (x, z) => P.some(p => { const f = p.f; let c = false; for (let i = 0, j = f.length - 2; i < f.length; j = i, i += 2) if (f[i + 1] > z !== f[j + 1] > z && x < (f[j] - f[i]) * (z - f[i + 1]) / (f[j + 1] - f[i + 1]) + f[i]) c = !c; return c });
   /* 基地上的舊輪廓：中心落在新大樓裡的拿掉 */
   const old = q => near(...JNF.cent(q.slice(2)));
@@ -66,7 +65,7 @@ const KANGD = (() => {
     const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: T.DoubleSide }); dimN(m, .5); const g = K.mesh(m); g.castShadow = true
   }
   function build() {
-    const pts = [], pc = []; P.forEach(p => { tower(p, pts, pc); const [x, z] = JNF.cent(p.f); SWB.push({ n: p.n, a: p.a, s: p.s, dt: '萬華', note: p.note, h: p.h, fl: p.fl, f: p.f, va: p.va, bn: p.bn, B: [...p.T].reverse().map(([f, a, b]) => [f, b === p.fl ? p.h : p.L1 + (b - 1) * 3.2, b, a > 4 ? a : 2]) }); JN.labels.push([p.n + p.lx, 'jnb', [x, p.h + 10, z], 2600]) });
+    const pts = [], pc = []; P.forEach(p => { if (p.own) MVPB.build(pts, pc); else tower(p, pts, pc); const [x, z] = JNF.cent(p.f); SWB.push({ n: p.n, a: p.a, s: p.s, dt: '萬華', note: p.note, h: p.h, fl: p.fl, f: p.f, va: p.va, bn: p.bn, B: [...p.T].reverse().map(([f, a, b]) => [f, b === p.fl ? p.h : p.L1 + (b - 1) * (p.own ? 3.3 : 3.2), b, a > 4 ? a : 2]) }); JN.labels.push([p.n + p.lx, 'jnb', [x, p.h + 10, z], 2600]) });
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); g.setAttribute('color', new T.Float32BufferAttribute(pc, 3)); const m = new T.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false }), o = new T.Points(g, m); o.visible = false; NP.pts(o); S.add(o); let e = 0; nightMats.push({ get emissiveIntensity() { return e }, set emissiveIntensity(q) { e = q; o.visible = q > .03; m.opacity = Math.min(1, q * 1.3) } })
   }
   return { P, old, build }
