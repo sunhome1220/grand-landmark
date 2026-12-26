@@ -18,6 +18,8 @@ const STN = (() => {
   {
     const add = (n, a, g, w = 8) => { if (a.length > 1) R.push(mk(n, 2, a, w, g)) }, el = (r, f) => r.p.filter(f).map(q => [q[0], q[2], SURF(q[1]) + .3]);
     for (const r of ROADS) if (r.name === '文化路') add('華江橋', el(r, q => q[1] > 9), null, 13); else if (r.name === '華翠大橋' || r.name === '環河快速道路') add(r.name, el(r, q => q[1] > 3), null, 12); else if (r.name === '台64') { const d = q => q[2] < -330 && q[2] > -1250; add('重翠大橋', el(r, d)); add('台64 快速道路', el(r, q => q[2] >= -330)); add('台64 快速道路', el(r, q => q[2] <= -1250)) }
+    /* 江翠北側超出 1 公里的平面道路（華江一路西段、長江路一段等） */
+    for (const r of ROADS) if (/[路街巷段]$/.test(r.name) && r.name !== '文化路') { const b = r.p.filter(q => q[1] < .5 && Math.hypot(q[0] + 60, q[2] - 230) > 985); if (b.length > 8) R.push(mk(r.name, 2, b.map(q => [q[0], q[2], .4]), 22)) }
     for (const [E, i] of [[CITYWH.E, 0], [CITYZH.E, 2]]) { const c = STNFAR.R[i].c, g = () => Math.hypot(cam.position.x - c[0], cam.position.z - c[1]) < c[2]; for (const e of E) { const a = []; for (let k = 1; k + 1 < e.length; k += 2) a.push([e[k], e[k + 1], 10]); add(/八里新店/.test(e[0]) ? '台64 快速道路' : e[0], a, g) } }
   }
   /* 圖資沒有名稱的兩條巷：名稱沿用原本的標籤，方向取最近的一條標線 */
