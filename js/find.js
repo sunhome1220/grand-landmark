@@ -85,6 +85,7 @@ const FIND = (() => {
     view.addEventListener('pointerup', e => {
       const plan = hud.classList.contains('dh'); if (e.target !== cv || !d || !e.isPrimary || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 8 || performance.now() - d[2] > 450 || (plan ? !isI(curK) : MODE !== 'full' || isI(curK)) || HQ.on || HQ.pano || hud.style.display === 'none') return;
       let hit = null, m = 1e9; for (const l of L) { if (l.d.style.display === 'none' || !!l.room !== plan || l.d.classList.contains('sb')) continue; const r = l.d.getBoundingClientRect(); if (!r.width || getComputedStyle(l.d).visibility === 'hidden') continue; const o = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (o < (plan ? 3 : 9) && o < m) { m = o; hit = l } }
+      if (!hit && !plan) { const c = STN.hit(e.clientX - view.getBoundingClientRect().left, e.clientY - view.getBoundingClientRect().top), i = c && items.find(i => i.k === 'p' && i.n === c.r.n); if (i) { e.lbl = 1; i.b = [[[c.x - 20, c.z - 20, c.x + 20, c.z - 20, c.x + 20, c.z + 20, c.x - 20, c.z + 20], 6]]; i.x = i.cx = c.x; i.z = i.cz = c.z; if (i === st.cur) close(); pick(i); return } }
       if (!hit) return; if (plan) { e.lbl = 1; go(room2(hit)); return }
       const i = ofLabel(hit); if (!i) return; e.lbl = 1; if (i === st.cur && curK === 'bld' && st.view === 'out') return; fp.hidden = true; pick(i)
     }, true) }

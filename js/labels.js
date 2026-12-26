@@ -11,7 +11,7 @@ const L = [
   ['車道出入口（民治街8巷）', '', [...((p) => [p[0], 4, p[1]])(__GLOCAL(-13.5, -24))], 140],
   ['公立托嬰中心（公益設施，3 層）', '', [...((p) => [p[0], 15, p[1]])(__GLOCAL(-26.6, -20.1))], 180],
   ['民治街8巷', 'road', [...((p) => [p[0], 2, p[1]])(SW(20, SV + 36.3))], 400],
-  ['4 米退縮人行步道', '', [...((p) => [p[0], 4, p[1]])(SW(-38, 19))], 350],
+  ['4 米退縮人行步道', '', [...((p) => [p[0], 4, p[1]])(SW(-14, 23.6))], 350],
   ['文化路二段', 'road', [-363, 2, 379]],
   ['華江橋', 'road', [P(720, 413)[0], 24, P(720, 413)[1]]],
   ['往台北市萬華區', 'far', [P(1130, 416)[0], 14, P(1130, 416)[1]]],
@@ -77,7 +77,7 @@ function labels() {
   cam.getWorldDirection(camDir);
   const cand = [];
   for (const l of L) {
-    const near = cam.position.distanceToSquared(l.p) < l.mx * l.mx && !l.occ; if (near) v3.copy(l.p).project(cam);   /* 太遠的先剔除，不必投影 */
+    const near = cam.position.distanceToSquared(l.p) < l.mx * l.mx && !l.occ && !(l.rn && STN.on); if (near) v3.copy(l.p).project(cam);   /* 太遠的先剔除，不必投影 */
     const vis = near && v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1 && !(l.blk && curK === 'bld') && !(l.yb && (!YB.visible || document.body.classList.contains('deco') || (IG.visible && isI(curK))));
     if (!vis) { l.d.style.display = 'none'; continue }
     l.sx = (v3.x * .5 + .5) * w; l.sy = (-v3.y * .5 + .5) * h; l.dist = cam.position.distanceTo(l.p); cand.push(l)

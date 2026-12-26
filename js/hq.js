@@ -342,5 +342,5 @@ const HQ = { on: false, pano: false, mode: 'multi', n: 0, N: 24, idx: 0, total: 
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!hqmEl.hidden) closeHqPreview(); else if (HQ.on) HQ.stop(); else if (HQ.pano) HQ.exitPano() } });
   document.getElementById('bar').addEventListener('click', stopAllHQ); document.getElementById('deco').addEventListener('click', stopAllHQ);
-  for (const id of ['v-night', 'v-fw', 'v-yb', 'v-jn', 'v-d8', 'v-lbl', 'v-fs', 'v-app']) document.getElementById(id).addEventListener('click', stopAllHQ)
+  for (const id of ['v-night', 'v-fw', 'v-yb', 'v-jn', 'v-d8', 'v-lbl', 'v-stn', 'v-fs', 'v-app']) document.getElementById(id).addEventListener('click', stopAllHQ)
 }
