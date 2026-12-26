@@ -38,7 +38,7 @@ LM.floor.map.needsUpdate=true;LM.floor.map.repeat.set(3,2.5);LM.marble.map.repea
 {const L=LOBBY,hw=L.w/2;
  // 基座量體（中央挖出大廳）
  const side=w=>{const b=boxF(PODIUM,w,PH-GSH,28,w/2,(PH-GSH)/2,'pod',M.stone);b.castShadow=b.receiveShadow=true;return b};
- for(const s of[-1,1]){const b=side(17.4-hw);b.position.set(s*(hw+(17.4-hw)/2),(PH+GSH)/2,2);tower.add(b);const z0=s<0?-3.9:-12;tAdd(new T.BoxGeometry(17.4-hw,GSH,11-z0),M.stone,s*(hw+(17.4-hw)/2),GSH/2,(11+z0)/2)}   // 一樓前段 4.5 m 留給店面；民治街側後段是停車場坡道（site.js）
+ for(const s of[-1,1]){const b=side(17.4-hw);b.position.set(s*(hw+(17.4-hw)/2),(PH+GSH)/2,2);tower.add(b);const z0=s<0?-3.4:-12;tAdd(new T.BoxGeometry(17.4-hw,GSH,11-z0),M.stone,s*(hw+(17.4-hw)/2),GSH/2,(11+z0)/2)}   // 一樓前段 4.5 m 留給店面；民治街側後段是停車場坡道（site.js）
  tAdd(new T.BoxGeometry(L.w,PH,14),M.stone,0,PH/2,-5);                     // 大廳後方
  tAdd(new T.BoxGeometry(L.w,PH-10.4,14),M.stone,0,10.4+(PH-10.4)/2,9);      // 大廳上方
  tAdd(new T.BoxGeometry(L.w,1.4,1.2),M.stone,0,9.7,15.4);                  // 門楣

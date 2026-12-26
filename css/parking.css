@@ -9,6 +9,7 @@
 .pk-lv{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}
 #pkui .pk-lv button{padding:0;border-bottom:4px solid var(--c)}#pkui .pk-lv button.on{background:var(--c);border-color:#fff}
 #pkui .pk-go{width:100%;min-height:48px;background:#c99a3f;border-color:#e6c57f;color:#1a1408;font-size:17px}#pkui .pk-go:disabled{background:#3a434b;border-color:#4a545c;color:#aeb8be;cursor:default}
+.pk-no{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}.pk-no input{flex:1;min-width:0;height:40px;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(20,26,32,.8);color:#fff;font:600 16px inherit;padding:0 12px}
 .pk-side small{display:block;margin-top:9px;font-size:12px;line-height:1.55;color:#b9c3c9}
 /* 開車中：只留畫面和這組控制 */
 body.parking #view>*:not(canvas):not(#pkui),body.parking #bldp,body.parking #homep,body.parking #findp{display:none!important}
