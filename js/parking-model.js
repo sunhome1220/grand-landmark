@@ -2,7 +2,10 @@
 const PKM = (() => {
   const P = PKP, LY = 5, FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif', BAND = ['#c9a24e', '#3f8fd0', '#49a86a', '#e08a3c', '#9a6bc4', '#d4574e'];
   const lin = c => new T.Color(c).convertSRGBToLinear(), bm = o => new T.MeshBasicMaterial(Object.assign({ toneMapped: false, fog: false }, o));
-  const { RX0, RX1, RZ0, RZ1, X0, X1, Z0, Z1, CORE, COL, HC, Y, XM, YM } = P, SL = .3;
+  const { RX1, RZ0, RZ1, X0, X1, Z0, Z1, CORE, COL, HC, Y, XM, YM, SEC, H } = P;
+  /* 坡道在樓板與天花上的開口輪廓：[x, z]。arc＝含圓弧段，否則只有直線段 */
+  const HOLE = arc => arc ? [...SEC.map(q => [q[0], q[1]]), [RX1, RZ0], [RX1, RZ1], ...SEC.map(q => [q[2], q[3]]).reverse()] : [[XM, RZ0], [RX1, RZ0], [RX1, RZ1], [XM, RZ1]];
+  const plate = (x0, x1, y, holes, uv) => { const s = new T.Shape([[x0, Z0], [X1, Z0], [X1, Z1], [x0, Z1]].map(q => new T.Vector2(...q))); for (const h of holes) s.holes.push(new T.Path(h.map(q => new T.Vector2(...q)))); const g = new T.ShapeGeometry(s), a = g.attributes.position, n = a.count, c = new Float32Array(n * 3), u = new Float32Array(n * 2), C = lin(uv ? '#fff' : '#5d6163'), k = uv ? 1 : .62; for (let i = 0; i < n; i++) { const x = a.getX(i), z = a.getY(i); a.setXYZ(i, x, y, z); u.set([(x - X0) / (X1 - X0), 1 - (z - Z0) / (Z1 - Z0)], i * 2); c.set([C.r * k, C.g * k, C.b * k], i * 3) } g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setAttribute('uv', new T.BufferAttribute(u, 2)); return g };
   let G = null, ap = null, lv = [], own = null, wf = [], cars = [], M = null;
   /* 收集三角面：q(四點, 色, 四角亮度, uv) */
   const bag = () => { const p = [], c = [], u = [], I = []; return {
@@ -15,8 +18,7 @@ const PKM = (() => {
   /* ---- 地坪貼圖：環氧地坪、停車格、格號、方向箭頭、燈光倒映 ---- */
   function floorTex(l) {
     const K = IOS ? 30 : 42, W = Math.round((X1 - X0) * K), Hh = Math.round((Z1 - Z0) * K), [c, g] = cvs(W, Hh), X = x => (x - X0) * K, Zz = z => (z - Z0) * K;
-    g.fillStyle = '#a9aca6'; g.fillRect(0, 0, W, Hh); g.fillStyle = '#7f8684'; g.fillRect(X(16.6), 0, W, Hh); g.fillRect(X(-15), Zz(6), W, 5.9 * K); g.fillRect(X(-15), Zz(-19), 5.8 * K, 25 * K); g.fillRect(l ? 0 : X(-15), Zz(-25.3), W, 6.1 * K);
-    if (!l) { g.fillStyle = '#8f8d86'; g.fillRect(0, 0, X(16.4), Zz(-13)); g.fillStyle = '#7f8684'; g.fillRect(X(-15), Zz(-17), X(16.6) - X(-15), 3.5 * K) }
+    g.fillStyle = '#a9aca6'; g.fillRect(0, 0, W, Hh); g.fillStyle = '#7f8684'; g.fillRect(X(16.6), 0, W, Hh); g.fillRect(X(-16.4), Zz(6), W, 5.9 * K); g.fillRect(X(-16.4), Zz(-3.6), 4.9 * K, 10 * K); g.fillRect(0, Zz(-25.3), W, 6.1 * K);
     let s = 7; const rn = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${rn() < .5 ? '30,32,34' : '235,235,230'},${.02 + rn() * .03})`; g.fillRect(rn() * W, rn() * Hh, 10 + rn() * 90, 4 + rn() * 26) }
     const glow = (x, z, w, d, a) => { g.save(); g.translate(X(x), Zz(z)); g.scale(w * K, d * K); const q = g.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, `rgba(255,255,248,${a})`); q.addColorStop(1, 'rgba(255,255,248,0)'); g.fillStyle = q; g.fillRect(-1, -1, 2, 2); g.restore() };
     const dark = (x, z, r, a) => { const q = g.createRadialGradient(X(x), Zz(z), 0, X(x), Zz(z), r * K); q.addColorStop(0, `rgba(20,22,24,${a})`); q.addColorStop(1, 'rgba(20,22,24,0)'); g.fillStyle = q; g.fillRect(X(x - r), Zz(z - r), 2 * r * K, 2 * r * K) };
@@ -24,9 +26,9 @@ const PKM = (() => {
       /* 格號寫在靠車道那一端，從車道看是正的 */
       g.save(); g.translate(X(t.x - t.dx * 2), Zz(t.z - t.dz * 2)); g.rotate(Math.atan2(t.dx, -t.dz)); g.fillStyle = '#ffffff'; g.font = `700 ${.78 * K}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(t.n).padStart(2, '0'), 0, 0); g.restore() }
     /* 機車格（B1 後側） */
-    if (!l) for (const [z, d] of [[-29.9, 1], [-25.6, -1], [-22.4, 1], [-18.6, -1]]) for (let x = -20; x < 15; x += 1) { g.strokeStyle = 'rgba(247,247,242,.9)'; g.lineWidth = .06 * K; g.strokeRect(X(x), Zz(z - 1), K, 2 * K) }
+    if (!l) for (const [z, x0, x1] of MOTO) for (let x = x0; x < x1; x += 1) { g.strokeStyle = 'rgba(247,247,242,.9)'; g.lineWidth = .06 * K; g.strokeRect(X(x), Zz(z - 1), K, 2 * K) }
     const arrow = (x, z, a, col = '#f4f4ee') => { g.save(); g.translate(X(x), Zz(z)); g.rotate(a); g.scale(K, K); g.fillStyle = col; g.beginPath(); for (const [p, q] of [[-.13, 1.2], [.13, 1.2], [.13, -.2], [.5, -.2], [0, -1.2], [-.5, -.2], [-.13, -.2]]) g.lineTo(p, q); g.fill(); g.restore() };
-    for (const z of [0, 5]) arrow(19, z, Math.PI); for (const x of [10, 1, -8]) arrow(x, 8.2, -Math.PI / 2); arrow(-12.6, 2.5, 0); if (l) { for (const x of [12, 0]) arrow(x, -23.3, -Math.PI / 2); arrow(20.6, -13, 0) }
+    for (const z of [0, 5]) arrow(19, z, Math.PI); for (const x of [10, 1, -8]) arrow(x, 8.2, -Math.PI / 2); arrow(-12.6, 2.5, 0); for (const x of [12, 0]) arrow(x, -23.3, -Math.PI / 2); arrow(l ? 20.6 : 18.9, -14, 0); if (l < 5) arrow(-13.9, -20.9, Math.PI);
     g.strokeStyle = '#e2c34f'; g.lineWidth = .1 * K; g.setLineDash([1.2 * K, .8 * K]); g.beginPath(); g.moveTo(X(19.6), Zz(-2)); g.lineTo(X(19.6), Zz(5)); g.moveTo(X(13), Zz(9.4)); g.lineTo(X(-9), Zz(9.4)); g.moveTo(X(-11.4), Zz(4)); g.lineTo(X(-11.4), Zz(-2)); g.stroke(); g.setLineDash([]);
     /* 梯廳前的斑馬線與人行區 */
     g.fillStyle = '#f4f4ee'; for (let i = 0; i < 6; i++) g.fillRect(X(-3.4 + i * .9), Zz(6.2), .45 * K, 5.4 * K);
@@ -34,8 +36,9 @@ const PKM = (() => {
     for (const [x, z, a] of LED(l)) glow(x, z, a ? 1.1 : 2.6, a ? 2.6 : 1.1, .3);
     const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); return t
   }
+  const MOTO = [[-29.9, -20, 21], [-15, -7, 8], [-18, -7, 8]];   // B1 機車格 [z, 起, 迄]
   /* 車道燈的位置 [x, z, 是否沿 z] */
-  const LED = l => { const a = []; for (const z of [-28, -22, -16, -9, -2, 5, 11, 16]) a.push([19.6, z, 1]); for (const x of [13, 7, 1, -5, -11]) a.push([x, 8.9, 0], [x, 15.6, 0], [x, -22.2, 0], [x, -28, 0]); for (const z of [-16, -9, -1]) a.push([-12.1, z, 1]); for (const z of [-16, -8, 0, 8]) a.push([-18.8, z, 1]); return a };
+  const LED = l => { const a = []; for (const z of [-28, -22, -16, -9, -2, 5, 11, 16]) a.push([19.6, z, 1]); for (const x of [13, 7, 1, -5, -11]) a.push([x, 8.9, 0], [x, 15.6, 0], [x, -22.2, 0], [x, -28, 0]); for (const z of [-1, 4]) a.push([-12.1, z, 1]); for (const z of [0, 8]) a.push([-18.8, z, 1]); a.push([-19, -17, 0]); return a };
   const signT = l => cv(512, 512, (g, W) => {
     const n = P.LV[l], b = BAND[l]; g.fillStyle = b; g.fillRect(0, 0, 256, 256); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 150px ${FONT}`; g.fillText(n, 128, 138);   // 柱面樓層
     g.fillStyle = l ? '#f3efe6' : '#3a2c1f'; g.fillRect(256, 0, 256, 256); g.fillStyle = l ? b : '#e5c98e'; g.fillRect(256, 0, 256, 34); g.fillStyle = l ? '#2c2a27' : '#ffe9bf'; g.font = `700 ${l ? 78 : 50}px ${FONT}`; g.fillText(l ? '梯廳' : '第二迎賓', 384, 104); g.font = `600 ${l ? 40 : 50}px ${FONT}`; g.fillText(l ? '電梯 LIFT' : '門廳', 384, 178);   // 梯廳
@@ -45,22 +48,20 @@ const PKM = (() => {
   const cell = k => [[0, .5, .5, .5, .5, 1, 0, 1], [.5, .5, 1, .5, 1, 1, .5, 1], [0, .25, 1, .25, 1, .5, 0, .5], [0, 0, 1, 0, 1, .25, 0, .25]][k];
   /* ---- 一層的牆、柱、天花、中央坡道 ---- */
   function shell(l) {
-    const b = bag(), n = bag(), s = bag(), hc = l ? 3 : 5, W = '#e9e8e2', B = '#ffffff', cy = '#5d6163', top = l ? hc : null;
+    const b = bag(), n = bag(), s = bag(), ex = [], hc = l ? 3 : 5, W = '#e9e8e2', B = '#ffffff', cy = '#5d6163', top = l ? hc : null;
     const ceil = (x0, x1, z0, z1, y) => b.q([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], cy, [.62, .62, .62, .62]);
     const CH = x => l ? hc : x < XM ? 2.55 : hc;
     const wall = (x0, z0, x1, z1, y1 = hc) => { b.w(x0, z0, x1, z1, 0, y1, W); const L = Math.hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / L * -.015, nz = -(x1 - x0) / L * .015; n.q([x0 - nx, .95, z0 - nz], [x1 - nx, .95, z1 - nz], [x1 - nx, 1.3, z1 - nz], [x0 - nx, 1.3, z0 - nz], B, .95) };
     /* 外牆（朝內） */
     wall(X0, Z0, X1, Z0); wall(X1, Z1, X0, Z1); wall(X1, Z0, X1, Z1); wall(X0, Z1, X0, Z0);
-    /* 天花：避開中央坡道 */
-    const xs = l ? X0 : XM; ceil(xs, X1, Z0, RZ0, hc); ceil(xs, X1, RZ1, Z1, hc); ceil(RX1, X1, RZ0, RZ1, hc); if (l) ceil(X0, RX0, RZ0, RZ1, hc); else { ceil(X0, XM, Z0, Z1, 2.55); b.w(XM, Z1, XM, RZ1, 2.55, hc, '#d8d6cf'); b.w(XM, RZ0, XM, Z0, 2.55, hc, '#d8d6cf') }
-    /* 中央坡道兩側牆、上下坡口 */
-    const rh = l ? P.H : 5.6; const w1 = RZ1 + .2, w0 = RZ0 - .2, RA = l ? RX0 : XM; b.w(RA, w1, RX1, w1, 0, l ? hc : 2.6, W, .9); b.w(RX1, w0, RA, w0, 0, l ? hc : 2.6, W, .9); if (!l) { b.w(XM, w1, RX1, w1, 2.6, hc, W, .9); b.w(RX1, w0, XM, w0, 2.6, hc, W, .9) }   // 外側
-    b.w(RX1, RZ1, RA, RZ1, 0, rh, '#dcdad2', .9); b.w(RA, RZ0, RX1, RZ0, 0, rh, '#dcdad2', .9);   // 坡道內側
-    for (const z of [RZ0 - .2, RZ1]) for (const x of [RA, RX1]) b.box(x - .03, x + .03, 0, CH(x), z, z + .2, '#d9d7cf');
-    /* 坡道面（上一層下來）與它的底面 */
-    const xa = l ? RX0 : XM, ya = l ? P.H : YM - Y[0]; b.q([xa, ya - .32, RZ0], [RX1, -.32, RZ0], [RX1, -.32, RZ1], [xa, ya - .32, RZ1], '#6a6d6e', .7); if (!l) b.q([RX0, 2.55, RZ0], [XM, 2.55, RZ0], [XM, 2.55, RZ1], [RX0, 2.55, RZ1], cy, .6);
-    if (!l) { b.q([XM, 5.5, RZ0], [RX1, 5.5, RZ0], [RX1, 5.5, RZ1], [XM, 5.5, RZ1], cy, .7); b.w(RX1, RZ0, RX1, RZ1, hc, 5.6, '#d8d6cf', .8) }
-    if (l === 5) { b.w(RX0, RZ0, RX0, RZ1, 0, hc, '#cfcdc6', .85); b.box(RX0 - .06, RX0 - .01, 0, 2.2, -9, -7, '#8d9296', .9) }   /* 最底層：坡道下方是機房 */
+    /* 天花：避開坡道開口 */
+    ex.push(l ? plate(X0, X1, hc, [HOLE(1)]) : plate(XM, X1, hc, [])); if (!l) { ceil(X0, XM, Z0, Z1, 2.55); b.w(XM, Z1, XM, RZ1, 2.55, hc, '#d8d6cf'); b.w(XM, RZ0, XM, Z0, 2.55, hc, '#d8d6cf') }
+    if (!l) { /* 一樓下來的坡道：直線段的兩側牆、坡底 */
+      const w1 = RZ1 + .2, w0 = RZ0 - .2, rh = 5.6, ya = YM - Y[0]; b.w(XM, w1, RX1, w1, 0, hc, W, .9); b.w(RX1, w0, XM, w0, 0, hc, W, .9); b.w(RX1, RZ1, XM, RZ1, 0, rh, '#dcdad2', .9); b.w(XM, RZ0, RX1, RZ0, 0, rh, '#dcdad2', .9);
+      for (const z of [RZ0 - .2, RZ1]) b.box(RX1 - .03, RX1 + .03, 0, hc, z, z + .2, '#d9d7cf'); b.q([XM, ya - .32, RZ0], [RX1, -.32, RZ0], [RX1, -.32, RZ1], [XM, ya - .32, RZ1], '#6a6d6e', .7);
+      b.q([XM, 5.5, RZ0], [RX1, 5.5, RZ0], [RX1, 5.5, RZ1], [XM, 5.5, RZ1], cy, .7); b.w(RX1, RZ0, RX1, RZ1, hc, 5.6, '#d8d6cf', .8);
+      for (let x = XM + 3; x < RX1; x += 4.5) for (const z of [RZ0 + .02, RZ1 - .1]) b.box(x - .6, x + .6, ya * (1 - (x - XM) / (RX1 - XM)) + 2, ya * (1 - (x - XM) / (RX1 - XM)) + 2.07, z, z + .08, '#fff8e6', 1.15);
+    }
     /* 梯廳與樓梯間 */
     b.w(CORE[0], CORE[3], CORE[2], CORE[3], 0, hc, l ? '#e3d9c6' : '#c9ae7f'); b.w(CORE[2], CORE[3], CORE[2], CORE[1], 0, hc, W, .9); b.w(CORE[2], CORE[1], CORE[0], CORE[1], 0, hc, W, .85); b.w(CORE[0], CORE[1], CORE[0], CORE[3], 0, hc, W, .9);
     const zf = CORE[3] + .03; b.q([-3.6, .05, zf], [1.6, .05, zf], [1.6, 2.5, zf], [-3.6, 2.5, zf], '#fff0cf', [.95, .95, 1.05, 1.05]); for (const x of [-3.6, -2.3, -1, .3, 1.6]) b.box(x - .05, x + .05, 0, 2.55, zf, zf + .06, l ? '#4a4d50' : '#9c7a3f'); b.box(-3.7, 1.7, 2.5, 2.62, zf, zf + .5, l ? '#4a4d50' : '#b8924e'); b.box(-3.2, -2.6, .05, 2.1, zf - .001, zf + .012, '#c9b48a'); b.box(-.7, 0, .05, 2.1, zf - .001, zf + .012, '#c9b48a');
@@ -68,20 +69,37 @@ const PKM = (() => {
     /* 柱：下段樓層色帶、朝車道兩面有樓層號 */
     for (const [x, z] of COL) { const h = CH(x); b.box(x - HC, x + HC, 0, h, z - HC, z + HC, '#efeee8', .98); const e = HC + .012; n.box(x - e, x + e, .25, 1.25, z - e, z + e, B, .95); for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const f = e + .012, a = [x + dx * f + dz * .42, z + dz * f - dx * .42], c = [x + dx * f - dz * .42, z + dz * f + dx * .42]; s.q([a[0], 1.4, a[1]], [c[0], 1.4, c[1]], [c[0], 2.24, c[1]], [a[0], 2.24, a[1]], '#fff', .97, dz ? (dz > 0 ? cell(0).map((v, i) => i % 2 ? v : .5 - v) : cell(0).map((v, i) => i % 2 ? v : .5 - v)) : cell(0).map((v, i) => i % 2 ? v : .5 - v)) } }
     /* 吊牌：進中央坡道前、坡道出來 */
-    const hang = (x, z, r, k, sm) => { const w = sm ? .8 : 1.6, h = sm ? .23 : .4, y0 = sm ? 2.15 : 2.3; for (const d of [1, -1]) { const dx = r ? 0 : d, dz = r ? d : 0, a = [x + dx * .03 - dz * w * -1, z + dz * .03 - dx * w], c = [x + dx * .03 + dz * w * -1, z + dz * .03 + dx * w]; s.q([c[0], y0, c[1]], [a[0], y0, a[1]], [a[0], y0 + h * 1.6, a[1]], [c[0], y0 + h * 1.6, c[1]], '#fff', 1, cell(k)) } }; if (l < 5) hang(RX0 - .1, l ? -6 : -5.6, 0, 2, !l); hang(16.7, -9.6, 0, 3);
+    const hang = (x, z, r, k, sm) => { const w = sm ? .8 : 1.6, h = sm ? .23 : .4, y0 = sm ? 2.15 : 2.3; for (const d of [1, -1]) { const dx = r ? 0 : d, dz = r ? d : 0, a = [x + dx * .03 - dz * w * -1, z + dz * .03 - dx * w], c = [x + dx * .03 + dz * w * -1, z + dz * .03 + dx * w]; s.q([c[0], y0, c[1]], [a[0], y0, a[1]], [a[0], y0 + h * 1.6, a[1]], [c[0], y0 + h * 1.6, c[1]], '#fff', 1, cell(k)) } }; if (l < 5) hang(-12.35, P.ZR - .1, 1, 2, !l); hang(16.7, -9.6, 0, 3);
     /* 輪擋、樑、消防管、線槽（車位預留充電管線） */
     for (const t of P.all[l]) { const x = t.x + t.dx * 2.05, z = t.z + t.dz * 2.05; for (const o of [-.55, .55]) { const cx = x + t.dz * o, cz = z + t.dx * o, a = t.dx ? .07 : .27, c = t.dx ? .27 : .07; b.box(cx - a, cx + a, 0, .11, cz - c, cz + c, '#e0b93a') } }
-    for (const x of [-15.7, -5.4, 5.4, 15.7]) for (const [z0, z1] of [[Z0, RZ0 - .19], [RZ1 + .19, Z1]]) if (l || x > XM) b.box(x - .3, x + .3, hc - .45, hc, z0, z1, '#777b7d', .75);
-    const pipe = (x0, x1, z0, z1, y, c) => b.box(x0, x1, y - .06, y + .06, z0, z1, c, .95); const yp = hc - .55; pipe(l ? X0 : XM, X1, 11.2, 11.32, yp, '#c8372d'); pipe(l ? X0 : XM, X1, -20, -19.88, yp, '#c8372d'); pipe(17.4, 17.52, Z0, Z1, yp, '#c8372d'); b.box(l ? X0 : XM, X1, yp - .1, yp + .12, 12.2, 12.6, '#aeb4b8', .85); b.box(l ? X0 : XM, X1, yp - .1, yp + .12, -25.9, -25.5, '#aeb4b8', .85);
+    for (const x of [-15.7, -5.4, 5.4, 15.7]) for (const [z0, z1] of x < -10 ? [[Z0, P.ZR - .3], [-3.4, Z1]] : [[Z0, RZ0 - .19], [RZ1 + .19, Z1]]) if (l || x > XM) b.box(x - .3, x + .3, hc - .45, hc, z0, z1, '#777b7d', .75);
+    const pipe = (x0, x1, z0, z1, y, c) => b.box(x0, x1, y - .06, y + .06, z0, z1, c, .95); const yp = hc - .55; pipe(l ? X0 : XM, X1, 11.2, 11.32, yp, '#c8372d'); pipe(l ? X0 : XM, X1, -24.4, -24.28, yp, '#c8372d'); pipe(17.4, 17.52, Z0, Z1, yp, '#c8372d'); b.box(l ? X0 : XM, X1, yp - .1, yp + .12, 12.2, 12.6, '#aeb4b8', .85); b.box(l ? X0 : XM, X1, yp - .1, yp + .12, -25.9, -25.5, '#aeb4b8', .85);
     /* 燈條 */
     for (const [x, z, a] of LED(l)) { const h = CH(x) - .62, w = a ? .07 : .65, d = a ? .65 : .07; if (!l && x < XM) b.box(x - w, x + w, 2.42, 2.48, z - d, z + d, '#ffffff', 1.15); else b.box(x - w, x + w, h, h + .06, z - d, z + d, '#ffffff', 1.15) }
-    for (let x = RX0 + 3; x < RX1; x += 4.5) for (const z of [RZ0 + .02, RZ1 - .1]) { const t = (x - xa) / (RX1 - xa), y = ya * (1 - t) + 2; if (y < rh && t > 0) b.box(x - .6, x + .6, y, y + .07, z, z + .08, '#fff8e6', 1.15) }
-    return [b.geo(), n.geo(), s.geo()]
+    return [b.geo(), n.geo(), s.geo(), ...ex]
   }
-  function floorGeo() { const b = bag(), r = (x0, x1, z0, z1) => { const u = x => (x - X0) / (X1 - X0), v = z => 1 - (z - Z0) / (Z1 - Z0); b.q([x0, 0, z1], [x1, 0, z1], [x1, 0, z0], [x0, 0, z0], '#fff', 1, [u(x0), v(z1), u(x1), v(z1), u(x1), v(z0), u(x0), v(z0)]) }; r(X0, X1, Z0, RZ0); r(X0, X1, RZ1, Z1); r(X0, RX0, RZ0, RZ1); r(RX1, X1, RZ0, RZ1); return b.geo() }
+  const floorGeo = hole => plate(X0, X1, 0, hole ? [HOLE(1)] : [], 1);
   const rampT = () => { const t = cv(256, 1024, (g, w, h) => { g.fillStyle = '#6d7272'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 16) { g.fillStyle = 'rgba(30,32,34,.35)'; g.fillRect(0, y, w, 5) } g.fillStyle = '#e2c34f'; g.fillRect(w / 2 - 3, 0, 6, h); g.fillStyle = 'rgba(255,255,245,.12)'; for (let y = 60; y < h; y += 190) g.fillRect(0, y, w, 70); g.fillStyle = '#f4f4ee'; const ar = (x, y, d) => { g.beginPath(); for (const [a, b] of [[-7, -40], [7, -40], [7, 6], [20, 6], [0, 40], [-20, 6], [-7, 6]]) g.lineTo(x + a, y + d * b); g.fill() }; for (const y of [220, 560, 880]) { ar(w * .75, y, 1); ar(w * .25, y - 60, -1) } }); return t };
-  /* 坡道面：往下開靠右（z 大的一側） */
-  const rampGeo = l => { const b = bag(), xa = l ? RX0 : XM, ya = l ? P.H : YM - Y[0]; b.q([xa, ya, RZ1], [RX1, 0, RZ1], [RX1, 0, RZ0], [xa, ya, RZ0], '#fff', [.9, 1, 1, .9], [1, 1, 1, 0, 0, 0, 0, 1]); return b.geo() };
+  /* 一樓坡道進到 B1 的直線段；往下開靠右（z 大的一側） */
+  const rampGeo = () => { const b = bag(), ya = YM - Y[0]; b.q([XM, ya, RZ1], [RX1, 0, RZ1], [RX1, 0, RZ0], [XM, ya, RZ0], '#fff', [.9, 1, 1, .9], [1, 1, 1, 0, 0, 0, 0, 1]); return b.geo() };
+  /* 上一層下到這一層的圓弧坡道：坡面、底面、兩側牆、牆燈。高度從這一層地面起算 */
+  function spiral(l) {
+    const f = bag(), b = bag(), Q = SEC.concat([1, 2, 3, 4].map(i => { const t = i / 4, x = XM + (RX1 - XM) * t; return [x, RZ0, x, RZ1, P.LS + (P.LT - P.LS) * t] }));
+    for (let i = 1; i < Q.length; i++) {
+      const o = Q[i - 1], r = Q[i], h0 = P.rampY(o[4]), h1 = P.rampY(r[4]), v0 = 1 - o[4] / P.LT, v1 = 1 - r[4] / P.LT, arc = i <= 32, sh = .9 + .05 * Math.cos(i * .8);
+      f.q([o[0], h0, o[1]], [o[2], h0, o[3]], [r[2], h1, r[3]], [r[0], h1, r[1]], '#fff', .95, [0, v0, 1, v0, 1, v1, 0, v1]); b.q([o[0], h0 - .3, o[1]], [o[2], h0 - .3, o[3]], [r[2], h1 - .3, r[3]], [r[0], h1 - .3, r[1]], '#7a7d7e', .72);
+      const t0 = l > 1 ? h0 + H : arc ? H + 2.55 : H, t1 = l > 1 ? h1 + H : arc ? H + 2.55 : H, lo = l === 5;
+      for (const e of [0, 2]) {
+        const A = [o[e], o[e + 1]], B = [r[e], r[e + 1]], n = Math.hypot(r[2] - r[0], r[3] - r[1]), ux = (r[2] - r[0]) / n * (e ? -1 : 1), uz = (r[3] - r[1]) / n * (e ? -1 : 1), at = (P2, y, k) => [P2[0] + ux * k, y, P2[1] + uz * k];
+        b.q(at(A, lo ? 0 : h0, 0), at(B, lo ? 0 : h1, 0), at(B, t1, 0), at(A, t0, 0), '#e2dfd7', [sh * .85, sh * .85, sh, sh]);
+        b.q(at(A, h0 + .5, .03), at(B, h1 + .5, .03), at(B, h1 + .66, .03), at(A, h0 + .66, .03), '#d8a93e', 1);   /* 黃色防撞帶 */
+        if (arc ? i % 6 === 3 : 1) { const m = .5 - Math.min(.5, .6 / (r[4] - o[4])), M0 = [A[0] + (B[0] - A[0]) * m, A[1] + (B[1] - A[1]) * m], M1 = [B[0] + (A[0] - B[0]) * m, B[1] + (A[1] - B[1]) * m], y0 = h0 + (h1 - h0) * m + 2, y1 = h1 + (h0 - h1) * m + 2; if (l > 1 || arc) { b.q(at(M0, y0, .06), at(M1, y1, .06), at(M1, y1 + .09, .06), at(M0, y0 + .09, .06), '#fff8e6', 1.2) } }
+      }
+    }
+    if (l === 5) b.q([-9.2, 0, P.ZR], [-15.5, 0, P.ZR], [-15.5, H, P.ZR], [-9.2, H, P.ZR], '#e2dfd7', .9);
+    for (const z of [RZ0 - .1, RZ1]) b.box(RX1 - .05, RX1 + .05, 0, 3, z, z + .1, '#d9d7cf');
+    return [f.geo(), b.geo()]
+  }
   /* ---- 車：車身用 instanceColor 上色，玻璃、輪子、燈是另一份 ---- */
   function carGeo() {
     const ex = (pts, d) => { const g = new T.ExtrudeGeometry(new T.Shape(pts.map(p => new T.Vector2(...p))), { depth: d, bevelEnabled: true, bevelThickness: .09, bevelSize: .06, bevelSegments: 3 }); g.translate(0, 0, -d / 2); return g };
@@ -122,16 +140,16 @@ const PKM = (() => {
   function build() {
     if (G) return G; G = new T.Group(); const o = tower; G.position.copy(o.position); G.rotation.copy(o.rotation); G.visible = false; S.add(G);
     M = { v: bm({ vertexColors: true, side: T.DoubleSide }), band: BAND.map(c => bm({ color: lin(c), vertexColors: true, side: T.DoubleSide })), ramp: bm({ map: rampT(), vertexColors: true, side: T.DoubleSide }), body: bm({ vertexColors: true }), rest: bm({ vertexColors: true }), sc: bm({ vertexColors: true }) };
-    const fg = floorGeo(), ft = [floorTex(0), floorTex(1)], fm = ft.map(t => bm({ map: t })), rg = rampGeo(1), [cb, cr] = carGeo(), sh = {}, sg = scooterGeo(), O = new T.Object3D(), C = new T.Color(); let q = 11; const rn = () => (q = q * 16807 % 2147483647) / 2147483647;
+    const fg = floorGeo(1), fg5 = floorGeo(0), ft = [floorTex(0), floorTex(1)], fm = ft.map(t => bm({ map: t, side: T.DoubleSide })), sp = {}, [cb, cr] = carGeo(), sh = {}, sg = scooterGeo(), O = new T.Object3D(), C = new T.Color(); let q = 11; const rn = () => (q = q * 16807 % 2147483647) / 2147483647;
     lv = P.LV.map((_, l) => {
       const g = new T.Group(); g.position.y = Y[l]; G.add(g); const k = l === 0 ? 0 : l === 5 ? 5 : 1, own = k === 0 || k === 5 || !sh[1] ? shell(l) : sh[1]; if (!sh[k]) sh[k] = own;
       /* 柱上的樓層號、往上往下的指示每層不同，用各層自己的貼圖 */
-      put(own[0], M.v, g); put(own[1], M.band[l], g); put(own[2], bm({ map: signT(l), side: T.DoubleSide }), g); put(fg, fm[l ? 1 : 0], g); put(l ? rg : rampGeo(0), M.ramp, g);
-      if (l === 5) { const b = bag(); b.q([RX0, .01, RZ1], [RX1, .01, RZ1], [RX1, .01, RZ0], [RX0, .01, RZ0], '#7f8684', .8); put(b.geo(), M.v, g) }
+      put(own[0], M.v, g); put(own[1], M.band[l], g); put(own[2], bm({ map: signT(l), side: T.DoubleSide }), g); put(own[3], M.v, g); put(l < 5 ? fg : fg5, fm[l ? 1 : 0], g);
+      if (l) { const v = l === 1 || l === 5 ? l : 2, q = sp[v] || (sp[v] = spiral(v)); put(q[0], M.ramp, g); put(q[1], M.v, g) } else put(rampGeo(), M.ramp, g);
       /* 停著的車（示意，約六成） */
       const L = P.all[l], bi = new T.InstancedMesh(cb, M.body, L.length), ri = new T.InstancedMesh(cr, M.rest, L.length), pk = L.map(t => rn() < .6 ? [t, PAL[rn() * PAL.length | 0], .94 + rn() * .08, rn() < .7] : null);
       for (const im of [bi, ri]) { im.renderOrder = -8; im.layers.set(LY); im.frustumCulled = false; g.add(im) } cars[l] = { pk, bi, ri, O, C };
-      if (!l) { fall(g); const n = 100, im = new T.InstancedMesh(sg, M.sc, n); let i = 0; for (const [z, d] of [[-29.9, 0], [-25.6, 1], [-22.4, 0], [-18.6, 1]]) for (let x = -19.5; x < 15 && i < n; x += 1) { if (rn() < .35 || COL.some(c => Math.abs(c[0] - x) < 1 && Math.abs(c[1] - z) < 1.8)) continue; O.position.set(x, 0, z); O.rotation.set(0, (d ? 0 : Math.PI) + (rn() - .5) * .12, 0); O.scale.setScalar(1); O.updateMatrix(); im.setMatrixAt(i, O.matrix); im.setColorAt(i++, C.set(PAL[rn() * PAL.length | 0]).convertSRGBToLinear()) } im.count = i; im.renderOrder = -8; im.layers.set(LY); im.frustumCulled = false; g.add(im) }
+      if (!l) { fall(g); const n = 100, im = new T.InstancedMesh(sg, M.sc, n); let i = 0; for (const [z, x0, x1] of MOTO) for (let x = x0 + .5, d = z > -20; x < x1 && i < n; x += 1) { if (rn() < .35 || COL.some(c => Math.abs(c[0] - x) < 1 && Math.abs(c[1] - z) < 1.8)) continue; O.position.set(x, 0, z); O.rotation.set(0, (d ? 0 : Math.PI) + (rn() - .5) * .12, 0); O.scale.setScalar(1); O.updateMatrix(); im.setMatrixAt(i, O.matrix); im.setColorAt(i++, C.set(PAL[rn() * PAL.length | 0]).convertSRGBToLinear()) } im.count = i; im.renderOrder = -8; im.layers.set(LY); im.frustumCulled = false; g.add(im) }
       return g
     });
     /* 自己的車：香檳金，前方有頭燈光 */
