@@ -1,32 +1,33 @@
 // 一樓四間店面（S1、S2、S3、S5）：位置與寬度比例依官方一樓平面圖。
-// 業種、店名、招牌與陳設都是示意：建案還沒公布進駐店家，不用真實品牌；0–6 點只留便利商店亮燈，診所 21 點後熄燈
+// 業種、店名、招牌與陳設都是示意：建案還沒公布進駐店家。便利商店用「全家」是 Sean 指定（2026/12/26），只用店名和綠白藍色帶示意，不代表已進駐；0–6 點只留便利商店亮燈，診所 21 點後熄燈
 {
   const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif', Z0 = 11.05, Z1 = 15.6, CH = 3.7, SY = 3.95;
   /* open＝夜景三個時段（18–21、21–24、0–6 點）有沒有營業 */
   const SHOPS = [
-    { id: 'S1', n: '便利商店', en: 'CONVENIENCE', x0: 11.95, x1: 17.2, wall: '#eeeae2', open: [1, 1, 1], side: 1 },
-    { id: 'S2', n: '藥局', en: 'PHARMACY', x0: 7.9, x1: 10.85, wall: '#f0eee8', open: [1, 1, 0] },
-    { id: 'S3', n: '診所', en: 'CLINIC', x0: -11.35, x1: -7.9, wall: '#ebe9e4', open: [1, 0, 0] },
+    { id: 'S1', n: '全家', en: 'FamilyMart', ac: ['#12a150', '#f4f6f4', '#1277c9'], x0: 11.95, x1: 17.2, wall: '#eeeae2', open: [1, 1, 1], side: 1 },
+    { id: 'S2', n: '藥局', en: 'PHARMACY', ac: ['#22c06a'], x0: 7.9, x1: 10.85, wall: '#f0eee8', open: [1, 1, 0] },
+    { id: 'S3', n: '診所', en: 'CLINIC', ac: ['#ef4136'], x0: -11.35, x1: -7.9, wall: '#ebe9e4', open: [1, 0, 0] },
     { id: 'S5', n: '早餐・飲料', en: 'BREAKFAST & DRINKS', x0: -17.2, x1: -12.45, wall: '#f1e6d4', open: [1, 1, 0] }
   ];
-  /* 招牌是同一套設計（Sean 2026/12/26：「招牌統一風格且都找設計師」）：配合大樓的裝飾藝術風，深古銅底、香檳金細線、暖白發光字，各店只換圖示和字 */
+  /* 招牌是同一套設計（Sean 2026/12/26：「招牌統一風格且都找設計師」）：配合大樓的裝飾藝術風，深古銅底、香檳金細線、暖白發光字，各店只換圖示和字；藥局綠十字、診所紅心白十字、全家綠白藍用各自該有的顏色（ac）。診所不用白底紅十字，那是紅十字會的保護標誌 */
   const INK = '#2b231d', GOLD = '#c9a565', LITE = '#fff3da';
   const icon = (g, id, x, y, k, c) => {
     g.save(); g.translate(x, y); g.scale(k, k); g.strokeStyle = g.fillStyle = c; g.lineWidth = 5; g.lineCap = g.lineJoin = 'round'; g.beginPath();
-    if (id === 'S1') { g.moveTo(-28, -10); g.lineTo(28, -10); g.lineTo(23, 32); g.lineTo(-23, 32); g.closePath(); g.moveTo(-14, -10); g.bezierCurveTo(-14, -40, 14, -40, 14, -10) }   /* 提袋 */
-    else if (id === 'S2') { for (const [a, b] of [[-10, -32], [10, -32], [10, -10], [32, -10], [32, 10], [10, 10], [10, 32], [-10, 32], [-10, 10], [-32, 10], [-32, -10], [-10, -10]]) g.lineTo(a, b); g.closePath() }   /* 十字 */
-    else if (id === 'S3') { g.moveTo(0, 32); g.bezierCurveTo(-52, -4, -30, -42, 0, -16); g.bezierCurveTo(30, -42, 52, -4, 0, 32); g.moveTo(-18, 2); g.lineTo(-7, 2); g.lineTo(0, -9); g.lineTo(7, 11); g.lineTo(11, 2); g.lineTo(19, 2) }   /* 心跳 */
-    else { g.moveTo(-26, -8); g.lineTo(18, -8); g.lineTo(14, 26); g.lineTo(-22, 26); g.closePath(); g.moveTo(17, -1); g.bezierCurveTo(36, -2, 34, 18, 15, 17); for (const a of [-13, 5]) { g.moveTo(a, -18); g.bezierCurveTo(a - 7, -26, a + 7, -30, a, -38) } }   /* 熱飲杯 */
+    if (id === 'S1') { const A = SHOPS[0].ac; [[-32, 26], [-6, 12], [6, 26]].forEach(([b, h], k) => { g.fillStyle = A[k]; g.fillRect(-36, b, 72, h) }); g.restore(); return }   /* 綠白藍色帶 */
+    if (id === 'S2') { for (const [a, b] of [[-11, -34], [11, -34], [11, -11], [34, -11], [34, 11], [11, 11], [11, 34], [-11, 34], [-11, 11], [-34, 11], [-34, -11], [-11, -11]]) g.lineTo(a, b); g.closePath(); g.fillStyle = SHOPS[1].ac[0]; g.fill(); g.restore(); return }   /* 綠十字 */
+    if (id === 'S3') { g.moveTo(0, 36); g.bezierCurveTo(-58, -4, -34, -48, 0, -20); g.bezierCurveTo(34, -48, 58, -4, 0, 36); g.fillStyle = SHOPS[2].ac[0]; g.fill(); g.shadowBlur = 0; g.fillStyle = '#fff'; g.fillRect(-5, -16, 10, 32); g.fillRect(-16, -5, 32, 10); g.restore(); return }   /* 紅心白十字 */
+    { g.moveTo(-26, -8); g.lineTo(18, -8); g.lineTo(14, 26); g.lineTo(-22, 26); g.closePath(); g.moveTo(17, -1); g.bezierCurveTo(36, -2, 34, 18, 15, 17); for (const a of [-13, 5]) { g.moveTo(a, -18); g.bezierCurveTo(a - 7, -26, a + 7, -30, a, -38) } }   /* 熱飲杯 */
     g.stroke(); g.restore()
   };
   const signT = (s, w) => cv(Math.round(w * 190), 190, (g, W, H) => {
     const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, '#3a3028'); q.addColorStop(.5, INK); q.addColorStop(1, '#211a15'); g.fillStyle = q; g.fillRect(0, 0, W, H);
     g.fillStyle = GOLD; for (const y of [10, H - 13]) g.fillRect(0, y, W, 3); for (const y of [18, H - 20]) g.fillRect(0, y, W, 1.5);
     for (let i = 0; i < 4; i++) for (const x of [12 + i * 9, W - 15 - i * 9]) g.fillRect(x, 34 + i * 9, 3, H - 68 - i * 18);   /* 兩端階梯狀直線，呼應大樓飾柱 */
-    const N = [...s.n], F = N.length > 4 ? 66 : 74, tr = F * (N.length < 3 ? .42 : .16), adv = N.map(c => c === '・' ? F * .55 : F), tw = adv.reduce((a, b) => a + b, 0) + tr * (N.length - 1);
-    g.textBaseline = 'middle'; g.textAlign = 'center'; const en = 21, ls = s.en.length > 12 ? 3 : 6; g.font = `500 ${en}px ${FONT}`; const ew = [...s.en].reduce((a, c) => a + g.measureText(c).width + ls, -ls);
+    const N = [...s.n], F = N.length > 4 ? 66 : 82, tr = F * (N.length < 3 ? .42 : .16), adv = N.map(c => c === '・' ? F * .55 : F), tw = adv.reduce((a, b) => a + b, 0) + tr * (N.length - 1);
+    g.textBaseline = 'middle'; g.textAlign = 'center'; const en = s.id === 'S1' ? 27 : 21, ls = s.en.length > 12 ? 3 : s.id === 'S1' ? 2 : 6; g.font = `500 ${en}px ${FONT}`; const ew = [...s.en].reduce((a, c) => a + g.measureText(c).width + ls, -ls);
     const bw = Math.max(tw, ew), all = 74 + 30 + bw, x0 = (W - all) / 2, tx = x0 + 104 + bw / 2;
-    for (const [bl, a] of [[26, .75], [9, .8], [0, 1]]) { g.shadowColor = `rgba(255,190,105,${a})`; g.shadowBlur = bl; icon(g, s.id, x0 + 37, H / 2 + 2, 1.12, LITE); g.fillStyle = LITE; g.font = `500 ${F}px ${FONT}`; let x = tx - tw / 2; N.forEach((c, i) => { g.fillText(c, x + adv[i] / 2, H / 2 - 13); x += adv[i] + tr }) }
+    if (s.ac) s.ac.forEach((c, k) => { g.fillStyle = c; g.fillRect(52, H - 23 + k * 8 / s.ac.length, W - 104, 8 / s.ac.length) });   /* 下緣色線 */
+    for (const [bl, a] of [[26, .75], [9, .8], [0, 1]]) { g.shadowColor = `rgba(255,190,105,${a})`; g.shadowBlur = bl; g.save(); if (s.ac) { g.shadowColor = s.ac[0]; g.globalAlpha = bl ? .6 : 1 } icon(g, s.id, x0 + 37, H / 2 + 2, 1.12, LITE); g.restore(); g.fillStyle = LITE; g.font = `500 ${F}px ${FONT}`; let x = tx - tw / 2; N.forEach((c, i) => { g.fillText(c, x + adv[i] / 2, H / 2 - 13); x += adv[i] + tr }) }
     g.shadowBlur = 0; g.fillStyle = GOLD; g.font = `500 ${en}px ${FONT}`; g.textAlign = 'left'; let x = tx - ew / 2; for (const c of s.en) { g.fillText(c, x, H / 2 + 44); x += g.measureText(c).width + ls }
   });
   /* 雨庇下的小吊牌：給沿騎樓走路的人看 */
