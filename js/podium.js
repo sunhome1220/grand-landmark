@@ -53,9 +53,10 @@ LM.floor.map.needsUpdate=true;LM.floor.map.repeat.set(3,2.5);LM.marble.map.repea
    tAdd(new T.BoxGeometry(.35,PH-3,.2),M.dark,x,(PH-3)/2+1.5,17.25);
    tAdd(new T.BoxGeometry(1,3.6,1),M.stone,x,PH+4.8,16.2);for(const dy of[0,1,2])tAdd(new T.BoxGeometry(1.2,.18,1.2),M.gold,x,PH+3.4+dy,16.2);
    const md=tAdd(new T.CylinderGeometry(.9,.9,.3,24),M.gold,x,PH-.6,17.3);md.rotation.x=Math.PI/2}
- tAdd(new T.BoxGeometry(L.w+2,.7,4.2),M.stone,0,9.1,16.1);                 // 雨庇
- tAdd(new T.BoxGeometry(L.w+2.1,.12,.15),M.gold,0,8.85,18.2);
- for(let x=-4.5;x<=4.5;x+=3)tAdd(new T.BoxGeometry(1.2,.05,1.2),LM.glow,x,8.72,16);
+ // 雨庇：照官方外觀圖，兩支巨柱之間一道淺 V 折角的石材雨庇，中央往外凸。高度用圖上樓層間距換算約 4.6–5.4 m，深度與凸出量是推估
+ {const w=hw+.02,sh=new T.Shape([[-w,-14.05],[-w,-17.25],[0,-17.85],[w,-17.25],[w,-14.05]].map(p=>new T.Vector2(...p))),slab=(d,y,k,m)=>{const g=new T.ExtrudeGeometry(k?new T.Shape([[-w,-17.2],[-w,-17.25-k],[0,-17.85-k],[w,-17.25-k],[w,-17.2],[0,-17.8]].map(p=>new T.Vector2(...p))):sh,{depth:d,bevelEnabled:false});g.rotateX(-Math.PI/2);const o=tAdd(g,m,0,y,0);return o};
+  slab(.8,4.6,0,M.stone);slab(.16,5.26,.12,M.stone);slab(.05,4.68,.03,M.gold);   // 上緣線腳、下緣金線
+  for(const x of[-4.2,-1.4,1.4,4.2])tAdd(new T.BoxGeometry(.9,.04,.9),LM.glow,x,4.59,15.9).castShadow=false}
  // 玻璃帷幕與銅框
  const gz=L.z1;
  const gl=new T.Mesh(new T.PlaneGeometry(L.w,8.7),LM.glass);gl.position.set(0,4.35,gz);tower.add(gl);
