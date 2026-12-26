@@ -4,17 +4,33 @@
   const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif', Z0 = 11.05, Z1 = 15.6, CH = 3.7, SY = 3.95;
   /* open＝夜景三個時段（18–21、21–24、0–6 點）有沒有營業 */
   const SHOPS = [
-    { id: 'S1', n: '便利商店', x0: 11.95, x1: 17.2, bg: '#1f3c88', fg: '#fff6d8', bar: '#f0b429', wall: '#eef2f4', open: [1, 1, 1], side: 1 },
-    { id: 'S2', n: '藥局', x0: 7.9, x1: 10.85, bg: '#f7faf7', fg: '#14724a', bar: '#14724a', wall: '#f1f7f2', open: [1, 1, 0], cross: 1 },
-    { id: 'S3', n: '診所', x0: -11.35, x1: -7.9, bg: '#f4f7fa', fg: '#24628f', bar: '#6fa8cc', wall: '#e6eef3', open: [1, 0, 0] },
-    { id: 'S5', n: '早餐・飲料', x0: -17.2, x1: -12.45, bg: '#7a3b1d', fg: '#fff1d6', bar: '#e08a3c', wall: '#f3e4cd', open: [1, 1, 0] }
+    { id: 'S1', n: '便利商店', en: 'CONVENIENCE', x0: 11.95, x1: 17.2, wall: '#eeeae2', open: [1, 1, 1], side: 1 },
+    { id: 'S2', n: '藥局', en: 'PHARMACY', x0: 7.9, x1: 10.85, wall: '#f0eee8', open: [1, 1, 0] },
+    { id: 'S3', n: '診所', en: 'CLINIC', x0: -11.35, x1: -7.9, wall: '#ebe9e4', open: [1, 0, 0] },
+    { id: 'S5', n: '早餐・飲料', en: 'BREAKFAST & DRINKS', x0: -17.2, x1: -12.45, wall: '#f1e6d4', open: [1, 1, 0] }
   ];
-  const signT = (s, w) => cv(Math.round(w * 150), 150, (g, W, H) => {
-    g.fillStyle = s.bg; g.fillRect(0, 0, W, H); g.fillStyle = s.bar; g.fillRect(0, H - 14, W, 14); g.fillStyle = s.fg; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const gap = s.n.length < 3 ? 34 : 8, F = Math.min(88, (W - 90) / s.n.length - gap); g.font = `700 ${F}px ${FONT}`; const step = F + gap, w0 = step * (s.n.length - 1), cx = W / 2 + (s.cross ? 44 : 0);
-    [...s.n].forEach((c, i) => g.fillText(c, cx - w0 / 2 + i * step, H / 2 - 4));
-    if (s.cross) { const x = cx - w0 / 2 - F / 2 - 62; g.fillRect(x - 11, 34, 22, 74); g.fillRect(x - 37, 60, 74, 22) }
+  /* 招牌是同一套設計（Sean 2026/12/26：「招牌統一風格且都找設計師」）：配合大樓的裝飾藝術風，深古銅底、香檳金細線、暖白發光字，各店只換圖示和字 */
+  const INK = '#2b231d', GOLD = '#c9a565', LITE = '#fff3da';
+  const icon = (g, id, x, y, k, c) => {
+    g.save(); g.translate(x, y); g.scale(k, k); g.strokeStyle = g.fillStyle = c; g.lineWidth = 5; g.lineCap = g.lineJoin = 'round'; g.beginPath();
+    if (id === 'S1') { g.moveTo(-28, -10); g.lineTo(28, -10); g.lineTo(23, 32); g.lineTo(-23, 32); g.closePath(); g.moveTo(-14, -10); g.bezierCurveTo(-14, -40, 14, -40, 14, -10) }   /* 提袋 */
+    else if (id === 'S2') { for (const [a, b] of [[-10, -32], [10, -32], [10, -10], [32, -10], [32, 10], [10, 10], [10, 32], [-10, 32], [-10, 10], [-32, 10], [-32, -10], [-10, -10]]) g.lineTo(a, b); g.closePath() }   /* 十字 */
+    else if (id === 'S3') { g.moveTo(0, 32); g.bezierCurveTo(-52, -4, -30, -42, 0, -16); g.bezierCurveTo(30, -42, 52, -4, 0, 32); g.moveTo(-18, 2); g.lineTo(-7, 2); g.lineTo(0, -9); g.lineTo(7, 11); g.lineTo(11, 2); g.lineTo(19, 2) }   /* 心跳 */
+    else { g.moveTo(-26, -8); g.lineTo(18, -8); g.lineTo(14, 26); g.lineTo(-22, 26); g.closePath(); g.moveTo(17, -1); g.bezierCurveTo(36, -2, 34, 18, 15, 17); for (const a of [-13, 5]) { g.moveTo(a, -18); g.bezierCurveTo(a - 7, -26, a + 7, -30, a, -38) } }   /* 熱飲杯 */
+    g.stroke(); g.restore()
+  };
+  const signT = (s, w) => cv(Math.round(w * 190), 190, (g, W, H) => {
+    const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, '#3a3028'); q.addColorStop(.5, INK); q.addColorStop(1, '#211a15'); g.fillStyle = q; g.fillRect(0, 0, W, H);
+    g.fillStyle = GOLD; for (const y of [10, H - 13]) g.fillRect(0, y, W, 3); for (const y of [18, H - 20]) g.fillRect(0, y, W, 1.5);
+    for (let i = 0; i < 4; i++) for (const x of [12 + i * 9, W - 15 - i * 9]) g.fillRect(x, 34 + i * 9, 3, H - 68 - i * 18);   /* 兩端階梯狀直線，呼應大樓飾柱 */
+    const N = [...s.n], F = N.length > 4 ? 66 : 74, tr = F * (N.length < 3 ? .42 : .16), adv = N.map(c => c === '・' ? F * .55 : F), tw = adv.reduce((a, b) => a + b, 0) + tr * (N.length - 1);
+    g.textBaseline = 'middle'; g.textAlign = 'center'; const en = 21, ls = s.en.length > 12 ? 3 : 6; g.font = `500 ${en}px ${FONT}`; const ew = [...s.en].reduce((a, c) => a + g.measureText(c).width + ls, -ls);
+    const bw = Math.max(tw, ew), all = 74 + 30 + bw, x0 = (W - all) / 2, tx = x0 + 104 + bw / 2;
+    for (const [bl, a] of [[26, .75], [9, .8], [0, 1]]) { g.shadowColor = `rgba(255,190,105,${a})`; g.shadowBlur = bl; icon(g, s.id, x0 + 37, H / 2 + 2, 1.12, LITE); g.fillStyle = LITE; g.font = `500 ${F}px ${FONT}`; let x = tx - tw / 2; N.forEach((c, i) => { g.fillText(c, x + adv[i] / 2, H / 2 - 13); x += adv[i] + tr }) }
+    g.shadowBlur = 0; g.fillStyle = GOLD; g.font = `500 ${en}px ${FONT}`; g.textAlign = 'left'; let x = tx - ew / 2; for (const c of s.en) { g.fillText(c, x, H / 2 + 44); x += g.measureText(c).width + ls }
   });
+  /* 雨庇下的小吊牌：給沿騎樓走路的人看 */
+  const hangT = s => cv(192, 192, (g, W) => { g.fillStyle = INK; g.fillRect(0, 0, W, W); g.strokeStyle = GOLD; g.lineWidth = 6; g.strokeRect(8, 8, W - 16, W - 16); g.lineWidth = 2; g.strokeRect(18, 18, W - 36, W - 36); g.shadowColor = 'rgba(255,190,105,.8)'; g.shadowBlur = 14; icon(g, s.id, W / 2, W / 2, 1.5, LITE) });
   /* 店內最裡面那道牆：貨架、藥櫃、掛號櫃台或菜單板 */
   const wallT = (s, w) => cv(Math.round(w * 100), 370, (g, W, H) => {
     let q = s.x1 * 1000 | 0; q = Math.abs(q) + 7; const rn = () => (q = q * 16807 % 2147483647) / 2147483647, R = (c, x, y, a, b) => { g.fillStyle = c; g.fillRect(x, y, a, b) };
@@ -38,7 +54,7 @@
     const LIT = [], W = s.x1 - s.x0, cx = (s.x0 + s.x1) / 2, zc = (Z0 + Z1) / 2, D = Z1 - Z0;
     const lit = (c, map) => { const m = new T.MeshBasicMaterial({ color: c, map: map || null }); LIT.push([m, m.color.clone()]); return m }, box = (w, h, d, m, x, y, z) => { const o = tAdd(new T.BoxGeometry(w, h, d), m, x, y, z); o.castShadow = false; return o };
     const face = (w, h, m, x, y, z, ry, rx) => { const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, 0); tower.add(o); return o };
-    const wl = lit(s.wall), gray = lit(0xb9bcbe), wood = lit(0xa9794c), top = lit(0xe9e4d8), acc = lit(s.bar), ft = tileT.clone(); ft.wrapS = ft.wrapT = T.RepeatWrapping; ft.needsUpdate = true; ft.repeat.set(W / 1.2, D / 1.2);
+    const wl = lit(s.wall), gray = lit(0xb9bcbe), wood = lit(0xa9794c), top = lit(0xe9e4d8), acc = lit(0xb08d57), ft = tileT.clone(); ft.wrapS = ft.wrapT = T.RepeatWrapping; ft.needsUpdate = true; ft.repeat.set(W / 1.2, D / 1.2);
     face(W, CH, lit(0xffffff, wallT(s, W)), cx, CH / 2 + .1, Z0); face(W, D, lit(0xffffff, ft), cx, .14, zc, 0, -Math.PI / 2); face(W, D, wl, cx, CH + .08, zc, 0, Math.PI / 2);
     for (const [x, ry] of [[s.x0 + .03, Math.PI / 2], [s.x1 - .03, -Math.PI / 2]]) if (!(s.side && ry < 0)) face(D, CH, wl, x, CH / 2 + .1, zc, ry);
     for (let i = 0; i < 2; i++) box(W * .7, .04, .22, lit(0xffffff), cx, CH + .04, Z0 + 1.2 + i * 1.9);
@@ -51,7 +67,12 @@
     const front = (len, put) => { const gl = new T.Mesh(new T.PlaneGeometry(len, 3.4), LM.glass); put(gl, 0, 1.8, 0); const bar = (w, h, a, y) => { const b = new T.Mesh(new T.BoxGeometry(w, h, .1), M.dark); put(b, a, y, .01) }; bar(len, .1, 0, 3.45); bar(len, .14, 0, .12); for (const a of [-len / 2 + .05, -.95, .95, len / 2 - .05]) bar(.08, 3.35, a, 1.8); bar(1.9, .08, 0, 2.45); bar(.06, 2.3, 0, 1.25) };
     const f0 = Math.max(s.x0, -16.2), f1 = Math.min(s.x1, 16.2), fw = f1 - f0, fx = (f0 + f1) / 2;
     front(fw, (o, a, y, d) => { o.position.set(fx + a, y, Z1 + d); tower.add(o) });
-    const sign = (w, ry, x, z) => { const m = lit(0xffffff, signT(s, w)), ox = Math.sin(ry), oz = Math.cos(ry); const b = tAdd(new T.BoxGeometry(w, 1, .22), M.dark, x, SY + .08, z); b.rotation.y = ry; face(w - .06, .94, m, x + ox * .116, SY + .08, z + oz * .116, ry); const c = tAdd(new T.BoxGeometry(w, .08, 1.1), M.dark, x + ox * .5, SY - .5, z + oz * .5); c.rotation.y = ry };
+    const sign = (w, ry, x, z) => {
+      const m = lit(0xffffff, signT(s, w)), ox = Math.sin(ry), oz = Math.cos(ry), at = (g, mt, y, d) => { const o = tAdd(g, mt, x + ox * d, y, z + oz * d); o.rotation.y = ry; return o };
+      at(new T.BoxGeometry(w, 1, .22), M.dark, SY + .08, 0); face(w - .06, .94, m, x + ox * .116, SY + .08, z + oz * .116, ry);
+      at(new T.BoxGeometry(w, .08, 1.1), M.dark, SY - .5, .5); at(new T.BoxGeometry(w + .02, .11, .04), M.gold, SY - .5, 1.06); at(new T.BoxGeometry(w - .3, .02, .05), lit(0xffe9c4), SY - .55, .85).castShadow = false;   // 雨庇、金色收邊、燈條
+    };
+    { const hm = lit(0xffffff, hangT(s)), hx = s.x0 > 0 ? f0 + .3 : f1 - .3; for (const k of [1, -1]) face(.62, .62, hm, hx + k * .035, 3.02, 17.62, k * Math.PI / 2); tAdd(new T.BoxGeometry(.06, .66, .66), M.gold, hx, 3.02, 17.62) }
     sign(fw, 0, fx, 16.95); box(fw, 1.02, .9, M.stone, fx, SY + .08, 16.4); box(fw, .2, .5, M.stone, fx, GSH - .05, 15.75);
     if (s.side) { const sw = 15.4 - Z0; front(sw, (o, a, y, d) => { o.position.set(17.3 + d, y, (Z0 + 15.4) / 2 - a); o.rotation.y = Math.PI / 2; tower.add(o) }); sign(sw, Math.PI / 2, 17.45, (Z0 + 15.4) / 2); box(.4, .2, sw, M.stone, 17.2, GSH - .05, (Z0 + 15.4) / 2) }
     else if (s.id === 'S5') tAdd(new T.BoxGeometry(.25, GSH, 4.6), M.stone, -17.28, GSH / 2, 13.3);
