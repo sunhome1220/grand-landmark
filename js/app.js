@@ -34,8 +34,9 @@ const WC = (() => {
 })();
 function loop(now) {
   /* 畫面靜止超過 1 秒、只剩車子在動時，降到每秒約 30 格，手機較不發熱；一碰畫面就恢復全速 */
-  if (idleT > 1 && now - last < 28 && !anim && !HQ.on && !HQ.pano && !FW.on) { requestAnimationFrame(loop); return }
+  if (idleT > 1 && now - last < 28 && !PKD.on && !anim && !HQ.on && !HQ.pano && !FW.on) { requestAnimationFrame(loop); return }
   const rawMs = now - last, dt = Math.min(.05, rawMs / 1000); last = now;
+  if (PKD.on) { PKD.frame(dt); requestAnimationFrame(loop); return }   // 開車進停車場時，畫面由 js/parking.js 接手
   /* 自動解析度：只在「鏡頭在動」時依幀率調降（拖曳順暢）；停下來 0.6 秒後回到最高解析度，靜止畫面清楚且不再來回切換 */
   { const k = cam.position.x + cam.position.y * 3 + cam.position.z * 7 + ctl.target.x * 11 + ctl.target.y * 13 + ctl.target.z * 17 + cam.fov * 19; if (Math.abs(k - camKey) > 1e-4 || anim) { camKey = k; idleT = 0 } else idleT += dt }
   if (!HQ.on && !HQ.pano && !document.hidden) {

@@ -87,6 +87,7 @@ const FIND = (() => {
       let hit = null, m = 1e9; for (const l of L) { if (l.d.style.display === 'none' || !!l.room !== plan || l.d.classList.contains('sb')) continue; const r = l.d.getBoundingClientRect(); if (!r.width || getComputedStyle(l.d).visibility === 'hidden') continue; const o = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (o < (plan ? 3 : 9) && o < m) { m = o; hit = l } }
       if (!hit && !plan) { const v = view.getBoundingClientRect(), c = STN.hit(e.clientX - v.left, e.clientY - v.top); if (c) { e.lbl = 1; let i = items.find(i => i.k === 'p' && i.n === c.r.n); if (!i) { i = FINDX.flatItem(c.r, c.x, c.z); i.q = nz(i.n) } const h = c.r.c > 2 ? Math.min(190, Math.max(30, c.r.w)) : 20; i.b = [[[c.x - h, c.z - h, c.x + h, c.z - h, c.x + h, c.z + h, c.x - h, c.z + h], 6]]; i.x = i.cx = c.x; i.z = i.cz = c.z; i.d = Math.hypot(c.x - SITE.x, c.z - SITE.z); if (i === st.cur) close(); pick(i); return } }
       if (!hit) return; if (plan) { e.lbl = 1; go(room2(hit)); return }
+      if (/^車道出入口/.test(hit.d.textContent)) { e.lbl = 1; fp.hidden = true; $('v-drive').click(); return }   /* 停車場入口：直接點選車位 */
       const i = ofLabel(hit); if (!i) return; e.lbl = 1; if (i === st.cur && curK === 'bld' && st.view === 'out') return; fp.hidden = true; pick(i)
     }, true) }
   /* 分享連結用：建案代碼＝名稱雜湊（清單增減不影響舊連結），視角＝out／riv／city.第幾個目標／win.棟.面.樓 */
