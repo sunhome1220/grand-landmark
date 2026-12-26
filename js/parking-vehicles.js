@@ -1,4 +1,4 @@
-// 停車場裡的汽車、機車造型（都是示意，沒有照特定車款）；顏色由 parking-model.js 上
+// 停車場裡的汽車、機車造型（停著的車是示意，沒有照特定車款；自己開的車照 Tesla Model Y 的尺寸與外型）；顏色由 parking-model.js 上
 const PKV = (() => {
   const lin = c => new T.Color(c).convertSRGBToLinear(), V = (x, z) => new T.Vector2(x, z);
   /* ---- 車：車身用 instanceColor 上色，玻璃、輪子、燈是另一份 ---- */
@@ -13,6 +13,37 @@ const PKV = (() => {
     for (const z of [-.62, .62]) { bx(.1, .13, .42, 2.27, .72, z, '#fffbe8', 1.1); bx(.08, .13, .46, -2.31, .84, z, '#e23a30', 1) } bx(.06, .14, .5, -2.36, .6, 0, '#f2f2ee', .95); bx(.06, .16, .9, 2.31, .48, 0, '#2a2d30'); for (const z of [-.98, .98]) bx(.2, .13, .16, .75, 1.02, z, '#2a2d30');
     return [body, join(P2)]
   }
+  /* 自己開的車：Tesla Model Y（長 4.79、寬 1.92、高 1.62、軸距 2.89 m），車頭朝 +x。車身與車頂玻璃用橫斷面串成曲面，明暗依面的朝向先算好 */
+  function teslaGeo() {
+    const P = [], R = [];
+    const bake = (g, col, f, L) => { const N = g.attributes.normal, Q = g.attributes.position, a = new Float32Array(N.count * 3), c = lin(col); for (let i = 0; i < N.count; i++) { const k = f(N.getX(i), N.getY(i), N.getZ(i), Q.getY(i)); a.set([c.r * k, c.g * k, c.b * k], i * 3) } g.setAttribute('color', new T.BufferAttribute(a, 3)); L.push(g.index ? g.toNonIndexed() : g) };
+    const paint = (x, y, z, h) => (.55 + .42 * Math.max(0, y) + .16 * Math.max(0, -y * .3 + Math.abs(z) * .7) + .1 * Math.abs(x)) * (.7 + .3 * Math.min(1, h / .75)), glass = (x, y, z) => .75 + 1.5 * Math.pow(Math.max(0, y), 6) * (x < 0 ? .7 : 1) + .5 * Math.abs(z) * Math.max(0, y), flat = k => () => k;
+    /* 斷面：S 每列 [x, …]，sec(列) 回傳由中線到下緣的半邊 [z, y]；左右鏡射後串成面，前後補平 */
+    const loft = (S, sec, col, f, L, cap) => { const p = [], I = [], rows = S.map(r => { const h = sec(r); return [...h.slice(1).reverse().map(q => [-q[0], q[1]]), ...h] }), n = rows[0].length; rows.forEach((r, i) => r.forEach(q => p.push(S[i][0], q[1], q[0]))); for (let i = 1; i < rows.length; i++) for (let j = 1; j < n; j++) { const a = (i - 1) * n + j - 1, b = a + 1, c = i * n + j - 1, d = c + 1; I.push(a, c, b, b, c, d) }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(I); g.computeVertexNormals(); bake(g, col, f, L);
+      if (cap) for (const [i, d] of [[0, 1], [rows.length - 1, -1]]) { const q = [], r = rows[i], x = S[i][0]; for (let j = 1; j < n - 1; j++) for (const k of d > 0 ? [0, j, j + 1] : [0, j + 1, j]) q.push(x, r[k][1], r[k][0]); const e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(q, 3)); e.computeVertexNormals(); bake(e, col, (X, Y, Z, h) => .66 + .22 * h, L) } };
+    /* 車身 [x, 半寬, 下緣, 上緣] */
+    const B = [[2.35, .66, .3, .66], [2.31, .76, .26, .73], [2.2, .84, .23, .79], [1.95, .91, .21, .86], [1.55, .95, .2, .92], [1.05, .96, .2, .985], [.4, .955, .2, 1.0], [-.5, .955, .2, 1.03], [-1.2, .965, .2, 1.07], [-1.7, .955, .21, 1.1], [-2.05, .92, .23, 1.115], [-2.28, .86, .26, 1.1], [-2.39, .8, .3, 1.06], [-2.42, .76, .33, 1.01]];
+    loft(B, ([, w, a, b]) => [[0, b + .035], [w * .5, b + .025], [w * .8, b], [w * .93, b - .045], [w * .985, b - .13], [w, b - .3], [w * .99, a + .2], [w * .96, a + .06], [w * .88, a]], '#ffffff', paint, P, 1);
+    /* 車頂：整片玻璃，側窗一起算 [x, 底半寬, 頂高, 底高] */
+    const at = (x, k) => { let i = 1; while (i < B.length - 1 && B[i][0] > x) i++; const a = B[i - 1], b = B[i], t = (x - a[0]) / (b[0] - a[0]); return a[k] + (b[k] - a[k]) * t };
+    const C = [[1.2, .6, 1.0], [.95, .74, 1.12], [.62, .81, 1.3], [.28, .83, 1.46], [-.1, .84, 1.575], [-.5, .84, 1.615], [-.95, .835, 1.6], [-1.35, .82, 1.53], [-1.7, .79, 1.41], [-2.0, .74, 1.27], [-2.24, .67, 1.12]], sec = ([x, b, h]) => { const y = at(x, 3) - .02, t = b * .74; return [[0, h], [t * .55, h - .008], [t * .9, h - .03], [t, h - .06], [t + (b - t) * .5, (h - .06 + y) / 2 + .02], [b, Math.min(y, h - .06)]] };
+    loft(C, sec, '#141a20', glass, R, 0);
+    /* 車頂兩側的車色飾條（A 柱到尾門）與車尾 C 柱 */
+    for (const s of [1, -1]) { const p = [], I = []; C.forEach((c, i) => { const h = sec(c), a = h[2], b = h[3], m = h[4], u = i > 7 ? .8 : .14, e = [b[0] + (m[0] - b[0]) * u, b[1] + (m[1] - b[1]) * u]; for (const q of [a, b, e]) p.push(c[0], q[1] + (i > 6 ? .03 : .014), s * (q[0] + (i > 6 ? .03 : .014))); if (i) for (const j of [0, 1]) { const k = (i - 1) * 3 + j, n = i * 3 + j; s > 0 ? I.push(k, n, k + 1, k + 1, n, n + 1) : I.push(k, k + 1, n, k + 1, n + 1, n) } }); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(I); g.computeVertexNormals(); bake(g, '#ffffff', (x, y) => .62 + .36 * Math.max(0, y), P) }
+    const bx = (w, h, d, x, y, z, c, k, L = R) => bake(new T.BoxGeometry(w, h, d).translate(x, y, z), c, k ? flat(k) : (X, Y) => .8 + .2 * Y, L);
+    /* 沿車頭／車尾弧面貼的橫條：e＝1 車頭、−1 車尾 */
+    const band = (e, y0, y1, w, off, col, k) => { const p = [], Z = Array.from({ length: 17 }, (_, i) => -w + w * i / 8), X = z => { const S = e > 0 ? B : [...B].reverse(), a = Math.abs(z) / .97; let i = 0; while (i < S.length - 1 && S[i][1] < a) i++; if (!i) return S[0][0] + e * off; const t = (a - S[i - 1][1]) / (S[i][1] - S[i - 1][1]); return S[i - 1][0] + (S[i][0] - S[i - 1][0]) * t + e * off }; for (let i = 1; i < Z.length; i++) { const a = Z[i - 1], b = Z[i], q = [[X(a), y0, a], [X(b), y0, b], [X(b), y1, b], [X(a), y1, a]]; for (const j of e > 0 ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) p.push(...q[j]) } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); bake(g, col, flat(k), R) };
+    band(-1, .86, .945, .82, .02, '#1b1f24', 1); band(-1, .815, .86, .84, .022, '#ff2a22', 1.15); band(-1, .34, .47, .74, .015, '#202327', 1); band(-1, .5, .525, .78, .017, '#8d9296', .9);
+    band(1, .635, .66, .8, .02, '#fffef4', 1.25); band(1, .31, .43, .64, .015, '#202327', 1); for (const z of [-.68, .68]) bx(.05, .07, .16, 2.31, .53, z, '#e8eef2', 1);
+    bx(.03, .15, .42, -2.44, .66, 0, '#f2f2ee', .95);   /* 車牌（空白） */
+    for (const z of [-1, 1]) {
+      bx(2.3, .1, .03, .02, .27, z * .95, '#1b1d20'); for (const x of [.86, -.12, -1.08]) bx(.012, .62, .012, x, .66, z * .954, '#8f9498', .75); for (const x of [.0, -.95]) bx(.2, .025, .012, x, .86, z * .955, '#b4b9bd', .8); bx(.13, .13, .2, .78, 1.08, z * .99, '#ffffff', 0, P); bx(.02, .1, .16, .71, 1.08, z * .99, '#20262c');
+      for (const x of [1.445, -1.445]) { const cy = (r, d, o, c, k, y = .36) => bake(new T.CylinderGeometry(r, r, d, 26).rotateX(Math.PI / 2).translate(x, y, z * o), c, k ? flat(k) : (X, Y) => .85 + .3 * Y, R); cy(.415, .1, .92, '#101214', .9, .425); cy(.36, .2, .885, '#1c1d1f'); cy(.25, .205, .886, '#33373b', 1); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + .3; bake(new T.BoxGeometry(.075, .23, .02).translate(0, .13, 0).rotateZ(a).translate(x, .36, z * .992), '#a9aeb3', flat(1), R) } cy(.05, .02, .995, '#c9cdd1', 1) }
+    }
+    const join = L => { const o = new T.BufferGeometry(); for (const k of ['position', 'color']) { const n = L.reduce((q, g) => q + g.attributes[k].array.length, 0), a = new Float32Array(n); let i = 0; for (const g of L) { a.set(g.attributes[k].array, i); i += g.attributes[k].array.length } o.setAttribute(k, new T.BufferAttribute(a, 3)) } return o };
+    return [join(P), join(R)]
+  }
   /* 機車：車身側面輪廓擠出再倒角，車頭朝 +z */
   function scooterGeo() {
     const L = [], c = (g, col, k = 1) => { if (g.index) g = g.toNonIndexed(); g.computeVertexNormals(); const N = g.attributes.normal, a = new Float32Array(N.count * 3), q = lin(col); for (let i = 0; i < N.count; i++) { const f = k * (.68 + .36 * Math.max(0, N.getY(i)) + .1 * Math.abs(N.getX(i))); a.set([q.r * f, q.g * f, q.b * f], i * 3) } g.setAttribute('color', new T.BufferAttribute(a, 3)); L.push(g) };
@@ -24,5 +55,5 @@ const PKV = (() => {
     const o = new T.BufferGeometry(); for (const k of ['position', 'color']) { const n = L.reduce((q, g) => q + g.attributes[k].array.length, 0), a = new Float32Array(n); let i = 0; for (const g of L) { a.set(g.attributes[k].array, i); i += g.attributes[k].array.length } o.setAttribute(k, new T.BufferAttribute(a, 3)) } return o
   }
   /* ---- 一樓弧形坡道在大樓下方的那段：坡面、兩側牆、天花，跟 site.js 同一條 ---- */
-  return { carGeo, scooterGeo }
+  return { carGeo, teslaGeo, scooterGeo }
 })();
