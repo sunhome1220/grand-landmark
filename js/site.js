@@ -53,20 +53,21 @@ for(const[w,...p]of[[10,[76.5,-20.6],[25.5,44.6],[22,49.1],[25,53],[62,83.3]],[1
   let len=0;const D=R.map((r,i)=>{if(i){const o=R[i-1];len+=Math.hypot((r[0]+r[2]-o[0]-o[2])/2,(r[1]+r[3]-o[1]-o[3])/2)}return len}),Y=D.map(d=>{const t=d/len;return TOP-DROP*t*t*(3-2*t)*.35-DROP*t*.65});
   const strip3=(f,m,ro)=>{const P=[],U=[],I=[];R.forEach((r,i)=>{const[a,b]=f(r,i);P.push(...a,...b);U.push(0,D[i]/len,1,D[i]/len);if(i){const k=i*2;I.push(k-2,k-1,k,k-1,k+1,k)}});const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('uv',new T.Float32BufferAttribute(U,2));G.setIndex(I);G.computeVertexNormals();const o=new T.Mesh(G,m);o.renderOrder=ro;g.add(o);return o};
   /* 低於地面的部分先畫，再用一片看不見的遮罩擋住地面，不必真的在地面挖洞 */
+  window.__RAMP={R,Y,D,len,map:rampT};   // 開進停車場時（js/parking-model.js）用同一條坡道
   const mw=new T.MeshStandardMaterial({color:0xb9b2a4,roughness:.9,side:T.DoubleSide});
   strip3((r,i)=>[[r[0],Y[i],r[1]],[r[2],Y[i],r[3]]],new T.MeshStandardMaterial({map:rampT,roughness:.9,side:T.DoubleSide}),-8).receiveShadow=true;
   strip3((r,i)=>[[r[0],Y[i]-.05,r[1]],[r[0],.2,r[1]]],mw,-8);strip3((r,i)=>[[r[2],Y[i]-.05,r[3]],[r[2],.2,r[3]]],mw,-8);
-  {const o=new T.Mesh(new T.PlaneGeometry(6.9,DROP+.4),new T.MeshBasicMaterial({color:0x0b0c0e,side:T.DoubleSide}));o.rotation.y=-Math.PI/2;o.position.set(XC,.2-(DROP+.4)/2,-7.75);o.renderOrder=-8;g.add(o)}   // 進入地下室的開口
-  strip3(r=>[[r[0],.2,r[1]],[r[2],.2,r[3]]],new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide}),-7);
+  {const o=new T.Mesh(new T.PlaneGeometry(6.9,DROP+.4),new T.MeshBasicMaterial({color:0x0b0c0e,side:T.DoubleSide}));o.rotation.y=-Math.PI/2;o.position.set(XC,.2-(DROP+.4)/2,-7.75);o.renderOrder=-8;g.add(o);window.__PIT=o}   // 進入地下室的開口
+  window.__PMASK=strip3(r=>[[r[0],.2,r[1]],[r[2],.2,r[3]]],new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide}),-7);
   /* 兩側矮牆（下降超過 30 公分處起） */
   for(let i=1;i<R.length;i++){if(Y[i]>-.15)continue;for(const k of[0,2]){if(k&&R[i][3]<ZA+.2)continue;const o=R[i-1],r=R[i],x0=o[k],z0=o[k+1],x1=r[k],z1=r[k+1],w=gAdd(new T.BoxGeometry(.22,.95,Math.hypot(x1-x0,z1-z0)+.06),M.stone,(x0+x1)/2+(k?-.11:.11),.6,(z0+z1)/2);w.rotation.y=Math.atan2(x1-x0,z1-z0)}}
   /* 大樓下方：柱、側牆、車道照明 */
   gAdd(new T.BoxGeometry(1.2,GSH,1.2),M.stone,-6.7,GSH/2,-12.4);gAdd(new T.BoxGeometry(1.7,GSH,1.7),M.stone,-16.5,GSH/2,-11.2);gAdd(new T.BoxGeometry(.3,GSH,8),M.stone,-17.2,GSH/2,-7.9);
   for(const z of[-10.4,-6.4])gAdd(new T.BoxGeometry(3.2,.05,.25),LM.glow,-11.6,GSH-.04,z).castShadow=false;
   /* E-TAG 柵欄（進場在右側，靠公益設施） */
-  const yl=new T.MeshStandardMaterial({color:0xffd23a});gAdd(new T.BoxGeometry(.2,1.1,.3),yl,-12.35,.65,-20.4);gAdd(new T.BoxGeometry(2.7,.1,.1),yl,-13.8,1.1,-20.4)}
+  const yl=new T.MeshStandardMaterial({color:0xffd23a});gAdd(new T.BoxGeometry(.2,1.1,.3),yl,-12.35,.65,-20.4);window.__BAR=gAdd(new T.BoxGeometry(2.7,.1,.1),yl,-13.8,1.1,-20.4);__BAR.userData.live=true}
  // 公立托嬰中心（公益設施，車道右側）：依官方外觀 3D 示意圖，為貼著主塔背面的 3 層獨立量體（米色石材＋深色玻璃帶），屋頂有樓梯間
- {const kw=new T.MeshStandardMaterial({color:0xd9cbb2,roughness:.8}),dg=new T.MeshStandardMaterial({color:0x1c2128,roughness:.15,metalness:.5}),
+ {const kw=new T.MeshStandardMaterial({color:0xd9cbb2,roughness:.8}),dg=new T.MeshStandardMaterial({color:0x2a333d,emissive:0x141b22,roughness:.15,metalness:.4}),
    X0=-25,Z0=-20.1,W=18.7,D=9.4,FL=4.2,NF=3,H=FL*NF,xa=X0-W/2,xb=X0+W/2,za=Z0-D/2,zb=Z0+D/2;
   gAdd(new T.BoxGeometry(W,H,D),kw,X0,H/2,Z0);
   gAdd(new T.BoxGeometry(W+.3,.9,D+.3),kw,X0,H+.45,Z0);gAdd(new T.BoxGeometry(W+.5,.12,D+.5),M.stone,X0,H+.95,Z0);   // 女兒牆

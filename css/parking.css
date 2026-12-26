@@ -1,0 +1,32 @@
+/* 停車場：選車位面板與開車中的控制列 */
+#pkui{position:absolute;inset:0;z-index:30;pointer-events:none;font-family:"Noto Sans TC","PingFang TC",sans-serif;color:#fff}
+#pkui [hidden]{display:none!important}
+#pkui button{font:600 15px "Noto Sans TC","PingFang TC",sans-serif;color:#fff;border:1px solid rgba(255,255,255,.28);background:rgba(20,26,32,.78);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer}
+#pkpick{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));width:min(430px,calc(100% - 16px));max-height:calc(100% - 70px);box-sizing:border-box;padding:12px 14px 14px;border-radius:18px;background:rgba(17,22,28,.94);box-shadow:0 10px 34px rgba(0,0,0,.45);pointer-events:auto;overflow:auto;touch-action:manipulation}
+.pk-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.pk-hd b{font-size:17px}
+#pkui .pk-x{min-width:44px;padding:0;background:none;border:0;font-size:17px}
+.pk-map svg{display:block;width:100%;height:min(42svh,410px);touch-action:manipulation;cursor:pointer;font-family:inherit;font-weight:600;user-select:none;-webkit-user-select:none}
+.pk-lv{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}
+#pkui .pk-lv button{padding:0;border-bottom:4px solid var(--c)}#pkui .pk-lv button.on{background:var(--c);border-color:#fff}
+#pkui .pk-go{width:100%;min-height:48px;background:#c99a3f;border-color:#e6c57f;color:#1a1408;font-size:17px}#pkui .pk-go:disabled{background:#3a434b;border-color:#4a545c;color:#aeb8be;cursor:default}
+.pk-side small{display:block;margin-top:9px;font-size:12px;line-height:1.55;color:#b9c3c9}
+/* 開車中：只留畫面和這組控制 */
+body.parking #view>*:not(canvas):not(#pkui),body.parking #bldp,body.parking #homep,body.parking #findp{display:none!important}
+body.pkpick #bar,body.pkpick #cap,body.pkpick #mm{visibility:hidden}
+#pkhud{position:absolute;inset:0}
+.pk-top{position:absolute;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px) + var(--st,0px));display:flex;align-items:center;gap:10px;pointer-events:auto}
+.pk-top span{font-weight:700;white-space:nowrap;text-shadow:0 1px 4px #000}#pk-f{background:var(--c,#b8955a);padding:6px 13px;border-radius:10px;font-size:18px;text-shadow:none!important}
+.pk-top i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden}.pk-top u{display:block;height:100%;width:0;background:#ffc23d}
+#pkui #pk-q{min-width:44px;padding:0}
+.pk-ctl{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:7px;pointer-events:auto;white-space:nowrap}#pkui .pk-ctl button{padding:0 12px}
+#pkhud.fin .pk-ctl{display:none}
+.pk-end{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100% - 24px));box-sizing:border-box;padding:14px;border-radius:16px;background:rgba(17,22,28,.88);text-align:center;pointer-events:auto}
+.pk-end b{display:block;font-size:19px}.pk-end small{display:block;margin:4px 0 11px;font-size:13px;color:#c5ced3}.pk-end div{display:flex;gap:8px}.pk-end button{flex:1;padding:0 6px!important}
+#pkfade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}#pkfade.go{animation:pkf .7s ease-out}@keyframes pkf{from{opacity:1}to{opacity:0}}
+@media (orientation:landscape) and (max-height:560px){
+  #pkpick{left:auto;right:calc(8px + env(safe-area-inset-right,0px));transform:none;width:min(560px,calc(100% - 16px));max-height:calc(100% - 12px);bottom:6px;padding:6px 12px 8px}
+  .pk-hd{margin:0}.pk-body{display:flex;gap:12px}.pk-map{flex:1.25}.pk-map svg{height:calc(100svh - 76px)}.pk-side{flex:1}.pk-lv{grid-template-columns:repeat(3,1fr);margin:2px 0 10px}
+  .pk-end{left:calc(12px + env(safe-area-inset-left,0px));transform:none;width:300px}
+  .pk-top{left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px))}
+}
+body.parking #a2hs,body.pkpick #a2hs{display:none!important}
