@@ -36,8 +36,9 @@ const FINDX = {};   // 這幾個檔案共用的狀態與函式（會變的值一
     if (pk) Object.assign(i, { y0: y * .55, h: y * .5, vd: Math.max(2200, y * 3.2), va: toS }); else if (tall) Object.assign(i, { y0: .01, h: y - 4, ch: /巨蛋/.test(b) ? 280 : 0, vd: /巨蛋/.test(b) ? 420 : Math.max(260, y * 3.2), va: toS }); else if (own) Object.assign(i, { own: 1, go: /^2F/.test(b) ? 'a2f' : /^3F/.test(b) ? 'a3f' : /^中庭/.test(b) ? 'garden' : '', y0: y - (y < 40 ? 8 : 6), h: y < 40 ? 30 : 12, vd: y < 40 ? 46 : 62, va: dS < 12 ? .6 : Math.atan2(x - SITE.x, SITE.z - z) });
     LBI.set(l, i)
   }
-  /* 雄鋒周邊的路名（js/streetnames.js）：搜尋得到、點得到，不另做分享預覽頁 */
-  { const best = new Map(); for (const r of STN.R) if (!best.has(r.n) || best.get(r.n).L < r.L) best.set(r.n, r); for (const [n, r] of best) { if (items.some(i => i.n === n)) continue; const [x, z] = STN.at(r, r.L / 2); add(n, '道路', 'p', [[sq(x, z, 40), 6]]); Object.assign(items[items.length - 1], { nm: 1, np: 1 }) } }
+  /* 路名、河名（js/streetnames.js）：搜尋得到、點得到，不另做分享預覽頁。雄鋒 1 公里以外的巷弄不列入搜尋，點到時才建 */
+  const flatItem = (r, x, z) => { const h = r.c > 2 ? Math.min(190, Math.max(30, r.w)) : 20; add(r.n, r.c > 2 ? '河溪' : /橋$/.test(r.n) ? '橋' : '道路', 'p', [[sq(x, z, h * 2), 6]]); return Object.assign(items[items.length - 1], { nm: 1, np: 1 }) };
+  { const best = new Map(), had = new Set(items.map(i => i.n)); for (const r of STN.R) if (!(r.g && !r.c) && !had.has(r.n) && (!best.has(r.n) || best.get(r.n).L < r.L)) best.set(r.n, r); for (const r of best.values()) { const [x, z] = STN.at(r, r.L / 2); flatItem(r, x, z) } }
   const mine0 = i => i === items[0] || !!i && !!i.own;
   /* ---- 搜尋：忽略大小寫、空白、括號，常見異體字視為相同 ---- */
   const VAR = { 壕: '濠', 滙: '匯', 臺: '台', 豊: '豐', 寀: '彩', 寶: '宝', 珍: '珍', 垣: '峘', 恒: '恆', 瀚: '翰', 蘊: '藴', 樺: '華', 号: '號', 儷: '麗', 緹: '堤' };
@@ -50,5 +51,5 @@ const FINDX = {};   // 這幾個檔案共用的狀態與函式（會變的值一
   const near = t => { const q = [...nz(t)], n = q.length, mx = n < 2 ? 0 : n < 4 ? 1 : 2; if (!mx) return []; const r = []; for (const i of items) { const w = [...i.q]; let p = Array(w.length + 1).fill(0); for (let a = 1; a <= n; a++) { const c = [a]; for (let b = 1; b <= w.length; b++) c[b] = Math.min(p[b] + 1, c[b - 1] + 1, p[b - 1] + (q[a - 1] === w[b - 1] ? 0 : 1)); p = c } const d = Math.min(...p); if (d <= mx) r.push([d, i]) } return r.sort((a, b) => a[0] - b[0] || a[1].d - b[1].d).slice(0, 8).map(v => v[1]) };
   const dir8 = i => ['北', '東北', '東', '東南', '南', '西南', '西', '西北'][Math.round(((Math.atan2(i.x - SITE.x, -(i.z - SITE.z)) * 180 / Math.PI + 360) % 360) / 45) % 8];
   const dist = i => i.d < 25 ? '' : `雄鋒${dir8(i)}方 ` + (i.d < 1000 ? Math.round(i.d / 10) * 10 + ' m' : (i.d / 1000).toFixed(1) + ' km');
-  Object.assign(FINDX, { $, st, D, cen, items, LBI, mine0, nz, search, near, dist });
+  Object.assign(FINDX, { flatItem, $, st, D, cen, items, LBI, mine0, nz, search, near, dist });
 })();

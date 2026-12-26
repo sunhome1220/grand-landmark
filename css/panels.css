@@ -194,4 +194,5 @@ body.airfocus #v-find,body.deco #v-find,body.sunset #bldp,body.moonv #bldp{displ
 /* 路面上的街道名稱（js/streetnames.js） */
 .stn{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;color:#fff;font:600 11px/1 "Noto Sans TC",sans-serif;letter-spacing:.05em;text-shadow:0 0 2px #20242a,0 0 3px #20242a,0 1px 4px #20242a,0 0 5px rgba(20,24,30,.8)}
 .stn.s1{font-size:12px}.stn.s2{font-size:13.5px;font-weight:700}
+.stn.s3,.stn.s4{color:#d8f0ff;letter-spacing:.2em;text-shadow:0 0 2px #123f5c,0 0 3px #123f5c,0 1px 5px #123f5c,0 0 7px rgba(16,56,84,.8)}.stn.s3{font-size:15px}.stn.s4{font-size:12px}
 body.sunset .stn,body.moonv .stn,body.homev .stn,body.deco .stn{display:none!important}
