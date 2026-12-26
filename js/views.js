@@ -38,7 +38,7 @@ function IVIEWS() {
   return o
 }
 const V = {
-  ...IVIEWS(), bq: (() => { const [x, z] = GEO(25.016, 121.465); return RE(x, 90, z, 1.3) })(), tp: (() => { const [x, z] = GEO(25.045, 121.52); return RE(x, 90, z, 1.5) })(), xz: (() => { const [x, z] = GEO(25.061, 121.452); return RE(x, 110, z, 1.3) })(), mtn: (() => { const q = TER.peak(25.1766, 121.5222); return RE(q[0], 500, q[2], 1.4) })(), fwv: (() => { const [dx, dz] = GEO(25.0538, 121.5028); return RE(dx, 150, dz, 2.3) })(), tk: RE(TK.c.x, 230, TK.c.z, 2.4), rooftop: { p: LW(-14, CORE_TOP + 30, -30), t: LW(0, CORE_TOP, 0) }, drive: { p: [...((p) => [p[0], 9, p[1]])(__GLOCAL(-9, -46))], t: [...((p) => [p[0], 1, p[1]])(__GLOCAL(-13, -15))] },
+  ...IVIEWS(), bq: (() => { const [x, z] = GEO(25.016, 121.465); return RE(x, 90, z, 1.3) })(), tp: (() => { const [x, z] = GEO(25.045, 121.52); return RE(x, 90, z, 1.5) })(), xz: (() => { const [x, z] = GEO(25.061, 121.452); return RE(x, 110, z, 1.3) })(), mtn: (() => { const q = TER.peak(25.1766, 121.5222); return RE(q[0], 500, q[2], 1.4) })(), fwv: (() => { const [dx, dz] = GEO(25.0538, 121.5028); return RE(dx, 150, dz, 2.3) })(), tk: RE(TK.c.x, 230, TK.c.z, 2.4), rooftop: { p: LW(-14, CORE_TOP + 30, -30), t: LW(0, CORE_TOP, 0) }, drive: { p: [...((p) => [p[0], 13, p[1]])(__GLOCAL(-13.5, -36))], t: [...((p) => [p[0], 0, p[1]])(__GLOCAL(-10.8, -11.5))] },
   roof: RE(T101[0], 170, T101[1], 3),   // 站在屋頂平台欄杆邊朝 101
   unit: null,
   offi: { p: LW(-40, 26, 165), t: LW(0, 58, 0), zoom: 1.12 },
@@ -49,7 +49,8 @@ const V = {
   aerial: { p: [sx - 620, 520, sz + 760], t: [sx + 120, 0, sz - 40] },
   river: { p: [P(900, 300)[0], 90, P(900, 300)[1]], t: [sx, 50, sz] },
   entrance: { p: LW(0, 3, 44), t: LW(0, 7.5, 14) },
-  lobby: { p: LW(5.6, 2, 13.5), t: LW(-1.5, 3, 4.5) },
+  shops: { p: LW(3, 2.6, 33), t: LW(11.5, 3.6, 15) },
+  lobby: { p: LW(-5.2, 2, 13.5), t: LW(1.5, 3, 4.5) },
   get a1f() { return AMEN.view(1) }, get a2f() { return AMEN.view(2) }, get a3f() { return AMEN.view(3) },
   plan: { p: [sx + 120, 2300, sz + 40], t: [sx + 120, 0, sz] },
   /* 台北市新高樓：信義計畫區從江子翠方向（西側）看、台北車站從南側看 */

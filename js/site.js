@@ -42,27 +42,32 @@ for(const[w,...p]of[[10,[76.5,-20.6],[25.5,44.6],[22,49.1],[25,53],[62,83.3]],[1
   gAdd(new T.CylinderGeometry(.5,.7,1.2,16),M.stone,10,.6,-20.5);gAdd(new T.SphereGeometry(.6,16,12),M.gold,10,1.6,-20.5)}   // 圓形水景
  for(const[x,z,w,d]of[[19.5,-16.5,5,4],[19,-25,5,2.6],[-5,-16,7,4],[-6,-24.5,6,3]]){gAdd(new T.BoxGeometry(w,.45,d),M.stone,x,.22,z);flat(w-.4,d-.4,lawn,x,z,.46)}   // 植栽槽
  for(const[x,z,ry]of[[20,-21,Math.PI/2],[0,-21,Math.PI/2],[10,-14.6,0]])gAdd(new T.BoxGeometry(3,.45,.6),wood,x,.45,z,ry);
- // 車道（依一樓平面圖）：由民治街8巷垂直進入，坡道朝大樓方向下行，左緣呈弧形加寬，於大樓背面下方右轉進入地下室
- const rampM=new T.MeshStandardMaterial({color:0x3a3d42,roughness:.9}),line=new T.MeshBasicMaterial({color:0xd8c060}),arw=new T.MeshBasicMaterial({color:0xf2f2f2});
- const XR=-17.8,ZS=-31.3,ZB=-21.4,ZT=-12.7,xl=z=>{const t=Math.max(0,(z-ZB)/(ZT-ZB));return -10+(-6.8+10)*Math.sin(t*Math.PI/2)*1+0*t}; // 左緣：-10 → -6.8（弧形外擴）
- flat(XR*-1-10,ZB-ZS,new T.MeshStandardMaterial({color:0x5a5d62,roughness:.9}),(XR-10)/2,(ZS+ZB)/2,.15);   // 進場段
- {const N=16,pos=[],idx=[];for(let i=0;i<=N;i++){const z=ZB+(ZT-ZB)*i/N;pos.push(xl(z),.16,z,XR,.16,z)}
-  for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
-  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
-  const m=new T.Mesh(geo,rampM);m.material.side=T.DoubleSide;m.receiveShadow=true;g.add(m);
-  for(let i=0;i<=N;i+=1){const z=ZB+(ZT-ZB)*i/N,w=XR-xl(z);const s=gAdd(new T.BoxGeometry(Math.abs(w)-.4,.02,.12),line,(xl(z)+XR)/2,.17,z);s.material=line}   // 坡道止滑紋（同平面圖放射線）
-  for(let i=0;i<N;i++){const z0=ZB+(ZT-ZB)*i/N,z1=ZB+(ZT-ZB)*(i+1)/N,x0=xl(z0),x1=xl(z1),L=Math.hypot(x1-x0,z1-z0);const w=gAdd(new T.BoxGeometry(.35,1.1,L+.05),M.stone,(x0+x1)/2,.55,(z0+z1)/2);w.rotation.y=Math.atan2(x1-x0,z1-z0)}
-  gAdd(new T.BoxGeometry(.35,1.1,ZT-ZS),M.stone,XR-.2,.55,(ZS+ZT)/2)}
- for(const z of[-24.6,-19.5,-15.5]){const a=new T.Mesh(new T.ShapeGeometry(new T.Shape([new T.Vector2(-.5,-1.2),new T.Vector2(.5,-1.2),new T.Vector2(.5,.2),new T.Vector2(1.1,.2),new T.Vector2(0,1.4),new T.Vector2(-1.1,.2),new T.Vector2(-.5,.2)])),arw);a.rotation.x=-Math.PI/2;a.position.set(-12.2,.18,z);g.add(a)}  // 入口方向（進）
- {const a=new T.Mesh(new T.ShapeGeometry(new T.Shape([new T.Vector2(-.5,-1.2),new T.Vector2(.5,-1.2),new T.Vector2(.5,.2),new T.Vector2(1.1,.2),new T.Vector2(0,1.4),new T.Vector2(-1.1,.2),new T.Vector2(-.5,.2)])),arw);a.rotation.set(-Math.PI/2,0,Math.PI);a.position.set(-15.6,.18,-20);g.add(a)}  // 出口方向（出）
- flat(.14,ZT-ZS,line,-13.9,(ZS+ZT)/2,.175);
- gAdd(new T.BoxGeometry(XR*-1-6.8+.6,3.6,.3),new T.MeshStandardMaterial({color:0x111214,roughness:1}),(XR-6.8)/2,1.8,ZT-.05);   // 地下室入口（大樓背面）
- gAdd(new T.BoxGeometry(XR*-1-6.8+1.6,.45,4),M.stone,(XR-6.8)/2,3.9,ZT-2);                                                    // 入口雨遮
- gAdd(new T.BoxGeometry(.15,1.6,.15),new T.MeshStandardMaterial({color:0xffd23a}),-10.4,.8,-25.6);
- gAdd(new T.BoxGeometry(3.4,.1,.1),new T.MeshStandardMaterial({color:0xffd23a}),-12.1,1.55,-25.6);                    // E-TAG 柵欄（入口側）
+ // 停車場坡道（依官方一樓平面圖 11 號，2026/12/26 更正）：由民治街 8 巷直進，到大樓後方往左（548 巷側）彎，從大樓下方下到地下室；弧形外緣在公益設施側。坡度與下降深度是推估
+ {const XI=-9.2,XO=-15.5,XC=-6.3,ZS=-31.3,ZB=-19.5,ZA=-15.3,DROP=2.9,TOP=.16;
+  const bandT=cv(256,512,(q,w,h)=>{q.fillStyle='#d9d3c6';q.fillRect(0,0,w,h);for(const[x,d]of[[20,18],[58,30],[120,14],[160,34],[226,16]]){q.fillStyle='#8d8a80';q.fillRect(x,0,d,h)}q.strokeStyle='rgba(90,85,75,.35)';for(let y=0;y<h;y+=32){q.beginPath();q.moveTo(0,y);q.lineTo(w,y);q.stroke()}});
+  flat(XI-XO,ZB-ZS,new T.MeshStandardMaterial({map:bandT,roughness:.9}),(XI+XO)/2,(ZS+ZB)/2,.15);   // 進場段鋪面
+  /* 坡道面：u 由內緣到外緣、v 由入口到地下室。右側（外緣）進、左側（內緣）出 */
+  const rampT=cv(512,1024,(q,w,h)=>{q.fillStyle='#4b4e53';q.fillRect(0,0,w,h);q.fillStyle='rgba(20,22,25,.55)';for(let y=0;y<h;y+=26)q.fillRect(0,y,w,6);q.fillStyle='#d8c060';q.fillRect(w/2-5,0,10,h);
+   q.fillStyle='#eef0f0';const arr=(x,y,d)=>{q.beginPath();for(const[a,b]of[[-12,-60],[12,-60],[12,10],[34,10],[0,60],[-34,10],[-12,10]])q.lineTo(x+a,y-d*b);q.closePath();q.fill()};for(const y of[880,560])arr(w*.76,y,1);for(const y of[820,500])arr(w*.24,y,-1)});
+  const R=[],N=24;for(let i=0;i<=8;i++){const z=ZB+(ZA-ZB)*i/8;R.push([XI,z,XO,z])}for(let i=1;i<=N;i++){const t=i/N*Math.PI/2,c=Math.cos(t),q=Math.sin(t);R.push([XC-2.9*c,ZA+4.1*q,XC-9.2*c,ZA+11*q])}
+  let len=0;const D=R.map((r,i)=>{if(i){const o=R[i-1];len+=Math.hypot((r[0]+r[2]-o[0]-o[2])/2,(r[1]+r[3]-o[1]-o[3])/2)}return len}),Y=D.map(d=>{const t=d/len;return TOP-DROP*t*t*(3-2*t)*.35-DROP*t*.65});
+  const strip3=(f,m,ro)=>{const P=[],U=[],I=[];R.forEach((r,i)=>{const[a,b]=f(r,i);P.push(...a,...b);U.push(0,D[i]/len,1,D[i]/len);if(i){const k=i*2;I.push(k-2,k-1,k,k-1,k+1,k)}});const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('uv',new T.Float32BufferAttribute(U,2));G.setIndex(I);G.computeVertexNormals();const o=new T.Mesh(G,m);o.renderOrder=ro;g.add(o);return o};
+  /* 低於地面的部分先畫，再用一片看不見的遮罩擋住地面，不必真的在地面挖洞 */
+  const mw=new T.MeshStandardMaterial({color:0xb9b2a4,roughness:.9,side:T.DoubleSide});
+  strip3((r,i)=>[[r[0],Y[i],r[1]],[r[2],Y[i],r[3]]],new T.MeshStandardMaterial({map:rampT,roughness:.9,side:T.DoubleSide}),-8).receiveShadow=true;
+  strip3((r,i)=>[[r[0],Y[i]-.05,r[1]],[r[0],.2,r[1]]],mw,-8);strip3((r,i)=>[[r[2],Y[i]-.05,r[3]],[r[2],.2,r[3]]],mw,-8);
+  {const o=new T.Mesh(new T.PlaneGeometry(6.9,DROP+.4),new T.MeshBasicMaterial({color:0x0b0c0e,side:T.DoubleSide}));o.rotation.y=-Math.PI/2;o.position.set(XC,.2-(DROP+.4)/2,-7.75);o.renderOrder=-8;g.add(o)}   // 進入地下室的開口
+  strip3(r=>[[r[0],.2,r[1]],[r[2],.2,r[3]]],new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide}),-7);
+  /* 兩側矮牆（下降超過 30 公分處起） */
+  for(let i=1;i<R.length;i++){if(Y[i]>-.15)continue;for(const k of[0,2]){if(k&&R[i][3]<ZA+.2)continue;const o=R[i-1],r=R[i],x0=o[k],z0=o[k+1],x1=r[k],z1=r[k+1],w=gAdd(new T.BoxGeometry(.22,.95,Math.hypot(x1-x0,z1-z0)+.06),M.stone,(x0+x1)/2+(k?-.11:.11),.6,(z0+z1)/2);w.rotation.y=Math.atan2(x1-x0,z1-z0)}}
+  /* 大樓下方：柱、側牆、車道照明 */
+  gAdd(new T.BoxGeometry(1.2,GSH,1.2),M.stone,-6.7,GSH/2,-12.4);gAdd(new T.BoxGeometry(1.7,GSH,1.7),M.stone,-16.5,GSH/2,-11.2);gAdd(new T.BoxGeometry(.3,GSH,8),M.stone,-17.2,GSH/2,-7.9);
+  for(const z of[-10.4,-6.4])gAdd(new T.BoxGeometry(3.2,.05,.25),LM.glow,-11.6,GSH-.04,z).castShadow=false;
+  /* E-TAG 柵欄（進場在右側，靠公益設施） */
+  const yl=new T.MeshStandardMaterial({color:0xffd23a});gAdd(new T.BoxGeometry(.2,1.1,.3),yl,-12.35,.65,-20.4);gAdd(new T.BoxGeometry(2.7,.1,.1),yl,-13.8,1.1,-20.4)}
  // 公立托嬰中心（公益設施，車道右側）：依官方外觀 3D 示意圖，為貼著主塔背面的 3 層獨立量體（米色石材＋深色玻璃帶），屋頂有樓梯間
  {const kw=new T.MeshStandardMaterial({color:0xd9cbb2,roughness:.8}),dg=new T.MeshStandardMaterial({color:0x1c2128,roughness:.15,metalness:.5}),
-   X0=-26.6,Z0=-20.1,W=15.4,D=9.4,FL=4.2,NF=3,H=FL*NF,xa=X0-W/2,xb=X0+W/2,za=Z0-D/2,zb=Z0+D/2;
+   X0=-25,Z0=-20.1,W=18.7,D=9.4,FL=4.2,NF=3,H=FL*NF,xa=X0-W/2,xb=X0+W/2,za=Z0-D/2,zb=Z0+D/2;
   gAdd(new T.BoxGeometry(W,H,D),kw,X0,H/2,Z0);
   gAdd(new T.BoxGeometry(W+.3,.9,D+.3),kw,X0,H+.45,Z0);gAdd(new T.BoxGeometry(W+.5,.12,D+.5),M.stone,X0,H+.95,Z0);   // 女兒牆
   for(let f=0;f<NF;f++){const y=f*FL;
@@ -71,7 +76,7 @@ for(const[w,...p]of[[10,[76.5,-20.6],[25.5,44.6],[22,49.1],[25,53],[62,83.3]],[1
    for(const[cx,w]of[[X0-4.6,4.6],[X0+1.6,6.2]])gAdd(new T.BoxGeometry(w,gh,.1),dg,cx,gy+gh/2,za-.03);   // 正面（548巷側）玻璃帶，中間留石柱
    gAdd(new T.BoxGeometry(.1,gh,D-2.4),dg,xa-.03,gy+gh/2,Z0+.4);                         // 民治街側
    gAdd(new T.BoxGeometry(.1,gh,D-3),dg,xb+.03,gy+gh/2,Z0-.6);                           // 車道側
-   for(const cx of[X0-6.8,X0-2.2,X0+5])gAdd(new T.BoxGeometry(.5,FL,.35),kw,cx,y+FL/2,za-.12)}   // 立面直向石柱
+   for(const cx of[X0-6.8,X0-2.2,X0+5,X0+8.6])gAdd(new T.BoxGeometry(.5,FL,.35),kw,cx,y+FL/2,za-.12)}   // 立面直向石柱
   gAdd(new T.BoxGeometry(2.4,2.6,.18),new T.MeshStandardMaterial({color:0x5a4632,roughness:.6}),xb-1.8,1.3,za-.12);   // 1F 出入口
   gAdd(new T.BoxGeometry(4,.25,1.6),M.stone,xb-1.8,2.9,za-.8);                           // 入口雨遮
   gAdd(new T.BoxGeometry(6,.7,.12),M.gold,X0-1,FL-.65,za-.2);                            // 招牌
@@ -86,7 +91,7 @@ for(const[w,...p]of[[10,[76.5,-20.6],[25.5,44.6],[22,49.1],[25,53],[62,83.3]],[1
 strip(-33,58,13.8,14.2,new T.MeshStandardMaterial({color:0x9a958c}),0.12); // 路緣石
 // 植栽槽與矮籬
 for(let du=-40;du<=50;du+=10){if(Math.abs(du)<=10||du===-30)continue;const[x,z]=SW(du,15.8);add(new T.BoxGeometry(2.2,.5,2.2),M.stone,x,.3,z,{ry:-Math.atan2(RD[1],RD[0])})}
-for(const du of[-19,16]){const[x,z]=SW(du,25.2);add(new T.BoxGeometry(13,.8,.8),new T.MeshStandardMaterial({color:0x4e7a3c,roughness:1}),x,.45,z,{ry:-Math.atan2(RD[1],RD[0])})}
+for(const du of[-20.6,19.6]){const[x,z]=SW(du,25.2);add(new T.BoxGeometry(4.6,.8,.8),new T.MeshStandardMaterial({color:0x4e7a3c,roughness:1}),x,.45,z,{ry:-Math.atan2(RD[1],RD[0])})}
 // 文化路標線：雙黃線、車道虛線、機慢車道線、路口斑馬線（路寬感）
 const RDY=-Math.atan2(RD[1],RD[0]);
 {const duOf=q=>(q[0]-SITE0.x)*RD[0]+(q[1]-SITE0.z)*RD[1];
