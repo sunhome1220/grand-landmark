@@ -1,12 +1,12 @@
 // 一樓四間店面（S1、S2、S3、S5）：位置與寬度比例依官方一樓平面圖。
-// 業種、店名、招牌與陳設都是示意：建案還沒公布進駐店家。便利商店用「全家」是 Sean 指定（2026/12/26），只用店名和綠白藍色帶示意，不代表已進駐；0–6 點只留便利商店亮燈，診所 21 點後熄燈
+// 業種、店名、招牌與陳設都是示意：建案還沒公布進駐店家。「沐禾藥局」「朗庭診所」是虛構店名。便利商店用「全家」是 Sean 指定（2026/12/26），只用店名和綠白藍色帶示意，不代表已進駐；0–6 點只留便利商店亮燈，診所 21 點後熄燈
 {
   const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif', Z0 = 11.05, Z1 = 15.6, CH = 3.7, SY = 3.95;
   /* open＝夜景三個時段（18–21、21–24、0–6 點）有沒有營業 */
   const SHOPS = [
     { id: 'S1', n: '全家', en: 'FamilyMart', ac: ['#12a150', '#f4f6f4', '#1277c9'], x0: 11.95, x1: 17.2, wall: '#eeeae2', open: [1, 1, 1], side: 1 },
-    { id: 'S2', n: '藥局', en: 'PHARMACY', ac: ['#22c06a'], x0: 7.9, x1: 10.85, wall: '#f0eee8', open: [1, 1, 0] },
-    { id: 'S3', n: '診所', en: 'CLINIC', ac: ['#ef4136'], x0: -11.35, x1: -7.9, wall: '#ebe9e4', open: [1, 0, 0] },
+    { id: 'S2', n: '沐禾藥局', en: 'MUHE PHARMACY', ac: ['#22c06a'], x0: 7.9, x1: 10.85, wall: '#f0eee8', open: [1, 1, 0] },
+    { id: 'S3', n: '朗庭診所', en: 'LANGTING CLINIC', ac: ['#ef4136'], x0: -11.35, x1: -7.9, wall: '#ebe9e4', open: [1, 0, 0] },
     { id: 'S5', n: '早餐・飲料', en: 'BREAKFAST & DRINKS', x0: -17.2, x1: -12.45, wall: '#f1e6d4', open: [1, 1, 0] }
   ];
   /* 招牌是同一套設計（Sean 2026/12/26：「招牌統一風格且都找設計師」）：配合大樓的裝飾藝術風，深古銅底、香檳金細線、暖白發光字，各店只換圖示和字；藥局綠十字、診所紅心白十字、全家綠白藍用各自該有的顏色（ac）。診所不用白底紅十字，那是紅十字會的保護標誌 */
@@ -23,7 +23,7 @@
     const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, '#3a3028'); q.addColorStop(.5, INK); q.addColorStop(1, '#211a15'); g.fillStyle = q; g.fillRect(0, 0, W, H);
     g.fillStyle = GOLD; for (const y of [10, H - 13]) g.fillRect(0, y, W, 3); for (const y of [18, H - 20]) g.fillRect(0, y, W, 1.5);
     for (let i = 0; i < 4; i++) for (const x of [12 + i * 9, W - 15 - i * 9]) g.fillRect(x, 34 + i * 9, 3, H - 68 - i * 18);   /* 兩端階梯狀直線，呼應大樓飾柱 */
-    const N = [...s.n], F = N.length > 4 ? 66 : 82, tr = F * (N.length < 3 ? .42 : .16), adv = N.map(c => c === '・' ? F * .55 : F), tw = adv.reduce((a, b) => a + b, 0) + tr * (N.length - 1);
+    const N = [...s.n], F = N.length > 4 ? 66 : N.length > 3 ? 74 : 82, tr = F * (N.length < 3 ? .42 : .16), adv = N.map(c => c === '・' ? F * .55 : F), tw = adv.reduce((a, b) => a + b, 0) + tr * (N.length - 1);
     g.textBaseline = 'middle'; g.textAlign = 'center'; const en = s.id === 'S1' ? 27 : 21, ls = s.en.length > 12 ? 3 : s.id === 'S1' ? 2 : 6; g.font = `500 ${en}px ${FONT}`; const ew = [...s.en].reduce((a, c) => a + g.measureText(c).width + ls, -ls);
     const bw = Math.max(tw, ew), all = 74 + 30 + bw, x0 = (W - all) / 2, tx = x0 + 104 + bw / 2;
     if (s.ac) s.ac.forEach((c, k) => { g.fillStyle = c; g.fillRect(52, H - 23 + k * 8 / s.ac.length, W - 104, 8 / s.ac.length) });   /* 下緣色線 */
