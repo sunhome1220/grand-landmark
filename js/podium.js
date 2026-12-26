@@ -5,7 +5,9 @@ const tower=new T.Group();S.add(tower);
 function tAdd(geo,mat,x,y,z){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;tower.add(m);return m}
 const PH=16, FH=3.3, CORE_TOP=PH+31*FH, WING_TOP=CORE_TOP;   // CORE_TOP＝35F 樓頂（RF 樓板）；8 戶都到 35F
 // podium（基座四層石材＋挑高 9 米迎賓大廳）
-const LOBBY={w:16,d:12,h:9,z0:2,z1:14};
+/* 大廳寬 12 m、櫃台在 548 巷側（x＋）、駿馬在民治街側：依官方一樓平面圖，兩側是店面 S1～S5（js/shops.js） */
+const GSH=4.6;   // 一樓店面高（推估）
+const LOBBY={w:12,d:12,h:9,z0:2,z1:14};
 function cv(w,h,f){const[c,g]=cvs(w,h);f(g,w,h);const t=tex(c);return t}
 const marbleT=cv(512,512,(g,w,h)=>{g.fillStyle='#e8dcc6';g.fillRect(0,0,w,h);for(let i=0;i<40;i++){g.strokeStyle=`rgba(${150+rnd0()*40|0},${130+rnd0()*30|0},${100},${.08+rnd0()*.12})`;g.lineWidth=.5+rnd0()*2;g.beginPath();let x=rnd0()*w,y=rnd0()*h;g.moveTo(x,y);for(let k=0;k<6;k++){x+=(rnd0()-.3)*120;y+=(rnd0()-.5)*80;g.lineTo(x,y)}g.stroke()}g.strokeStyle='rgba(120,100,70,.25)';g.lineWidth=2;for(let i=0;i<=w;i+=128){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke()}});
 function rnd0(){return Math.random()}
@@ -35,25 +37,25 @@ const LM={
 LM.floor.map.needsUpdate=true;LM.floor.map.repeat.set(3,2.5);LM.marble.map.repeat.set(2,2);
 {const L=LOBBY,hw=L.w/2;
  // 基座量體（中央挖出大廳）
- const side=w=>{const b=boxF(PODIUM,w,PH,28,7,PH/2,'pod',M.stone);b.castShadow=b.receiveShadow=true;return b};
- for(const s of[-1,1]){const b=side(17.4-hw);b.position.set(s*(hw+(17.4-hw)/2),PH/2,2);tower.add(b)}
+ const side=w=>{const b=boxF(PODIUM,w,PH-GSH,28,w/2,(PH-GSH)/2,'pod',M.stone);b.castShadow=b.receiveShadow=true;return b};
+ for(const s of[-1,1]){const b=side(17.4-hw);b.position.set(s*(hw+(17.4-hw)/2),(PH+GSH)/2,2);tower.add(b);const z0=s<0?-3.9:-12;tAdd(new T.BoxGeometry(17.4-hw,GSH,11-z0),M.stone,s*(hw+(17.4-hw)/2),GSH/2,(11+z0)/2)}   // 一樓前段 4.5 m 留給店面；民治街側後段是停車場坡道（site.js）
  tAdd(new T.BoxGeometry(L.w,PH,14),M.stone,0,PH/2,-5);                     // 大廳後方
  tAdd(new T.BoxGeometry(L.w,PH-10.4,14),M.stone,0,10.4+(PH-10.4)/2,9);      // 大廳上方
  tAdd(new T.BoxGeometry(L.w,1.4,1.2),M.stone,0,9.7,15.4);                  // 門楣
  tAdd(new T.BoxGeometry(36,1.4,30),M.stone,0,PH,2);                        // 頂部飛簷
  tAdd(new T.BoxGeometry(35.4,.7,29.4),M.stone,0,PH-2.2,2);
  // 立面飾柱、裝飾藝術風燈柱、圓形飾章
- for(const x of[-17,-12.4,12.4,17]){tAdd(new T.BoxGeometry(1.6,PH+1,1.6),M.stone,x,(PH+1)/2,16.3);
+ for(const x of[-17,-11.9,11.4,17]){tAdd(new T.BoxGeometry(Math.abs(x)>15?1.6:1.1,PH+1,1.6),M.stone,x,(PH+1)/2,16.3);
    tAdd(new T.BoxGeometry(.8,3.2,.8),M.stone,x,PH+2.6,16.3);for(const dy of[0,.9,1.8])tAdd(new T.BoxGeometry(1,.15,1),M.gold,x,PH+1.6+dy,16.3);
    const md=tAdd(new T.CylinderGeometry(.7,.7,.3,20),M.stone,x,PH-1.2,17.2);md.rotation.x=Math.PI/2}
  // 入口門廊：雙巨柱＋細槽＋雨庇
- for(const s of[-1,1]){const x=s*(hw+1.3);tAdd(new T.BoxGeometry(2.6,PH+3,2),M.stone,x,(PH+3)/2,16.2);
+ for(const s of[-1,1]){const x=s*(hw+.95);tAdd(new T.BoxGeometry(1.9,PH+3,2),M.stone,x,(PH+3)/2,16.2);
    tAdd(new T.BoxGeometry(.35,PH-3,.2),M.dark,x,(PH-3)/2+1.5,17.25);
    tAdd(new T.BoxGeometry(1,3.6,1),M.stone,x,PH+4.8,16.2);for(const dy of[0,1,2])tAdd(new T.BoxGeometry(1.2,.18,1.2),M.gold,x,PH+3.4+dy,16.2);
    const md=tAdd(new T.CylinderGeometry(.9,.9,.3,24),M.gold,x,PH-.6,17.3);md.rotation.x=Math.PI/2}
  tAdd(new T.BoxGeometry(L.w+2,.7,4.2),M.stone,0,9.1,16.1);                 // 雨庇
  tAdd(new T.BoxGeometry(L.w+2.1,.12,.15),M.gold,0,8.85,18.2);
- for(let x=-6;x<=6;x+=3)tAdd(new T.BoxGeometry(1.2,.05,1.2),LM.glow,x,8.72,16);
+ for(let x=-4.5;x<=4.5;x+=3)tAdd(new T.BoxGeometry(1.2,.05,1.2),LM.glow,x,8.72,16);
  // 玻璃帷幕與銅框
  const gz=L.z1;
  const gl=new T.Mesh(new T.PlaneGeometry(L.w,8.7),LM.glass);gl.position.set(0,4.35,gz);tower.add(gl);
@@ -74,8 +76,8 @@ LM.floor.map.needsUpdate=true;LM.floor.map.repeat.set(3,2.5);LM.marble.map.repea
  const md=new T.Mesh(new T.CircleGeometry(4.6,64),LM.med);md.rotation.x=-Math.PI/2;md.position.set(0,.15,8);tower.add(md);
  const wall=(mat,w,h,x,y,z,ry)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),mat);m.position.set(x,y,z);m.rotation.y=ry;tower.add(m);return m};
  LM.scale.map.repeat.set(3,2.5);
- wall(LM.scale,L.d,L.h,-hw+.05,L.h/2,8,Math.PI/2);
- wall(LM.marble,L.d,L.h,hw-.05,L.h/2,8,-Math.PI/2);
+ wall(LM.scale,L.d,L.h,hw-.05,L.h/2,8,-Math.PI/2);
+ wall(LM.marble,L.d,L.h,-hw+.05,L.h/2,8,Math.PI/2);
  wall(LM.marble,L.w,L.h,0,L.h/2,L.z0+.05,0);
  // 天花：圓形穹頂開口
  {const sh=new T.Shape([new T.Vector2(-hw,-L.d/2),new T.Vector2(hw,-L.d/2),new T.Vector2(hw,L.d/2),new T.Vector2(-hw,L.d/2)]);const hole=new T.Path();hole.absarc(0,0,4.3,0,Math.PI*2,true);sh.holes.push(hole);
@@ -90,13 +92,13 @@ LM.floor.map.needsUpdate=true;LM.floor.map.repeat.set(3,2.5);LM.marble.map.repea
   const pg=new T.CircleGeometry(.55,12);for(let i=0;i<46;i++){const p=new T.Mesh(pg,LM.petal);const a=rnd0()*Math.PI*2,r=rnd0()*1.8,y=L.h-.6-rnd0()*2.4+(r*.35);p.position.set(Math.cos(a)*r,y,8+Math.sin(a)*r);p.scale.set(1,.55+rnd0()*.6,1);p.rotation.set(rnd0()*3,rnd0()*3,rnd0()*3);tower.add(p)}
   const bulb=new T.Mesh(new T.SphereGeometry(.5,12,8),LM.glow);bulb.position.set(0,L.h-1.6,8);tower.add(bulb)}
  // 接待櫃台、水晶吊燈
- {const d=new T.Mesh(new T.BoxGeometry(3.6,1.1,.9),[LM.marble,LM.marble,LM.marble,LM.marble,LM.desk,LM.marble]);d.position.set(-4.6,.55,5.2);tower.add(d);
-  tAdd(new T.BoxGeometry(3.8,.08,1.1),M.gold,-4.6,1.14,5.2);
-  for(const x of[-5.8,-3.4]){tAdd(new T.CylinderGeometry(.08,.12,.35,10),M.gold,x,1.35,5);const sh=new T.Mesh(new T.CylinderGeometry(.16,.22,.25,14,1,true),LM.glow);sh.position.set(x,1.6,5);tower.add(sh)}
-  const pend=new T.Mesh(new T.BoxGeometry(3.4,.25,.35),new T.MeshStandardMaterial({color:0xffffff,emissive:0xfff2d6,emissiveIntensity:.8,roughness:.1}));pend.position.set(-4.6,4.4,5.2);tower.add(pend);
-  for(const x of[-6.1,-3.1])tAdd(new T.BoxGeometry(.02,4.5,.02),M.dark,x,6.7,5.2)}
+ {const d=new T.Mesh(new T.BoxGeometry(3.6,1.1,.9),[LM.marble,LM.marble,LM.marble,LM.marble,LM.desk,LM.marble]);d.position.set(3.8,.55,5.2);tower.add(d);
+  tAdd(new T.BoxGeometry(3.8,.08,1.1),M.gold,3.8,1.14,5.2);
+  for(const x of[2.6,5]){tAdd(new T.CylinderGeometry(.08,.12,.35,10),M.gold,x,1.35,5);const sh=new T.Mesh(new T.CylinderGeometry(.16,.22,.25,14,1,true),LM.glow);sh.position.set(x,1.6,5);tower.add(sh)}
+  const pend=new T.Mesh(new T.BoxGeometry(3.4,.25,.35),new T.MeshStandardMaterial({color:0xffffff,emissive:0xfff2d6,emissiveIntensity:.8,roughness:.1}));pend.position.set(3.8,4.4,5.2);tower.add(pend);
+  for(const x of[2.3,5.3])tAdd(new T.BoxGeometry(.02,4.5,.02),M.dark,x,6.7,5.2)}
  // 金色駿馬雕塑（頭頂燈罩）
- {const g=new T.Group();g.position.set(5.2,0,6.4);g.rotation.y=-.6;tower.add(g);const H=LM.horse;
+ {const g=new T.Group();g.position.set(-4.1,0,6.4);g.rotation.y=Math.PI+.6;tower.add(g);const H=LM.horse;
   const part=(geo,x,y,z,rx,rz)=>{const m=new T.Mesh(geo,H);m.position.set(x,y,z);m.rotation.set(rx||0,0,rz||0);m.castShadow=true;g.add(m);return m};
   part(new T.CylinderGeometry(.42,.38,1.9,14),0,1.55,0,0,Math.PI/2);
   part(new T.SphereGeometry(.44,14,10),.92,1.58,0);part(new T.SphereGeometry(.42,14,10),-.92,1.55,0);
@@ -108,7 +110,7 @@ LM.floor.map.needsUpdate=true;LM.floor.map.repeat.set(3,2.5);LM.marble.map.repea
  // 內側銅格柵門（往電梯廳）與盆栽
  {for(const x of[-1,1]){const p=new T.Mesh(new T.PlaneGeometry(1.8,3.6),LM.lattice);p.position.set(x,1.8,L.z0+.12);tower.add(p)}
   tAdd(new T.BoxGeometry(4.4,.25,.3),LM.bronze,0,3.7,L.z0+.15);for(const x of[-2.1,0,2.1])tAdd(new T.BoxGeometry(.2,3.7,.3),LM.bronze,x,1.85,L.z0+.15);
-  for(const x of[-6.6,6.6]){tAdd(new T.CylinderGeometry(.4,.3,.8,14),LM.bronze,x,.4,L.z0+1);const b=new T.Mesh(new T.SphereGeometry(.7,10,8),M.leaf);b.position.set(x,1.4,L.z0+1);tower.add(b)}}
+  for(const x of[-5,5]){tAdd(new T.CylinderGeometry(.4,.3,.8,14),LM.bronze,x,.4,L.z0+1);const b=new T.Mesh(new T.SphereGeometry(.7,10,8),M.leaf);b.position.set(x,1.4,L.z0+1);tower.add(b)}}
  // 室內燈光
- for(const[x,y,z,i]of[[0,7.5,8,1.6],[-4.6,4,5.5,.8],[4.5,4,6.5,.8]]){const l=new T.PointLight(0xffe2b0,i,16,1.6);l.position.set(x,y,z);tower.add(l)}
+ for(const[x,y,z,i]of[[0,7.5,8,1.6],[3.8,4,5.5,.8],[-3.8,4,6.5,.8]]){const l=new T.PointLight(0xffe2b0,i,16,1.6);l.position.set(x,y,z);tower.add(l)}
 }

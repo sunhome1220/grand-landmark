@@ -23,9 +23,9 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-26.1935">
-  <link rel="stylesheet" href="css/panels.css?v=2026-12-26.1935">
-  <link rel="stylesheet" href="css/layout.css?v=2026-12-26.1935">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-26.2201">
+  <link rel="stylesheet" href="css/panels.css?v=2026-12-26.2201">
+  <link rel="stylesheet" href="css/layout.css?v=2026-12-26.2201">
 </head>
 
 <body>
@@ -301,6 +301,7 @@
         <button id="v-home" data-g="ext vw">🏠 找我家</button>
         <button id="v-offi" data-g="ext">官方圖角度</button>
         <button id="v-entrance" data-g="ext">大門</button>
+        <button id="v-shops" data-g="ext fac">一樓店面</button>
         <button id="v-door" data-g="ext fac">開門</button>
         <button id="v-aerial" data-g="nbh">周邊鳥瞰</button>
         <button id="v-river" data-g="nbh">河岸遠眺</button>
@@ -365,13 +366,14 @@
       </div>
     </details>
     <details class="sec">
-      <summary>周邊與公設<small>20 項</small></summary>
+      <summary>周邊與公設<small>21 項</small></summary>
       <div>
         <ul class="near">
           <li>4 米退縮人行步道<span>沿文化路側，依危老核定退縮 4 米</span></li>
           <li>迎賓大廳<span>1 樓挑高 9 米，正門面文化路，可點「大廳內部」進入</span></li>
           <li>中庭花園（廣場式開放空間）<span>大樓背面、靠 548 巷一側，中央圓形景觀</span></li>
-          <li>車道出入口<span>民治街 8 巷（基地後側）垂直進出，坡道往大樓方向下行、於大樓下方右轉進地下室，車道內有水瀑端景、E-TAG 感應</span></li>
+          <li>一樓店面（S1、S2、S3、S5）<span>面文化路，大廳兩側各兩間；位置依官方一樓平面圖。3D 裡的店名、業種、招牌與陳設都是示意，實際進駐店家還沒公布</span></li>
+          <li>車道出入口<span>民治街 8 巷（基地後側）垂直進出，直進後往左（548 巷側）彎、從大樓下方下到地下室，車道內有水瀑端景、E-TAG 感應（坡度為推估）</span></li>
           <li>頂樓（RF）公設<span>背側中央星空酒吧、兩側屋頂平台，前半部兒童空中電動車道</span></li>
           <li>2F／3F 公設<span>2F 兒童遊戲區、健身房、保齡球區；3F 歡唱室（KTV）、Sport Club、湯姆熊遊戲區（皆在背側）</span></li>
           <li>公立托嬰中心（公益設施）<span>基地後側、車道右側（近民治街），3 層獨立量體（依官方外觀示意圖）</span></li>
@@ -400,7 +402,7 @@
         <p class="note">此 3D 為示意模型：大樓外觀依公開的建案外觀渲染圖（深色立面、香檳金色直向飾柱、頂冠金色徽飾）重建，道路、河川、橋樑、捷運站與學校位置依 Google
           地圖量測擺放，一般住宅建物的高度與排列則為示意，非建商官方圖。迎賓大廳依建案公開的大廳渲染圖建模（圓形穹頂與白色花瓣吊燈、大理石拼花地坪、波紋銅牆、接待櫃台、金色駿馬燈飾），外觀依官方外觀圖補上基座飾柱、門廊與頂冠切角框架；目前網路上找得到最新的實景是
           2026 年 5 月施工中照片，尚無完工實景。中庭花園位於文化路大門的另一側（大樓背面），大樓背面依官方「一樓全區平面圖」配置：靠 548 巷側為廣場式開放空間（中庭花園，中央圓形景觀），中間為由民治街 8
-          巷垂直進出、往大樓方向下行並於大樓下方右轉的弧形車道，靠民治街側為公立托嬰中心（公益設施）；尺寸依平面圖比例縮放，植栽與水景細節為示意。大樓距文化路：車道邊 → 既有人行道約 4 米 → 退縮人行步道 4 米 →
+          巷垂直進出、往大樓方向直進、再往左（548 巷側）彎入大樓下方的弧形車道，靠民治街側為公立托嬰中心（公益設施）；尺寸依平面圖比例縮放，植栽與水景細節為示意。大樓距文化路：車道邊 → 既有人行道約 4 米 → 退縮人行步道 4 米 →
           建築。資料來源：<a
             href="https://www.ntpc.gov.tw/ch/home.jsp?id=e8ca970cde5c00e1&dataserno=e3698fc68812066566112a85ea0dacbe">新北市政府危老首案新聞</a>、<a
             href="https://www.leju.com.tw/page_blog/view/1425">樂居建案介紹</a>、<a
@@ -563,105 +565,106 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="js/share-boot.js?v=2026-12-26.1935"></script>
-  <script src="data/terrain.js?v=2026-12-26.1935"></script>
-  <script src="data/peaks.js?v=2026-12-26.1935"></script>
-  <script src="data/geo.js?v=2026-12-26.1935"></script>
-  <script src="data/jiangcui.js?v=2026-12-26.1935"></script>
-  <script src="data/floors.js?v=2026-12-26.1935"></script>
-  <script src="data/city.js?v=2026-12-26.1935"></script>
-  <script src="data/cityfar.js?v=2026-12-26.1935"></script>
-  <script src="data/parks.js?v=2026-12-26.1935"></script>
-  <script src="data/streetside.js?v=2026-12-26.1935"></script>
-  <script src="data/streetnames.js?v=2026-12-26.1935"></script>
-  <script src="data/streetnames-far.js?v=2026-12-26.1935"></script>
-  <script src="data/citywh.js?v=2026-12-26.1935"></script>
-  <script src="data/citygq.js?v=2026-12-26.1935"></script>
-  <script src="data/cityzh.js?v=2026-12-26.1935"></script>
-  <script src="data/citybq.js?v=2026-12-26.1935"></script>
-  <script src="data/newbuild.js?v=2026-12-26.1935"></script>
-  <script src="data/near1k.js?v=2026-12-26.1935"></script>
-  <script src="data/nearroof.js?v=2026-12-26.1935"></script>
-  <script src="data/jngreen.js?v=2026-12-26.1935"></script>
-  <script src="data/futuretw.js?v=2026-12-26.1935"></script>
-  <script src="js/core.js?v=2026-12-26.1935"></script>
-  <script src="js/podium.js?v=2026-12-26.1935"></script>
-  <script src="js/tower.js?v=2026-12-26.1935"></script>
-  <script src="js/site.js?v=2026-12-26.1935"></script>
-  <script src="js/facades.js?v=2026-12-26.1935"></script>
-  <script src="js/tpelm.js?v=2026-12-26.1935"></script>
-  <script src="js/nanhai.js?v=2026-12-26.1935"></script>
-  <script src="js/pier.js?v=2026-12-26.1935"></script>
-  <script src="js/mvp.js?v=2026-12-26.1935"></script>
-  <script src="js/kangding.js?v=2026-12-26.1935"></script>
-  <script src="js/zhonghe.js?v=2026-12-26.1935"></script>
-  <script src="js/jingqi.js?v=2026-12-26.1935"></script>
-  <script src="js/dinghe.js?v=2026-12-26.1935"></script>
-  <script src="js/nanhaiduan.js?v=2026-12-26.1935"></script>
-  <script src="js/jzc-renew.js?v=2026-12-26.1935"></script>
-  <script src="js/wanhua-renew.js?v=2026-12-26.1935"></script>
-  <script src="js/zushi.js?v=2026-12-26.1935"></script>
-  <script src="js/zhmrt.js?v=2026-12-26.1935"></script>
-  <script src="js/roofs.js?v=2026-12-26.1935"></script>
-  <script src="js/surroundings.js?v=2026-12-26.1935"></script>
-  <script src="js/skyline.js?v=2026-12-26.1935"></script>
-  <script src="js/terrain.js?v=2026-12-26.1935"></script>
-  <script src="js/fireworks.js?v=2026-12-26.1935"></script>
-  <script src="js/traffic.js?v=2026-12-26.1935"></script>
-  <script src="js/streetside.js?v=2026-12-26.1935"></script>
-  <script src="js/southwest.js?v=2026-12-26.1935"></script>
-  <script src="js/dijing8.js?v=2026-12-26.1935"></script>
-  <script src="js/greenery.js?v=2026-12-26.1935"></script>
-  <script src="js/campus.js?v=2026-12-26.1935"></script>
-  <script src="js/cityfar.js?v=2026-12-26.1935"></script>
-  <script src="js/parks.js?v=2026-12-26.1935"></script>
-  <script src="js/cityxy.js?v=2026-12-26.1935"></script>
-  <script src="js/futuretw.js?v=2026-12-26.1935"></script>
-  <script src="js/oldtowers.js?v=2026-12-26.1935"></script>
-  <script src="js/kitchenwin.js?v=2026-12-26.1935"></script>
-  <script src="js/interior-plans.js?v=2026-12-26.1935"></script>
-  <script src="js/interior-mep.js?v=2026-12-26.1935"></script>
-  <script src="js/interior-core.js?v=2026-12-26.1935"></script>
-  <script src="js/interior-furniture.js?v=2026-12-26.1935"></script>
-  <script src="js/interior-fixtures.js?v=2026-12-26.1935"></script>
-  <script src="js/interior-storage.js?v=2026-12-26.1935"></script>
-  <script src="js/interior-doors.js?v=2026-12-26.1935"></script>
-  <script src="js/interior-lobby.js?v=2026-12-26.1935"></script>
-  <script src="js/interior-build.js?v=2026-12-26.1935"></script>
-  <script src="js/daylight.js?v=2026-12-26.1935"></script>
-  <script src="js/vent.js?v=2026-12-26.1935"></script>
-  <script src="js/amenity.js?v=2026-12-26.1935"></script>
-  <script src="js/airflow-base.js?v=2026-12-26.1935"></script>
-  <script src="js/airflow-field.js?v=2026-12-26.1935"></script>
-  <script src="js/airflow-cook.js?v=2026-12-26.1935"></script>
-  <script src="js/airflow-smoke.js?v=2026-12-26.1935"></script>
-  <script src="js/airflow-legend.js?v=2026-12-26.1935"></script>
-  <script src="js/airflow.js?v=2026-12-26.1935"></script>
-  <script src="js/labels.js?v=2026-12-26.1935"></script>
-  <script src="js/streetnames.js?v=2026-12-26.1935"></script>
-  <script src="js/views.js?v=2026-12-26.1935"></script>
-  <script src="js/panels.js?v=2026-12-26.1935"></script>
-  <script src="js/lighting.js?v=2026-12-26.1935"></script>
-  <script src="js/hq.js?v=2026-12-26.1935"></script>
-  <script src="js/install.js?v=2026-12-26.1935"></script>
-  <script src="js/stage.js?v=2026-12-26.1935"></script>
-  <script src="js/walk.js?v=2026-12-26.1935"></script>
-  <script src="js/airflow-ui.js?v=2026-12-26.1935"></script>
-  <script src="js/app.js?v=2026-12-26.1935"></script>
-  <script src="js/sunset.js?v=2026-12-26.1935"></script>
-  <script src="js/moon.js?v=2026-12-26.1935"></script>
-  <script src="js/myhome.js?v=2026-12-26.1935"></script>
-  <script src="js/skycalc.js?v=2026-12-26.1935"></script>
-  <script src="js/phototime.js?v=2026-12-26.1935"></script>
-  <script src="js/find-items.js?v=2026-12-26.1935"></script>
-  <script src="js/find-sight.js?v=2026-12-26.1935"></script>
-  <script src="js/find-view.js?v=2026-12-26.1935"></script>
-  <script src="js/find.js?v=2026-12-26.1935"></script>
-  <script src="js/river-streaks.js?v=2026-12-26.1935"></script>
-  <script src="js/river.js?v=2026-12-26.1935"></script>
-  <script src="js/caption.js?v=2026-12-26.1935"></script>
-  <script src="js/share.js?v=2026-12-26.1935"></script>
-  <script src="js/back.js?v=2026-12-26.1935"></script>
+  <script src="js/share-boot.js?v=2026-12-26.2201"></script>
+  <script src="data/terrain.js?v=2026-12-26.2201"></script>
+  <script src="data/peaks.js?v=2026-12-26.2201"></script>
+  <script src="data/geo.js?v=2026-12-26.2201"></script>
+  <script src="data/jiangcui.js?v=2026-12-26.2201"></script>
+  <script src="data/floors.js?v=2026-12-26.2201"></script>
+  <script src="data/city.js?v=2026-12-26.2201"></script>
+  <script src="data/cityfar.js?v=2026-12-26.2201"></script>
+  <script src="data/parks.js?v=2026-12-26.2201"></script>
+  <script src="data/streetside.js?v=2026-12-26.2201"></script>
+  <script src="data/streetnames.js?v=2026-12-26.2201"></script>
+  <script src="data/streetnames-far.js?v=2026-12-26.2201"></script>
+  <script src="data/citywh.js?v=2026-12-26.2201"></script>
+  <script src="data/citygq.js?v=2026-12-26.2201"></script>
+  <script src="data/cityzh.js?v=2026-12-26.2201"></script>
+  <script src="data/citybq.js?v=2026-12-26.2201"></script>
+  <script src="data/newbuild.js?v=2026-12-26.2201"></script>
+  <script src="data/near1k.js?v=2026-12-26.2201"></script>
+  <script src="data/nearroof.js?v=2026-12-26.2201"></script>
+  <script src="data/jngreen.js?v=2026-12-26.2201"></script>
+  <script src="data/futuretw.js?v=2026-12-26.2201"></script>
+  <script src="js/core.js?v=2026-12-26.2201"></script>
+  <script src="js/podium.js?v=2026-12-26.2201"></script>
+  <script src="js/shops.js?v=2026-12-26.2201"></script>
+  <script src="js/tower.js?v=2026-12-26.2201"></script>
+  <script src="js/site.js?v=2026-12-26.2201"></script>
+  <script src="js/facades.js?v=2026-12-26.2201"></script>
+  <script src="js/tpelm.js?v=2026-12-26.2201"></script>
+  <script src="js/nanhai.js?v=2026-12-26.2201"></script>
+  <script src="js/pier.js?v=2026-12-26.2201"></script>
+  <script src="js/mvp.js?v=2026-12-26.2201"></script>
+  <script src="js/kangding.js?v=2026-12-26.2201"></script>
+  <script src="js/zhonghe.js?v=2026-12-26.2201"></script>
+  <script src="js/jingqi.js?v=2026-12-26.2201"></script>
+  <script src="js/dinghe.js?v=2026-12-26.2201"></script>
+  <script src="js/nanhaiduan.js?v=2026-12-26.2201"></script>
+  <script src="js/jzc-renew.js?v=2026-12-26.2201"></script>
+  <script src="js/wanhua-renew.js?v=2026-12-26.2201"></script>
+  <script src="js/zushi.js?v=2026-12-26.2201"></script>
+  <script src="js/zhmrt.js?v=2026-12-26.2201"></script>
+  <script src="js/roofs.js?v=2026-12-26.2201"></script>
+  <script src="js/surroundings.js?v=2026-12-26.2201"></script>
+  <script src="js/skyline.js?v=2026-12-26.2201"></script>
+  <script src="js/terrain.js?v=2026-12-26.2201"></script>
+  <script src="js/fireworks.js?v=2026-12-26.2201"></script>
+  <script src="js/traffic.js?v=2026-12-26.2201"></script>
+  <script src="js/streetside.js?v=2026-12-26.2201"></script>
+  <script src="js/southwest.js?v=2026-12-26.2201"></script>
+  <script src="js/dijing8.js?v=2026-12-26.2201"></script>
+  <script src="js/greenery.js?v=2026-12-26.2201"></script>
+  <script src="js/campus.js?v=2026-12-26.2201"></script>
+  <script src="js/cityfar.js?v=2026-12-26.2201"></script>
+  <script src="js/parks.js?v=2026-12-26.2201"></script>
+  <script src="js/cityxy.js?v=2026-12-26.2201"></script>
+  <script src="js/futuretw.js?v=2026-12-26.2201"></script>
+  <script src="js/oldtowers.js?v=2026-12-26.2201"></script>
+  <script src="js/kitchenwin.js?v=2026-12-26.2201"></script>
+  <script src="js/interior-plans.js?v=2026-12-26.2201"></script>
+  <script src="js/interior-mep.js?v=2026-12-26.2201"></script>
+  <script src="js/interior-core.js?v=2026-12-26.2201"></script>
+  <script src="js/interior-furniture.js?v=2026-12-26.2201"></script>
+  <script src="js/interior-fixtures.js?v=2026-12-26.2201"></script>
+  <script src="js/interior-storage.js?v=2026-12-26.2201"></script>
+  <script src="js/interior-doors.js?v=2026-12-26.2201"></script>
+  <script src="js/interior-lobby.js?v=2026-12-26.2201"></script>
+  <script src="js/interior-build.js?v=2026-12-26.2201"></script>
+  <script src="js/daylight.js?v=2026-12-26.2201"></script>
+  <script src="js/vent.js?v=2026-12-26.2201"></script>
+  <script src="js/amenity.js?v=2026-12-26.2201"></script>
+  <script src="js/airflow-base.js?v=2026-12-26.2201"></script>
+  <script src="js/airflow-field.js?v=2026-12-26.2201"></script>
+  <script src="js/airflow-cook.js?v=2026-12-26.2201"></script>
+  <script src="js/airflow-smoke.js?v=2026-12-26.2201"></script>
+  <script src="js/airflow-legend.js?v=2026-12-26.2201"></script>
+  <script src="js/airflow.js?v=2026-12-26.2201"></script>
+  <script src="js/labels.js?v=2026-12-26.2201"></script>
+  <script src="js/streetnames.js?v=2026-12-26.2201"></script>
+  <script src="js/views.js?v=2026-12-26.2201"></script>
+  <script src="js/panels.js?v=2026-12-26.2201"></script>
+  <script src="js/lighting.js?v=2026-12-26.2201"></script>
+  <script src="js/hq.js?v=2026-12-26.2201"></script>
+  <script src="js/install.js?v=2026-12-26.2201"></script>
+  <script src="js/stage.js?v=2026-12-26.2201"></script>
+  <script src="js/walk.js?v=2026-12-26.2201"></script>
+  <script src="js/airflow-ui.js?v=2026-12-26.2201"></script>
+  <script src="js/app.js?v=2026-12-26.2201"></script>
+  <script src="js/sunset.js?v=2026-12-26.2201"></script>
+  <script src="js/moon.js?v=2026-12-26.2201"></script>
+  <script src="js/myhome.js?v=2026-12-26.2201"></script>
+  <script src="js/skycalc.js?v=2026-12-26.2201"></script>
+  <script src="js/phototime.js?v=2026-12-26.2201"></script>
+  <script src="js/find-items.js?v=2026-12-26.2201"></script>
+  <script src="js/find-sight.js?v=2026-12-26.2201"></script>
+  <script src="js/find-view.js?v=2026-12-26.2201"></script>
+  <script src="js/find.js?v=2026-12-26.2201"></script>
+  <script src="js/river-streaks.js?v=2026-12-26.2201"></script>
+  <script src="js/river.js?v=2026-12-26.2201"></script>
+  <script src="js/caption.js?v=2026-12-26.2201"></script>
+  <script src="js/share.js?v=2026-12-26.2201"></script>
+  <script src="js/back.js?v=2026-12-26.2201"></script>
   <div id="clog" hidden role="dialog" aria-labelledby="clog-t">
     <div class="clog-h"><b id="clog-t"></b><button id="clog-x" type="button" aria-label="關閉">✕</button></div>
     <div id="clog-l"></div>
@@ -673,7 +676,7 @@
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版時「重新整理」鈕變紅（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-26.1935', NOTE = "", box = document.getElementById('newver');
+      const VERSION = '2026-12-26.2201', NOTE = "", box = document.getElementById('newver');
       try {
         const seen = localStorage.getItem('qiaolian-seen-ver');
         if (seen && seen !== VERSION) window.__seenVer = seen;   /* js/changelog.js 依此列出最近幾次更新 */
@@ -693,8 +696,8 @@
       }
     })();
   </script>
-  <script src="data/changelog.js?v=2026-12-26.1935"></script>
-  <script src="js/changelog.js?v=2026-12-26.1935"></script>
+  <script src="data/changelog.js?v=2026-12-26.2201"></script>
+  <script src="js/changelog.js?v=2026-12-26.2201"></script>
 </body>
 
 </html>

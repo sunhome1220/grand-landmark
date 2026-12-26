@@ -37,6 +37,7 @@ const files = [
   'data/futuretw.js',
   'js/core.js',
   'js/podium.js',
+  'js/shops.js',
   'js/tower.js',
   'js/site.js',
   'js/facades.js',
