@@ -84,14 +84,14 @@ JN.sm.forEach(m=>dimN(m,.42));dimN(M.grass,.5);dimN(LEAFV,.5);   /* 草地、樹
   for(let i=0;i<n;i++){const j=(i+1)%n,b=k.base?k.base[i]:0,x=f[2*i],z=f[2*i+1],X=f[2*j],Z=f[2*j+1],L=Math.hypot(X-x,Z-z);if(b<0||L<.05)continue;const N=[(Z-z)/L*wd,0,-(X-x)/L*wd];U=v=>[(v[0]-x)*(X-x)/L+(v[2]-z)*(Z-z)/L+x+z*2,v[1]];
    for(const[u,v,c,mt]of[[b,top,k.w,0],[Math.max(b,top),h,MC[k.r],1]])if(v-u>.05){K=[mt,dt,ru];tri([x,u,z],[X,u,Z],[X,v,Z],N,c);tri([x,u,z],[X,v,Z],[x,v,z],N,c)}}
   for(const p of pn){const v=p.xz.map(q=>new T.Vector2(...q)),ca=Math.cos(NEARROOF.B[k.i][0]*Math.PI/1800),sa=Math.sin(NEARROOF.B[k.i][0]*Math.PI/1800);U=w=>[w[0]*ca+w[2]*sa,-w[0]*sa+w[2]*ca];K=[k.body?1:2,p.d,p.r];for(const t of T.ShapeUtils.triangulateShape(v,[]))tri(...t.map(i=>[v[i].x,h,v[i].y]),[0,1,0],p.c)}};
- for(const q of D.N){const h=q[0],f=q.slice(2),k=q.k,p8=loc(f),d8=inD8(p8),a=d8?old:city,w=k?WALL[k.wi]:WALL[(cr()*WALL.length)|0],rf=ROOF[(cr()*ROOF.length)|0];if(k){k.w=w;real(f,h,k,d8?oldR:nearR)}else JN.prism(f,h,3,a[0],a[1],null,a[3],w,rf);
-  if(d8){const X=-22.8,o=[];p8.forEach((A,i)=>{const B=p8[(i+1)%p8.length],ia=A[0]<=X,ib=B[0]<=X;if(ia)o.push(A);if(ia!==ib){const t=(X-A[0])/(B[0]-A[0]);o.push([X,A[1]+(B[1]-A[1])*t])}});if(p8.some(v=>v[1]<62)&&o.length>2){const g=o.flatMap(([x,k])=>{const v=LW(x,0,-k);return[v[0]-SITE.x+8.2,v[2]-SITE.z+6.3]});k?real(g,h,{body:k.body,r:k.r,w,i:k.i,o:k.o},cutR):JN.prism(g,h,3,cut[0],cut[1],null,cut[3],w,rf)}continue}
+ for(const q of D.N){const h=q[0],f=q.slice(2),k=q.k,p8=loc(f),wp=WHR.at(...JNF.cent(f)),d8=inD8(p8)||wp===2,a=d8?old:city,w=k?WALL[k.wi]:WALL[(cr()*WALL.length)|0],rf=ROOF[(cr()*ROOF.length)|0];if(wp===1)continue;if(k){k.w=w;real(f,h,k,d8?oldR:nearR)}else JN.prism(f,h,3,a[0],a[1],null,a[3],w,rf);
+  if(wp)continue;if(d8){const X=-22.8,o=[];p8.forEach((A,i)=>{const B=p8[(i+1)%p8.length],ia=A[0]<=X,ib=B[0]<=X;if(ia)o.push(A);if(ia!==ib){const t=(X-A[0])/(B[0]-A[0]);o.push([X,A[1]+(B[1]-A[1])*t])}});if(p8.some(v=>v[1]<62)&&o.length>2){const g=o.flatMap(([x,k])=>{const v=LW(x,0,-k);return[v[0]-SITE.x+8.2,v[2]-SITE.z+6.3]});k?real(g,h,{body:k.body,r:k.r,w,i:k.i,o:k.o},cutR):JN.prism(g,h,3,cut[0],cut[1],null,cut[3],w,rf)}continue}
   for(const[i,e]of JNF.edges(f).entries())if(e.L>3&&!(k&&k.base[i]))for(let n=Math.min(k?3:6,Math.ceil(e.L*h/520));n--;){const t=1+cr()*(e.L-2);npt.push([e.x0+e.ux*t+e.nx*.4,2+cr()*Math.max(1,h-3),e.z0+e.uz*t+e.nz*.4])}}
  const cm=new T.MeshStandardMaterial({vertexColors:true,roughness:.9});dimN(cm,.42);
  const msh=a=>{if(!a[0].length)return null;const o=new T.Mesh(JN.mk(a[0],a[1],null,a[3]),cm);o.castShadow=o.receiveShadow=true;return o};
  S.add(msh(city),JN.d8.old);{const x=msh(old),y=msh(cut);if(x)JN.d8.old.add(x);if(y)JN.d8.solid.add(y)}
  dimN(ROOFS.mat,.42);[[nearR,S],[oldR,JN.d8.old],[cutR,JN.d8.solid]].forEach(([a,g])=>{const m=ROOFS.mesh(a);if(m)g.add(m)});
- ROOFS.items((x,z)=>{const p=loc([x,z])[0];return inD8([p])?p[1]<62?null:JN.d8.old:S},dimN);
+ ROOFS.items((x,z)=>{const p=loc([x,z])[0],wp=WHR.at(x,z);return wp===1?null:wp===2?JN.d8.old: inD8([p])?p[1]<62?null:JN.d8.old:S},dimN);
  const o=new T.Object3D(),um=new T.BoxGeometry(1,1,1);
  const F=D.F;
  const im=new T.InstancedMesh(um,new T.MeshStandardMaterial({color:0xffffff,roughness:.9}),F.length),FC=['#d9d5cd','#cfccc5','#c6c4bf','#d2cabf','#bfc1c1'].map(lin),pts=[],pc=[],LC=[[1,.78,.47],[1,.87,.67],[.86,.9,1]];

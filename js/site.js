@@ -19,8 +19,8 @@ function strip(du0,du1,v0,v1,mat,y){const L=du1-du0,W=v1-v0,[x,z]=SW((du0+du1)/2
   const m=new T.Mesh(new T.PlaneGeometry(L,W),mat);m.rotation.x=-Math.PI/2;m.rotation.z=-Math.atan2(RD[1],RD[0]);m.position.set(x,y,z);m.receiveShadow=true;S.add(m);
   if(mat.map){mat.map.repeat.set(L/8,W/4)}return m}
 const PAVE2=PAVE.clone();PAVE2.map=PAVE.map.clone();PAVE2.map.needsUpdate=true;
-strip(-46,58,13,21.6,M.walk,0.07);                     // 既有人行道
-strip(-28,24,21.6,25.6,PAVE,0.09);                    // 4 米退縮人行步道
+strip(-33,58,14.2,21.6,M.walk,0.07);                   // 既有人行道（雄鋒與隔鄰前，官方圖資缺這一段；其他路段用 js/streetside.js 的官方人行道）
+strip(-28,24,21.6,25.6,PAVE,0.09);                    // 4 米退縮人行步道：只有雄鋒基地前有（Sean 2026/12/26 確認）
 /* 基地範圍：雄鋒官方一樓平面圖的地界（本地座標 x＋＝548 巷側、z＋＝文化路側） */
 {const f=[[27.3,20.5],[-23.1,20.5],[-25,-4.8],[-36.4,-1.9],[-41.4,-2.3],[-42.1,-31.3],[-2,-31.3],[5.4,-34.3],[21.7,-35.4]],g=new T.ShapeGeometry(new T.Shape(f.map(([x,z])=>new T.Vector2(x,-z)))),p=g.attributes.position,u=g.attributes.uv;
  for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/8,p.getY(i)/4);PAVE2.map.repeat.set(1,1);g.rotateX(-Math.PI/2);const m=new T.Mesh(g,PAVE2);m.position.set(SITE.x,.08,SITE.z);m.rotation.y=tower.rotation.y;m.receiveShadow=true;S.add(m)}
@@ -83,9 +83,9 @@ for(const[w,...p]of[[10,[76.5,-20.6],[25.5,44.6],[22,49.1],[25,53],[62,83.3]],[1
  window.__GTREES=[[24,-13],[21.5,-21],[22,-29.5],[14,-30],[3,-26],[-4,-13.8],[16,-14],[4,-14]];
  window.__GLOCAL=(x,z)=>{const v=new T.Vector3(x,0,z).applyEuler(g.rotation).add(g.position);return[v.x,v.z]};
 }
-strip(-46,58,12.6,13,new T.MeshStandardMaterial({color:0x9a958c}),0.12); // 路緣石
+strip(-33,58,13.8,14.2,new T.MeshStandardMaterial({color:0x9a958c}),0.12); // 路緣石
 // 植栽槽與矮籬
-for(let du=-40;du<=50;du+=10){if(Math.abs(du)<=10||du===-30)continue;const[x,z]=SW(du,15);add(new T.BoxGeometry(2.2,.5,2.2),M.stone,x,.3,z,{ry:-Math.atan2(RD[1],RD[0])})}
+for(let du=-40;du<=50;du+=10){if(Math.abs(du)<=10||du===-30)continue;const[x,z]=SW(du,15.8);add(new T.BoxGeometry(2.2,.5,2.2),M.stone,x,.3,z,{ry:-Math.atan2(RD[1],RD[0])})}
 for(const du of[-19,16]){const[x,z]=SW(du,25.2);add(new T.BoxGeometry(13,.8,.8),new T.MeshStandardMaterial({color:0x4e7a3c,roughness:1}),x,.45,z,{ry:-Math.atan2(RD[1],RD[0])})}
 // 文化路標線：雙黃線、車道虛線、機慢車道線、路口斑馬線（路寬感）
 const RDY=-Math.atan2(RD[1],RD[0]);
@@ -109,7 +109,7 @@ const RDY=-Math.atan2(RD[1],RD[0]);
      const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();S.add(new T.Mesh(g,new T.MeshStandardMaterial({color:0xb9b3a6,roughness:.9,side:T.DoubleSide})))}};
  island(sA,gapS[0][0]-2);island(gapS[0][1]+2,sMed);
  for(let s=gapS[0][1]+20;s<sMed;s+=36){const q=Q(s,0);add(new T.CylinderGeometry(.09,.13,10,8),poleM,q.x,5,q.z);for(const d of[-1,1]){const a=Q(s,d*1.6),h=Q(s,d*3.1);add(new T.BoxGeometry(.1,.1,3.2),poleM,(q.x+a.x)/2,9.8,(q.z+a.z)/2,{ry:q.ry});add(new T.BoxGeometry(.8,.18,.4),poleM,h.x,9.75,h.z,{ry:q.ry})}}
- for(let s=sA;s<sB;s+=2){if(inGap(s+1))continue;for(const v of[9.6,-12.7,12.7])mk(s+1,v,2,.15,wM)}                                              // 機慢車道線、路邊線（Sean：雄鋒側 3 車道＋機慢車道，對側 3 車道）
+ for(let s=sA;s<sB;s+=2){if(inGap(s+1))continue;for(const v of[9.6,-13.3,13.3])mk(s+1,v,2,.15,wM)}                                              // 機慢車道線、路邊線（Sean：雄鋒側 3 車道＋機慢車道，對側 3 車道）
  for(let s=sA;s<sB;s+=10){if(inGap(s+2))continue;for(const v of[-4.6,-8.6,3.6,6.6])mk(s+2,v,4,.15,wM)}                                               // 車道虛線
  for(let s=sMed;s<sB;s+=10){if(inGap(s+2))continue;mk(s+2,-.2,4,.15,yM);mk(s+2,.2,4,.15,yM)}                                                          // 分隔島後改雙黃線
  {const sc=(gapS[0][0]+gapS[0][1])/2;for(let v=-12;v<=12;v+=1.2)mk(sc,v+.3,4.5,.6,wM);mk(sc-3.6,-6.6,.4,11.4,wM);mk(sc+3.6,6.6,.4,11.4,wM)}         // 斑馬線、停止線
@@ -122,11 +122,11 @@ const RDY=-Math.atan2(RD[1],RD[0]);
  {const tr=new T.CylinderGeometry(.14,.2,3.4,7),cr=crownGeo('round').scale(2,2,2),trM=new T.MeshStandardMaterial({color:0x6b5440,roughness:1}),lf=LEAFV.clone();lf.color.set(0x5f8a45).convertSRGBToLinear().multiplyScalar(1.5);for(let t=sA+6;t<sMed;t+=11){if(inGap(t)||inGap(t+3)||inGap(t-3))continue;const q=Q(t,0);add(tr,trM,q.x,1.9,q.z);const c=add(cr,lf,q.x,4.6+(t%3)*.3,q.z);c.scale.set(1,1.15,1);c.rotation.y=t}}   // 分隔島行道樹
  window.__WPS={WP,Q,sg,sB};}
 // 退縮步道與人行道的分界：銅色收邊線
-strip(-46,46,16.95,17.1,new T.MeshStandardMaterial({color:0x9c7a45,metalness:.4,roughness:.5}),0.1);
-strip(-46,46,20.85,21,new T.MeshStandardMaterial({color:0x9c7a45,metalness:.4,roughness:.5}),0.1);
+strip(-28,24,21.52,21.67,new T.MeshStandardMaterial({color:0x9c7a45,metalness:.4,roughness:.5}),0.1);
+strip(-28,24,25.55,25.7,new T.MeshStandardMaterial({color:0x9c7a45,metalness:.4,roughness:.5}),0.1);
 // 路人（比例尺）
 {const skin=new T.MeshStandardMaterial({color:0xd9b08c}),cols=[0x2f3a4a,0x8a3b3b,0xd8d2c4,0x3c5a3a,0x5a4a7a,0x1f1f22,0xc49a5c],bg=new T.CylinderGeometry(.24,.2,1.05,10),lg=new T.CylinderGeometry(.16,.12,.6,8),hg=new T.SphereGeometry(.12,10,8),legM=new T.MeshStandardMaterial({color:0x2b2b30});
- [[-28,14.8],[-22,18.6],[-16,15.6],[-9,19.4],[-4,14.6],[3,18.2],[9,15.2],[16,19],[24,14.9],[31,18.4],[-26,-15],[-12,-16],[5,-15.4],[19,-16.2],[-35,15.5],[36,15.8]].forEach(([du,v],i)=>{const[x,z]=SW(du,v);const h=.92+((i*37)%11)/100;
+ [[-28,14.8],[-22,18.6],[-16,15.6],[-9,19.4],[-4,14.6],[3,18.2],[9,15.2],[16,19],[24,14.9],[31,18.4],[-26,-17],[-12,-17.6],[5,-17.2],[19,-18],[-35,15.5],[36,15.8]].forEach(([du,v],i)=>{const[x,z]=SW(du,v);const h=.92+((i*37)%11)/100;
    const b=add(bg,new T.MeshStandardMaterial({color:cols[i%7],roughness:.9}),x,(0.6+.52)*h,z);b.scale.setScalar(h);const l=add(lg,legM,x,.3*h,z);l.scale.setScalar(h);add(hg,skin,x,1.72*h,z).scale.setScalar(h)})}
 // 尺寸標示（「路寬與退縮」視角才顯示）
 const DIM=new T.Group();DIM.visible=false;S.add(DIM);
@@ -135,7 +135,7 @@ const DIM=new T.Group();DIM.visible=false;S.add(DIM);
    for(const[x,z]of[[x0,z0],[x1,z1]]){const t=new T.Mesh(new T.BoxGeometry(.12,y+.6,.12),lm);t.position.set(x,(y+.6)/2,z);t.renderOrder=9;DIM.add(t)}
    const fnt='bold 54px "Noto Sans TC",sans-serif',m0=cvs(8,8)[1];m0.font=fnt;const W=Math.ceil(m0.measureText(txt).width/2)*2+80;const[c,g]=cvs(W,128);g.fillStyle='rgba(20,22,28,.82)';g.beginPath();g.roundRect?g.roundRect(4,8,W-8,112,56):g.rect(4,8,W-8,112);g.fill();g.fillStyle='#ffe2a6';g.font=fnt;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,W/2,66);
    const sp=new T.Sprite(new T.SpriteMaterial({map:tex(c),depthTest:false,transparent:true}));sp.scale.set(3.25*sz*W/128,3.25*sz,1);sp.position.set((x0+x1)/2,y+2.4*sz,(z0+z1)/2);sp.renderOrder=10;DIM.add(sp)};
- dl(-12,-13,13,.4,'文化路 約 26 m（雄鋒側 3＋機慢車道、對側 3 車道）',.9);dl(-16,13,17,.4,'人行道 4 m',1);dl(-8,17,21,.4,'退縮步道 4 m',1);dl(-24,-21,21,9,'兩側建築相距約 42 m',1)}
+ dl(-12,-15.5,14.2,.4,'文化路 約 30 m（雄鋒側 3＋機慢車道、對側 3 車道）',.9);dl(-16,14.2,21.6,.4,'人行道到基地線 約 7 m',1);dl(-8,21.6,25.6,.4,'退縮步道 4 m',1);dl(-24,-19.8,21.6,9,'對面建築到雄鋒基地線 約 41 m',1)}
 // 長椅
 for(const du of[-30,-20,20,30]){const[x,z]=SW(du,18.3);add(new T.BoxGeometry(3,.45,.6),new T.MeshStandardMaterial({color:0x8a6a48,roughness:.8}),x,.45,z,{ry:-Math.atan2(RD[1],RD[0])})}
 /* ---- 對面：資訊公園（文化路西北側三角公園） ---- */

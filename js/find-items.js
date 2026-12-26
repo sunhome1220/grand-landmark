@@ -36,6 +36,8 @@ const FINDX = {};   // 這幾個檔案共用的狀態與函式（會變的值一
     if (pk) Object.assign(i, { y0: y * .55, h: y * .5, vd: Math.max(2200, y * 3.2), va: toS }); else if (tall) Object.assign(i, { y0: .01, h: y - 4, ch: /巨蛋/.test(b) ? 280 : 0, vd: /巨蛋/.test(b) ? 420 : Math.max(260, y * 3.2), va: toS }); else if (own) Object.assign(i, { own: 1, go: /^2F/.test(b) ? 'a2f' : /^3F/.test(b) ? 'a3f' : /^中庭/.test(b) ? 'garden' : '', y0: y - (y < 40 ? 8 : 6), h: y < 40 ? 30 : 12, vd: y < 40 ? 46 : 62, va: dS < 12 ? .6 : Math.atan2(x - SITE.x, SITE.z - z) });
     LBI.set(l, i)
   }
+  /* 雄鋒周邊的路名（js/streetnames.js）：搜尋得到、點得到，不另做分享預覽頁 */
+  { const best = new Map(); for (const r of STN.R) if (!best.has(r.n) || best.get(r.n).L < r.L) best.set(r.n, r); for (const [n, r] of best) { if (items.some(i => i.n === n)) continue; const [x, z] = STN.at(r, r.L / 2); add(n, '道路', 'p', [[sq(x, z, 40), 6]]); Object.assign(items[items.length - 1], { nm: 1, np: 1 }) } }
   const mine0 = i => i === items[0] || !!i && !!i.own;
   /* ---- 搜尋：忽略大小寫、空白、括號，常見異體字視為相同 ---- */
   const VAR = { 壕: '濠', 滙: '匯', 臺: '台', 豊: '豐', 寀: '彩', 寶: '宝', 珍: '珍', 垣: '峘', 恒: '恆', 瀚: '翰', 蘊: '藴', 樺: '華', 号: '號', 儷: '麗', 緹: '堤' };
