@@ -13,3 +13,6 @@
 #yrp small{display:block;margin-top:7px;font-size:12px;line-height:1.45;color:#b9c2cc}
 #yrp button:focus-visible,#yr-r:focus-visible{outline:2px solid #fff;outline-offset:1px}
 body.yrs #bar,body.yrs #bldp,body.yrs #homep{visibility:hidden}
+#yr-r1{display:block;width:100%;height:40px;margin-top:6px;border:1px solid rgba(255,255,255,.22);border-radius:9px;background:rgba(255,255,255,.07);color:#eef2f6;font:600 14px "Noto Sans TC",sans-serif;cursor:pointer}
+#yr-r1[hidden]{display:none}
+#yr-r1.on{background:#ffc23d;border-color:#ffc23d;color:#1a1408}
