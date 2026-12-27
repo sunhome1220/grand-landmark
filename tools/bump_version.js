@@ -86,7 +86,7 @@ const files = [
   'js/stage.js',
   'js/walk.js',
   'js/airflow-ui.js',
-  'js/parking-plan.js', 'js/parking-vehicles.js', 'js/parking-model.js', 'js/parking.js', 'js/timeline.js', 'js/gy-core.js', 'js/gy-temple.js', 'js/gy-town.js', 'js/gy-river.js', 'js/gy-today.js', 'js/timeline-rec.js',
+  'js/parking-plan.js', 'js/parking-vehicles.js', 'js/parking-model.js', 'js/parking.js', 'js/timeline.js', 'js/gy-core.js', 'js/gy-temple.js', 'js/gy-town.js', 'js/gy-river.js', 'js/gy-today.js', 'js/gy-light.js', 'js/timeline-rec.js',
   'js/app.js',
   'js/sunset.js',
   'js/moon.js',

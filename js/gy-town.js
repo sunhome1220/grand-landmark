@@ -16,7 +16,7 @@ GY.town = () => {
     }
     GY.gable(B, f, 0, w, k === 1 ? -.55 : k === 2 ? arc - .5 : .2, vr, D + .35, e, e + H, rf, { ridge: PLAS[1], lift: .18, n: 2 }); for (const u of [.06, w - .06]) B.tri(P(u, e, k === 1 ? 0 : arc), P(u, e, D), P(u, e + H * .97, vr), wl);
     /* 店面、低飽和的招牌色塊（不寫店名） */
-    B.g = .8; B.box(f, w / 2, arc - .04, .15, w - 1, .1, 2.2, r() < .75 ? DK : wd); B.g = 0; if (r() < .6) B.box(f, w / 2, arc - .12, 2.4, w * .55, .1, .42, pick(SIG)); if (r() < .35) B.box(f, r() < .5 ? .5 : w - .5, -.35, 1.7, .08, .4, .95, pick(SIG)); if (r() < .3) { B.g = 1; B.cyl(f, w * .5, -.2, 2, .17, .17, .4, C('#b5483a'), 5); B.g = 0 }
+    B.g = .8; B.box(f, w / 2, arc - .04, .15, w - 1, .1, 2.2, r() < .75 ? DK : wd); B.g = 0; if (r() < .6) B.box(f, w / 2, arc - .12, 2.4, w * .55, .1, .42, pick(SIG)); if (r() < .35) B.box(f, r() < .5 ? .5 : w - .5, -.35, 1.7, .08, .4, .95, pick(SIG)); if (r() < .3) { B.g = 1; GY.lamp(f(w * .5, 2.2, -.3), 1.1, B.E); B.cyl(f, w * .5, -.2, 2, .17, .17, .4, C('#b5483a'), 5); B.g = 0 }
     /* 後落 */
     if (k !== 1 || r() < .7) { const v = D + 3.6, c = pick(ROOF); B.box(f, w / 2, v + 3, 0, w - .2, 5.4, 2.8, wl); GY.gable(B, f, 0, w, v, v + 3, v + 6, 2.8, 4.8, c, { ridge: PLAS[1] }); for (const u of [.1, w - .1]) B.tri(P(u, 2.8, v + .3), P(u, 2.8, v + 5.7), P(u, 4.7, v + 3), wl) }
   }
@@ -41,7 +41,7 @@ GY.town = () => {
   { /* 新興宮：1746 年創建、1825 年重建，建坪 127 坪；1943 年為防空道路拆除。座向沒有直接記載，依「路衝、廟門正對舊街」畫成朝南 */
     const f = GY.frame(4.6, -11.2, 0, true); B.E = LM['新興宮'].E; B.box(f, 0, 14, 0, 16, 36, .12, C('#b5ab99')); GY.hall(B, f, { w: 14, d: 9, eave: 4.4, H: 2.7 }); GY.hall(B, (u, y, v) => f(u, y, v + 16), { w: 14, d: 11, eave: 5.2, H: 3.2, stairs: false, step: 0 }); GY.incense(B, f, 0, -4.6) }
   { /* 清水巖祖師廟：1787 年創建，1853 年頂下郊拚時被燒，1867 年重建；座東朝西。前埕大小是示意。今天的場景用主頁 js/zushi.js 的模型 */
-    const a = 9.5 * Math.PI / 180, f = GY.frame(276.8, -15.9, a - Math.PI / 2); B.E = LM['清水巖'].E; B.box(f, 0, 14, 0, 33, 42, .12, C('#b5ab99')); GY.hall(B, f, { w: 16, d: 9.5, eave: 4.5, H: 2.8, lift: 1 }); GY.hall(B, (u, y, v) => f(u, y, v + 19), { w: 16, d: 14, eave: 5.4, H: 3.6, lift: 1.1, stairs: false, step: 0 }); for (const s of [-1, 1]) GY.wing(B, f, s * 12.4, -4, 32, 7, 3.6); GY.incense(B, f, 0, -9) }
+    const a = 9.5 * Math.PI / 180, f = GY.frame(276.8, -15.9, a - Math.PI / 2); B.E = LM['清水巖'].E; { const e = [3.8, 9]; for (const z of [-6.2, -2.1, 2.1, 6.2]) GY.lamp([274.9, 3.6, -15.9 + z], 1.8, e); GY.lamp([269, .3, -15], 14, e, 1) } B.box(f, 0, 14, 0, 33, 42, .12, C('#b5ab99')); GY.hall(B, f, { w: 16, d: 9.5, eave: 4.5, H: 2.8, lift: 1 }); GY.hall(B, (u, y, v) => f(u, y, v + 19), { w: 16, d: 14, eave: 5.4, H: 3.6, lift: 1.1, stairs: false, step: 0 }); for (const s of [-1, 1]) GY.wing(B, f, s * 12.4, -4, 32, 7, 3.6); GY.incense(B, f, 0, -9) }
   { /* 青山宮：1856 年動工、1859 年落成，三開間、座南朝北；1938 年前殿改重簷歇山、1979 年後殿改三層樓 */
     const a = GY.frame(-36.1, 11.4, Math.PI + .06, true), b = GY.frame(-36.1, 7.6, Math.PI + .06, true), f0 = a; B.E = [LM['青山宮'].E[0], 3.02]; GY.hall(B, f0, { w: 12.6, d: 9, eave: 4.3, H: 2.6 }); GY.hall(B, (u, y, v) => f0(u, y, v + 15), { w: 12.4, d: 11, eave: 5, H: 3.1, stairs: false, step: 0 }); GY.incense(B, f0, 0, -3.6);
     W.E = [3.3, 9]; GY.hall(W, b, { w: 12.8, d: 9.5, eave: 5.6, H: 3.4, hip: true, roof: '#a3583c' }); const g = (u, y, v) => b(u, y, v + 27); W.box(g, 0, 0, 0, 13, 16, 15.5, C('#b98d6c')); W.g = .35; for (const y of [2, 6.6, 11.2]) W.box(g, 0, -8.1, y, 10, .3, 2.6, C('#6d3428')); W.g = 0; GY.hip(W, g, 0, 0, 15.6, 7.8, 9.4, 5.6, .6, 3.6, .8, C('#a3583c')) }

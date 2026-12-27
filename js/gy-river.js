@@ -22,10 +22,13 @@ GY.river = () => {
   const bed = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }); bed.onBeforeCompile = s => {
     Object.assign(s.uniforms, u); s.vertexShader = 'attribute vec3 aH;uniform float uA,uB;varying vec3 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y=mix(mix(aH.x,aH.y,uA),aH.z,uB);vW=(modelMatrix*vec4(transformed,1.)).xyz;');
     s.fragmentShader = 'varying vec3 vW;uniform float uL,uB,uT;uniform vec3 uSky,uLow;uniform vec3 uSun,uSc;\n' + NOI + s.fragmentShader.replace('#include <color_fragment>', `float gh=vW.y-uL,gn=gN(vW.xz*.09)*.6+gN(vW.xz*.45)*.4,gw=1.-smoothstep(.05,.95,gh+(gn-.5)*.5);
- vec3 mud=mix(vec3(.30,.235,.16),vec3(.115,.09,.066),gw)*(.82+.36*gn);
+ vec2 cq=vW.xz*vec2(.011,.016)+vec2(gN(vW.xz*.02),gN(vW.xz*.02+7.))*.9;float c1=1.-smoothstep(.012,.05,abs(gN(cq)-.5)),c2=(1.-smoothstep(.015,.06,abs(gN(cq*3.1+3.)-.5)))*.6;
+ /* 潮溝：大小兩層彎曲的水道紋理（示意） */
+ float ck=max(c1,c2)*(1.-smoothstep(1.,1.5,gh))*(1.-smoothstep(.2,.7,uB));gw=max(gw,ck*.9);
+ vec3 mud=mix(vec3(.30,.235,.16),vec3(.115,.09,.066),gw)*(.82+.36*gn)*(1.-.22*ck);
  float gg=smoothstep(.95,1.5,gh+(gn-.5)*.7);mud=mix(mud,vec3(.19,.25,.085)*(.8+.4*gn),gg);diffuseColor.rgb=mix(mud,vec3(.33,.47,.19)*(.94+.12*gn),smoothstep(.35,1.,uB));
-#include <color_fragment>`).replace('#include <encodings_fragment>', `{vec3 V=normalize(cameraPosition-vW);float pd=(1.-smoothstep(.0,.42,gh+(gn-.5)*.55))*(1.-smoothstep(.2,.8,uB)),fr=.12+.88*pow(1.-clamp(V.y,0.,1.),4.);vec3 h=normalize(V+uSun);
-  gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(uSky,uLow,pow(1.-V.y,3.)),pd*fr*.8+gw*(1.-smoothstep(.2,.8,uB))*fr*.16)+uSc*pow(max(h.y,0.),160.)*(pd+gw*.25);}
+#include <color_fragment>`).replace('#include <encodings_fragment>', `{vec3 V=normalize(cameraPosition-vW);float pd=max(1.-smoothstep(.0,.42,gh+(gn-.5)*.55),ck*.55)*(1.-smoothstep(.2,.8,uB)),fr=.12+.88*pow(1.-clamp(V.y,0.,1.),4.);vec3 h=normalize(V+uSun);
+  gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(uSky,uLow,pow(1.-V.y,3.)),pd*fr*.8+gw*(1.-smoothstep(.2,.8,uB))*fr*.3)+uSc*(pow(max(h.y,0.),160.)*(pd+gw*.25)+pow(max(h.y,0.),22.)*gw*.1*(1.-uB));}
 #include <encodings_fragment>`) }; bed.customProgramCacheKey = () => 'gybed';
   const bm = new T.Mesh(g, bed); bm.receiveShadow = true; bm.frustumCulled = false; GY.root.add(bm);
   /* 水面：微波紋、天光、太陽的倒影帶 */
@@ -36,7 +39,7 @@ GY.river = () => {
  vec2 a=q*.55+vec2(uT*.5,-uT*.35),b=q*.11+vec2(-uT*.12,uT*.16);float n0=gN(a),m0=gN(b);vec2 w=vec2(gN(a+vec2(.7,0.))-n0,gN(a+vec2(0.,.7))-n0)*.16*f1+vec2(gN(b+vec2(.7,0.))-m0,gN(b+vec2(0.,.7))-m0)*.12*f2;
  vec3 N=normalize(vec3(-w.x,1.,-w.y));float c=clamp(dot(N,V),0.,1.),fr=.04+.96*pow(1.-c,4.);vec3 R=reflect(-V,N);vec3 sky=mix(uLow,uSky,clamp(R.y*2.2,0.,1.));
  vec3 deep=mix(vec3(.095,.19,.205),vec3(.15,.225,.2),m0)*uDk;diffuseColor.rgb=mix(deep,sky,clamp(fr*1.05,0.,.9));
- vec3 h=normalize(V+uSun);vec2 sl=h.xz/max(h.y,.05)-w*1.5;float gl=exp(-dot(sl,sl)/.011)*(.35+1.1*smoothstep(.35,.8,n0*.6+m0*.4));diffuseColor.rgb+=uSc*gl;
+ vec3 h=normalize(V+uSun);vec2 sl=h.xz/max(h.y,.05)-w*1.5;vec2 az=normalize(uSun.xz+1e-5);float la=dot(sl,az),lb=dot(sl,vec2(-az.y,az.x)),wd=mix(.011,.05,1.-smoothstep(.1,.5,uSun.y));float gl=exp(-lb*lb/(wd*.35)-la*la/wd)*(.35+1.1*smoothstep(.35,.8,n0*.6+m0*.4));diffuseColor.rgb+=uSc*gl;
 #include <color_fragment>`) }; wm.customProgramCacheKey = () => 'gywat';
   const wat = new T.Mesh(new T.PlaneGeometry(9000, 9000), wm); wat.rotation.x = -Math.PI / 2; GY.root.add(wat);
 

@@ -10,7 +10,7 @@
 - `css/style.css`（基本）、`css/panels.css`（面板、標籤）、`css/layout.css`（手機與橫拿版面，最後載入）
 - `data/terrain.js`、`data/geo.js`：地形高程、YouBike 與戶別資料
 - `js/`：依 `index.html` 的順序載入，前面的檔案不能在載入當下用到後面檔案的東西
-- 時間軸模式：`js/timeline.js`（切換、控制列、標籤）開頁就載入；`js/gy-core.js`、`gy-temple.js`、`gy-town.js`、`gy-river.js`、`gy-today.js`（建模）與 `timeline-rec.js`（錄影模式、黃昏）第一次進入時間軸才載入，不寫在 `index.html`，但要留在 `tools/bump_version.js` 清單。史實與示意的區分寫在各檔開頭
+- 時間軸模式：`js/timeline.js`（切換、控制列、標籤）開頁就載入；`js/gy-core.js`、`gy-temple.js`、`gy-town.js`、`gy-river.js`、`gy-today.js`（建模）、`gy-light.js`（上午、黃昏、夜間）與 `timeline-rec.js`（錄影模式）第一次進入時間軸才載入，不寫在 `index.html`，但要留在 `tools/bump_version.js` 清單。史實與示意的區分寫在各檔開頭
   - 建築與基地：`core`、`podium`、`tower`、`site`、`facades`、`roofs`
   - 周邊：`surroundings`、`skyline`、`terrain`、`fireworks`、`traffic`、`river` 等
   - 室內：`interior-plans`（格局）、`interior-mep`（管線）、`interior-core`（材質與設定）、`interior-furniture／fixtures／storage／doors／lobby`（各步驟），`interior-build` 依序呼叫，共用物件是 `ROOM`
@@ -39,3 +39,7 @@ node tools/bump_version.js 2026-xx-xx.xxxx "更新說明"
 NOTE="更新說明" bash tools/sync.sh
 # NOTE 會自動加進 data/changelog.js（頁面的「更新紀錄」），請用一句白話寫這次多了什麼
 ```
+
+## 版權
+
+© 2026 sunhome1220，保留一切權利。公開原始碼不代表開放授權，詳見 [COPYRIGHT.md](COPYRIGHT.md)。
