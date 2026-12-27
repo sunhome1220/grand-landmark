@@ -1,6 +1,6 @@
 /* 台北城時間軸：地面、河面，以及「今天」的街道與大樓。
    依據：data/cityfc.js（臺北市都發局實測輪廓與高度、OSM 街道與公園）；總統府用主頁 js/tpelm.js 的細緻模型。
-   示意：1909 到今天之間大樓的出現順序（只有總統府、博物館、中山堂等照年份）；城外的今天沿用主頁的城市輪廓；清代河岸線不明，直接用今天的河道 */
+   1909 到今天之間大樓的完工年：總統府、博物館、中山堂等照史料，約 300 塊照實價登錄（data/cityyr.js），其他高樓照同高度房子的年份分布抽，是示意；城外的今天沿用主頁的城市輪廓；清代河岸線不明，直接用今天的河道 */
 /* 臺灣博物館（1915 年落成）：史實是文藝復興式、北面有希臘式柱廊與山牆、中央圓頂。平面寬深與各部高度照都發局實測輪廓（中央約 18 m、圓頂頂端約 30 m）；柱子粗細、窗、圓頂弧度、顏色是示意 */
 FC.museum = B => {
   const C = GY.col, f = GY.frame(187, -150, 0), W = C('#c9beab'), T1 = C('#ddd5c6'), DK = C('#4f585c'), RF = C('#8b8f88'), CU = C('#6f8478'), tri = (a, b, c, k) => { B.tri(a, b, c, k); B.tri(a, c, b, k) }, qd = (a, b, c, d, k) => { tri(a, b, c, k); tri(a, c, d, k) };
@@ -18,7 +18,8 @@ FC.now = () => {
   const C = GY.col, r = GY.rand(101), B = new FC.Batch(), G = new FC.Batch(), D = CITYFC, pts = (q, k) => { const o = []; for (let i = k; i < q.length; i += 2) o.push([q[i] / 2, q[i + 1] / 2]); return o };
   const cen = p => p.reduce((s, a) => [s[0] + a[0] / p.length, s[1] + a[1] / p.length], [0, 0]), FCOL = ['#cdc8be', '#bfbbb2', '#b3b1ab', '#c4baac', '#adb0b1', '#bda791', '#a89d93'].map(C), EARLY = [[184, -150, 46, 1913, '#b9ab93'], [-368, -206, 42, 1933, '#a58c6c'], [-53, -5, 34, 1934, '#b8b0a0'], [-128, 450, 44, 1931, '#8d8a72'], [122, -252, 26, 1930, '#b0a48f']];
   /* 大樓：清代街屋先縮回，再長高 */
-  for (const q of D.N) { const p = pts(q, 1), c = cen(p), h = q[0], ey = EARLY.find(e => Math.hypot(c[0] - e[0], c[1] - e[1]) < e[2]); if (ey === EARLY[0]) continue; const a = ey ? FC.e(ey[3]) + GY.RAMP : 3.36 + r() * .22, col = ey ? C(ey[4]) : GY.pick(r, FCOL); B.E = [a, 9]; B.prism(p, 0, h, col, C(h > 12 ? '#8f8d87' : '#99938a'));
+  const YR = GY.yrs('fc'), inn = p => { const c = cen(p); return p.map(v => [c[0] + (v[0] - c[0]) * .97, c[1] + (v[1] - c[1]) * .97]) }; let qi = -1;
+  for (const q of D.N) { qi++; const p = pts(q, 1), c = cen(p), h = q[0], ey = EARLY.find(e => Math.hypot(c[0] - e[0], c[1] - e[1]) < e[2]); if (ey === EARLY[0]) continue; const col = ey ? C(ey[4]) : GY.pick(r, FCOL); B.E = ey ? [FC.e(ey[3]) + GY.RAMP, 9] : GY.built(FC, 'fc', YR(qi), h, r, B, y => B.prism(inn(p), 0, y, col, C('#99938a'))); B.prism(p, 0, h, col, C(h > 12 ? '#8f8d87' : '#99938a'));
     /* 樓層橫帶：遠看有窗的層次 */
     if (h > 7) { const s = p.reduce((s, v, i) => { const w = p[(i + 1) % p.length]; return s + v[0] * w[1] - w[0] * v[1] }, 0) > 0 ? 1 : -1; B.g = .3; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < 6) continue; const nx = dz / L * s * .07, nz = -dx / L * s * .07, m = .7 / L, P = (t, y) => [a[0] + dx * t + nx, y, a[1] + dz * t + nz], st = h > 45 ? 7.2 : 3.6; for (let y = 1.2; y < h - 2; y += st) B.quad(P(m, y), P(1 - m, y), P(1 - m, y + st * .45), P(m, y + st * .45), C(r() < .5 ? '#5d6d75' : '#4a565d')) } B.g = 0 } }
   B.E = [FC.e(1913) + GY.RAMP, 9]; FC.museum(B);
