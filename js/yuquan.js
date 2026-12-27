@@ -6,14 +6,25 @@ const YUQUAN = (() => {
   const aw = (x, y) => [2826.67 + .3196 * x, -1973.2 + .3196 * y], ap = (x, y) => [2994.4 + .2705 * x, -1821.7 + .2705 * y];   /* 兩張空拍圖 → 頁面座標 */
   const curve = (P, n = 6) => new T.CatmullRomCurve3(P.map(p => new T.Vector3(p[0], p[2] || 0, p[1])), false, 'centripetal').getPoints((P.length - 1) * n);
   /* 有厚度的帶狀橋面：h 厚、兩側護欄 rh 高 */
-  const deck = ({ K, C }, P, w, h, c, rh, rc, rt = .25) => { for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], L = Math.hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / L, uz = (b.z - a.z) / L, x = (a.x + b.x) / 2, z = (a.z + b.z) / 2, y = (a.y + b.y) / 2; JNF.obox(K.o, x, y - h / 2, z, ux, uz, L + .5, h, w, C(c)); for (const s of [-1, 1]) JNF.obox(K.o, x - uz * s * w / 2, y + rh / 2 - .2, z + ux * s * w / 2, ux, uz, L + .4, rh + .4, rt, C(rc)) } };
+  const deck = ({ K, C }, P, w, h, c, rh, rc, rt = .25, skip) => { const E = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], L = Math.hypot(b.x - a.x, b.z - a.z), nx = -(b.z - a.z) / L * w / 2, nz = (b.x - a.x) / L * w / 2; return [[p.x - nx, p.y + .03, p.z - nz], [p.x + nx, p.y + .03, p.z + nz]] }), q = C(c);
+    for (let i = 1; i < P.length; i++) for (const v of [E[i - 1][0], E[i][1], E[i][0], E[i - 1][0], E[i - 1][1], E[i][1]]) { K.o.pos.push(...v); K.o.nor.push(0, 1, 0); K.o.col.push(q.r, q.g, q.b) }   /* 連續路面，蓋住分段接縫 */
+    for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], L = Math.hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / L, uz = (b.z - a.z) / L, x = (a.x + b.x) / 2, z = (a.z + b.z) / 2, y = (a.y + b.y) / 2; JNF.obox(K.o, x, y - h / 2 - .15, z, ux, uz, L + .5, h, w - .1, C(c)); for (const s of [-1, 1]) if (!skip || !skip(x - uz * s * w / 2, z + ux * s * w / 2)) JNF.obox(K.o, x - uz * s * w / 2, y + rh / 2 - .2, z + ux * s * w / 2, ux, uz, L + .4, rh + .4, rt, C(rc)) } };
+  /* 忠孝橋接環河快速道路的匝道，北側三條、南側三條，路線照空拍圖，兩端接到主線橋面（Sean 2026/12/27 指出斷在半空）。橋面高約 9 m 為示意 */
+  const RAMP = [
+    [[[2800, -1746], [2820, -1735.5], [2838, -1731.5], aw(86, 757), aw(118, 748), aw(150, 722), aw(205, 640), aw(262, 560), aw(310, 487), aw(355, 420), aw(425, 350), aw(505, 295), aw(585, 240), aw(642, 180), aw(678, 110), aw(700, 40)], 7.5],
+    [[aw(318, 474), aw(366, 418), aw(430, 387), aw(500, 376), aw(572, 379), [3022, -1846]], 6], [[aw(300, 520), aw(345, 462), aw(400, 434), aw(460, 432), aw(512, 452), aw(548, 490), [3009, -1802]], 6.5],
+    [[[2796, -1731], [2812, -1721], [2822, -1712], [2829, -1701], [2829.5, -1687.5], [2826, -1679], [2816.5, -1653], [2803.6, -1627], [2800.7, -1601], [2807.9, -1580.8], [2823.8, -1566.4], [2844, -1562], [2864.2, -1567.8], [2881.5, -1582.2], [2896, -1604], [2911, -1626], [2929, -1648]], 7],
+    [[[2810, -1642], [2803, -1630], [2796.4, -1609.6], [2793.5, -1580.8], [2799.2, -1552], [2800.7, -1523.1], [2794.9, -1494.2], [2783.4, -1471.2], [2766, -1451], [2748, -1432], [2728, -1407]], 6.5], [[[2794, -1592], [2796, -1576], [2803.6, -1557.7], [2820.9, -1543.3], [2844, -1537.5], [2860, -1539]], 6]
+  ].map(([q, w]) => ({ P: curve(q.map(p => [...p, 9.62]), 8), w }));
+  const near = (P, x, z) => { let m = 1e9; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz))); m = Math.min(m, Math.hypot(a.x + dx * t - x, a.z + dz * t - z)) } return m };
+  const MAIN = CITYWH.E.map(e => ({ P: Array.from({ length: (e.length - 1) / 2 }, (_, i) => ({ x: e[i * 2 + 1], z: e[i * 2 + 2] })), w: /橋/.test(e[0]) ? 16 : 10 })), onMain = (x, z) => MAIN.some(m => near(m.P, x, z) < m.w / 2 + .3);
+  const mouth = (x, z) => x > 2700 && x < 3080 && z > -2000 && z < -1380 && RAMP.some(r => near(r.P, x, z) < r.w / 2 - .1);   /* 主線護欄在匝道口要留缺口 */
   function common() {
     const g = DDC.tools(S), { C, K, line, prism, poly, disc, done } = g, WL = C('#a9a8a2'), W2 = C('#c3c1b9'), GV = C('#c9c3b6'), WH = C('#dcdad2'), GY = C('#8f9290'), LW = C('#8fae5c');
     /* 防洪牆：從淡 3 疏散門到忠孝橋 */
     const F = [[706, 60], [660, 215], [630, 300], [590, 430], [545, 595], [500, 700], [440, 830]].map(p => aw(...p)); line(F, .8, 5, 2.5, WL); line(F, 1.3, .3, 5.05, W2);
-    /* 匝道：忠孝橋接環河快速道路，橋面高約 9 m 為示意 */
-    const Y = 9.62, R = [[[[86, 757], [118, 748], [150, 722], [205, 640], [262, 560], [310, 487], [355, 420], [425, 350], [505, 295], [585, 240], [642, 180], [678, 110], [700, 40]], 7.5], [[[318, 474], [366, 418], [430, 387], [500, 376], [572, 379]], 6], [[[300, 520], [345, 462], [400, 434], [460, 432], [512, 452], [548, 490]], 6.5]];
-    for (const [q, w] of R) { const P = curve(q.map(p => [...aw(...p), Y])); deck(g, P, w, 1.1, '#5b5e63', .8, '#b9b8b2'); let r = 8; for (let i = 1; i < P.length - 3; i++) { r += P[i].distanceTo(P[i - 1]); if (r > 27) { r = 0; disc(P[i].x, P[i].z, 1, 0, Y - 1.1, W2, 10); const a = P[i - 1], b = P[i], L = Math.hypot(b.x - a.x, b.z - a.z); JNF.obox(K.o, b.x, Y - 1.7, b.z, (b.x - a.x) / L, (b.z - a.z) / L, 2, 1.2, w * .8, W2) } } }
+    /* 匝道：路線在上面 RAMP；進到主線橋面或別條匝道裡的那段不畫護欄 */
+    const Y = 9.62; for (const { P, w } of RAMP) { deck(g, P, w, 1.1, '#5b5e63', .8, '#b9b8b2', .25, (x, z) => onMain(x, z) || RAMP.some(q => q.P !== P && near(q.P, x, z) < q.w / 2 - .1)); let r = 8; for (let i = 1; i < P.length - 3; i++) { r += P[i].distanceTo(P[i - 1]); if (r > 27 && !onMain(P[i].x, P[i].z)) { r = 0; disc(P[i].x, P[i].z, 1, 0, Y - 1.1, W2, 10); const a = P[i - 1], b = P[i], L = Math.hypot(b.x - a.x, b.z - a.z); JNF.obox(K.o, b.x, Y - 1.7, b.z, (b.x - a.x) / L, (b.z - a.z) / L, 2, 1.2, w * .8, W2) } } }
     /* 游泳館：長條白灰屋頂、中間一段深色、南側矮平台 */
     const pf = (P, y0, y1, c) => poly(P.map(p => ap(...p)), y0, y1, c), B = [[268, 142], [548, 215], [532, 276], [250, 202]], mx = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], part = (t0, t1, y0, y1, c) => pf([mx(B[0], B[1], t0), mx(B[0], B[1], t1), mx(B[3], B[2], t1), mx(B[3], B[2], t0)], y0, y1, c);
     part(0, 1, 0, 9, WH); part(.005, .37, 9, 9.35, C('#cfccbf')); part(.375, .64, 9, 9.35, C('#6f716e')); part(.645, .995, 9, 9.35, C('#d8d5c8')); pf([[262, 206], [350, 229], [325, 315], [240, 292]], 0, 4.2, C('#aaa79c')); pf([[268, 214], [342, 233], [320, 306], [250, 286]], 4.2, 4.35, C('#b9b2a2'));
@@ -62,5 +73,5 @@ const YUQUAN = (() => {
     common(); after();
     LMK.push({ name: '玉泉公園', x: 3075, z: -1722, top: 10, y0: .01, r: 62, a: '玉泉溫水游泳池 西區水岸時空廊道 人本跨橋 人行跨橋 跨堤橋 跨堤天橋 單車天橋 自行車橋 高架綠意廣場 淡3疏散門 環河北路 西寧北路 忠孝西路 大同區', va: -2.35, vd: 230, ch: 150, alt: { ...DDC.alt, note: () => DDC.alt.get() ? '模擬：人行與單車牽行的跨堤橋，接堤外高架廣場。照市府平面圖，位置誤差約 5 公尺，高度是推估' : '跨堤橋與堤外段已開工，施工期 2026 年 12 月到 2028 年 5 月' } })
   }
-  return { build }
+  return { build, mouth }
 })();
