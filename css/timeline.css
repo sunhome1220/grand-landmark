@@ -77,3 +77,5 @@ body.tlrec #view{cursor:none}
 #tl-geo svg{width:42px;height:42px}
 #tl-geo p{margin:0;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 #tl-geo i{display:block;height:6px;border:2px solid #fff;border-top:0;box-sizing:border-box}
+/* 手機橫拿：地點按鈕移到面板左邊，不多佔高度 */
+@media (max-height:500px){.tl-pl{position:absolute;right:calc(100% + 8px);bottom:38px;width:158px;margin:0}.tl-pl button:not(.on){background:rgba(20,17,15,.8)}}

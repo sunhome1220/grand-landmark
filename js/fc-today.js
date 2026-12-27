@@ -1,13 +1,27 @@
 /* 台北城時間軸：地面、河面，以及「今天」的街道與大樓。
    依據：data/cityfc.js（臺北市都發局實測輪廓與高度、OSM 街道與公園）；總統府用主頁 js/tpelm.js 的細緻模型。
    示意：1909 到今天之間大樓的出現順序（只有總統府、博物館、中山堂等照年份）；城外的今天沿用主頁的城市輪廓；清代河岸線不明，直接用今天的河道 */
+/* 臺灣博物館（1915 年落成）：史實是文藝復興式、北面有希臘式柱廊與山牆、中央圓頂。平面寬深與各部高度照都發局實測輪廓（中央約 18 m、圓頂頂端約 30 m）；柱子粗細、窗、圓頂弧度、顏色是示意 */
+FC.museum = B => {
+  const C = GY.col, f = GY.frame(187, -150, 0), W = C('#c9beab'), T1 = C('#ddd5c6'), DK = C('#4f585c'), RF = C('#8b8f88'), CU = C('#6f8478'), tri = (a, b, c, k) => { B.tri(a, b, c, k); B.tri(a, c, b, k) }, qd = (a, b, c, d, k) => { tri(a, b, c, k); tri(a, c, d, k) };
+  B.box(f, 0, 0, 0, 92, 34, .5, T1); B.box(f, 0, 0, .5, 23, 30, 13.5, W); B.box(f, 0, 0, 14, 24, 31, .8, T1);
+  for (const s of [-1, 1]) { B.box(f, s * 21.5, -.5, .5, 21, 17, 9, W); B.box(f, s * 21.5, -.5, 9.5, 21.6, 18, .7, T1); B.box(f, s * 38, -1, .5, 12.5, 21.5, 12, W); B.box(f, s * 38, -1, 12.5, 13.3, 22.3, .8, T1); GY.hip(B, f, s * 38, -1, 13.3, 6.4, 10.9, 3, 5, 3, 0, RF);
+    B.g = .4; for (const v of [-9.05, 8.05]) for (let u = 14.5; u < 31; u += 3.4) for (const y of [2, 6]) B.box(f, s * u, v, y, 1.5, .16, 2.4, DK); for (const v of [-11.8, 9.8]) for (const u of [34.5, 38, 41.5]) for (const y of [2, 7]) B.box(f, s * u, v, y, 1.5, .16, 3, DK); B.g = 0 }
+  /* 北面柱廊與山牆、台階 */
+  for (let i = 0; i < 4; i++) B.box(f, 0, -20.6 - i * .7, 0, 19, 1.6, 1.6 - i * .4, T1); B.box(f, 0, -17.5, .5, 21, 6, 1.2, T1); for (let i = 0; i < 6; i++) B.cyl(f, -8.6 + i * 3.44, -19, 1.7, .72, .58, 9.6, T1, 8); B.box(f, 0, -17.4, 11.3, 20.6, 5.6, 1.7, T1);
+  { const a = f(-10.6, 13, -20.4), b = f(10.6, 13, -20.4), t = f(0, 17.4, -20.4), a2 = f(-10.6, 13, -14), b2 = f(10.6, 13, -14), t2 = f(0, 17.4, -14); tri(a, b, t, W); tri(a2, b2, t2, W); qd(a, a2, t2, t, RF); qd(b, b2, t2, t, RF) }
+  B.g = .4; for (const u of [-6.9, -3.45, 0, 3.45, 6.9]) B.box(f, u, -15.05, 1.8, 1.7, .16, u ? 5 : 6.5, DK); B.g = 0;
+  /* 圓頂：八角鼓座＋弧面 */
+  B.box(f, 0, 0, 14.8, 16, 16, 3, W); B.cyl(f, 0, 0, 17.8, 7.2, 7.2, 3.4, T1, 16); let p = 7; for (let i = 1; i <= 6; i++) { const q = 7 * Math.cos(i * Math.PI / 13), y = 21.2 + 7 * Math.sin((i - 1) * Math.PI / 13), h = 21.2 + 7 * Math.sin(i * Math.PI / 13) - y; B.cyl(f, 0, 0, y, p, q, h, CU, 16); p = q } B.cyl(f, 0, 0, 28, 1.1, .3, 2, T1, 8)
+};
 FC.now = () => {
   const C = GY.col, r = GY.rand(101), B = new FC.Batch(), G = new FC.Batch(), D = CITYFC, pts = (q, k) => { const o = []; for (let i = k; i < q.length; i += 2) o.push([q[i] / 2, q[i + 1] / 2]); return o };
   const cen = p => p.reduce((s, a) => [s[0] + a[0] / p.length, s[1] + a[1] / p.length], [0, 0]), FCOL = ['#cdc8be', '#bfbbb2', '#b3b1ab', '#c4baac', '#adb0b1', '#bda791', '#a89d93'].map(C), EARLY = [[184, -150, 46, 1913, '#b9ab93'], [-368, -206, 42, 1933, '#a58c6c'], [-53, -5, 34, 1934, '#b8b0a0'], [-128, 450, 44, 1931, '#8d8a72'], [122, -252, 26, 1930, '#b0a48f']];
   /* 大樓：清代街屋先縮回，再長高 */
-  for (const q of D.N) { const p = pts(q, 1), c = cen(p), h = q[0], ey = EARLY.find(e => Math.hypot(c[0] - e[0], c[1] - e[1]) < e[2]), a = ey ? FC.e(ey[3]) + GY.RAMP : 3.36 + r() * .22, col = ey ? C(ey[4]) : GY.pick(r, FCOL); B.E = [a, 9]; B.prism(p, 0, h, col, C(h > 12 ? '#8f8d87' : '#99938a'));
+  for (const q of D.N) { const p = pts(q, 1), c = cen(p), h = q[0], ey = EARLY.find(e => Math.hypot(c[0] - e[0], c[1] - e[1]) < e[2]); if (ey === EARLY[0]) continue; const a = ey ? FC.e(ey[3]) + GY.RAMP : 3.36 + r() * .22, col = ey ? C(ey[4]) : GY.pick(r, FCOL); B.E = [a, 9]; B.prism(p, 0, h, col, C(h > 12 ? '#8f8d87' : '#99938a'));
     /* 樓層橫帶：遠看有窗的層次 */
     if (h > 7) { const s = p.reduce((s, v, i) => { const w = p[(i + 1) % p.length]; return s + v[0] * w[1] - w[0] * v[1] }, 0) > 0 ? 1 : -1; B.g = .3; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < 6) continue; const nx = dz / L * s * .07, nz = -dx / L * s * .07, m = .7 / L, P = (t, y) => [a[0] + dx * t + nx, y, a[1] + dz * t + nz], st = h > 45 ? 7.2 : 3.6; for (let y = 1.2; y < h - 2; y += st) B.quad(P(m, y), P(1 - m, y), P(1 - m, y + st * .45), P(m, y + st * .45), C(r() < .5 ? '#5d6d75' : '#4a565d')) } B.g = 0 } }
+  B.E = [FC.e(1913) + GY.RAMP, 9]; FC.museum(B);
   /* 街道、公園 */
   { const a = FC.w(-FC.HU - 60, 0, -FC.HV - 60), b = FC.w(FC.HU + 60, 0, -FC.HV - 60), c = FC.w(FC.HU + 60, 0, FC.HV + 60), d = FC.w(-FC.HU - 60, 0, FC.HV + 60); G.E = [3.9, 9]; G.quad(a, b, c, d, C('#a9a69e')); for (const k of [a, b, c, d]) k[1] = .24 }
   for (const k of D.K) { G.E = [3.4, 9]; G.poly(pts(k, 1), .3, C(/公園/.test(k[0]) ? '#7f9f58' : /廣場/.test(k[0]) ? '#b9b1a2' : '#a3a78f')) }
