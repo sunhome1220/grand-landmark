@@ -6,8 +6,8 @@
    示意：城門各部尺寸、甕城大小、護城河寬度與離牆距離、角樓樣式（沒有找到實測圖） */
 const FC = { OX: 3685, OZ: -792, YR: [1875, 1884, 1895, 1909, 2026], H: new T.Scene(), root: new T.Group(), today: new T.Group(), A: 15.87 * Math.PI / 180, HU: 508.5, HV: 622.5 };
 FC.root.position.set(FC.OX, 0, FC.OZ); FC.today.position.copy(FC.root.position); FC.H.add(FC.root);
-FC.e = y => { const q = FC.YR; if (y <= q[0]) return 0; for (let i = 0; i < 4; i++) if (y <= q[i + 1]) return i + (y - q[i]) / (q[i + 1] - q[i]); return 4 };
-FC.year = e => { const q = FC.YR, i = Math.min(3, Math.max(0, Math.floor(e))); return q[i] + (q[i + 1] - q[i]) * (e - i) };
+FC.e = y => { if (y > 2027) return Math.min(5, 4 + (y - 2027) / 9); const q = FC.YR; if (y <= q[0]) return 0; for (let i = 0; i < 4; i++) if (y <= q[i + 1]) return i + (y - q[i]) / (q[i + 1] - q[i]); return 4 };
+FC.year = e => { if (e > 4) return 2027 + (e - 4) * 9; const q = FC.YR, i = Math.min(3, Math.max(0, Math.floor(e))); return q[i] + (q[i + 1] - q[i]) * (e - i) };
 /* 從某年開始蓋、到某年開始拆 */
 FC.E = (a, b) => [a == null ? -9 : FC.e(a) + GY.RAMP, b == null ? 9 : FC.e(b)];
 FC.w = GY.frame(0, 0, FC.A);
