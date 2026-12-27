@@ -4,9 +4,9 @@
 const TREC = (() => {
   const $ = (t, a = {}, h) => { const e = document.createElement(t); for (const k in a) e.setAttribute(k, a[k]); if (h != null) e.innerHTML = h; return e }, ui = TL.ui, st = TL.st, V = a => new T.Vector3(a[0] + TL.G.OX, a[1], a[2] + TL.G.OZ);
   const s = { open: false, run: false, path: 'C', dur: 12, mask: '9', light: 'am', lab: true, card: 'all', note: false, geo: false, sig: false, t: 0, over: false }, LEAD = 1.6;
-  const PN = { A: ['河港飛入', '從淡水河上空往東飛，沿街降到祖師廟前'], B: ['沿街前進', '低空沿貴陽街由西往東，經過青山宮，到祖師廟前'], C: ['淤積縮時', '高空固定鏡頭，年代從 1792 連續走到今天'], D: ['三廟巡禮', '龍山寺、青山宮、祖師廟，依序推近再拉遠'], F: ['自由鏡頭', '自己轉動畫面。點兩下換下一個年代，電腦也可以按 1–5'] };
+  const PN = { A: ['河港飛入', '從淡水河上空往東飛，沿街降到祖師廟前'], B: ['沿街前進', '低空沿貴陽街由西往東，經過青山宮，到祖師廟前'], C: ['淤積縮時', '高空固定鏡頭，年代從 1792 連續走到今天'], D: ['三廟巡禮', '龍山寺、青山宮、祖師廟，依序推近再拉遠'], F: ['自由鏡頭', '自己轉動畫面。點兩下換下一個年代，電腦也可以按 1–6'] };
   /* 年代字卡：[e, 文字]。史實依 Sean 的影片腳本 */
-  const CARD = [[0, '1709 · 番薯市街'], [1, '1792 · 一府二鹿三艋舺'], [2, '1853 · 頂下郊拚'], [2.13, '1860 年代 · 淡水河淤積'], [2.97, '1908 · 市區改正 歡慈市街'], [3.93, '今天 · 貴陽街二段']];
+  const CARD = [[0, '1709 · 番薯市街'], [1, '1792 · 一府二鹿三艋舺'], [2, '1853 · 頂下郊拚'], [2.13, '1860 年代 · 淡水河淤積'], [2.97, '1908 · 市區改正 歡慈市街'], [3.93, '今天 · 貴陽街二段'], [4.06, '未來 · 依公布時程推估']];
 
   /* ---------- 面板 ---------- */
   let Q = null;   /* 目前地點的錄影設定 */
@@ -15,7 +15,7 @@ const TREC = (() => {
   const mk = $('div', { id: 'tl-mask', hidden: '' }, '<i></i>'), fr = mk.firstChild, cd = $('div', { id: 'tl-card' }, '<span></span>'), ctx = cd.firstChild, nt = $('div', { id: 'tl-rnote', hidden: '' }, '歷史場景為示意，非精確復原'), hint = $('div', { id: 'tl-hint' }, '按 Esc 或點畫面角落退出'), dip = ui.querySelector('#tl-fade');
   const sg = $('div', { id: 'tl-sig', hidden: '' }, '《台北第一街》© sunhome1220'), geo = $('div', { id: 'tl-geo', hidden: '' }, '<svg viewBox="-20 -20 40 40"><g><path d="M0-13 5 4 0 1-5 4Z" fill="#fff"/><text y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">北</text></g></svg><p><i></i><span></span></p>'), ndl = geo.querySelector('g'), bar = geo.querySelector('i'), bt = geo.querySelector('span'); fr.append(cd, nt, geo, sg); ui.prepend(mk); ui.append(sh, hint); for (const c of ['a', 'b', 'c', 'd']) ui.appendChild($('button', { type: 'button', class: 'tl-cn ' + c, tabindex: '-1', 'aria-label': '退出錄影' }));
   const open = $('button', { type: 'button', id: 'tl-go' }, '🎬 錄影'); ui.querySelector('#tl-min').before(open);
-  function sync() { sh.querySelectorAll('[data-k]').forEach(b => { const o = String(s[b.dataset.k]) === b.dataset.x; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o) }); sh.querySelectorAll('[data-t]').forEach(b => { b.classList.toggle('on', s[b.dataset.t]); b.setAttribute('aria-pressed', s[b.dataset.t]) }); sh.querySelectorAll('[data-k=dur]').forEach(b => b.disabled = s.path === 'F'); const e = st.e, y = e > 3.97 ? '今天' : Math.round(TL.G.year(e)) + ' 年', miss = Q.miss(s.path, e); sh.querySelector('#tr-d').textContent = Q.PN[s.path][1] + (s.path === 'C' ? '。' : `。目前年代：${y}。`) + miss; frame(); nt.hidden = !s.note; geo.hidden = !s.geo; sg.hidden = !s.sig }
+  function sync() { sh.querySelectorAll('[data-k]').forEach(b => { const o = String(s[b.dataset.k]) === b.dataset.x; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o) }); sh.querySelectorAll('[data-t]').forEach(b => { b.classList.toggle('on', s[b.dataset.t]); b.setAttribute('aria-pressed', s[b.dataset.t]) }); sh.querySelectorAll('[data-k=dur]').forEach(b => b.disabled = s.path === 'F'); const e = st.e, y = e > 3.97 && e < 4.03 ? '今天' : Math.round(TL.G.year(e)) + ' 年', miss = Q.miss(s.path, e); sh.querySelector('#tr-d').textContent = Q.PN[s.path][1] + (s.path === 'C' ? '。' : `。目前年代：${y}。`) + miss; frame(); nt.hidden = !s.note; geo.hidden = !s.geo; sg.hidden = !s.sig }
   /* 比例尺：以畫面中心注視點的距離換算，遠近不同處只能參考 */
   function geoTick() { if (!s.geo || !st.fr) return; const d = cam.position.distanceTo(ctl.target), px = view.clientHeight / (2 * d * Math.tan(cam.fov * Math.PI / 360)), m = st.fr.w * .24 / px, e = 10 ** Math.floor(Math.log10(m)), n = m / e >= 5 ? 5 * e : m / e >= 2 ? 2 * e : e, t = n + ' 公尺'; bar.style.width = (n * px).toFixed(1) + 'px'; if (bt.textContent !== t) bt.textContent = t; const x = ctl.target.x - cam.position.x, z = ctl.target.z - cam.position.z; ndl.setAttribute('transform', `rotate(${(-Math.atan2(x, -z) * 180 / Math.PI).toFixed(1)})`) }
   /* 取景框：置中、盡量大。st.fr 給標籤用，st.fov 讓框內的視野固定，換裝置構圖才一樣 */
@@ -52,7 +52,7 @@ const TREC = (() => {
   let ci = -1, ct = -9, co = 0;
   const card = i => { ci = i; ct = s.c; ctx.textContent = Q.CARD[i][1] }, near = e => { let k = 0; Q.CARD.forEach((c, i) => { if (e >= c[0] - .03) k = i }); return k };
   function play() {
-    st.tw = st.cam = null; s.open = false; s.run = true; s.over = false; s.t = -LEAD; s.c = 0; ci = -1; ct = -9; co = 0; ctx.textContent = ''; cd.style.opacity = 0; sh.hidden = true; s.pl = st.lab; st.lab = s.lab; ui.classList.remove('recs'); document.body.classList.add('tlrec'); if (s.path !== 'F') ctl.enabled = false; TL.flags(); frame(); prep(); pose(0); if (document.activeElement) document.activeElement.blur(); if (s.path !== 'C' && s.path !== 'F' && st.e > 3.97 - 1e-3) st.e = 4
+    st.tw = st.cam = null; s.open = false; s.run = true; s.over = false; s.t = -LEAD; s.c = 0; ci = -1; ct = -9; co = 0; ctx.textContent = ''; cd.style.opacity = 0; sh.hidden = true; s.pl = st.lab; st.lab = s.lab; ui.classList.remove('recs'); document.body.classList.add('tlrec'); if (s.path !== 'F') ctl.enabled = false; TL.flags(); frame(); prep(); pose(0); if (document.activeElement) document.activeElement.blur(); if (s.path !== 'C' && s.path !== 'F' && st.e > 3.97 - 1e-3 && st.e < 4.03) st.e = 4
   }
   function stop() { if (!s.run) return; s.run = false; ctl.enabled = true; dip.style.opacity = 0; hint.style.opacity = 0; cd.style.opacity = 0; st.lab = s.pl; document.body.classList.remove('tlrec'); s.open = true; sh.hidden = false; ui.classList.add('recs'); st.view = ''; TL.flags(); TL.sync(); sync() }
   /* 每一格由 TL.frame 呼叫；dt 有上限，偶爾卡一下時鏡頭不會跳 */
@@ -63,9 +63,9 @@ const TREC = (() => {
     /* 字卡：鏡頭起步前就淡入完成，換年代時先淡出再換字。「全程」一直留在畫面上（Sean 2026/12/28：截圖上看不到字卡）；「2 秒」從鏡頭起步或換字後停留 2 秒 */
     if (s.card !== '0' && h > .75) { const i = near(st.tw ? st.tw.b : st.e); if (i !== ci) { if (ci < 0 || co <= 0) card(i) } const q = s.t < 0 ? 0 : s.c - Math.max(ct + .3, LEAD), want = i === ci && (s.card === 'all' || q < 2) ? 1 : 0; co = Math.max(0, Math.min(1, co + Math.sign(want - co) * dt / .3)) } else co = 0; cd.style.opacity = co; return mv
   }
-  const next = () => TL.to((Math.round(st.tw ? st.tw.b : st.e) + 1) % 5);
+  const next = () => TL.to((Math.round(st.tw ? st.tw.b : st.e) + 1) % 6);
   ui.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b === open) { s.lab = st.lab; show(true) } else if (b.id === 'tr-x') show(false); else if (b.id === 'tr-play') play(); else if (b.classList.contains('tl-cn')) stop(); else if (b.dataset.k) { const k = b.dataset.k, x = b.dataset.x; s[k] = k === 'dur' ? +x : x; if (k === 'light') { TL.light(x); TL.flags() } if (k === 'path' && x !== 'F') { frame(); st.cam = st.tw = null; prep(); if (x === 'C') TL.to(Q.CK[0][1], 0); pose(0) } sync() } else if (sh.contains(b) && b.dataset.t) { s[b.dataset.t] = !s[b.dataset.t]; sync() } });
-  addEventListener('keydown', e => { if (!st.on) return; if (e.key === 'Escape') { if (s.run) stop(); else if (s.open) show(false) } else if (s.run && e.key === ' ') { e.preventDefault(); play2() } else if (s.run && s.path === 'F' && /^[1-5]$/.test(e.key)) TL.to(+e.key - 1) });
+  addEventListener('keydown', e => { if (!st.on) return; if (e.key === 'Escape') { if (s.run) stop(); else if (s.open) show(false) } else if (s.run && e.key === ' ') { e.preventDefault(); play2() } else if (s.run && s.path === 'F' && /^[1-6]$/.test(e.key)) TL.to(+e.key - 1) });
   const play2 = () => { stop(); play() };
   let lt = 0, lx = 0, ly = 0; R.domElement.addEventListener('pointerup', e => { if (!s.run || s.path !== 'F' || !e.isPrimary) return; const n = performance.now(); if (n - lt < 380 && Math.hypot(e.clientX - lx, e.clientY - ly) < 28) { lt = 0; next() } else { lt = n; lx = e.clientX; ly = e.clientY } });
   /* 網址：路徑.長度.取景框.光影.旗標（1 標籤、2 字卡、4 示意字樣、8 比例尺與指北針、16 字卡 2 秒淡出、32 署名），接在 gy 後面；打開連結時停在錄影面板 */

@@ -4,8 +4,8 @@
    年代：e＝0 1709、1 1792、2 1853、3 1908、4 今天，中間連續。每個頂點帶「出現、消失」兩個 e，長高與縮回由著色器做，換年代不用重建網格 */
 const GY = { OX: 2345, OZ: -650, YR: [1709, 1792, 1853, 1908, 2026], RAMP: .28, uE: { value: 0 }, H: new T.Scene(), root: new T.Group(), today: new T.Group() };
 GY.root.position.set(GY.OX, 0, GY.OZ); GY.today.position.copy(GY.root.position); GY.H.add(GY.root);
-GY.e = y => { const q = GY.YR; for (let i = 0; i < 4; i++) if (y <= q[i + 1]) return i + Math.max(0, (y - q[i]) / (q[i + 1] - q[i])); return 4 };
-GY.year = e => { const q = GY.YR, i = Math.min(3, Math.max(0, Math.floor(e))); return q[i] + (q[i + 1] - q[i]) * (e - i) };
+GY.e = y => { if (y > 2027) return Math.min(5, 4 + (y - 2027) / 9); const q = GY.YR; for (let i = 0; i < 4; i++) if (y <= q[i + 1]) return i + Math.max(0, (y - q[i]) / (q[i + 1] - q[i])); return 4 };
+GY.year = e => { if (e > 4) return 2027 + (e - 4) * 9; const q = GY.YR, i = Math.min(3, Math.max(0, Math.floor(e))); return q[i] + (q[i + 1] - q[i]) * (e - i) };
 /* 某個 e 時的長成程度 0–1：在 a 之前 RAMP 開始長、到 a 長滿；過了 b 開始縮 */
 GY.grow = (e, a, b) => { const c = v => Math.max(0, Math.min(1, v)), k = c((e - a + GY.RAMP) / GY.RAMP) * c((b + GY.RAMP - e) / GY.RAMP); return k * k * (3 - 2 * k) };
 GY.rand = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };

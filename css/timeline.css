@@ -23,7 +23,7 @@ body.timeline{overflow:hidden}body.timeline #view{height:100vh!important;height:
 .tl-ax{padding-top:2px}
 /* 滑桿兩端對齊第一顆和最後一顆年代按鈕的中心 */
 #tl-r{display:block;width:calc(80% + 24px);margin:0 auto;height:26px;accent-color:#e08a55;cursor:pointer;touch-action:none}
-.tl-ys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.tl-ys{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
 .tl-ys button,.tl-ch button,.tl-vw button{height:42px;border:1px solid rgba(255,255,255,.22);border-radius:9px;background:rgba(255,255,255,.07);color:#f4eee4;font:600 15px "Noto Sans TC",sans-serif;cursor:pointer;white-space:nowrap}
 .tl-ys button.on{background:#c8794a;border-color:#c8794a;color:#1b0f08}
 .tl-vw{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px}
