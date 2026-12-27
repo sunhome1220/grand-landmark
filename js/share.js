@@ -13,6 +13,7 @@
     const moon = MOON.state.on; if (night && !moon) a('n', 1); if (FW.on) a('fw', 1); if (!JN.todo.visible) a('jn', 0); if (YB.visible) a('yb', 1); if (lblM()) a('l', lblM());
     const b = FIND.code(); if (b) { a('b', b[0]); a('w', b[1]) }
     if (curK === 'home') a('hv', MYHOME.state.view); if (moon && !MOON.state.x) a('mo', MOON.state.t + '.' + MOON.state.spot);
+    const yr = YRS.code(); if (yr) a('yr', yr);   /* 年份；沒有這一項＝全部完工 */
     if (TL.on) a('gy', TL.pack());   /* 時間軸模式；舊連結沒有這一項，行為不變 */
     const s = SHARE.pack(inside()); if (s) a('s', s); return p.join('&')
   }

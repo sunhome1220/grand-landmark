@@ -18,6 +18,8 @@
   - 操作：`labels`、`views`、`panels`、`lighting`、`hq`、`install`、`stage`、`walk`、`airflow-ui`、`app`（主迴圈）
   - 搜尋建案：`find-items`、`find-sight`、`find-view`、`find`，共用物件是 `FINDX`
 
+建築的開工、完工時間寫在 `data/dates.js`（來源與推估規則在檔頭），`js/years.js` 依年份顯示未開工、施工中、完工；沒列的一般房子照現況顯示。
+
 單一程式檔以 30 KB 左右為原則，明顯超過就依功能拆開；`vent`、`interior-plans`、`southwest`、`hq` 內容單一，暫不拆（`data/` 是工具產生的資料，不受此限）。新增檔案要同時加進 `index.html` 和 `tools/bump_version.js`。
 - `og.png`：分享預覽圖
 - `version.js`：版本號與更新提示（由工具產生，勿手動修改）
