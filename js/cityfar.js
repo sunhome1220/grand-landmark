@@ -27,8 +27,8 @@
   const o=new T.Object3D(),c=new T.Color(),low=new T.IcosahedronGeometry(1,0);low.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(low.attributes.position.count*3).fill(1),3));
   const K=[[crownGeo('far'),0,near],[low,near,N]],tr=new T.InstancedMesh(new T.CylinderGeometry(.18,.26,1,5),M.trunk,Math.max(1,near));
   for(const[g,a,b]of K){if(b<=a)continue;const C=new T.InstancedMesh(g,LEAFV,b-a);for(let i=a;i<b;i++){const x=t.getInt16(i*4,true),z=t.getInt16(i*4+2,true),s=(a?3.4:2.1)*(.75+rn()*.6),y=1.8+s*.8;
-     o.position.set(x,y,z);o.rotation.set(0,rn()*6.28,0);o.scale.set(s,s*(1+rn()*.25),s);o.updateMatrix();C.setMatrixAt(i-a,o.matrix);C.setColorAt(i-a,c.setHSL(.27+(rn()-.5)*.05,.33+(rn()-.5)*.1,.27+(rn()-.5)*.08).convertSRGBToLinear());
-     if(!a){o.rotation.set(0,0,0);o.position.set(x,y/2,z);o.scale.set(1,y,1);o.updateMatrix();tr.setMatrixAt(i,o.matrix)}}
+     o.position.set(x,!a&&inPoly(x,z,[[-70,-46],[-3,-74],[1,-66],[-42,-9]])?-40:y,z);/* 資訊公園的樹改由 js/infopark.js 畫 */o.rotation.set(0,rn()*6.28,0);o.scale.set(s,s*(1+rn()*.25),s);o.updateMatrix();C.setMatrixAt(i-a,o.matrix);C.setColorAt(i-a,c.setHSL(.27+(rn()-.5)*.05,.33+(rn()-.5)*.1,.27+(rn()-.5)*.08).convertSRGBToLinear());
+     if(!a){o.rotation.set(0,0,0);o.position.y-=y/2;o.scale.set(1,y,1);o.updateMatrix();tr.setMatrixAt(i,o.matrix)}}
    C.frustumCulled=false;S.add(C)}
   tr.frustumCulled=false;S.add(tr)}
  /* 公園標籤：附近的小公園走近才出現，大公園遠遠就看得到 */

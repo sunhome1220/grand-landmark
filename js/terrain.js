@@ -12,8 +12,7 @@
  /* 文化路行道樹改照空拍圖的實際位置：js/streetside.js；這裡只種基地前、中庭與公園 */
  for(let du=-40;du<=50;du+=10)if(Math.abs(du)>10&&du!==-30)pts.push(SW(du,15.8));
  __GTREES.forEach(([x,z])=>pts.push(__GLOCAL(x,z)));
- /* 往中心縮 22%，樹冠不伸到旁邊的 505 巷 */
- for(let i=0;i<30;i++){const u=rnd(),w=rnd()*(1-u);const p=[0,1].map(k=>(PARK[0][k]*(1-u-w)+PARK[1][k]*u+PARK[2][k]*w)*.78+__PARKC[k]*.22);if(Math.hypot(p[0]-__PARKC[0],p[1]-__PARKC[1])>7)pts.push(p)}
+ /* 資訊公園的樹在 js/infopark.js */
  /* 河濱與公園的樹改由 js/cityfar.js 依實際位置種 */
  /* 近處（距基地 450 m 內）用多團葉冠、圓冠／高冠兩種；遠處用單團低面數，iPhone 也負擔得起 */
  const n=pts.length,tg=new T.CylinderGeometry(.25,.35,1,5),near=([x,z])=>Math.hypot(x-SITE.x,z-SITE.z)<450,G3={round:crownGeo('round'),tall:crownGeo('tall'),far:crownGeo('far')};

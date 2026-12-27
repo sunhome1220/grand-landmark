@@ -43,7 +43,8 @@ const JN=(()=>{const D=typeof JNDATA!=='undefined'?JNDATA:{P:[],B:[]},out={label
  D.B.forEach(([pi,h,fh,f])=>{const p=D.P[pi],[name,st,yr,lod,cols]=p,td=isTodo(st),g=isPlan(st)?'plan':td?'todo':'done',[cx,cz]=JNF.cent(f),d=Math.hypot(cx-SITE.x,cz-SITE.z),k=kth[pi]=(kth[pi]===undefined?0:kth[pi]+1),sty=d<760?JNF.get(name,k):null;
    if(!tall[pi]||tall[pi][1]<h)tall[pi]=[cx,h,cz];
    if(isPlan(st))d8dash(f,h);if(pi===D8){out.seen[pi]=1;return}   /* 實體模型在 js/dijing8.js */
-   if(sty){const pos=[],nor=[],uv=[];prism(f,h,fh,pos,nor,uv);JNF.build(det[g],f,h,fh,sty);
+   if(sty){const pos=[],nor=[],uv=[],hb=h-(sty.cut||0);prism(f,hb,fh,pos,nor,uv);JNF.build(det[g],f,hb,fh,sty);   /* cut：官方樓高已含的屋頂造型高度 */
+    
      const o=new T.Mesh(mk(pos,nor,uv),winMat(sty.c,sty.sp,sty.g));o.castShadow=o.receiveShadow=true;out[g].add(o);out.seen[pi]=1}
    else if(td&&!cols){prism(f,h,fh,glassy[g][0],glassy[g][1],null)}
    else{const c=new T.Color(cols?cols[0]:'#b9b5ad').convertSRGBToLinear();if(!td)for(const e of JNF.edges(f))if(e.L>3)for(let n=Math.min(8,Math.ceil(e.L*h/420));n--;){const t=1+jr()*(e.L-2);out.npt.push([e.x0+e.ux*t+e.nx*.4,3+jr()*(h-5),e.z0+e.uz*t+e.nz*.4])}prism(f,h,fh,simple[g][0],simple[g][1],null,simple[g][2],c)}});

@@ -15,7 +15,8 @@ const STSIDE = (() => {
   const mesh = (P, m, par) => { const g = new T.BufferGeometry(), N = new Float32Array(P.length); for (let i = 1; i < N.length; i += 3) N[i] = 1; g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); const o = new T.Mesh(g, m); o.receiveShadow = true; par.add(o); return o };
   /* 樹：樹冠大小跟著樹高 */
   function trees(k, par, near) {
-    const a = D.T[k], n = a.length / 3; if (!n) return; let sd = 23; const rn = () => (sd = sd * 16807 % 2147483647) / 2147483647, o = new T.Object3D(), c = new T.Color(), A = [], B = [];
+    let a = D.T[k]; if (k === 'hf' || k === 'gq') a = a.filter((_, i) => { const j = i - i % 3; return !inPoly(a[j] / 2, a[j + 1] / 2, [[-70, -46], [-3, -74], [1, -66], [-42, -9]]) });   /* 資訊公園的樹在 js/infopark.js */
+    const n = a.length / 3; if (!n) return; let sd = 23; const rn = () => (sd = sd * 16807 % 2147483647) / 2147483647, o = new T.Object3D(), c = new T.Color(), A = [], B = [];
     for (let i = 0; i < n; i++) { const x = a[i * 3] / 2, z = a[i * 3 + 1] / 2; (near && Math.hypot(x - SITE.x, z - SITE.z) < near ? A : B).push([x, z, a[i * 3 + 2]]) }
     const J = new T.InstancedMesh(new T.CylinderGeometry(.16, .22, 1, 5), fm(0x6e5a48), n); let j = 0;
     for (const [L, g] of [[A, 'round'], [B, 'far']]) {
