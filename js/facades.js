@@ -17,7 +17,6 @@ const JNF = (() => {
     '甲山林帝景6號': { src: '接待中心模型照', c: '#4c4038', g: '#2c3034', pier: ['#ddd3bf', 5.6, 1.1, .5, 0], band: ['#ddd3bf', .4, .3, 1], sp: '#4a3d34', base: ['#d9cdb8', 7], crown: ['garden', '#ddd3bf', 5] },
     '甲山林帝景2號': { src: '空拍實景照', c: '#3b3b3d', g: '#2a2d31', balc: ['#ddd6cc', .42, 1.1, 1.3, 1], sp: '#4a4745', base: ['#8c847a', 8], crown: ['frame', '#d2cabf', 7] },
     '禾川琚': { src: '建商示意圖', c: '#4a453f', g: '#30353a', pier: ['#cfc6ac', 3.7, .95, .55, 5], sp: '#5a5249', base: ['#cfc6ac', 7], crown: ['house', '#5a544c', 6] },
-    '立川琚': { src: '同系列禾川琚推估', c: '#524b42', g: '#30353a', pier: ['#cfc6ac', 3.9, .95, .5, 3.5], sp: '#5a5249', base: ['#cfc6ac', 7], crown: ['house', '#5f574d', 6] },
     '德謙序': { src: '建商手繪示意圖', c: '#adaca8', g: '#4a4a4a', balc: ['#b98a5a', .5, 1.1, 1.2, 1], sp: '#9a9994', base: ['#a3a29e', 6], crown: ['frame', '#c2c1bd', 5] },
     '立信帝國花園廣場': { src: '建商示意圖', c: '#5b4638', g: '#33363a', pier: ['#cdb797', 4.6, .8, .45, 0], band: ['#cdb797', .45, .4, 1], sp: '#6b5140', base: ['#55524f', 12], crown: ['garden', '#7a614c', 5] },
     '立信帝國花園廣場/辦公': { src: '建商示意圖', c: '#5f6b75', g: '#6d7f8e', pier: ['#8b959d', 2.4, .22, .3, 4], band: ['#4c565f', .3, .15, 4], sp: '#66737e', base: ['#55524f', 12], crown: ['none', '#5f6b75', 0] },
@@ -106,6 +105,7 @@ const JNF = (() => {
   function build(o, f, h, fh, s) {
     if (s.liti) return liti(o, f, h, s.liti);
     if (s.yichuan) return yichuan(o, f, h);
+    if (s.fn) return JNF.FX[s.fn](o, f, h, fh);   /* js/facades-park.js */
     const E = edges(f), Lm = Math.max(...E.map(e => e.L)), bh = s.base ? s.base[1] : 0, nF = Math.max(1, Math.round((h - bh) / fh)), step = (h - bh) / nF;
     if (s.base) E.forEach(e => { on(o, e, e.L / 2, bh / 2, e.L + .9, bh, .5, col(s.base[0])); on(o, e, e.L / 2, bh, e.L + 1.6, .7, .9, col(s.base[0])) });
     E.forEach(e => {
@@ -128,5 +128,5 @@ const JNF = (() => {
     }
   }
   const get = (name, k) => STY[name === '立信帝國花園廣場' && k === 0 ? name + '/辦公' : name] || null;
-  return { STY, get, build, edges, scale, cent, wind, within, obox, col }
+  return { STY, get, build, edges, scale, cent, wind, within, obox, col, on, ringBeam }
 })();

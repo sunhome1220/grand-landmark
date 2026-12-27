@@ -127,7 +127,7 @@ const RDY=-Math.atan2(RD[1],RD[0]);
  // 橋下平面側車道改在 core.js 用 road() 畫
  {const[c,g]=cvs(128,128);g.strokeStyle='#f2f2ee';g.lineWidth=7;g.beginPath();g.arc(30,86,22,0,7);g.stroke();g.beginPath();g.arc(98,86,22,0,7);g.stroke();g.beginPath();g.moveTo(30,86);g.lineTo(56,46);g.lineTo(90,46);g.lineTo(98,86);g.moveTo(56,46);g.lineTo(64,86);g.lineTo(90,46);g.moveTo(48,36);g.lineTo(64,36);g.stroke();
   const bm=new T.MeshBasicMaterial({map:tex(c),transparent:true,depthWrite:false});for(let t=sA+20;t<sB;t+=45){if(inGap(t))continue;for(const v of[11.2]){const q=Q(t,v),q2=Q(t+1,v),geo=new T.PlaneGeometry(1.6,1.6);geo.rotateX(-Math.PI/2);const o=new T.Mesh(geo,bm),d=v>0?1:-1;o.rotation.y=Math.atan2(-(q2.x-q.x)*d,-(q2.z-q.z)*d);o.position.set(q.x,.07,q.z);S.add(o)}}}   // 機慢車道腳踏車圖示
- {const tr=new T.CylinderGeometry(.14,.2,3.4,7),cr=crownGeo('round').scale(2,2,2),trM=new T.MeshStandardMaterial({color:0x6b5440,roughness:1}),lf=LEAFV.clone();lf.color.set(0x5f8a45).convertSRGBToLinear().multiplyScalar(1.5);for(let t=sA+6;t<sMed;t+=11){if(inGap(t)||inGap(t+3)||inGap(t-3))continue;const q=Q(t,0);add(tr,trM,q.x,1.9,q.z);const c=add(cr,lf,q.x,4.6+(t%3)*.3,q.z);c.scale.set(1,1.15,1);c.rotation.y=t}}   // 分隔島行道樹
+ {const tr=new T.CylinderGeometry(.14,.2,3.4,7),cr=crownGeo('round').scale(2,2,2),trM=new T.MeshStandardMaterial({color:0x6b5440,roughness:1}),lf=LEAFV.clone();lf.color.set(0x5f8a45).convertSRGBToLinear().multiplyScalar(1.5);for(let t=sA+6;t<sMed;t+=11){if(inGap(t)||inGap(t+3)||inGap(t-3))continue;const q=Q(t,0);if(q.x>-34&&q.x<14&&q.z<-8){(window.__TERM=window.__TERM||[]).push([q.x,q.z]);continue}add(tr,trM,q.x,1.9,q.z);const c=add(cr,lf,q.x,4.6+(t%3)*.3,q.z);c.scale.set(1,1.15,1);c.rotation.y=t}}   // 分隔島行道樹
  window.__WPS={WP,Q,sg,sB};}
 // 退縮步道與人行道的分界：銅色收邊線
 strip(-28,24,21.52,21.67,new T.MeshStandardMaterial({color:0x9c7a45,metalness:.4,roughness:.5}),0.1);
@@ -147,13 +147,9 @@ const DIM=new T.Group();DIM.visible=false;S.add(DIM);
 // 長椅
 for(const du of[-20,20,30]){const[x,z]=SW(du,18.3);add(new T.BoxGeometry(3,.45,.6),new T.MeshStandardMaterial({color:0x8a6a48,roughness:.8}),x,.45,z,{ry:-Math.atan2(RD[1],RD[0])})}
 /* ---- 對面：資訊公園（文化路西北側三角公園） ---- */
-/* 範圍照 OSM 的資訊公園輪廓（約 1,150 m²）；西側的文化路二段 505 巷可以通車，公園不能蓋過去（Sean 2026/12/27） */
-const PARK=[[-71,-40],[-7,-67],[-51,-13]];
+/* 範圍照 OSM 的資訊公園輪廓，西側再依 113 年正射影像往內收到 505 巷路緣；西側的文化路二段 505 巷可以通車，公園不能蓋過去（Sean 2026/12/27） */
+const PARK=[[-66.5,-45.5],[-7,-67],[-47.5,-17.3]];
 GREENS.push(PARK);
 shapeMesh(PARK,M.grass,0.05);
-{const pathM=new T.MeshStandardMaterial({color:0xd8cdb4,roughness:1});
- const a=PARK[0],b=PARK[1],c=PARK[2],cx=(a[0]+b[0]+c[0])/3,cz=(a[1]+b[1]+c[1])/3;
- for(const p of[a,b,c]){const dx=p[0]-cx,dz=p[1]-cz,L=Math.hypot(dx,dz)*.8;const m=new T.Mesh(new T.PlaneGeometry(L,2.2),pathM);m.rotation.x=-Math.PI/2;m.rotation.z=-Math.atan2(dz,dx);m.position.set(cx+dx*.4,.07,cz+dz*.4);S.add(m)}
- const pv=new T.Mesh(new T.CylinderGeometry(5,5,.12,24),pathM);pv.position.set(cx,.08,cz);S.add(pv);
- add(new T.CylinderGeometry(3.2,3.6,.4,6),M.stone,cx,3.4,cz);for(let i=0;i<6;i++){const q=i/6*Math.PI*2;add(new T.CylinderGeometry(.15,.15,3.2),M.dark,cx+Math.cos(q)*3,1.6,cz+Math.sin(q)*3)}
+{const [a,b,c]=PARK,cx=(a[0]+b[0]+c[0])/3,cz=(a[1]+b[1]+c[1])/3;   /* 矮牆、樹、欄杆與 505 巷標線在 js/infopark.js */
  window.__PARKC=[cx,cz]}
