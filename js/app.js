@@ -76,7 +76,7 @@ function loop(now) {
 }
 mergeStatic(); zoneInstances([tower, IG]);
 document.getElementById('load').remove();
-if (LITE) setTimeout(() => { const b = document.getElementById('newver'); if (b) { b.innerHTML = '上次沒有開成功，這次先用輕量模式（畫質較低）。下次開啟會恢復正常。'; b.hidden = false; b.onclick = () => b.hidden = true; setTimeout(() => b.hidden = true, 8000) } }, 1500)
+if (LITE) setTimeout(() => { const b = document.getElementById('newver'); if (b) { b.innerHTML = '上次沒有開成功，這次先用輕量模式（畫質較低）。下次開啟會恢復正常。　✕'; Object.assign(b.style, { left: '10px', transform: 'none', textAlign: 'left', maxWidth: 'min(420px, calc(100vw - 96px))', boxSizing: 'border-box', top: 'calc(108px + env(safe-area-inset-top, 0px) + var(--st, 0px))' });   /* 放在模式列與「時間軸」入口下面、右邊按鈕左邊，不蓋住它們 */ b.hidden = false; b.onclick = () => b.hidden = true; setTimeout(() => b.hidden = true, 8000) } }, 1500)
 requestAnimationFrame(loop);
 /* ---------- 三種模式：完整（原本全部）／裝潢（只有室內與裝潢設定）／氣流（只有氣流設定與問題提示） ----------
    網址 ?mode=deco、?mode=air 直接進 24F A7。各模式記住自己的鏡頭；裝潢↔氣流都在室內，切換時鏡頭不動。 */
