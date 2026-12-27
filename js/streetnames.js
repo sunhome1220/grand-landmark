@@ -7,7 +7,9 @@ const STN = (() => {
   /* 還沒畫的巷弄路面：高度在人行道（.14）之下 */
   {
     const m = new T.MeshStandardMaterial({ color: 0x6a6d71, roughness: 1 }); dimN(m, .42); const g = new T.BufferGeometry(), p = STSIDE.flat(D.A, .055, 2), n = new Float32Array(p.length); for (let i = 1; i < n.length; i += 3) n[i] = 1;
-    g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(n, 3)); m.side = T.DoubleSide; const o = new T.Mesh(g, m); o.receiveShadow = true; S.add(o)
+    g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(n, 3)); m.side = T.DoubleSide; const o = new T.Mesh(g, m); o.receiveShadow = true; S.add(o);
+    /* 巷口接到大路：圖資的人行道把這幾條巷子切斷了，補上路面（475 巷、441 巷、441 巷 2 弄、長江路三段 1 巷；寬度為推估） */
+    for (const [w, ...q] of [[5, [-116, 64], [-111.8, 66.1]], [5, [-160, 116], [-155.2, 119.7]], [5, [-133.5, -18], [-135.2, -23.4]], [5, [-143, -69], [-126, -75.4]]]) ribbon(q.map(([x, z]) => [x, 0, z]), w, m, 0, () => .146)
   }
   /* 每條路每隔一段取一個可寫字的位置：{r 路, t 沿路距離, x, z, ux, uz} */
   const mk = (n, c, a, w, g) => { const p = [], s = [0]; for (const v of a) { p.push(v); const k = p.length - 1; if (k) s.push(s[k - 1] + Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1])) } return { n, c, p, s, L: s[s.length - 1], w, g } }, xz = (q, y = .4) => { const a = []; for (let i = 2; i + 1 < q.length; i += 2) a.push([q[i], q[i + 1], y]); return a };
