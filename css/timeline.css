@@ -1,0 +1,32 @@
+/* 時間軸模式（js/timeline.js）：直式手機為準 */
+body.timeline #view>*:not(canvas):not(#tlui):not(#tog):not(#modesw):not(#toast):not(#findp),body.timeline #v-hq,body.timeline #v-more,body.timeline #togm,body.timeline #bldp,body.timeline #homep,body.timeline #a2hs,body.timeline main,body.timeline #deco{display:none!important}
+body.timeline{overflow:hidden}body.timeline #view{height:100vh!important;height:var(--vh,100dvh)!important}
+#modesw button[data-m=time].on{background:#c8794a;color:#1b0f08}
+#tlui{position:absolute;inset:0;z-index:12;pointer-events:none;font-family:"Noto Sans TC",sans-serif}
+#tlui[hidden],#tlui [hidden]{display:none!important}
+#tl-lab{position:absolute;inset:0;overflow:hidden}
+#tl-lab span{position:absolute;left:0;top:0;white-space:nowrap;padding:2px 9px 3px;border-radius:5px;background:rgba(18,16,14,.74);color:#fff;font:600 15px/1.35 "Noto Sans TC",sans-serif;opacity:0;transition:opacity .25s;will-change:transform}
+#tl-lab span.lm{background:rgba(122,52,34,.86)}
+#tl-lab span.gh{background:rgba(255,255,255,.2);border:1px dashed rgba(255,255,255,.8);text-shadow:0 1px 3px #000;font-size:14px}
+#tl-note{position:absolute;left:10px;top:calc(54px + env(safe-area-inset-top,0px));padding:3px 9px;border-radius:5px;background:rgba(18,16,14,.6);color:#f3ece0;font-size:13px}
+#tl-wait{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);padding:12px 20px;border-radius:12px;background:rgba(14,18,24,.86);color:#fff;font-size:15px;white-space:nowrap}
+#tlp{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:620px;padding:9px 12px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(20,17,15,.86);color:#f4eee4;border-radius:14px 14px 0 0;pointer-events:auto;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.tl-hd{display:flex;align-items:baseline;gap:10px}
+#tl-y{font:700 24px/1.1 "Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums;min-width:58px;color:#ffd9a8}
+#tl-ev{flex:1;min-width:0;font-size:14px;line-height:1.4;min-height:39px;display:flex;align-items:center}
+#tl-min{align-self:flex-start;width:36px;height:32px;margin:-3px -5px 0 0;border:0;background:none;color:#cfc6b8;font-size:17px;cursor:pointer}
+.tl-ax{padding-top:2px}
+/* 滑桿兩端對齊第一顆和最後一顆年代按鈕的中心 */
+#tl-r{display:block;width:calc(80% + 24px);margin:0 auto;height:26px;accent-color:#e08a55;cursor:pointer;touch-action:none}
+.tl-ys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.tl-ys button,.tl-ch button{height:36px;border:1px solid rgba(255,255,255,.22);border-radius:9px;background:rgba(255,255,255,.07);color:#f4eee4;font:600 15px "Noto Sans TC",sans-serif;cursor:pointer;white-space:nowrap}
+.tl-ys button.on{background:#c8794a;border-color:#c8794a;color:#1b0f08}
+.tl-ch{display:flex;gap:6px;margin:8px -12px 0;padding:0 12px;overflow-x:auto;scrollbar-width:none}
+.tl-ch::-webkit-scrollbar{display:none}
+.tl-ch button{flex:none;height:34px;padding:0 12px;font-size:14px;font-weight:500}
+.tl-ch button.on{background:rgba(224,138,85,.28);border-color:#e08a55}
+.tl-ch i{flex:none;width:1px;margin:5px 2px;background:rgba(255,255,255,.25)}
+#tlp.min .tl-ch,#tlp.min #tl-r{display:none}
+#tlp.min .tl-hd{margin-bottom:6px}#tlp.min #tl-ev{min-height:0;white-space:nowrap;overflow:hidden;display:block;text-overflow:ellipsis}
+#tlui button:focus-visible,#tl-r:focus-visible{outline:2px solid #ffd9a8;outline-offset:1px}
+@media (max-height:500px){#tlp{left:auto;right:0;width:min(560px,68vw);margin:0;border-radius:14px 0 0 0;padding:6px 12px 8px}#tl-ev{min-height:0;font-size:13px}#tl-r{height:20px}.tl-ys button{height:30px}.tl-ch{margin-top:6px}.tl-ch button{height:30px}#tl-note{top:auto;bottom:8px}}
