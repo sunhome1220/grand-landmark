@@ -1,4 +1,4 @@
 // 由 tools/sync.sh（tools/bump_version.js）產生，請勿手動修改
-const VERSION = '2026-12-27.1049';
-const HASH = 'e9ba86d3';
-const NOTE = "西寧國宅完工後的模擬補上跨忠孝西路的天橋；忠孝橋、中興橋進市區的引道改成照坡度下到路口";
+const VERSION = '2026-12-27.1054';
+const HASH = 'd1ba4216';
+const NOTE = "萬華補上較新社區的真實外觀：都美艷、東騰元町、富都新紳、榮耀天邑，還有萬華車站的凱達大飯店和艋舺大樓，都能搜尋、看頂樓";
