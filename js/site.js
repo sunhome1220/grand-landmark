@@ -117,7 +117,7 @@ const RDY=-Math.atan2(RD[1],RD[0]);
      const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();S.add(new T.Mesh(g,new T.MeshStandardMaterial({color:0xb9b3a6,roughness:.9,side:T.DoubleSide})))}};
  island(sA,gapS[0][0]-2);island(gapS[0][1]+2,sMed);
  for(let s=gapS[0][1]+20;s<sMed;s+=36){const q=Q(s,0);add(new T.CylinderGeometry(.09,.13,10,8),poleM,q.x,5,q.z);for(const d of[-1,1]){const a=Q(s,d*1.6),h=Q(s,d*3.1);add(new T.BoxGeometry(.1,.1,3.2),poleM,(q.x+a.x)/2,9.8,(q.z+a.z)/2,{ry:q.ry});add(new T.BoxGeometry(.8,.18,.4),poleM,h.x,9.75,h.z,{ry:q.ry})}}
- for(let s=sA;s<sB;s+=2){if(inGap(s+1))continue;for(const v of[9.6,-13.3,13.3])mk(s+1,v,2,.15,wM)}                                              // 機慢車道線、路邊線（Sean：雄鋒側 3 車道＋機慢車道，對側 3 車道）
+ for(let s=sA;s<sB;s+=2){if(inGap(s+1))continue;for(const v of[9.6,-13.3,13.3]){const d=Q(s+1,v).du;if(v===-13.3&&d>-38&&d<-24||v===13.3&&d>-54&&d<-47)continue;mk(s+1,v,2,.15,wM)}}   // 505 巷、548 巷口的路邊線斷開                                              // 機慢車道線、路邊線（Sean：雄鋒側 3 車道＋機慢車道，對側 3 車道）
  for(let s=sA;s<sB;s+=10){if(inGap(s+2))continue;for(const v of[-4.6,-8.6,3.6,6.6])mk(s+2,v,4,.15,wM)}                                               // 車道虛線
  for(let s=sMed;s<sB;s+=10){if(inGap(s+2))continue;mk(s+2,-.2,4,.15,yM);mk(s+2,.2,4,.15,yM)}                                                          // 分隔島後改雙黃線
  {const sc=(gapS[0][0]+gapS[0][1])/2;for(let v=-12;v<=12;v+=1.2)mk(sc,v+.3,4.5,.6,wM);mk(sc-3.6,-6.6,.4,11.4,wM);mk(sc+3.6,6.6,.4,11.4,wM)}         // 斑馬線、停止線
@@ -147,7 +147,8 @@ const DIM=new T.Group();DIM.visible=false;S.add(DIM);
 // 長椅
 for(const du of[-20,20,30]){const[x,z]=SW(du,18.3);add(new T.BoxGeometry(3,.45,.6),new T.MeshStandardMaterial({color:0x8a6a48,roughness:.8}),x,.45,z,{ry:-Math.atan2(RD[1],RD[0])})}
 /* ---- 對面：資訊公園（文化路西北側三角公園） ---- */
-const PARK=[SW(-21.4,-61),SW(55,-15),SW(-16.8,-14)];
+/* 範圍照 OSM 的資訊公園輪廓（約 1,150 m²）；西側的文化路二段 505 巷可以通車，公園不能蓋過去（Sean 2026/12/27） */
+const PARK=[[-71,-40],[-7,-67],[-51,-13]];
 GREENS.push(PARK);
 shapeMesh(PARK,M.grass,0.05);
 {const pathM=new T.MeshStandardMaterial({color:0xd8cdb4,roughness:1});
