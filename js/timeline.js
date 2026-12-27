@@ -32,7 +32,7 @@ const TL = (() => {
 
   /* ---------- 載入與進出 ---------- */
   const ver = (document.querySelector('script[src*="js/timeline.js"]') || { src: '' }).src.split('?')[1] || '', need = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + (ver ? '?' + ver : ''); s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)) }; document.head.appendChild(s) }), tick = () => new Promise(k => setTimeout(k, 30));
-  const SRC = ['js/gy-core.js', 'js/gy-temple.js', 'js/gy-town.js', 'js/gy-river.js', 'js/gy-today.js'], got = new Set(); let loading = null, sv = null, sunH, hemiH, rtA, mixS, mixC, mixM, ghosts, labs;
+  const SRC = ['js/gy-core.js', 'js/gy-temple.js', 'js/gy-town.js', 'js/gy-river.js', 'js/gy-today.js', 'js/timeline-rec.js'], got = new Set(); let loading = null, sv = null, sunH, hemiH, rtA, mixS, mixC, mixM, ghosts, labs;
   async function build() {
     for (const s of SRC) if (!got.has(s)) { await need(s); got.add(s) }
     await tick(); GY.town(); await tick(); GY.river(); await tick(); GY.now(); await tick();
@@ -45,20 +45,21 @@ const TL = (() => {
     S.add(GY.today); GY.today.visible = false; st.ready = true
   }
   async function enter(o = {}) {
-    if (st.on) { if (o.code) code(o.code); if (o.cam) at(o.cam); return } wait.hidden = false; ui.hidden = false;
+    if (st.on) { if (o.code) code(o.code); if (o.cam) at(o.cam); if (o.code) TREC.unpack(o.code); return } wait.hidden = false; ui.hidden = false;
     if (HQ.on) HQ.stop(); if (HQ.pano) HQ.exitPano(); if (MODE !== 'full') setMode('full'); FIND.leave(); if (MYHOME.state.on) MYHOME.exit(); if (curT === 'a7') tab('ext'); go('hero'); if (FW.on) fwBtn.click();
     try { if (!st.ready) await (loading = loading || build()) } catch (e) { console.warn('時間軸載入失敗', e); loading = null; wait.hidden = true; ui.hidden = true; window.__share && __share.toast('時間軸沒有載入成功，請檢查網路後再按一次'); return }
     await tick(); wait.hidden = true; anim = null; const nt = night; if (night) document.getElementById('v-night').click();
     sv = { sp: sun.position.clone(), st: sun.target.position.clone(), si: sun.intensity, hi: hemi.intensity, sc: sun.color.clone(), hd: hud.style.display, nt, bg: S.background, md: ctl.maxDistance }; hud.style.display = 'none';
     st.on = true; ctl.maxDistance = 2200; document.body.classList.add('timeline'); document.querySelectorAll('#modesw button').forEach(b => { const on = b.dataset.m === 'time'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on) }); url(true);
-    sun.target.position.copy(sunH.target.position); GY.today.visible = true; size(); light(); cam.zoom = 1; cam.updateProjectionMatrix(); st.e = 1; if (o.code) code(o.code); if (o.cam) at(o.cam); else look(st.view || 'all', 0); st.was = -9; sync(); flags()
+    sun.target.position.copy(sunH.target.position); GY.today.visible = true; size(); light(); cam.zoom = 1; cam.updateProjectionMatrix(); st.e = 1; if (o.code) code(o.code); if (o.cam) at(o.cam); else look(st.view || 'all', 0); st.was = -9; sync(); flags(); if (o.code) TREC.unpack(o.code)
   }
   function leave() {
-    if (!st.on) return; st.on = false; st.tw = st.cam = null; ui.hidden = true; document.body.classList.remove('timeline'); hud.style.display = sv.hd; GY.today.visible = false; sun.position.copy(sv.sp); sun.target.position.copy(sv.st); sun.intensity = sv.si; hemi.intensity = sv.hi; sun.color.copy(sv.sc); S.background = sv.bg; ctl.maxDistance = sv.md; markShadow(true, true); if (sv.nt && !night) document.getElementById('v-night').click(); if (rtA) { rtA.dispose(); rtA = null } url(false); go('hero'); if (anim) { cam.position.copy(anim.p1); ctl.target.copy(anim.t1); anim = null } modeUI(); requestAnimationFrame(() => size())
+    if (!st.on) return; TREC.leave(); TLSUN.off(two()); st.on = false; st.tw = st.cam = null; ui.hidden = true; document.body.classList.remove('timeline'); hud.style.display = sv.hd; GY.today.visible = false; sun.position.copy(sv.sp); sun.target.position.copy(sv.st); sun.intensity = sv.si; hemi.intensity = sv.hi; sun.color.copy(sv.sc); S.background = sv.bg; ctl.maxDistance = sv.md; markShadow(true, true); if (sv.nt && !night) document.getElementById('v-night').click(); if (rtA) { rtA.dispose(); rtA = null } url(false); go('hero'); if (anim) { cam.position.copy(anim.p1); ctl.target.copy(anim.t1); anim = null } modeUI(); requestAnimationFrame(() => size())
   }
   const url = on => { try { const u = new URL(location.href); on ? u.searchParams.set('mode', 'time') : u.searchParams.delete('mode'); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash) } catch (_) { } };
-  /* 光：沿用主頁白天（春秋分上午 9:00）的方向與強度 */
-  function light() { const d = new T.Vector3(260, 420, 300); for (const s of [sun, sunH]) { s.position.copy(sunH.target.position).add(d); s.target.updateMatrixWorld() } GY.RU.uSun.value.copy(d).normalize(); GY.RU.uSc.value.setRGB(.5, .47, .42); st.sh = true; markShadow(true, true) }
+  /* 光：上午沿用主頁白天（春秋分上午 9:00）的方向與強度；黃昏見 TLSUN */
+  const two = () => [{ sun, hemi, scene: S }, { sun: sunH, hemi: hemiH, scene: GY.H }];
+  function light(k = 'am') { TLSUN.set(k, two()); st.sh = true; markShadow(true, true) }
 
   /* ---------- 每一格 ---------- */
   const v = new T.Vector3(), DB = new T.Vector2();
@@ -67,8 +68,8 @@ const TL = (() => {
     if (st.cam) { const w = st.cam, t = Math.min(1, Math.max(0, (now - w.t0) / w.ms)), k = ez(t); cam.position.lerpVectors(w.p0, w.p1, k); ctl.target.lerpVectors(w.g0, w.g1, k); if (t >= 1) st.cam = null }
   }
   function frame(dt, now) {
-    step(now); FPM.on = false; ctl.rotateSpeed = 1; ctl.minDistance = 3; ctl.enableZoom = ctl.enablePan = true; const fv = wantFov(); if (Math.abs(cam.fov - fv) > .01) { cam.fov = fv; cam.updateProjectionMatrix() }
-    ctl.update(); if (cam.position.y < 1.6) cam.position.y = 1.6; draw(dt, now); if (!st.hideUi) { labels3(); if (st.shown !== st.e) { st.shown = st.e; sync() } }
+    step(now); FPM.on = false; ctl.rotateSpeed = 1; ctl.minDistance = 3; ctl.enableZoom = ctl.enablePan = true; const rc = TREC.step(dt), fv = st.fov || wantFov(); if (Math.abs(cam.fov - fv) > .01) { cam.fov = fv; cam.updateProjectionMatrix() }
+    if (!rc) { ctl.update(); if (cam.position.y < 1.6) cam.position.y = 1.6 } draw(dt, now); if (!st.hideUi) { labels3(); if (st.shown !== st.e) { st.shown = st.e; sync() } }
   }
   function draw(dt, now) {
     const e = st.e, mv = Math.abs(e - st.was) > 1e-5, h = e < D1, s = e > D0; GY.uE.value = e; if (h) { GY.setRiver(e); GY.tickRiver(now / 1000) } if (e > 3.5) GY.tickNow(now / 1000);
@@ -81,18 +82,18 @@ const TL = (() => {
   }
   /* 標籤：依年代顯示，重疊時留優先的 */
   function labels3() {
-    if (!st.lab) return; const W = view.clientWidth, Hh = view.clientHeight, e = st.e, used = [], bot = st.min ? 60 : 170; labs.sort((a, b) => a.p - b.p);
+    if (!st.lab) return; const W = view.clientWidth, Hh = view.clientHeight, e = st.e, used = [], F = st.fr || { x: 0, y: 0, w: W, h: Hh }, X0 = F.x, X1 = F.x + F.w, Y0 = F.y + 20, Y1 = st.fr ? F.y + F.h * .84 : Hh - (st.min ? 60 : 170); labs.sort((a, b) => a.p - b.p);
     for (const l of labs) {
       const gh = l.lm && st.ghost && e < l.a && l.lm.box, on = gh || e >= l.a && e < l.b; let x = 0, y = 0, ok = on; if (on) { const t = gh ? `${l.t}（${l.lm.ys || l.lm.y + ' 年'}才有）` : l.t; if (l.s !== t) { l.s = l.d.textContent = t; l.w = 0; l.d.classList.toggle('gh', !!gh) } if (!l.w) { l.w = l.d.offsetWidth || 80; l.h = l.d.offsetHeight || 24 }
-        v.copy(l.v).project(cam); x = (v.x + 1) / 2 * W; y = (1 - v.y) / 2 * Hh; ok = v.z < 1 && x > l.w / 2 - 20 && x < W - l.w / 2 + 20 && y > 20 && y < Hh - bot && !used.some(u => Math.abs(u[0] - x) < (u[2] + l.w) / 2 + 4 && Math.abs(u[1] - y) < (u[3] + l.h) / 2 + 2) }
+        v.copy(l.v).project(cam); x = (v.x + 1) / 2 * W; y = (1 - v.y) / 2 * Hh; ok = v.z < 1 && x > X0 + l.w / 2 - (st.fr ? 0 : 20) && x < X1 - l.w / 2 + (st.fr ? 0 : 20) && y > Y0 && y < Y1 && !used.some(u => Math.abs(u[0] - x) < (u[2] + l.w) / 2 + 4 && Math.abs(u[1] - y) < (u[3] + l.h) / 2 + 2) }
       if (ok) { used.push([x, y, l.w, l.h]); l.d.style.transform = `translate(${(x - l.w / 2).toFixed(1)}px,${(y - l.h).toFixed(1)}px)` } if (l.on !== ok) { l.on = ok; l.d.style.opacity = ok ? 1 : 0 }
     }
   }
   /* ---------- 分享：gy＝年代×100.旗標（1 標籤、2 半透明量體） ---------- */
-  const pack = () => Math.round((st.tw ? st.tw.b : st.e) * 100) + '.' + ((st.lab ? 1 : 0) + (st.ghost ? 2 : 0));
+  const pack = () => Math.round((st.tw ? st.tw.b : st.e) * 100) + '.' + ((st.lab ? 1 : 0) + (st.ghost ? 2 : 0)) + TREC.pack();
   function code(s) { const m = String(s).match(/^(\d{1,3})(?:\.(\d{1,3}))?/); if (!m) return; st.tw = null; st.e = Math.min(4, +m[1] / 100); if (m[2]) { st.lab = !!(+m[2] & 1); st.ghost = !!(+m[2] & 2) } st.view = ''; flags() }
   function at(c) { const a = String(c).split(',').map(Number), D = Math.PI / 180; if (a.length !== 6 || !a.every(Number.isFinite) || Math.abs(a[0]) > 9000 || Math.abs(a[2]) > 9000 || a[5] <= 0) return look('all', 0); const y = a[3] * D, p = a[4] * D, h = Math.cos(p) * a[5]; st.cam = null; st.view = ''; cam.position.set(a[0], a[1], a[2]); ctl.target.set(a[0] + Math.sin(y) * h, a[1] + Math.sin(p) * a[5], a[2] - Math.cos(y) * h); flags() }
-  const api = { st, get on() { return st.on }, get busy() { return !!(st.tw || st.cam) }, enter, leave, to, look, frame, draw, step, pack, light, pose, VW, EV, ui, code, title: () => `貴陽街二段時間軸・${st.e > 3.97 ? '今天' : Math.round(GY.year(st.e)) + ' 年'}`, end: () => st.cam && { p: st.cam.p1, t: st.cam.g1 } };
+  const api = { st, get on() { return st.on }, get busy() { return !!(st.tw || st.cam) || (st.on && TREC.busy) }, enter, leave, to, look, flags, sync, frame, draw, step, pack, light, pose, VW, EV, ui, code, title: () => `貴陽街二段時間軸・${st.e > 3.97 ? '今天' : Math.round(GY.year(st.e)) + ' 年'}`, end: () => st.cam && { p: st.cam.p1, t: st.cam.g1 } };
   /* 網址 ?mode=time（app.js 開頁後會把不認得的 mode 清掉，所以這裡先記下來）；有分享連結時由 share.js 處理 */
   if (/[?&]mode=time\b/.test(location.search) && !(SHARE.q && SHARE.q.get('gy'))) { const y = +(new URLSearchParams(location.search).get('y')); const w = setInterval(() => { if (!window.__share || !__share.ready) return; clearInterval(w); enter().then(() => { if (y && st.on) st.e = GY.e(y) }) }, 200) }   /* 等其他程式都載入、起始畫面放好 */
   return api
