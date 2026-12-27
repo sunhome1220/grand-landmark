@@ -1,0 +1,15 @@
+/* 年份面板（js/years.js） */
+.yr-off{display:none!important}
+#yrp{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;z-index:14;padding:9px 12px calc(10px + env(safe-area-inset-bottom,0px));border-radius:14px 14px 0 0;background:rgba(14,18,24,.92);color:#eef2f6;font-family:"Noto Sans TC",sans-serif;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#yrp[hidden],body.timeline #yrp,body.hqpano #yrp{display:none!important}
+.yr-hd{display:flex;align-items:center;gap:10px}
+#yr-y{font-size:22px;line-height:1.2;color:#ffd57a;font-variant-numeric:tabular-nums;white-space:nowrap}
+#yr-t{flex:1;font-size:13.5px;line-height:1.4}
+#yr-x{flex:none;width:44px;height:44px;margin:-6px -8px -6px 0;border:0;background:none;color:#cfd6de;font-size:17px;cursor:pointer}
+#yr-r{display:block;width:100%;height:32px;margin:2px 0;accent-color:#ffc23d;cursor:pointer;touch-action:none}
+.yr-b{display:flex;gap:5px}
+.yr-b button{flex:1 1 auto;height:40px;padding:0 4px;border:1px solid rgba(255,255,255,.22);border-radius:9px;background:rgba(255,255,255,.07);color:#eef2f6;font:600 14px "Noto Sans TC",sans-serif;cursor:pointer;white-space:nowrap}
+.yr-b button.on{background:#ffc23d;border-color:#ffc23d;color:#1a1408}
+#yrp small{display:block;margin-top:7px;font-size:12px;line-height:1.45;color:#b9c2cc}
+#yrp button:focus-visible,#yr-r:focus-visible{outline:2px solid #fff;outline-offset:1px}
+body.yrs #bar,body.yrs #bldp,body.yrs #homep{visibility:hidden}
