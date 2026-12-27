@@ -15,7 +15,7 @@ const TL = (() => {
 
   /* 地點 */
   const PLS = {
-    gy: { k: 'gy', n: '貴陽街', t: '貴陽街二段時間軸', gate: '🕰 貴陽街時間軸 1709 → 今天', c: [2345, -650, 700], YR: [1709, 1792, 1853, 1908, 2026], e0: 1, far: { all: 1.35, ls: 1.3, zs: 1.3 }, md: 2200, EV, LB, VW, get G() { return GY }, src: ['js/gy-town.js', 'js/gy-river.js', 'js/gy-today.js'], make: () => [GY.town, GY.river, GY.now], sun: { x: 20, z: 60, r: 290, far: 1400, nb: .25, m: 1 }, set: e => GY.setRiver(e), tick: t => GY.tickRiver(t), now: t => GY.tickNow(t), today() { }, off() { } },
+    gy: { k: 'gy', n: '貴陽街', t: '貴陽街二段時間軸', gate: '🕰 貴陽街時間軸 1709 → 今天', c: [2345, -650, 700], YR: [1709, 1792, 1853, 1908, 2026], e0: 1, far: { all: 1.35, ls: 1.3, zs: 1.3 }, md: 2200, EV, LB, VW, get G() { return GY }, src: ['data/cityyr.js', 'js/gy-town.js', 'js/gy-river.js', 'js/gy-today.js'], make: () => [GY.town, GY.river, GY.now], sun: { x: 20, z: 60, r: 290, far: 1400, nb: .25, m: 1 }, set: e => GY.setRiver(e), tick: t => GY.tickRiver(t), now: t => GY.tickNow(t), today() { }, off() { } },
     fc: { ...FCPL, get G() { return FC } }
   }; let X = PLS.gy, swp = false;
 

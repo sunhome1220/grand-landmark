@@ -9,7 +9,7 @@ body.timeline{overflow:hidden}body.timeline #view{height:100vh!important;height:
 #tl-lab span{position:absolute;left:0;top:0;white-space:nowrap;padding:2px 9px 3px;border-radius:5px;background:rgba(18,16,14,.74);color:#fff;font:600 15px/1.35 "Noto Sans TC",sans-serif;opacity:0;transition:opacity .25s;will-change:transform}
 #tl-lab span.lm{background:rgba(122,52,34,.86)}
 #tl-lab span.gh{background:rgba(255,255,255,.2);border:1px dashed rgba(255,255,255,.8);text-shadow:0 1px 3px #000;font-size:14px}
-#tl-note{position:absolute;left:10px;top:calc(54px + env(safe-area-inset-top,0px));padding:3px 9px;border-radius:5px;background:rgba(18,16,14,.6);color:#f3ece0;font-size:13px}
+#tl-note{position:absolute;left:10px;top:calc(54px + env(safe-area-inset-top,0px) + var(--st,0px));padding:3px 9px;border-radius:5px;background:rgba(18,16,14,.6);color:#f3ece0;font-size:13px}
 #tl-wait{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);padding:12px 20px;border-radius:12px;background:rgba(14,18,24,.86);color:#fff;font-size:15px;white-space:nowrap}
 #tlp{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:620px;padding:9px 12px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(20,17,15,.86);color:#f4eee4;border-radius:14px 14px 0 0;pointer-events:auto;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .tl-pl{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px}

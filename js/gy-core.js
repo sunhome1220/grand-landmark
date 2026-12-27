@@ -14,7 +14,7 @@ GY.pick = (r, a) => a[Math.floor(r() * a.length)];
 /* 材質：單一低多邊形材質，顏色放在頂點。uN＝夜燈亮度，頂點第三個值 g 是這個面夜裡有多亮 */
 GY.uN = { value: 0 };
 GY.patch = m => { m.onBeforeCompile = s => { s.uniforms.uE = GY.uE; s.uniforms.uN = GY.uN; s.vertexShader = 'attribute vec3 aE;uniform float uE;varying float vGy;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
- {float k=clamp((uE-aE.x+${GY.RAMP})/${GY.RAMP},0.,1.)*clamp((aE.y+${GY.RAMP}-uE)/${GY.RAMP},0.,1.);k=k*k*(3.-2.*k);transformed.y*=k;vGy=aE.z;if(k<.003)transformed=vec3(0.,-60.,0.);}`); if (s.fragmentShader.includes('#include <emissivemap_fragment>')) s.fragmentShader = 'uniform float uN;varying float vGy;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vGy*uN*vec3(1.,.6,.26)*(.35+vColor.rgb);') }; m.customProgramCacheKey = () => 'gy' + m.type; return m };
+ {float rp=abs(aE.y-8.)<.1?.05:${GY.RAMP},k=clamp((uE-aE.x+rp)/rp,0.,1.)*clamp((aE.y+${GY.RAMP}-uE)/${GY.RAMP},0.,1.);k=k*k*(3.-2.*k);transformed.y*=k;vGy=aE.z;if(k<.003)transformed=vec3(0.,-60.,0.);}`); if (s.fragmentShader.includes('#include <emissivemap_fragment>')) s.fragmentShader = 'uniform float uN;varying float vGy;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vGy*uN*vec3(1.,.6,.26)*(.35+vColor.rgb);') }; m.customProgramCacheKey = () => 'gy' + m.type; return m };
 GY.mat = GY.patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: T.DoubleSide }));
 GY.depth = GY.patch(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide }));
 
@@ -27,6 +27,12 @@ GY.zo = x => GY.zc(x) + (x < 196 && x > -190 ? 1.7 * Math.sin(x / 33) + .8 * Mat
 GY.BANK = [[-1100, 1500], [-820, 880], [-660, 632], [-363, 262], [-291, 180], [-262, 108], [-214, 6], [-168, -48], [14, -205], [52, -300], [92, -424], [145, -550], [245, -650], [335, -750], [520, -980], [760, -1300]];
 /* 點到河岸的距離，河面側為正 */
 GY.bankD = (x, z) => { const b = GY.BANK; let d = 1e9, g = 1; for (let i = 0; i < b.length - 1; i++) { const [ax, az] = b[i], [bx, bz] = b[i + 1], dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))), q = Math.hypot(x - ax - dx * t, z - az - dz * t); if (q < d) { d = q; g = dx * (z - az) - dz * (x - ax) < 0 ? 1 : -1 } } return d * g };
+
+/* 近代大樓：每塊輪廓先是低矮房子，到完工年換成實際高度。完工年查得到的照 data/cityyr.js；查不到的，16 m 以下當 1950–70 年代陸續蓋的，更高的照同一帶同高度房子的完工年分布抽（示意）。
+   low(高)＝畫低矮房子；回傳實際高度那一塊的 E。消失值 8＝約 6 年內長高（其他東西約 33 年） */
+GY.YQ = { fc: [[22, 1965, 1970, 1976, 1983], [30, 1972, 1978, 1982, 1988], [45, 1973, 1977, 1984, 1994], [70, 1981, 1997, 2003, 2012], [999, 1990, 1994, 1995, 2000]], wh: [[22, 1971, 1974, 1978, 1984], [30, 1979, 1982, 1985, 1989], [45, 1983, 1987, 1993, 2007], [70, 2004, 2007, 2012, 2017], [999, 2014, 2017, 2017, 2020]] };
+GY.yrs = k => { const s = typeof CITYYR !== 'undefined' && CITYYR[k] ? atob(CITYYR[k]) : ''; return i => { const v = s.charCodeAt(i) || 0; return v ? 1900 + v : 0 } };
+GY.built = (N, k, y, h, r, B, low) => { const a = 3.36 + r() * .22, u = r() * 3, w = r(); if (!y) { if (h <= 16) return [a, 9]; const q = GY.YQ[k].find(q => h <= q[0]), i = Math.min(2, Math.floor(u)); y = q[1 + i] + (q[2 + i] - q[1 + i]) * (u - i) } const b = N.e(y); if (y > 1955 && h > 9) { B.E = [Math.min(a, b), b]; low(4 + w * 5) } return [b, 8] };
 
 /* ---------- 合併網格：this.E＝目前這批東西的 [出現, 消失]，this.g＝夜燈亮度 ---------- */
 GY.Batch = class {
