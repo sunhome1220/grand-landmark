@@ -2,7 +2,7 @@
    先於 surroundings.js 載入（要先拿掉基地上的舊房子），southwest.js 最後呼叫 build()。
    基地：國土測繪中心正射影像判讀（約 1–2 m 誤差）。植心町另以冠德官網工程照核對：臨康定路約 8 m 一柱、西側中段凸出；
    15 樓以上四面內縮、東面兩道凹槽、屋突偏西南，外牆白色與深灰長條磚、屋頂白框加黑色直格柵，都是照工程照（2024/10–2026/11）。
-   外牆深灰褐磚配通高白色直柱、三層紅白相間的仿古裙樓，2026/12/25 照報導的完工示意圖（聯合報）改正。低樓層仿古立面照 Sean 描述（「下方是仿古的風格，大稻埕有些建築也是這樣」），做成紅磚、洗石子柱帶、拱窗與山牆；做到幾樓（抓 3 樓）與細節為推估。樓層數：植心町 21F（報導）。
+   外牆深灰褐磚配通高白色直柱，2026/12/25 照報導的完工示意圖（聯合報）改正。仿古裙樓 2026/12/27 對照實景照改成兩層樓高的淺褐、白橫條。樓層數：植心町 21F（報導）。
    推估：兩案樓高（一樓約 7 m、其餘每層 3.2 m）、窗與陽台分割。長虹MVP 的外觀在 js/mvp.js */
 const KANGD = (() => {
   /* 植心町用沿康定路的座標：t＝從南端往北、d＝往西退。方位 8.9°＝國土測繪中心圖資上原有房子與南鄰的臨路面（2026/12/25 由 6° 改正，原本和路不平行） */
@@ -29,20 +29,20 @@ const KANGD = (() => {
       for (let k = 0; k < n; k++) { if (L > 9) on(e, w * (k + .5), L1 / 2 - .7, w * .7, L1 - 2.4, .2, sf); for (let f = 1; f < p.pd; f++) { on(e, w * (k + .5), L1 + (f - .5) * fh - .1, w * .72, 2.1, .2, gl); lamp(e, w * (k + .5), L1 + (f - .5) * fh, .3) } if (L > 9) lamp(e, w * (k + .5), 2.6, 1) }
       for (let k = 0; k <= n; k++) on(e, w * k, y0 / 2, k % n ? 1 : 1.3, y0, .75, wh)
     };
-    /* 仿古裙樓：騎樓拱圈、紅磚牆、洗石子柱與橫帶、三連拱窗、女兒牆與山牆 */
-    const bk = C('#a4553f'), cr = C('#dccfb6'), c2 = C('#c3b498');
-    const arc = (e, t, y, r, c, off, sy = 1) => { const q = (a, k) => { const x = Math.cos(a) * r * k; return [Z - e.z0 - e.uz * (t + x) - e.nz * off, y + Math.sin(a) * r * k * sy, e.x0 + e.ux * (t + x) + e.nx * off - X] }, up = [-e.nz, 0, e.nx], m = 10; for (let i = 0; i < m; i++) K.tri(q(0, 0), q(Math.PI * i / m, 1), q(Math.PI * (i + 1) / m, 1), c, up) };
+    /* 仿古裙樓：2026/12/27 對照實景照（北面）。兩層樓高：淺褐與白相間的橫條柱、方形開口、白色女兒牆帶深色菱形與齒狀收頭；三樓是退後的深灰磚。東面還包著帆布，照北面畫 */
+    const tn = C('#a3877b'), cr = C('#e4e2dc'), db = C('#403f42');
     const antique = e => {
-      const L = e.L, n = Math.max(1, Math.round(L / p.bay)), w = L / n; on(e, L / 2, y0 / 2, L, y0, .3, bk); for (let y = 1; y < y0 - .8; y += 1.05) on(e, L / 2, y, L, .5, .34, cr);
-      for (const [y, h, d] of [[L1 - .1, .7, .8], [L1 + fh, .4, .6], [y0 - .1, .5, 1], [y0 + .3, .35, 1.3]]) on(e, L / 2, y, L + d, h, d, cr); if (L < 6) return;
+      const L = e.L, n = Math.max(1, Math.round(L / p.bay)), w = L / n, y2 = L1 + fh; on(e, L / 2, y2 / 2, L, y2, .25, tn); on(e, L / 2, (y2 + y0) / 2, L, y0 - y2, .15, db);
+      for (const [y, h, d] of [[L1 - .5, .8, .7], [L1 + .15, .3, .95], [y2 - .1, 1.1, .9], [y2 + .5, .25, 1.15]]) on(e, L / 2, y, L + d, h, d, y === L1 - .5 ? tn : cr); if (L < 6) return;
+      /* 橫條柱：寬 q、y 從 a 到 b */
+      const pier = (t, q, a, b, d) => { const m = Math.round((b - a) / .42); for (let i = 0; i < m; i++) on(e, t, a + (i + .5) * (b - a) / m, q, (b - a) / m + .01, d + (i % 2 ? 0 : .04), i % 2 ? tn : cr) };
+      for (let k = 0; k <= n; k++) { const t = w * k; pier(t, 1.7, 0, L1 - .9, .8); pier(t, 1.5, L1 + .3, y2 - .6, .75); on(e, t, L1 + .45, 1.9, .7, 1.05, cr); on(e, t, .5, 2, 1, .95, cr); on(e, t, y2 + .85, 1.2, .7, 1, cr); { const g = 1.02, q = (a, y) => [Z - e.z0 - e.uz * (t + a) - e.nz * g, y, e.x0 + e.ux * (t + a) + e.nx * g - X], u = [-e.nz, 0, e.nx]; K.tri(q(-.4, y2 - .1), q(0, y2 - .5), q(0, y2 + .3), db, u); K.tri(q(.4, y2 - .1), q(0, y2 - .5), q(0, y2 + .3), db, u) } }
       for (let k = 0; k < n; k++) {
-        const m = w * (k + .5), r = w * .33, ya = L1 - 1 - r * .8; on(e, m, ya / 2, r * 2 + .7, ya, .36, cr); arc(e, m, ya, r + .35, cr, .33, .85); on(e, m, ya / 2, r * 2, ya, .42, dk); arc(e, m, ya, r, dk, .4, .85); on(e, m, 1.6, r * 1.7, 2.8, .46, sf); on(e, m, L1 - .75, .5, .7, .5, c2); lamp(e, m, 2.6, 1);
-        for (let f = 1; f < 3; f++) { const y = L1 + (f - 1) * fh + 1.45; for (const s of [-1, 0, 1]) { const t = m + s * w * .235, a = w * .075; on(e, t, y, a * 2 + .5, 1.8, .4, cr); arc(e, t, y + .9, a + .25, cr, .37); on(e, t, y, a * 2, 1.7, .46, gl); arc(e, t, y + .85, a, gl, .44); on(e, t, y - .95, a * 2 + .7, .2, .6, c2); if (!s) lamp(e, t, y, .5) } }
-        /* 女兒牆：隔間作弧形山牆與圓窗，其餘是欄杆 */
-        if (k % 2 === (n > 2 ? 1 : 0)) { on(e, m, y0 + 1, w * .74, 1.4, .8, bk, .25); on(e, m, y0 + 1.75, w * .8, .3, 1, cr, .2); arc(e, m, y0 + 1.9, w * .27 + .3, cr, .98, .8); arc(e, m, y0 + 1.9, w * .27, bk, 1.02, .8); arc(e, m, y0 + 2.2, .55, cr, 1.06); on(e, m, y0 + 2.05 + w * .22, .5, .9, .6, cr, .4) }
-        else { for (let j = 0; j < 9; j++) on(e, m + (j - 4) * w * .085, y0 + .85, .22, .8, .3, cr, .5); on(e, m, y0 + 1.35, w * .82, .25, .5, cr, .4) }
+        const m = w * (k + .5); on(e, m, (L1 - 1.1) / 2, w - 2.2, L1 - 1.1, .34, dk); on(e, m, 1.6, w * .55, 2.8, .4, sf); lamp(e, m, 2.6, 1); pier(m, .8, L1 + .3, y2 - .6, .6);
+        for (const s of [-1, 1]) { const t = m + s * w * .21; on(e, t, L1 + 1.5, w * .24, 1.9, .34, gl); on(e, t, L1 + 1.5, .1, 1.9, .42, dk); lamp(e, t, L1 + 1.5, .4); on(e, m + s * w * .3, y2 + .85, 1, .55, .9, cr); on(e, m + s * w * .22, y2 + 2, w * .3, 1.6, .24, gl) }
+        on(e, m, y2 + 1.8, .9, y0 - y2 - .3, .5, db)
       }
-      for (let k = 0; k <= n; k++) { on(e, w * k, y0 / 2, 1, y0, .7, cr); on(e, w * k, 1, 1.25, 2, .85, c2); on(e, w * k, y0 + 1.2, 1.1, 1.7, 1, cr); on(e, w * k, y0 + 2.2, .7, .4, .7, c2) }
+      for (let k = 0; k <= n; k++) on(e, w * k, (y2 + y0) / 2 + .4, 1.4, y0 - y2 - .8, .5, db); on(e, L / 2, y0 - .15, L, .4, .6, db)
     };
     p.T.forEach(([f0, a, b], ti) => {
       const last = ti === p.T.length - 1, B = ti ? L1 + (a - 2) * fh : 0, y1 = L1 + (a - 2) * fh, top = last ? H : L1 + (b - 1) * fh, N = b - a + 1; prism(f0, B, top, gy);
