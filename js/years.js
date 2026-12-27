@@ -28,9 +28,9 @@ const YRS = (() => {
   list.forEach(b => b.todo = !/已完工|^$/.test(b.i.s || '') || !b.i.b[0][2]);
   const tall = list.map((b, k) => k).filter(k => list[k].i.k === 'l' && !list[k].fut);
   function scan() {
-    if (!cell) grid(); S.updateMatrixWorld(true); const todo = []; S.traverse(o => { if (!seen.has(o) && (o.isMesh || o.isPoints || o.isLine) && !o.__yr) todo.push(o) }); if (!todo.length) return false; let hit = false;
+    if (!cell) grid(); S.updateMatrixWorld(true); const todo = []; S.traverse(o => { if (!seen.has(o) && (o.isMesh || o.isPoints || o.isLine) && !o.__yr) todo.push(o) }); if (!todo.length) return false; let hit = false; const fh = typeof FC !== 'undefined' && FC.kept; if (fh) FC.hide(false);   /* 台北城時間軸把城內的粗略方塊藏起來時，先還原才記得到原位置 */
     for (const o of todo) {
-      seen.add(o); let a = o, tag = false, skip = false; while (a) { if (a === JN.todo || a === JN.plan) tag = true; if (a === JN.d8.dash || a === JN.d8.old || a.name === 'gy-today') skip = true; a = a.parent } if (skip) continue; const M = o.matrixWorld.elements;
+      seen.add(o); let a = o, tag = false, skip = false; while (a) { if (a === JN.todo || a === JN.plan) tag = true; if (a === JN.d8.dash || a === JN.d8.old || /^(gy|fc)-today$/.test(a.name)) skip = true; a = a.parent } if (skip) continue; const M = o.matrixWorld.elements;
       if (o.isInstancedMesh) { const A = o.instanceMatrix.array, G = new Map(); for (let k = 0; k < o.count; k++) { const q = k * 16, x = M[0] * A[q + 12] + M[4] * A[q + 13] + M[8] * A[q + 14] + M[12], z = M[2] * A[q + 12] + M[6] * A[q + 13] + M[10] * A[q + 14] + M[14], y = M[1] * A[q + 12] + M[5] * A[q + 13] + M[9] * A[q + 14] + M[13]; let b = who(x, z, tag ? 14 : 2.5, tag); if (b < 0 && !tag && y > 4) { let m = 75; for (const j of tall) { const d = Math.hypot(x - list[j].i.x, z - list[j].i.z); if (d < m) { m = d; b = j } } } if (b >= 0) { if (!G.has(b)) G.set(b, []); G.get(b).push(k) } } for (const [b, ks] of G) { list[b].ib.push({ o, ks, m: ks.map(k => A.slice(k * 16, k * 16 + 16)) }); hit = true } continue }
       const at = o.geometry && o.geometry.attributes.position; if (!at || at.isInterleavedBufferAttribute || !at.array) continue; const A = at.array, n = at.count, G = new Map(); if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const wide = o.geometry.boundingSphere.radius > 800 && o.parent !== JN.done, far = tag ? 14 : wide ? .35 : 3;
       if (o.geometry.boundingSphere.radius > 12000) continue;
@@ -47,13 +47,13 @@ const YRS = (() => {
       if (!G.size) continue; hit = true; let g = o.geometry; if (used.has(g) && used.get(g) !== o) { g = o.geometry = g.clone() } used.set(g, o); const p = g.attributes.position, sy = Math.hypot(M[4], M[5], M[6]) || 1;
       for (const [b, ks] of G) { const idx = Uint32Array.from(ks), y = Float32Array.from(ks, k => p.array[3 * k + 1]); list[b].vb.push({ p, idx, y, low: (-60 - M[13]) / sy }) }
     }
-    return hit
+    if (fh) FC.hide(true); return hit
   }
   function vis(b, on) {
     if (b.on === on && !b.dirty) return; b.on = on; b.dirty = false;
     for (const q of b.vb) { const A = q.p.array, I = q.idx; for (let k = 0; k < I.length; k++) A[3 * I[k] + 1] = on ? q.y[k] : q.low; const r = q.p.updateRange, a = 3 * I[0], z = 3 * I[I.length - 1] + 3; if (r.count > 0) { const e = Math.max(r.offset + r.count, z); r.offset = Math.min(r.offset, a); r.count = e - r.offset } else if (q.p.__y !== R.info.render.frame || r.count !== -1) { r.offset = a; r.count = z - a } q.p.needsUpdate = true }
     for (const q of b.mb) q.o.visible = on && q.v;
-    for (const q of b.ib) { q.ks.forEach((k, j) => { if (on) q.o.instanceMatrix.array.set(q.m[j], k * 16); else q.o.instanceMatrix.array.fill(0, k * 16, k * 16 + 15) }); q.o.instanceMatrix.needsUpdate = true }
+    for (const q of b.ib) { q.ks.forEach((k, j) => { if (on) q.o.instanceMatrix.array.set(q.m[j], k * 16); else q.o.instanceMatrix.array.fill(0, k * 16, k * 16 + 15) }); q.o.instanceMatrix.needsUpdate = true; if (on && typeof FC !== 'undefined' && FC.kept) FC.keep(q.o) }
   }
   /* ---- 工地：圍網量體＋頂層樓板＋塔吊（示意） ---- */
   const site = new T.Group(); site.name = 'yr-site'; site.visible = false; S.add(site); let net, slab, crane;
