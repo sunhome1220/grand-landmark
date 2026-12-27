@@ -13,7 +13,7 @@
     const moon = MOON.state.on; if (night && !moon) a('n', 1); if (FW.on) a('fw', 1); if (!JN.todo.visible) a('jn', 0); if (YB.visible) a('yb', 1); if (lblM()) a('l', lblM());
     const b = FIND.code(); if (b) { a('b', b[0]); a('w', b[1]) }
     if (curK === 'home') a('hv', MYHOME.state.view); if (moon && !MOON.state.x) a('mo', MOON.state.t + '.' + MOON.state.spot);
-    if (TL.on) a('gy', TL.pack());   /* 時間軸模式；舊連結沒有這一項，行為不變 */
+    if (TL.on) { a('gy', TL.pack()); if (TL.place !== 'gy') a('gp', TL.place) }   /* 時間軸模式；舊連結沒有這一項，行為不變 */
     const s = SHARE.pack(inside()); if (s) a('s', s); return p.join('&')
   }
   const pack = () => SHARE.wrap(raw());
@@ -34,7 +34,7 @@
       else if (!isI(k) && k !== 'moon') go(k);
       modeUI()
     }
-    if (g('gy')) { TL.enter({ code: g('gy'), cam: g('c') }); return }
+    if (g('gy')) { TL.enter({ code: g('gy'), cam: g('c'), place: g('gp') || 'gy' }); return }
     const mo = g('mo').match(/^(\d{4})\.(roof|a7)$/); if (mo && +mo[1] >= 1050 && +mo[1] <= 1320) { MOON.state.t = +mo[1]; MOON.state.spot = mo[2]; $('v-moon').click() }
     if (g('fw') === '1' && !FW.on) fwBtn.click();
     const put = () => { const z = +g('z') || 1; cam.zoom = Math.max(.3, Math.min(8, z)); cam.updateProjectionMatrix(); setCam(g('c')) };

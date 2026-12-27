@@ -1,6 +1,6 @@
 /* 時間軸的光影：上午、黃昏、夜間（Sean 2026/12/28）。史實無關，都是示意；上午沿用主頁春秋分 9:00 */
 const TLSUN = (() => {
-  let k = 'am', dome = null, keep = null;
+  let k = 'am', keep = null, mul = 1; const dome = new Map();
   /* 黃昏：太陽在西南西、仰角 11°（示意，不對應特定日期），沿貴陽街照進來 */
   const AZ = 262 * Math.PI / 180, EL = 11 * Math.PI / 180, D = new T.Vector3(Math.sin(AZ) * Math.cos(EL), Math.sin(EL), -Math.cos(AZ) * Math.cos(EL));
   const sky = () => { const m = new T.Mesh(new T.SphereGeometry(1, 32, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, fog: false, toneMapped: false, uniforms: { uD: { value: D } }, vertexShader: 'varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position*100.,1.);gl_Position=p.xyww;}', fragmentShader: `varying vec3 vD;uniform vec3 uD;void main(){vec3 d=normalize(vD);float h=max(d.y,0.),s=max(dot(d,uD),0.),w=.5+.5*dot(normalize(d.xz+1e-5),normalize(uD.xz));
@@ -13,21 +13,23 @@ const TLSUN = (() => {
   };
   const AM = new T.Vector3(260, 420, 300), P0 = new T.Vector3(), C0 = new T.Vector3(GY.OX + 20, 0, GY.OZ + 60), CS = { dusk: new T.Color(LK.dusk.sun).getHex(), night: new T.Color(LK.night.sun).getHex() };
   function paint(o, i) {
-    const v = keep[i], L = LK[k]; o.sun.position.copy(o.sun.target.position).add(L ? L.dir : AM); o.sun.target.updateMatrixWorld();
+    const v = keep[i], L = LK[k]; o.sun.position.copy(o.sun.target.position).addScaledVector(L ? L.dir : AM, mul); o.sun.target.updateMatrixWorld();
     if (L) { o.sun.color.set(L.sun); o.sun.intensity = L.i; o.hemi.color.set(L.h); o.hemi.groundColor.set(L.g); o.hemi.intensity = L.hi; o.scene.fog.color.set(L.fog); o.scene.background = new T.Color(L.bg) /* 河面倒影拿背景色 */ } else { o.sun.color.copy(v.s); o.sun.intensity = v.i; o.hemi.color.copy(v.h); o.hemi.groundColor.copy(v.g); o.hemi.intensity = v.hi; o.scene.fog.color.copy(v.f); o.scene.background = v.b; v.b.setHex(v.bc) }
   }
   function set(q, a) {
     /* a：{ sun, hemi, scene }[]，今天與歷史兩個場景一起換 */
     if (!keep) keep = a.map(o => ({ s: o.sun.color.clone(), i: o.sun.intensity, h: o.hemi.color.clone(), g: o.hemi.groundColor.clone(), hi: o.hemi.intensity, f: o.scene.fog.color.clone(), b: o.scene.background, bc: o.scene.background.getHex() }));
-    if (!dome) dome = a.map(o => { const m = sky(); o.scene.add(m); return m });
+    for (const o of a) if (!dome.has(o.scene)) { const m = sky(); o.scene.add(m); dome.set(o.scene, m) }
     if (night !== (q === 'night')) { a[0].scene.background = keep[0].b; document.getElementById('v-night').click() }
     k = q; dome.forEach(m => m.visible = q === 'dusk'); const L = LK[q];
     a.forEach(paint);
-    const u = GY.RU; u.uSun.value.copy(L ? L.dir : AM).normalize(); u.uSc.value.setRGB(...(L ? L.sc : [.3, .28, .25])); u.uSky.value.set(L ? L.sky : 0x9cc7ea); u.uLow.value.set(L ? L.low : 0xc4dbeb); u.uDk.value = L ? L.dk : 1; GY.uN.value = L ? L.n : 0; GY.uG.value = L ? L.l : 0; GY.GL.forEach(o => o.visible = !!L)
+    const u = GY.RU; if (u) { u.uSun.value.copy(L ? L.dir : AM).normalize(); u.uSc.value.setRGB(...(L ? L.sc : [.3, .28, .25])); u.uSky.value.set(L ? L.sky : 0x9cc7ea); u.uLow.value.set(L ? L.low : 0xc4dbeb); u.uDk.value = L ? L.dk : 1 } GY.uN.value = L ? L.n : 0; GY.uG.value = L ? L.l : 0; GY.GL.forEach(o => o.visible = !!L)
   }
   /* 主頁的採光計算（js/daylight.js）在切換夜景後會晚一點把太陽設回雄鋒，所以每次畫今天的場景前確認一次 */
-  const hold = o => { const L = LK[k], t = L ? L.dir : AM; if (o.sun.target.position.distanceToSquared(C0) < 1 && o.sun.position.distanceToSquared(P0.copy(C0).add(t)) < 1 && o.sun.color.getHex() === (L ? CS[k] : keep[0].s.getHex())) return false; o.sun.target.position.copy(C0); paint(o, 0); return true };
+  const hold = o => { const L = LK[k], t = L ? L.dir : AM; if (o.sun.target.position.distanceToSquared(C0) < 1 && o.sun.position.distanceToSquared(P0.copy(C0).addScaledVector(t, mul)) < 1 && o.sun.color.getHex() === (L ? CS[k] : keep[0].s.getHex())) return false; o.sun.target.position.copy(C0); paint(o, 0); return true };
   /* 離開時間軸：主頁場景的光要完全還原 */
   const off = a => { if (keep) set('am', a); keep = null; k = 'am' };
-  return { set, off, hold, get k() { return k } }
+  /* 地點換了：光對準哪裡、太陽拉多遠（範圍大的場景要遠一點，陰影才蓋得到） */
+  const at = (c, m = 1) => { C0.copy(c); mul = m };
+  return { set, off, hold, at, get k() { return k } }
 })();

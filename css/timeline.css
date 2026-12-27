@@ -12,6 +12,10 @@ body.timeline{overflow:hidden}body.timeline #view{height:100vh!important;height:
 #tl-note{position:absolute;left:10px;top:calc(54px + env(safe-area-inset-top,0px));padding:3px 9px;border-radius:5px;background:rgba(18,16,14,.6);color:#f3ece0;font-size:13px}
 #tl-wait{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);padding:12px 20px;border-radius:12px;background:rgba(14,18,24,.86);color:#fff;font-size:15px;white-space:nowrap}
 #tlp{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:620px;padding:9px 12px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(20,17,15,.86);color:#f4eee4;border-radius:14px 14px 0 0;pointer-events:auto;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.tl-pl{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px}
+.tl-pl button{height:38px;border:1px solid rgba(255,255,255,.22);border-radius:9px;background:rgba(255,255,255,.07);color:#f4eee4;font:600 15px "Noto Sans TC",sans-serif;cursor:pointer}
+.tl-pl button.on{background:#ffd9a8;border-color:#ffd9a8;color:#1b0f08}
+#tlp.min .tl-pl{display:none}
 .tl-hd{display:flex;align-items:baseline;gap:10px}
 #tl-y{font:700 24px/1.1 "Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums;min-width:58px;color:#ffd9a8}
 #tl-ev{flex:1;min-width:0;font-size:14px;line-height:1.4;min-height:39px;display:flex;align-items:center}
@@ -30,7 +34,7 @@ body.timeline{overflow:hidden}body.timeline #view{height:100vh!important;height:
 #tlp.min .tl-ch,#tlp.min .tl-vw,#tlp.min #tl-r{display:none}
 #tlp.min .tl-hd{margin-bottom:6px}#tlp.min #tl-ev{min-height:0;white-space:nowrap;overflow:hidden;display:block;text-overflow:ellipsis}
 #tlui button:focus-visible,#tl-r:focus-visible{outline:2px solid #ffd9a8;outline-offset:1px}
-@media (max-height:500px){#tlp{left:auto;right:0;width:min(560px,68vw);margin:0;border-radius:14px 0 0 0;padding:6px 12px 8px}#tl-ev{min-height:0;font-size:13px}#tl-r{height:20px}.tl-ys button,.tl-ch button,.tl-vw button{height:32px}.tl-ch,.tl-vw{margin-top:5px}#tl-note{top:auto;bottom:8px}}
+@media (max-height:500px){#tlp{left:auto;right:0;width:min(560px,68vw);margin:0;border-radius:14px 0 0 0;padding:6px 12px 8px}#tl-ev{min-height:0;font-size:13px}#tl-r{height:20px}.tl-ys button,.tl-ch button,.tl-vw button,.tl-pl button{height:32px}.tl-ch,.tl-vw{margin-top:5px}#tl-note{top:auto;bottom:8px}}
 /* 錄影模式（js/timeline-rec.js） */
 #tl-go{align-self:flex-start;flex:none;height:40px;margin:-4px 0;padding:0 14px;border:1px solid #e08a55;border-radius:20px;background:none;color:#ffd9a8;font:600 14px "Noto Sans TC",sans-serif;cursor:pointer}
 #tl-gate{position:absolute;left:10px;top:calc(56px + env(safe-area-inset-top,0px) + var(--st,0px));z-index:13;height:44px;padding:0 16px;border:0;border-radius:22px;background:#c8794a;color:#1b0f08;font:700 15px "Noto Sans TC",sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35)}

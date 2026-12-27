@@ -1,7 +1,7 @@
 /* 夜燈：廟門燈籠、街上燈籠、路燈的暖黃光點（kind 0 面向鏡頭的光暈、1 地上的光）。亮度 GY.uG 由光影模式決定；位置與數量是示意 */
 GY.LAMP = []; GY.uG = { value: 0 }; GY.lamp = (p, s, E, k = 0) => GY.LAMP.push([p, s, E, k]);
-GY.glow = sets => {
-  const n = GY.LAMP.length, g = new T.InstancedBufferGeometry(), P = new Float32Array(n * 3), A = new Float32Array(n * 4); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); GY.LAMP.forEach(([p, s, E, k], i) => { P.set([p[0] + GY.OX, p[1], p[2] + GY.OZ], i * 3); A.set([s, k, E[0], E[1]], i * 4) }); g.setAttribute('iP', new T.InstancedBufferAttribute(P, 3)); g.setAttribute('iA', new T.InstancedBufferAttribute(A, 4)); g.instanceCount = n;
+GY.glow = (sets, O = GY) => {   /* O：燈的座標原點（貴陽街 GY、台北城 FC） */
+  const n = GY.LAMP.length, g = new T.InstancedBufferGeometry(), P = new Float32Array(n * 3), A = new Float32Array(n * 4); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); GY.LAMP.forEach(([p, s, E, k], i) => { P.set([p[0] + O.OX, p[1], p[2] + O.OZ], i * 3); A.set([s, k, E[0], E[1]], i * 4) }); g.setAttribute('iP', new T.InstancedBufferAttribute(P, 3)); g.setAttribute('iA', new T.InstancedBufferAttribute(A, 4)); g.instanceCount = n;
   const m = new T.ShaderMaterial({ uniforms: { uE: GY.uE, uG: GY.uG }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false, toneMapped: false,
     vertexShader: `attribute vec3 iP;attribute vec4 iA;uniform float uE;varying vec2 vQ;varying float vK;varying float vF;
 #include <common>
@@ -15,7 +15,7 @@ void main(){vQ=position.xy;vK=iA.y;vF=clamp((uE-iA.z+.04)/.06,0.,1.)*clamp((iA.w
 void main(){
 #include <logdepthbuf_fragment>
 float d=length(vQ);if(d>1.)discard;float a=vK>.5?pow(1.-d,1.6)*.42:pow(1.-d,2.6)*.6+smoothstep(.2,.06,d)*.75;gl_FragColor=vec4(vec3(1.,.66,.3)*a*uG*vF,1.);}` });
-  for (const s of sets) { const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 5; const h = new T.Group(); h.position.set(-GY.OX, 0, -GY.OZ); h.add(o); s.add(h); o.onBeforeRender = () => { }; (GY.GL = GY.GL || []).push(o); o.visible = false }
+  for (const s of sets) { const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 5; const h = new T.Group(); h.position.set(-O.OX, 0, -O.OZ); h.add(o); s.add(h); o.onBeforeRender = () => { }; (GY.GL = GY.GL || []).push(o); o.visible = false }
 };
 /* 貴陽街時間軸：廟宇（紅瓦燕尾脊、廟埕、香爐）。
    史實：建成年份、座向、開間（見各廟註解）。示意：柱位、屋脊高度、顏色、廟埕大小；1853 以前的樣子沒有圖面，都用同一種閩南式殿宇表示。
