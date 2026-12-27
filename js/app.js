@@ -37,14 +37,15 @@ function loop(now) {
   if (idleT > 1 && now - last < 28 && !PKD.on && !anim && !HQ.on && !HQ.pano && !FW.on) { requestAnimationFrame(loop); return }
   const rawMs = now - last, dt = Math.min(.05, rawMs / 1000); last = now;
   if (PKD.on) { PKD.frame(dt); requestAnimationFrame(loop); return }   // 開車進停車場時，畫面由 js/parking.js 接手
-  /* 自動解析度：只在「鏡頭在動」時依幀率調降（拖曳順暢）；停下來 0.6 秒後回到最高解析度，靜止畫面清楚且不再來回切換 */
+  /* 自動解析度：只在「鏡頭在動」時依幀率調降（拖曳順暢）；停下來 0.35 秒後回到最高解析度，靜止畫面清楚且不再來回切換 */
   { const k = cam.position.x + cam.position.y * 3 + cam.position.z * 7 + ctl.target.x * 11 + ctl.target.y * 13 + ctl.target.z * 17 + cam.fov * 19; if (Math.abs(k - camKey) > 1e-4 || anim) { camKey = k; idleT = 0 } else idleT += dt }
+  const MIN_DPR = Math.min(MAX_DPR, 1.1);   // 再低邊緣會明顯變成鋸齒、轉動時一直跳
   if (!HQ.on && !HQ.pano && !document.hidden) {
-    if (idleT > .6) { if (R.getPixelRatio() !== MAX_DPR) applyDpr(MAX_DPR); slowAcc = fastAcc = 0 }
+    if (idleT > .35) { if (R.getPixelRatio() !== MAX_DPR) applyDpr(MAX_DPR); slowAcc = fastAcc = 0 }
     else if (rawMs > 4 && rawMs < 120) {
       if (R.getPixelRatio() !== curDpr) applyDpr(curDpr);
       emaMs = emaMs * .92 + rawMs * .08;
-      if (emaMs > 28) { slowAcc += dt; fastAcc = 0; if (slowAcc > .8 && curDpr > .85) { curDpr = Math.max(.85, Math.round((curDpr - .25) * 100) / 100); applyDpr(curDpr); slowAcc = 0; emaMs = 20 } }
+      if (emaMs > 28) { slowAcc += dt; fastAcc = 0; if (slowAcc > .8 && curDpr > MIN_DPR) { curDpr = Math.max(MIN_DPR, Math.round((curDpr - .25) * 100) / 100); applyDpr(curDpr); slowAcc = 0; emaMs = 20 } }
       else if (emaMs < 16) { fastAcc += dt; slowAcc = 0; if (fastAcc > 2 && curDpr < MAX_DPR) { curDpr = Math.min(MAX_DPR, Math.round((curDpr + .25) * 100) / 100); applyDpr(curDpr); fastAcc = 0; emaMs = 20 } }
       else { slowAcc = 0; fastAcc = 0 }
     }

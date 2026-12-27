@@ -3,6 +3,18 @@ const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='M
 const LITE=(()=>{let bad=false;try{bad=localStorage.getItem('qiaolian-boot')==='1'||/[?&]lite=1/.test(location.search);localStorage.setItem('qiaolian-boot','1');const ok=()=>{try{localStorage.removeItem('qiaolian-boot')}catch(_){}};setTimeout(ok,15000);addEventListener('pagehide',ok)}catch(_){}return bad})();
 // 核心引擎：Three.js Renderer、主場景(S)、鏡頭、控制器、基礎材質/貼圖、地理與道路工具
 const T = THREE, view = document.getElementById('view'), hud = document.getElementById('hud');
+/* 防閃爍（Sean 2026/12/27），全頁所有材質共用：
+   1. 邊緣的斷續細線：反鋸齒時，邊緣像素的深度是在三角形外面推算的，背後或很斜的面會誤穿到前面。vFragC（centroid）是三角形裡面的深度，背面與很斜的面（和視線夾角約 14 度內）改用它；地面不改，否則路和人行道會互穿。
+   2. 兩個面貼在同一平面：誰在前面原本由小數誤差決定，鏡頭一動就跳。顏色較亮的面固定略往前（最多約 1 公分，遠處按距離放大），背面固定略往後 */
+if(window.WebGL2RenderingContext&&T.ShaderChunk.logdepthbuf_vertex.includes('vFragDepth = 1.0 + gl_Position.w;')){const C=T.ShaderChunk,v='varying float vFragDepth;';
+for(const k of ['logdepthbuf_pars_vertex','logdepthbuf_pars_fragment'])C[k]=C[k].replace(v,v+'\n varying float vFragX;\n centroid varying float vFragC;');
+C.logdepthbuf_vertex=C.logdepthbuf_vertex.replace('vFragDepth = 1.0 + gl_Position.w;','vFragDepth = 1.0 + gl_Position.w; vFragC = vFragDepth; vFragX = gl_Position.x / projectionMatrix[0][0];');
+C.color_fragment+=`
+#ifdef USE_LOGDEPTHBUF
+ if(vIsPerspective!=0.){float zl=dot(sqrt(clamp(diffuseColor.rgb,0.,1.)),vec3(.5,.3,.2)),zd=vFragDepth;
+  float zf=fwidth(zd);if(!gl_FrontFacing)zd=max(zd,vFragC)+zf+min(zd*4e-4,.006)+zd*3e-5;else if(zf>4.*zd*abs(dFdx(vFragX/max(vFragDepth-1.,.01))))zd=max(zd,vFragC);
+  gl_FragDepthEXT=log2(zd-zl*(min(zd*6e-4,.012)+zd*2e-5))*logDepthBufFC*.5;}
+#endif`}
 const R = new T.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});
 R.setPixelRatio(Math.min(devicePixelRatio,LITE?1:2));
 R.outputEncoding = T.sRGBEncoding;
