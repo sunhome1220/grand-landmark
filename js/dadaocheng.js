@@ -1,6 +1,6 @@
 /* ---------- 大稻埕碼頭與延平河濱公園。Sean 2026/12/27：「西寧國宅和大稻埕河濱的改進」 ----------
    現況：浮動碼頭、棧橋、停靠船位、貨櫃市集、紅色拱橋、停車格、球場、跑道、樹林、防洪牆的位置照國土測繪中心 2024 空拍圖。貨櫃外牆與帳篷細節、樹高、防洪牆高是示意。
-   完工後：水利處「淡水河水岸空間環境營造計畫」的規劃圖（對圖換算，誤差約 5 m）：碼頭廣場往河面外推 18 m、條紋鋪面與橘黃圓形、水岸廊道、草坪、慢跑道；玉泉公園跨堤通廊照鳥瞰圖，位置與高度是推估。
+   完工後：水利處「淡水河水岸空間環境營造計畫」的規劃圖（對圖換算，誤差約 5 m）：碼頭廣場往河面外推 18 m、條紋鋪面與橘黃圓形、水岸廊道、草坪、慢跑道。玉泉公園段在 js/yuquan.js。
    工期（水利處 2026/12/24 頁面、工商時報 2025/8/27）：玉泉公園段 2026/11/12 開工；碼頭段預定 2027 年春開工、2028 年 10 月完工 */
 const DDC = (() => {
   const X = 3090, Z = -2400, now = new T.Group(), fut = new T.Group(); let mode = 0; fut.visible = false;
@@ -85,13 +85,7 @@ const DDC = (() => {
     track(g, '#e6c63f', 2.4, 19);
     for (const [x, y, w] of [[1170, 560, 8], [1200, 562, 6], [1060, 572, 6], [1485, 610, 8]]) { const [a, b] = pl(x, y); JNF.obox(K.o, a, 3.4, b, .2, .98, w, .3, w, TL); for (const s of [-1, 1]) for (const t of [-1, 1]) JNF.obox(K.o, a + s * w * .4, 1.7, b + t * w * .4, 1, 0, .2, 3.2, .2, DK) }
     /* 運動場：網球、籃球集中到原停車場 */
-    poly([[758, 945], [895, 985], [868, 1090], [818, 1200], [700, 1190]].map(p => e2(...p)), .05, .16, W1); for (const [x, y, c] of [[785, 985, '#b0573f'], [820, 995, '#b0573f'], [855, 1005, '#b0573f'], [760, 1050, '#5f9fc4'], [800, 1062, '#5f9fc4']]) { const [a, b] = e2(x, y), k = [-.2, .98]; JNF.obox(K.o, a, .25, b, ...k, 28, .16, 15.5, C(c)); JNF.obox(K.o, a, .35, b, ...k, .12, .05, 15, W1); for (const s of [-1, 1]) for (const t of [-1, 1]) t === 1 ? JNF.obox(K.o, a + k[0] * 12.6 * s, .35, b + k[1] * 12.6 * s, ...k, .12, .05, 12, W1) : JNF.obox(K.o, a - k[1] * 6 * s, .35, b + k[0] * 6 * s, ...k, 25, .05, .12, W1) }
-    /* 玉泉公園跨堤通廊：堤內電梯、跨過環河北路，接堤外平台與階梯 */
-    { const A = e2(905, 1482), B = e2(845, 1425), D = e2(700, 1295), F = e2(655, 1262), y = 6.9; for (const [a, b] of [[A, B], [B, D]]) { bar(a, b, 4.6, .6, y, ST); const d = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / d * 2.2, nz = (b[0] - a[0]) / d * 2.2; for (const s of [-1, 1]) rail([[a[0] + nx * s, a[1] + nz * s], [b[0] + nx * s, b[1] + nz * s]], y + .3, C('#7d8489')); for (let t = .1; t < 1; t += .27) JNF.obox(K.o, a[0] + (b[0] - a[0]) * t, y / 2, a[1] + (b[1] - a[1]) * t, 1, 0, .7, y, .7, ST) }
-      for (const p of [A, D]) { JNF.obox(K.o, p[0] + 3.6, 5.2, p[1] - 3.4, .8, .6, 3, 10.4, 3, C('#9fb4be')); JNF.obox(K.o, p[0] + 3.6, 10.6, p[1] - 3.4, .8, .6, 3.6, .4, 3.6, W1) }
-      const dx = F[0] - D[0], dz = F[1] - D[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L; JNF.obox(K.o, D[0] + ux * 9, y, D[1] + uz * 9, ux, uz, 20, .6, 14, ST); for (const s of [-1, 1]) for (const t of [2, 16]) JNF.obox(K.o, D[0] + ux * t - uz * 5 * s, y / 2, D[1] + uz * t + ux * 5 * s, ux, uz, .8, y, .8, ST); for (let i = 0; i < 20; i++) JNF.obox(K.o, D[0] + ux * (19.5 + i * .75), y - .1 - i * .34, D[1] + uz * (19.5 + i * .75), ux, uz, .8, .4, 9, W2);
-      rail([[D[0] - uz * 7, D[1] + ux * 7], [D[0] + ux * 19 - uz * 7, D[1] + uz * 19 + ux * 7]], y + .3, C('#7d8489')); rail([[D[0] + uz * 7, D[1] - ux * 7], [D[0] + ux * 19 + uz * 7, D[1] + uz * 19 - ux * 7]], y + .3, C('#7d8489'))
-      line([[650, 1258], [636, 1238], [600, 1190], [585, 1150]].map(p => e2(...p)), 6, .1, .14, W1) }
+    poly([[758, 945], [895, 985], [882, 1036], [742, 1020]].map(p => e2(...p)), .05, .16, W1); for (const [x, y, c] of [[785, 985, '#b0573f'], [820, 995, '#b0573f'], [855, 1005, '#b0573f']]) { const [a, b] = e2(x, y), k = [-.2, .98]; JNF.obox(K.o, a, .25, b, ...k, 28, .16, 15.5, C(c)); JNF.obox(K.o, a, .35, b, ...k, .12, .05, 15, W1); for (const s of [-1, 1]) for (const t of [-1, 1]) t === 1 ? JNF.obox(K.o, a + k[0] * 12.6 * s, .35, b + k[1] * 12.6 * s, ...k, .12, .05, 12, W1) : JNF.obox(K.o, a - k[1] * 6 * s, .35, b + k[0] * 6 * s, ...k, 25, .05, .12, W1) }
     line([[815, 525], [772, 690], [748, 760], [724, 830], [690, 930], [655, 1000], [625, 1080], [595, 1165], [562, 1280], [540, 1390]].map(p => e2(...p)), 6, .1, .13, W1);
     done()
   }
@@ -106,10 +100,10 @@ const DDC = (() => {
     Q.forEach(([x, z], i) => { const s = 3.1 + rn(i + 900) * 2.3, h = 3.4 + rn(i + 300) * 2.6, k = i & 1; o.position.set(x, h / 2, z); o.rotation.set(0, 0, 0); o.scale.set(1.2, h + 1, 1.2); o.updateMatrix(); tk.setMatrixAt(i, o.matrix); o.position.y = h + s * .55; o.rotation.y = rn(i) * 6; o.scale.set(s, s * .95, s); o.updateMatrix(); cr[k].setMatrixAt(cnt[k], o.matrix); c.setHSL(.25 + rn(i + 50) * .07, .3 + rn(i + 60) * .15, .22 + rn(i + 80) * .1).convertSRGBToLinear(); cr[k].setColorAt(cnt[k]++, c) });
     cr.forEach((m, k) => { m.count = cnt[k]; m.castShadow = true; S.add(m) }); S.add(tk)
   }
-  const old = (x, z) => Math.hypot(x - 3070, z + 2154) < 18 || Math.hypot(x - 3185, z + 2577) < 28;   /* 單獨畫的廟、卡在防洪牆上的方塊 */
+  const old = (x, z) => Math.hypot(x - 3070, z + 2154) < 18 || Math.hypot(x - 3185, z + 2577) < 28 || Math.hypot(x - 3055, z + 1771) < 16;   /* 單獨畫的廟、卡在防洪牆上的方塊、玉泉公園游泳館舊方塊 */
   function build() {
     common(); before(); after(); trees(); S.add(now, fut);
-    LMK.push({ name: '大稻埕碼頭', x: 3100, z: -2470, top: 12, y0: .01, r: 70, a: '大稻埕河濱 延平河濱公園 貨櫃市集 PIER5 五號水門 淡5 玉泉公園 跨堤橋 民生西路 大同區', va: -1.95, vd: 230, ch: 150, alt })
+    LMK.push({ name: '大稻埕碼頭', x: 3100, z: -2470, top: 12, y0: .01, r: 70, a: '大稻埕河濱 延平河濱公園 貨櫃市集 PIER5 五號水門 淡5 民生西路 大同區', va: -1.95, vd: 230, ch: 150, alt })
   }
-  return { old, build, alt }
+  return { old, build, alt, tools, now, fut }
 })();
