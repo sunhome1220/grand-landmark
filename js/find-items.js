@@ -12,7 +12,7 @@ const FINDX = {};   // 這幾個檔案共用的狀態與函式（會變的值一
   { const q = items.find(i => i.n === '麗翠珍寶'); if (q) q.va = 1.35 }   /* 從河岸側看，南邊緊鄰新濠一川 */
   add('三輝玳門', '已完工', 'b', [[OLDFP.sh, 108, flr(108, 32, 3.2, 0)]]); add('昇陽立都', '已完工', 'b', [[OLDFP.y35, 119, flr(119, 35, 3.25, 0)], [OLDFP.y27, 91, flr(91, 27, 3.2, 0)]]);
   FUTW.forEach(o => add(o.n.replace(/ (約 )?\d.*$/, ''), (/規劃/.test(o.n) ? '規劃中' : '興建中 ' + (o.n.match(/(\d{4})）/) || ['', ''])[1]), 'l', [[sq(o.x, o.z, 22), o.h]]));
-  SWB.forEach(b => { add(b.n, b.s || '已完工', 'b', (b.B || [[b.f, b.h, b.fl]]).map(([f, h, fl, f0]) => [f, h, Object.assign(flr(h, fl, 3.2, 0), f0 && { f0 })]), b.a); Object.assign(items[items.length - 1], { va: b.va, bn: b.bn, sd: b.dt, note: b.note }); if (b.B) { const q = items[items.length - 1]; q.x = q.cx; q.z = q.cz } });
+  SWB.forEach(b => { add(b.n, b.s || '已完工', 'b', (b.B || [[b.f, b.h, b.fl]]).map(([f, h, fl, f0]) => [f, h, Object.assign(flr(h, fl, 3.2, 0), f0 && { f0 })]), b.a); Object.assign(items[items.length - 1], { va: b.va, bn: b.bn, sd: b.dt, note: b.note, alt: b.alt }); if (b.B) { const q = items[items.length - 1]; q.x = q.cx; q.z = q.cz } });
   /* 板橋、三重、萬華、中和 2021 年後完工的新成屋（data/newbuild.js） */
   items.forEach(i => { i.dt = i.sd || (/新碩鼎和|台北晶麒/.test(i.n) ? '萬華' : '板橋') });
   NEWB.B.forEach(([n, d, y, fl, h, est, f, a]) => { add(n, `已完工 ${y}・${NEWB.D[d]}`, 'b', f.map(q => [q, h + .05, flr(h, fl, 3.2, 0)]), a); Object.assign(items[items.length - 1], { dt: NEWB.D[d], note: est ? '位置依門牌，輪廓大小為推估' : '' }) });
