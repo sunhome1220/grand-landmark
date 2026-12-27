@@ -13,7 +13,7 @@ const XINING = (() => {
   const w = (a, b) => [X + U[0] * a + V[0] * b, Z + U[1] * a + V[1] * b], rc = (a, b, l, d) => [w(a - l / 2, b - d / 2), w(a + l / 2, b - d / 2), w(a + l / 2, b + d / 2), w(a - l / 2, b + d / 2)].flat();
   /* 完工後的四棟：中心、長、寬 */
   const TWR4 = [[-20, -17, 27, 25], [21, -20, 25, 24], [-22, 18, 25, 24], [20, 17, 27, 25]], H27 = 90.3, now = new T.Group(), fut = new T.Group(); let mode = 0; fut.visible = false;
-  const alt = { win: 1, names: ['拆除前', '完工後（模擬）'], get: () => mode, set(v) { mode = v ? 1 : 0; now.visible = !mode; fut.visible = !!mode; markShadow(true, false) }, note: () => mode ? '模擬：福星社會住宅二區，地上 27 層，約 1,000 戶，最快 2032 年完工。外觀照市府模擬圖，各棟位置與樓高為推估' : '1982 年落成，地上 16 層。原訂 2026 年 10 月起拆除，現場進度沒查到，這裡是拆除前的樣子（高約 55 m，上面寫的 90 m 是改建後）' };
+  const alt = { win: 1, names: ['拆除前', '完工後（模擬）'], get: () => mode, set(v) { mode = v ? 1 : 0; now.visible = !mode; fut.visible = !!mode; markShadow(true, false) }, note: () => mode ? '模擬：福星社會住宅二區，地上 27 層，約 1,000 戶，最快 2032 年完工。外觀照市府模擬圖，各棟位置與樓高為推估；跨忠孝西路的天橋市府還沒定案' : '1982 年落成，地上 16 層。原訂 2026 年 10 月起拆除，現場進度沒查到，這裡是拆除前的樣子（高約 55 m，上面寫的 90 m 是改建後）' };
   const old = (x, z) => { const a = (x - X) * U[0] + (z - Z) * U[1], b = (x - X) * V[0] + (z - Z) * V[1]; return a > -52 && a < 56 && Math.abs(b) < 47 };
   const rn = k => Math.abs(Math.sin(k * 12.9898 + 4.1) * 43758.5453) % 1;
   function before() {
@@ -70,6 +70,13 @@ const XINING = (() => {
     const pd = rc(1, -1, 88, 78); prism(pd, 5, Y0, W2); prism(JNF.scale(pd, .95), 0, 5, BK); prism(JNF.scale(pd, .97), Y0, Y0 + .5, GR[1]);
     for (const e of JNF.edges(pd)) { const n = Math.round(e.L / 5.5), W = e.L / n; for (let j = 0; j < n; j++) { const t = W * (j + .5); on(e, t, 12.2, W * .8, 2.6, .2, GL); on(e, t, 8.6, W * .8, 2, .2, GL); on(e, W * j, 2.5, .9, 5, .9, WH); lamp(e, t, 3, .9); lamp(e, t, 12, .5) }
       const m = Math.round(e.L / 1.5); for (let j = 0; j < m; j++) { const t = e.L * (j + .5) / m; on(e, t, 6 + Math.sin(t * .16) * .9, e.L / m + .05, .5, 3.6 + Math.sin(t * .16 + 1) * 1.2, SH) } }   /* 波浪狀白色雨遮 */
+    /* 二樓天橋：從東北角跨過忠孝西路，過了馬路分兩支，一支彎進玉泉公園慢慢下到地面，一支往東到路口對角。照官方模擬圖；市府說還沒定案，路線、寬度、高度都是推估 */
+    const YD = 6.6, sm = p => new T.CatmullRomCurve3(p.map(([x, z, y = YD]) => new T.Vector3(x, y, z)), false, 'centripetal').getPoints(p.length * 9), sg = (a, b, off, y, h, d, c) => { const L = Math.hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / L, uz = (b.z - a.z) / L; JNF.obox(K.o, (a.x + b.x) / 2 - uz * off, (a.y + b.y) / 2 + y, (a.z + b.z) / 2 + ux * off, ux, uz, L + .25, h, d, c) };
+    for (const [p, w] of [[[[3072, -1570], [3088, -1578], [3099, -1592], [3104, -1608], [3105, -1622]], 5], [[[3099, -1592], [3104, -1608], [3104, -1624], [3097, -1636, 6.2], [3082, -1640, 4.9], [3062, -1637, 2.8], [3040, -1631, .4]], 4], [[[3100, -1596], [3107, -1612], [3121, -1623], [3141, -1629]], 4]]) {
+      const q = sm(p); for (let i = 1; i < q.length; i++) { const a = q[i - 1], b = q[i]; sg(a, b, 0, 0, .35, w, SH); if (a.y > 1.2) sg(a, b, 0, -.4, .5, w * .55, W2); for (const s of [-1, 1]) { const o = s * w / 2; if (![[3100, -1597], [3103, -1606], [3105, -1613]].some(r => Math.hypot(a.x - r[0], a.z - r[1]) < 7)) { sg(a, b, o, .15, .85, .22, WH); sg(a, b, o, 1.2, .08, .08, W2) } } }
+    }
+    for (const [x, z, y] of [[3089, -1579, YD], [3099.5, -1593, YD], [3105, -1621, YD], [3090, -1639.5, 5.4], [3074, -1639, 4], [3124, -1624.5, YD], [3140, -1628.8, YD]]) JNF.obox(K.o, x, y / 2, z, 1, 0, .7, y, .7, W2);
+    for (let i = 0; i < 14; i++) JNF.obox(K.o, 3143 + i * .5, YD - .25 - i * .47, -1629.6 - i * .15, .96, -.29, .55, .47, 3, W2);   /* 東側下地面的樓梯 */
     done()
   }
   function build() {
