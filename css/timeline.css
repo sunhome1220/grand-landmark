@@ -1,5 +1,6 @@
 /* 時間軸模式（js/timeline.js）：直式手機為準 */
 body.timeline #view>*:not(canvas):not(#tlui):not(#tog):not(#modesw):not(#toast):not(#findp),body.timeline #v-hq,body.timeline #v-more,body.timeline #togm,body.timeline #bldp,body.timeline #homep,body.timeline #a2hs,body.timeline main,body.timeline #deco{display:none!important}
+body.timeline{overflow:hidden}body.timeline #view{height:100vh!important;height:var(--vh,100dvh)!important}
 #modesw button[data-m=time].on{background:#c8794a;color:#1b0f08}
 #tlui{position:absolute;inset:0;z-index:12;pointer-events:none;font-family:"Noto Sans TC",sans-serif}
 #tlui[hidden],#tlui [hidden]{display:none!important}

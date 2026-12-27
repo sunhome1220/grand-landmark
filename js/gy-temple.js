@@ -4,7 +4,7 @@
 {
   const C = GY.col, RD = C('#8d2f22'), GO = C('#c39a4c'), ST = C('#a9a498'), DK = C('#2a1a15'), GL = C('#ffd9a0');
   /* 殿：f 的 u 沿廟面、v 往殿內，v=0 是前簷柱線 */
-  GY.hall = (B, f, { w, d = 9, eave = 4.1, H = 2.5, lift = .9, roof = '#b5573a', stairs = true, step = .55, hip = false, body = '#8a3b2b' }) => {
+  GY.hall = (B, f, { w, d = 9, eave = 4.1, H = 2.5, lift = .9, roof = '#98503c', stairs = true, step = .55, hip = false, body = '#8a3b2b' }) => {
     const hw = w / 2, cw = w * .21, RF = C(roof), WD = C(body), ridge = C('#cdb08e'), y0 = .4, vr = d * .42, n0 = B.g;
     B.box(f, 0, d / 2 - 1.1, 0, w + 1.4, d + 3, y0, C('#b3aa99')); if (stairs) B.box(f, 0, -2.9, 0, w * .5, .8, .2, C('#a69d8d'));
     for (const u of [-hw + .35, -cw, cw, hw - .35]) B.box(f, u, 0, y0, .5, .5, eave - y0, ST);
