@@ -26,6 +26,8 @@ strip(-28,24,21.6,25.6,PAVE,0.09);                    // 4 米退縮人行步道
  for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/8,p.getY(i)/4);PAVE2.map.repeat.set(1,1);g.rotateX(-Math.PI/2);const m=new T.Mesh(g,PAVE2);m.position.set(SITE.x,.08,SITE.z);m.rotation.y=tower.rotation.y;m.receiveShadow=true;S.add(m)}
 /* 基地旁的巷道：中心線依建築線實測圖與 OSM；民治街 8 巷、26 巷、548 巷後段是 10 m 計畫道路，548 巷前段約 5 m，往 10 弄是 4 m 人行步道 */
 for(const[w,...p]of[[10,[76.5,-20.6],[25.5,44.6],[22,49.1],[25,53],[62,83.3]],[10,[62,83.3],[73.5,75.4],[133.6,.9]],[5,[-45,27.5],[-30.2,37.9],[-10.1,51.1],[11.5,61.1],[40,74.5],[62,84.5],[80.5,93.1],[116.6,107.2]],[4,[23,48.3],[11.5,61.1],[-24.2,112.1]],[5,[-10.1,51.1],[-60.3,112.2]],[7,[80.5,93.1],[44.9,131.4]]])ribbon(smoothPts(p.map(([x,z])=>[x,0,z])),w,M.road,0,()=>.055+w*.001);
+/* 548 巷可以通車（Sean 2026/12/27；OSM 也標為貫通的巷道）：雄鋒地界到對面房子之間整條是路面。最窄約 4 m，寬度由地界與房子輪廓量得 */
+{const f=[[-37.3,30.7],[9.7,61.4],[12,61.1],[40,74.3],[62,84.3],[58,88.6],[38.8,77.4],[28.8,74.2],[17.5,69.8],[8.2,66],[6.9,64.9],[-4,59.8],[-27.4,45],[-35,40.6],[-41,36]],m=new T.Mesh(new T.ShapeGeometry(new T.Shape(f.map(([x,z])=>new T.Vector2(x,-z)))).rotateX(-Math.PI/2),M.road);m.position.y=.064;m.receiveShadow=true;S.add(m);strip(-33.3,-27.6,13.7,22.2,M.road,.125)}   // 最後一段：巷口接文化路，人行道在這裡斷開
 /* ---- 後側公設中庭花園（大樓背面、面民治街8巷） ---- */
 {const g=new T.Group();g.position.copy(tower.position);g.rotation.y=tower.rotation.y;S.add(g);
  const gAdd=(geo,mat,x,y,z,ry)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);if(ry)m.rotation.y=ry;m.castShadow=m.receiveShadow=true;g.add(m);return m};
@@ -86,7 +88,7 @@ for(const[w,...p]of[[10,[76.5,-20.6],[25.5,44.6],[22,49.1],[25,53],[62,83.3]],[1
    gAdd(new T.BoxGeometry(5.4,.3,5),M.stone,bx,H+3.5,bz)}
   for(let i=0;i<3;i++)flat(2.6,2.6,lawn,X0-5+i*3.6,Z0+1,H+.03)}                            // 屋頂小綠化（示意）
  // 喬木位置（給下方樹木產生器）
- window.__GTREES=[[24,-13],[21.5,-21],[22,-29.5],[14,-30],[3,-26],[-4,-13.8],[16,-14],[4,-14]];
+ window.__GTREES=[[20.3,-12.4],[19.8,-17.2],[19,-25],[14,-30],[3,-26],[-4,-13.8],[16,-14],[4,-14]];
  window.__GLOCAL=(x,z)=>{const v=new T.Vector3(x,0,z).applyEuler(g.rotation).add(g.position);return[v.x,v.z]};
 }
 strip(-33,58,13.8,14.2,new T.MeshStandardMaterial({color:0x9a958c}),0.12); // 路緣石
@@ -132,7 +134,7 @@ strip(-28,24,21.52,21.67,new T.MeshStandardMaterial({color:0x9c7a45,metalness:.4
 strip(-28,24,25.55,25.7,new T.MeshStandardMaterial({color:0x9c7a45,metalness:.4,roughness:.5}),0.1);
 // 路人（比例尺）
 {const skin=new T.MeshStandardMaterial({color:0xd9b08c}),cols=[0x2f3a4a,0x8a3b3b,0xd8d2c4,0x3c5a3a,0x5a4a7a,0x1f1f22,0xc49a5c],bg=new T.CylinderGeometry(.24,.2,1.05,10),lg=new T.CylinderGeometry(.16,.12,.6,8),hg=new T.SphereGeometry(.12,10,8),legM=new T.MeshStandardMaterial({color:0x2b2b30});
- [[-28,14.8],[-22,18.6],[-16,15.6],[-9,19.4],[-4,14.6],[3,18.2],[9,15.2],[16,19],[24,14.9],[31,18.4],[-26,-17],[-12,-17.6],[5,-17.2],[19,-18],[-35,15.5],[36,15.8]].forEach(([du,v],i)=>{const[x,z]=SW(du,v);const h=.92+((i*37)%11)/100;
+ [[-24.5,14.8],[-22,18.6],[-16,15.6],[-9,19.4],[-4,14.6],[3,18.2],[9,15.2],[16,19],[24,14.9],[31,18.4],[-26,-17],[-12,-17.6],[5,-17.2],[19,-18],[-35,15.5],[36,15.8]].forEach(([du,v],i)=>{const[x,z]=SW(du,v);const h=.92+((i*37)%11)/100;
    const b=add(bg,new T.MeshStandardMaterial({color:cols[i%7],roughness:.9}),x,(0.6+.52)*h,z);b.scale.setScalar(h);const l=add(lg,legM,x,.3*h,z);l.scale.setScalar(h);add(hg,skin,x,1.72*h,z).scale.setScalar(h)})}
 // 尺寸標示（「路寬與退縮」視角才顯示）
 const DIM=new T.Group();DIM.visible=false;S.add(DIM);
@@ -143,7 +145,7 @@ const DIM=new T.Group();DIM.visible=false;S.add(DIM);
    const sp=new T.Sprite(new T.SpriteMaterial({map:tex(c),depthTest:false,transparent:true}));sp.scale.set(3.25*sz*W/128,3.25*sz,1);sp.position.set((x0+x1)/2,y+2.4*sz,(z0+z1)/2);sp.renderOrder=10;DIM.add(sp)};
  dl(-12,-15.5,14.2,.4,'文化路 約 30 m（雄鋒側 3＋機慢車道、對側 3 車道）',.9);dl(-16,14.2,21.6,.4,'人行道到基地線 約 7 m',1);dl(-8,21.6,25.6,.4,'退縮步道 4 m',1);dl(-24,-19.8,21.6,9,'對面建築到雄鋒基地線 約 41 m',1)}
 // 長椅
-for(const du of[-30,-20,20,30]){const[x,z]=SW(du,18.3);add(new T.BoxGeometry(3,.45,.6),new T.MeshStandardMaterial({color:0x8a6a48,roughness:.8}),x,.45,z,{ry:-Math.atan2(RD[1],RD[0])})}
+for(const du of[-20,20,30]){const[x,z]=SW(du,18.3);add(new T.BoxGeometry(3,.45,.6),new T.MeshStandardMaterial({color:0x8a6a48,roughness:.8}),x,.45,z,{ry:-Math.atan2(RD[1],RD[0])})}
 /* ---- 對面：資訊公園（文化路西北側三角公園） ---- */
 const PARK=[SW(-21.4,-61),SW(55,-15),SW(-16.8,-14)];
 GREENS.push(PARK);
