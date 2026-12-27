@@ -1,0 +1,73 @@
+/* 貴陽街時間軸：街道、街屋、廟宇、其他街區。
+   史實：街道走向（今貴陽街二段）、1709 年起漢人在大溪口一帶與平埔族交易番薯、市街往東延伸到祖師廟前、1908 年市區改正拓寬並改名歡慈市街、廟宇年份與位置、新興宮 1943 年為防空道路拆除。
+   示意：街寬（清代約 5 m、1908 約 11 m，沒有找到當年的實測圖）、每間房子的面寬與樣式、彎折程度、市街擴張的範圍、田與樹。今天的量體＝data/citywh.js（官方實測輪廓與高度） */
+GY.town = () => {
+  const B = new GY.Batch(), W = new GY.Batch(), C = GY.col, r = GY.rand(1859), pick = a => GY.pick(r, a), pal = a => a.map(C);   /* B 只在歷史場景；W 今天的場景也要 */
+  const ROOF = pal(['#ad5d42', '#a3553e', '#98503d', '#b0674c', '#8d4c3c']), BRICK = pal(['#ab6049', '#a05843', '#b36c53']), PLAS = pal(['#d3c6ae', '#c7b89c', '#dacfba']), WOOD = pal(['#6f4a33', '#7c553a', '#5f4030']), THATCH = pal(['#a8925f', '#99845a', '#b39c68']), DK = C('#2c211b'), ST = C('#aaa294'), LI = C('#d8a868'), SIG = pal(['#8a4a3c', '#6d7a68', '#a5895a', '#5f6b78', '#93705a']);
+  /* 草屋（1709）：竹木、茅草頂 */
+  const hut = (f, w, d) => { B.box(f, 0, 0, 0, w - .8, d - .8, 2.1, C('#9b7f58')); B.box(f, 0, -d / 2 + .38, 0, 1, .1, 1.7, DK); GY.gable(B, f, -w / 2, w / 2, -d / 2, 0, d / 2, 2, 3.9, pick(THATCH), { rh: 0 }); for (const s of [-1, 1]) B.tri(f(s * (w / 2 - .4), 2, -d / 2 + .4), f(s * (w / 2 - .4), 2, d / 2 - .4), f(s * (w / 2 - .4), 3.7, 0), C('#8d744f')) };
+  /* 街屋：u＝0..w 沿街、v 往屋內，v=0 是亭仔腳柱線。k 1 平房、2 帶半樓、3 市區改正後的兩層磚造 */
+  function shop(f, w, k) {
+    const rf = pick(ROOF), wd = pick(WOOD), wl = r() < .55 ? pick(BRICK) : pick(PLAS), arc = k === 3 ? 3 : 2.1, D = 9 + r() * 2.5, e = k === 1 ? 3 + r() * .3 : k === 2 ? 5 + r() * .5 : 6.6 + r() * .5, H = k === 3 ? 1.9 : k === 2 ? 2.1 : 2.7, vr = D / 2 + .3, P = (u, y, v) => f(u, y, v);
+    const box = (v0, v1, y0, y1, c) => { B.quad(P(0, y0, v0), P(w, y0, v0), P(w, y1, v0), P(0, y1, v0), c); for (const u of [0.05, w - .05]) B.quad(P(u, y0, v0), P(u, y0, v1), P(u, y1, v1), P(u, y1, v0), c); B.quad(P(0, y0, v1), P(w, y0, v1), P(w, y1, v1), P(0, y1, v1), c) };
+    if (k === 3) { box(arc, D, 0, 3.3, wl); box(0, D, 3.3, e, pick(BRICK)); B.quad(P(0, 3.3, 0), P(w, 3.3, 0), P(w, 3.3, arc), P(0, 3.3, arc), wd); for (const u of [.3, w - .3]) B.box(f, u, .25, 0, .55, .5, 3.3, BRICK[1]); B.box(f, w / 2, -.04, e, w, .3, .7 + r() * .5, PLAS[0]); B.box(f, w / 2, -.08, 3.25, w, .25, .3, PLAS[1]); const n = w > 4.9 ? 3 : 2; B.g = .5; for (let i = 0; i < n; i++) B.box(f, w * (i + .5) / n, -.03, 4.2, .95, .12, 1.6, DK); B.g = 0 }
+    else {
+      box(arc, D, 0, k === 2 ? e : e + .5, wl); for (const u of [.25, w - .25]) B.box(f, u, .1, 0, .3, .3, 2.7, r() < .5 ? BRICK[0] : wd); if (k === 2) { B.quad(P(0, 2.7, -.5), P(w, 2.7, -.5), P(w, 3.6, arc), P(0, 3.6, arc), rf); B.g = .4; for (const u of [w * .3, w * .7]) B.box(f, u, arc - .03, 4, .8, .1, .75, DK); B.g = 0 }
+    }
+    GY.gable(B, f, 0, w, k === 1 ? -.55 : k === 2 ? arc - .5 : .2, vr, D + .35, e, e + H, rf, { ridge: PLAS[1], lift: .18, n: 2 }); for (const u of [.06, w - .06]) B.tri(P(u, e, k === 1 ? 0 : arc), P(u, e, D), P(u, e + H * .97, vr), wl);
+    /* 店面、低飽和的招牌色塊（不寫店名） */
+    B.g = .8; B.box(f, w / 2, arc - .04, .15, w - 1, .1, 2.2, r() < .75 ? DK : wd); B.g = 0; if (r() < .6) B.box(f, w / 2, arc - .12, 2.4, w * .55, .1, .42, pick(SIG)); if (r() < .35) B.box(f, r() < .5 ? .5 : w - .5, -.35, 1.7, .08, .4, .95, pick(SIG)); if (r() < .3) { B.g = 1; B.cyl(f, w * .5, -.2, 2, .17, .17, .4, C('#b5483a'), 5); B.g = 0 }
+    /* 後落 */
+    if (k !== 1 || r() < .7) { const v = D + 3.6, c = pick(ROOF); B.box(f, w / 2, v + 3, 0, w - .2, 5.4, 2.8, wl); GY.gable(B, f, 0, w, v, v + 3, v + 6, 2.8, 4.8, c, { ridge: PLAS[1] }); for (const u of [.1, w - .1]) B.tri(P(u, 2.8, v + .3), P(u, 2.8, v + 5.7), P(u, 4.7, v + 3), wl) }
+  }
+  /* 一塊店面在不同年代的房子：1792 平房；到 1853 約一半改成帶半樓；1908 拓寬後退縮重蓋 */
+  const lots = (x0, x1, fn) => { let x = x0; while (x < x1 - 2) { let w = 4.4 + r() * 1.5; if (x1 - x - w < 3) w = x1 - x; fn(x, w); x += w } };
+  function row(x0, x1, side, end = 9) {
+    const F = (x, w, zf, off) => { const a0 = zf(x), a1 = zf(x + w), a = Math.atan2(a1 - a0, w); return [GY.frame(x, a0 + side * off, a, side < 0), w / Math.cos(a)] };
+    lots(x0, x1, (x, w) => { const [f, q] = F(x, w, GY.zo, 2.75), t = r() * .22, two = r() < .5; if (r() < .93) { B.E = [1 - t, Math.min(end, two ? 1.42 + t : 2.3 + t)]; shop(f, q, 1) } if (two && end > 2) { B.E = [2 - t * .4, 2.3 + t]; shop(f, q, 2) } });
+    if (end > 3) lots(x0, x1, (x, w) => { const [f, q] = F(x, w, GY.zc, 5.6), t = r() * .16; B.E = [3 - t, 3.2 + t * 1.5]; shop(f, q, 3) })
+  }
+  /* 街口：今華西街 −145、西園路 0（舊街，往南）、西昌街 78、164 巷 127。青山宮的位置在 1856 年以前先是街屋 */
+  row(-172, -149, -1); row(-172, -146, 1); row(-141, -5.5, -1); row(-141, -44.5, 1); row(-44, -28.8, 1, 1.9); row(-28.3, -.8, 1); row(14.8, 75, -1); row(5.2, 75, 1); row(80.5, 196, -1); row(80.5, 125, 1); row(129, 196, 1);
+  /* 南北向街巷：舊街（今西園路）往龍山寺，1792 已成街 */
+  const lane = (xc, z0, z1, off, s0) => { for (const s of [-1, 1]) lots(z0, z1, (z, w) => { const f = GY.frame(xc + s * off, z, Math.PI / 2, s > 0), t = r() * .2; B.E = [s0 - t, 3.2 + t]; shop(f, w, r() < .3 + s0 * .1 ? 2 : 1) }) };
+  lane(2, 30, 235, 2.7, 1); lane(78, 24, 150, 2.5, 1.95); lane(78, -190, -34, 2.5, 1.95); lane(-143.5, 38, 130, 2.3, 1.95); lane(-62, 38, 150, 2.3, 2.95); lane(127, 24, 130, 2.3, 2.95);
+  for (const [x0, x1, z, side] of [[199, 262, -41, -1], [199, 268, 14, 1]]) lots(x0, x1, (x, w) => { const f = GY.frame(x, z, 0, side < 0), t = r() * .15; B.E = [1 - t, 3.2 + t]; shop(f, w, r() < .4 ? 2 : 1) });
+
+  /* ---------- 地標 ---------- */
+  const LM = Object.fromEntries(GY.LM.map(l => [l.n.slice(0, 3), l]));
+  { /* 龍山寺：1738 年創建、座北朝南、前殿／正殿／後殿加左右護龍；現在的樣子是 1920 年代以後重修，早期規模較小，這裡都用現在的平面 */
+    const f = GY.frame(0, 352, 0, true), g = k => (u, y, v) => f(u, y, v + k); W.E = LM['龍山寺'].E; W.box(f, 0, -12, 0, 44, 22, .14, C('#b5ab99')); GY.incense(W, f, 0, -9); GY.hall(W, f, { w: 32, d: 10, eave: 4.8, H: 3, lift: 1 }); W.box(f, 0, 22, 0, 40, 40, .12, C('#b5ab99')); GY.hall(W, g(24), { w: 23, d: 20, eave: 7.2, H: 5, hip: true, stairs: false }); GY.incense(W, f, 0, 17); GY.hall(W, g(52), { w: 32, d: 10, eave: 6, H: 3.2, stairs: false }); for (const s of [-1, 1]) GY.wing(W, f, s * 20.5, 1, 58, 7, 3.8) }
+  { /* 新興宮：1746 年創建、1825 年重建，建坪 127 坪；1943 年為防空道路拆除。座向沒有直接記載，依「路衝、廟門正對舊街」畫成朝南 */
+    const f = GY.frame(4.6, -11.2, 0, true); B.E = LM['新興宮'].E; B.box(f, 0, 14, 0, 16, 36, .12, C('#b5ab99')); GY.hall(B, f, { w: 14, d: 9, eave: 4.4, H: 2.7 }); GY.hall(B, (u, y, v) => f(u, y, v + 16), { w: 14, d: 11, eave: 5.2, H: 3.2, stairs: false, step: 0 }); GY.incense(B, f, 0, -4.6) }
+  { /* 清水巖祖師廟：1787 年創建，1853 年頂下郊拚時被燒，1867 年重建；座東朝西。前埕大小是示意。今天的場景用主頁 js/zushi.js 的模型 */
+    const a = 9.5 * Math.PI / 180, f = GY.frame(276.8, -15.9, a - Math.PI / 2); B.E = LM['清水巖'].E; B.box(f, 0, 14, 0, 33, 42, .12, C('#b5ab99')); GY.hall(B, f, { w: 16, d: 9.5, eave: 4.5, H: 2.8, lift: 1 }); GY.hall(B, (u, y, v) => f(u, y, v + 19), { w: 16, d: 14, eave: 5.4, H: 3.6, lift: 1.1, stairs: false, step: 0 }); for (const s of [-1, 1]) GY.wing(B, f, s * 12.4, -4, 32, 7, 3.6); GY.incense(B, f, 0, -9) }
+  { /* 青山宮：1856 年動工、1859 年落成，三開間、座南朝北；1938 年前殿改重簷歇山、1979 年後殿改三層樓 */
+    const a = GY.frame(-36.1, 11.4, Math.PI + .06, true), b = GY.frame(-36.1, 7.6, Math.PI + .06, true), f0 = a; B.E = [LM['青山宮'].E[0], 3.02]; GY.hall(B, f0, { w: 12.6, d: 9, eave: 4.3, H: 2.6 }); GY.hall(B, (u, y, v) => f0(u, y, v + 15), { w: 12.4, d: 11, eave: 5, H: 3.1, stairs: false, step: 0 }); GY.incense(B, f0, 0, -3.6);
+    W.E = [3.3, 9]; GY.hall(W, b, { w: 12.8, d: 9.5, eave: 5.6, H: 3.4, hip: true, roof: '#b8633c' }); const g = (u, y, v) => b(u, y, v + 27); W.box(g, 0, 0, 0, 13, 16, 15.5, C('#b98d6c')); W.g = .35; for (const y of [2, 6.6, 11.2]) W.box(g, 0, -8.1, y, 10, .3, 2.6, C('#6d3428')); W.g = 0; GY.hip(W, g, 0, 0, 15.6, 7.8, 9.4, 5.6, .6, 3.6, .8, C('#b8633c')) }
+  { /* 剝皮寮：廣州街、康定路口的街屋，清末到日治陸續蓋成；排數與面寬示意 */
+    W.E = LM['剝皮寮'].E; const keep = B.p; let x = 180; while (x < 272) { const w = 4.6 + r() * 1.2, f = GY.frame(x, 379, 0, true), wl = pick(BRICK), c = pick(ROOF); W.box(f, w / 2, 8, 0, w, 10, 3.2, wl); W.box(f, w / 2, 6.6, 3.2, w, 13, 3, wl); for (const u of [.25, w - .25]) W.box(f, u, .3, 0, .5, .5, 3.2, wl); W.g = .6; W.box(f, w / 2, 2.95, .1, w - 1, .1, 2.3, DK); for (const u of [w * .3, w * .7]) W.box(f, u, .06, 4, .8, .1, 1.4, DK); W.g = 0; W.box(f, w / 2, .1, 6.2, w, .3, .7, PLAS[0]); GY.gable(W, f, 0, w, .3, 6.6, 13, 6.3, 8.2, c, { ridge: PLAS[1] }); for (const u of [.05, w - .05]) W.tri(f(u, 6.2, .3), f(u, 6.2, 13), f(u, 8.1, 6.6), wl); x += w } }
+  { /* 新富町文化市場（新富市場）：1935 年，馬蹄形平面、中間天井；位置約略 */
+    W.E = LM['新富市'].E; const f = GY.frame(232, 480, 0), n = 22, c = C('#cdc4b2'), q = [], p = []; for (let i = 0; i <= n; i++) { const a = Math.PI * i / n; q.push([Math.cos(a) * 16, -Math.sin(a) * 16 - 3]); p.push([Math.cos(a) * 8, -Math.sin(a) * 8 - 3]) } q.unshift([16, 18]); p.unshift([8, 18]); q.push([-16, 18]); p.push([-8, 18]); const P = (a, y) => f(a[0], y, a[1]); for (let i = 0; i < q.length - 1; i++) { W.quad(P(q[i], 0), P(q[i + 1], 0), P(q[i + 1], 5.6), P(q[i], 5.6), c); W.quad(P(p[i], 0), P(p[i + 1], 0), P(p[i + 1], 5.6), P(p[i], 5.6), c); W.quad(P(q[i], 5.6), P(q[i + 1], 5.6), P(p[i + 1], 5.6), P(p[i], 5.6), C('#a9a294')); W.quad(P(q[i].map(v => v * 1.01), 3), P(q[i + 1].map(v => v * 1.01), 3), P(q[i + 1].map(v => v * 1.01), 4), P(q[i].map(v => v * 1.01), 4), C('#6f7f7d')) } for (const s of [-1, 1]) W.quad(P([s * 16, 18], 0), P([s * 8, 18], 0), P([s * 8, 18], 5.6), P([s * 16, 18], 5.6), c) }
+
+  /* ---------- 1709：河邊的草屋、市集 ---------- */
+  B.E = [-9, .45]; for (const [x, z, a] of [[-186, -9, .1], [-172, 24, 3], [-160, -7, .2], [-148, 25, 3.1], [-134, -5, 0], [-118, 24, 3.2], [-104, -6, .1], [-82, 20, 3], [-66, -9, .3], [-40, 16, 3.1], [-14, -13, 0], [18, 10, 3], [50, -17, .2], [-176, 52, 1.5], [-150, 58, 1.4], [-120, 60, 1.6], [-168, -34, .4]]) hut(GY.frame(x, z, a + (r() - .5) * .2), 5.5 + r() * 2.5, 4.4 + r() * 1.2);
+  const YAM = pal(['#a5644a', '#94533f']), BK = pal(['#b08a54', '#9c7a48']); for (let i = 0; i < 34; i++) { const x = -204 + r() * 74, z = GY.zo(x) + (r() < .5 ? -1 : 1) * (2 + r() * 2.4), f = GY.frame(x, z, r() * 3); B.E = [-9, x < -150 ? 2.35 : .5]; if (r() < .2) { for (const u of [-1.1, 1.1]) for (const v of [-.8, .8]) B.box(f, u, v, 0, .1, .1, 2, WOOD[1]); B.quad(f(-1.4, 2, -1.1), f(1.4, 2, -1.1), f(1.4, 2.4, 1.1), f(-1.4, 2.4, 1.1), pick(THATCH)) } B.cyl(f, 0, 0, 0, .28, .4, .36, pick(BK), 6); B.cyl(f, 0, 0, .36, .36, .1, .2, pick(YAM), 6); B.cyl(f, .9, .2, 0, .26, .36, .34, pick(BK), 6) }
+
+  /* ---------- 其他街區（只求疏密） ---------- */
+  const used = [[-220, 276, -32, 42], [195, 330, -74, 48], [-26, 30, 20, 240], [50, 106, -194, 152], [-170, -116, 30, 134], [-88, -36, 26, 154], [100, 154, 14, 134], [-16, 26, -54, 0], [-34, 34, 284, 378], [170, 282, 352, 388], [206, 258, 450, 505]], tr = [];
+  for (let gx = -560; gx < 760; gx += 17) for (let gz = -760; gz < 760; gz += 15) {
+    const x = gx + r() * 6, z = gz + r() * 5; if (GY.bankD(x, z) > -14 || used.some(b => x > b[0] - 7 && x < b[1] + 7 && z > b[2] - 6 && z < b[3] + 6)) continue;
+    /* 市街擴張（示意）：先沿貴陽街與往龍山寺的舊街，1853 填滿兩者之間，1908 往外 */
+    const d = Math.min(Math.hypot(Math.max(0, Math.abs(x - 40) - 190), z), Math.hypot(x, Math.max(0, Math.abs(z - 170) - 170))), s = d < 46 ? 1 : d < 125 ? 2 : d < 300 ? 3 : 0, q = r();
+    if (s && q < (s === 3 ? .62 : .82)) { const ew = r() < .7, w = 9 + r() * 6, dd = 7 + r() * 2, f = GY.frame(x, z, (ew ? 0 : Math.PI / 2) + (r() - .5) * .12), e = 2.7 + r() * .8, wl = r() < .5 ? pick(BRICK) : pick(PLAS), t = r() * .22; B.E = [s - t, 3.18 + r() * .25]; B.box(f, w / 2, dd / 2, 0, w - .5, dd - .8, e, wl); GY.gable(B, f, 0, w, 0, dd / 2, dd, e, e + 2 + r() * .5, pick(ROOF), { ridge: pick(PLAS) }); for (const u of [.25, w - .25]) B.tri(f(u, e, .4), f(u, e, dd - .4), f(u, e + 1.9, dd / 2), wl); if (r() < .5) tr.push({ x: x + 8, z: z + 7, s: 5 + r() * 4, E: [-9, s - .1] }) }
+    else if (r() < (s ? .8 : .34)) tr.push({ x, z, s: 5 + r() * 6, a: r() * 6, E: [-9, s ? s - .1 + r() * .1 : 3.3] }); else if (!s && r() < .5) { const f = GY.frame(x, z, .15); B.E = [d < 420 ? .8 : 1.8, 3.25]; B.box(f, 0, 0, -.6, 14, 12, .72 + r() * .05, pick(pal(['#98a35c', '#86984f', '#aaa766', '#7a9050']))) }
+  }
+  for (const [x, z, h] of [[-52, 34, 9], [214, -28, 9], [256, 2, 8], [-198, -14, 9], [-196, 24, 8], [18, -58, 8]]) tr.push({ x, z, s: h, E: [-9, 3.25] });
+  for (let i = 0; i < 26; i++) { const x = -190 + r() * 380, z = GY.zc(x) + (r() < .5 ? -1 : 1) * (7 + r() * 14); tr.push({ x, z, s: 5 + r() * 5, a: r() * 6, E: [-9, .62] }) }
+  { const k = tr.filter((_, i) => i % 3), m = tr.filter((_, i) => i % 3 === 0); GY.inst(GY.TREE('#5d7a42'), k, [GY.root]); GY.inst(GY.TREE('#6f8a45', true), m, [GY.root]) }
+
+  /* ---------- 1908 → 今天：官方實測的量體長高 ---------- */
+  { const FC = pal(['#cdc8be', '#bfbbb2', '#b3b1ab', '#c4baac', '#adb0b1', '#bda791', '#a89d93']), D = CITYWH.N; for (const b of D) { const p = []; for (let i = 2; i < b.length; i += 2) p.push([b[i] - GY.OX, b[i + 1] - GY.OZ]); if (p.length < 3) continue; const c = pick(FC); B.E = [3.5 + Math.min(.12, b[0] / 700) + r() * .06, 9]; B.prism(p, 0, b[0], c, c.clone().multiplyScalar(1.08)) } }
+  B.done([GY.root]); W.done([GY.root, GY.today])
+};

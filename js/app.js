@@ -32,9 +32,10 @@ const WC = (() => {
     render() { sky.position.copy(cam.position); const m = cam.layers.mask; cam.layers.set(3); R.render(S, cam); cam.layers.mask = m }
   }
 })();
+const carTick = dt => { for (const c of cars) { c.s += c.dir * c.v * dt; const q = at(c.pth, c.s, c.off); c.m.position.set(q.x, SURF(q.y) + .01, q.z); c.m.rotation.y = q.ry + (c.dir < 0 ? Math.PI : 0) } };
 function loop(now) {
   /* 畫面靜止超過 1 秒、只剩車子在動時，降到每秒約 30 格，手機較不發熱；一碰畫面就恢復全速 */
-  if (idleT > 1 && now - last < 28 && !PKD.on && !anim && !HQ.on && !HQ.pano && !FW.on) { requestAnimationFrame(loop); return }
+  if (idleT > 1 && now - last < 28 && !PKD.on && !TL.busy && !anim && !HQ.on && !HQ.pano && !FW.on) { requestAnimationFrame(loop); return }
   const rawMs = now - last, dt = Math.min(.05, rawMs / 1000); last = now;
   if (PKD.on) { PKD.frame(dt); requestAnimationFrame(loop); return }   // 開車進停車場時，畫面由 js/parking.js 接手
   /* 自動解析度：只在「鏡頭在動」時依幀率調降（拖曳順暢）；停下來 0.35 秒後回到最高解析度，靜止畫面清楚且不再來回切換 */
@@ -51,7 +52,8 @@ function loop(now) {
     }
   }
   if (anim) { const t = Math.min(1, (now - anim.t0) / (reduce ? 1 : (anim.dur || 1800))), e = ease(t); cam.position.lerpVectors(anim.p0, anim.p1, e); ctl.target.lerpVectors(anim.t0v, anim.t1, e); if (t >= 1) anim = null }
-  CITYNEAR.tick(); WHST.tick(); WC.tick(dt); if (!WC.on) for (const c of cars) { c.s += c.dir * c.v * dt; const q = at(c.pth, c.s, c.off); c.m.position.set(q.x, SURF(q.y) + .01, q.z); c.m.rotation.y = q.ry + (c.dir < 0 ? Math.PI : 0) }
+  if (TL.on) { anim = null; TL.frame(dt, now); requestAnimationFrame(loop); return }   // 時間軸模式：畫面由 js/timeline.js 接手
+  CITYNEAR.tick(); WHST.tick(); WC.tick(dt); if (!WC.on) carTick(dt);
   GLASSU.sync(); if (!WC.on) FW.tick(dt); if (IG.visible) SCR.tick(now); if (IG.visible && (isI(curK) || curK === 'unit') && !HQ.on && !HQ.pano && typeof AIRFLOW !== 'undefined') AIRFLOW.tick(dt); if (night) { const h = (now / 6000) % 1; NB.cab.material.color.setHSL(h, .9, .6); NB.pyM.emissive.setHSL((h + .5) % 1, .8, .5) }
   { const da = doorA; doorA += ((doorOpen ? 1.35 : 0) - doorA) * Math.min(1, dt * 3); if (Math.abs(doorA - da) > .0005) SHD.s = true; DOORS.forEach(d => d.piv.rotation.y = -d.s * doorA) }
   if (SLD) { const st = SLD.t; SLD.t += ((slOpen ? 1 : 0) - SLD.t) * Math.min(1, dt * 3); if (Math.abs(SLD.t - st) > .0005) SHD.s = true; for (const q of SLD.p) { q.m.position.x = q.x + q.dx * SLD.t; q.m.position.z = q.z + q.dz * SLD.t } }
@@ -88,6 +90,7 @@ function modeUI() {
   try { const u = new URL(location.href); if (MODE === 'full') u.searchParams.delete('mode'); else u.searchParams.set('mode', MODE); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash) } catch (_) { }
 }
 function setMode(m, first) {
+  if (m === 'time') { TL.enter(); return } if (TL.on) { TL.leave(); if (m === 'full') return }
   if (!MODES[m]) m = 'full';
   if (!first && m === MODE) return;
   if (!first) MST[MODE] = poseNow();
