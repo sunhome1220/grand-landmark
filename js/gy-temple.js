@@ -1,3 +1,22 @@
+/* 夜燈：廟門燈籠、街上燈籠、路燈的暖黃光點（kind 0 面向鏡頭的光暈、1 地上的光）。亮度 GY.uG 由光影模式決定；位置與數量是示意 */
+GY.LAMP = []; GY.uG = { value: 0 }; GY.lamp = (p, s, E, k = 0) => GY.LAMP.push([p, s, E, k]);
+GY.glow = sets => {
+  const n = GY.LAMP.length, g = new T.InstancedBufferGeometry(), P = new Float32Array(n * 3), A = new Float32Array(n * 4); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); GY.LAMP.forEach(([p, s, E, k], i) => { P.set([p[0] + GY.OX, p[1], p[2] + GY.OZ], i * 3); A.set([s, k, E[0], E[1]], i * 4) }); g.setAttribute('iP', new T.InstancedBufferAttribute(P, 3)); g.setAttribute('iA', new T.InstancedBufferAttribute(A, 4)); g.instanceCount = n;
+  const m = new T.ShaderMaterial({ uniforms: { uE: GY.uE, uG: GY.uG }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false, toneMapped: false,
+    vertexShader: `attribute vec3 iP;attribute vec4 iA;uniform float uE;varying vec2 vQ;varying float vK;varying float vF;
+#include <common>
+#include <logdepthbuf_pars_vertex>
+void main(){vQ=position.xy;vK=iA.y;vF=clamp((uE-iA.z+.04)/.06,0.,1.)*clamp((iA.w+.06-uE)/.06,0.,1.);vec4 mv;if(iA.y>.5)mv=viewMatrix*vec4(iP+vec3(position.x,0.,position.y)*iA.x,1.);else{mv=viewMatrix*vec4(iP,1.);mv.xy+=position.xy*iA.x;mv.z+=min(.5,-mv.z*.3);}gl_Position=projectionMatrix*mv;if(vF<.01)gl_Position=vec4(2.,2.,2.,0.);
+#include <logdepthbuf_vertex>
+}`,
+    fragmentShader: `uniform float uG;varying vec2 vQ;varying float vK;varying float vF;
+#include <common>
+#include <logdepthbuf_pars_fragment>
+void main(){
+#include <logdepthbuf_fragment>
+float d=length(vQ);if(d>1.)discard;float a=vK>.5?pow(1.-d,1.6)*.42:pow(1.-d,2.6)*.6+smoothstep(.2,.06,d)*.75;gl_FragColor=vec4(vec3(1.,.66,.3)*a*uG*vF,1.);}` });
+  for (const s of sets) { const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 5; const h = new T.Group(); h.position.set(-GY.OX, 0, -GY.OZ); h.add(o); s.add(h); o.onBeforeRender = () => { }; (GY.GL = GY.GL || []).push(o); o.visible = false }
+};
 /* 貴陽街時間軸：廟宇（紅瓦燕尾脊、廟埕、香爐）。
    史實：建成年份、座向、開間（見各廟註解）。示意：柱位、屋脊高度、顏色、廟埕大小；1853 以前的樣子沒有圖面，都用同一種閩南式殿宇表示。
    青山宮現在的前殿是 1938 年改建的重簷歇山，後殿 1979 年改成三層鋼筋混凝土樓閣（文化局、關鍵評論網廟宇專欄） */
@@ -10,7 +29,7 @@
     for (const u of [-hw + .35, -cw, cw, hw - .35]) B.box(f, u, 0, y0, .5, .5, eave - y0, ST);
     B.box(f, 0, d / 2 + .9, y0, w - .4, d - 2, eave - y0 + .2, WD); B.box(f, 0, 1.75, y0, w - .5, .2, 1, ST); B.box(f, 0, 0, eave - .5, w - .1, .36, .5, RD); B.box(f, 0, -.06, eave - .75, w - .4, .2, .25, GO);
     B.g = .55; for (const [u, k] of [[0, 1], [-(cw + hw) / 2, .72], [(cw + hw) / 2, .72]]) { const dw = (k > .9 ? cw * 2 : hw - cw) * .56, h = Math.min(eave - 1.3, 2.9) * (k > .9 ? 1 : .88); B.g = 0; B.box(f, u, 1.72, y0, dw + .4, .22, h + .2, RD); B.g = .9; B.box(f, u, 1.66, y0, dw, .22, h, DK) }
-    B.g = 1; for (const u of [-cw * .75, cw * .75, -hw * .8, hw * .8]) B.cyl(f, u, -.55, eave - 1.45, .26, .26, .62, C('#c5402c'), 6); B.g = n0;
+    B.g = 1; GY.lamp(f(0, .18, -4.2), w * .8, B.E, 1); for (const u of [-cw * .75, cw * .75, -hw * .8, hw * .8]) GY.lamp(f(u, eave - 1.1, -.95), 1.7, B.E), B.cyl(f, u, -.55, eave - 1.45, .26, .26, .62, C('#c5402c'), 6); B.g = n0;
     /* 山牆 */ for (const s of [-1, 1]) B.tri(f(s * (hw - .05), eave, -.3), f(s * (hw - .05), eave, d - .1), f(s * (hw - .05), eave + H * .93, vr), C('#b0644a'));
     B.g = .12; const o = { rh: .45, n: 8, ridge }; if (hip) { GY.hip(B, f, 0, d / 2, eave, hw + 1.4, d / 2 + 1.5, hw * .8, d * .3, H * .5, .8, RF); B.g = n0; B.box(f, 0, d / 2, eave + H * .42, w * .78, d * .56, H * .4 + .5, RD); B.g = .12; const g = (u, y, v) => f(u, y, v + d / 2); GY.hip(B, g, 0, 0, eave + H * .8 + .5, hw * .96, d * .42, hw * .74, .5, H * .55, .7, RF); GY.gable(B, g, -hw * .82, hw * .82, -1.5, 0, 1.5, eave + H * 1.2 + .5, eave + H * 1.42 + .5, RF, { ...o, lift, tail: 1.6 }) }
     else { GY.gable(B, f, -hw - .3, hw + .3, -1.3, vr, d + .5, eave, eave + H, RF, { ...o, lift, tail: 1.5 }); if (step) { GY.gable(B, f, -cw - .5, cw + .5, -1.5, vr, d * .8, eave + step, eave + H + step, RF, { ...o, n: 4, lift: lift * .55, tail: 1.2 }); B.g = n0; B.box(f, 0, -.9, eave, cw * 2 + .4, .2, step, RD) } }

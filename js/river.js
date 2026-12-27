@@ -108,7 +108,7 @@ float rvG(vec3 v,vec3 l,vec2 w,float q){vec3 h=normalize(v+l);if(l.y<=0.)return 
     const rad = Math.PI / 180, dir = (az, al) => u.rvD.value.set(Math.cos(al * rad) * Math.sin(az * rad), Math.sin(al * rad), -Math.cos(al * rad) * Math.cos(az * rad)); let k = '', c = u.rvDc.value.setRGB(0, 0, 0);
     if (SUNSET.state.on) { const s = SUNSET.state, q = SUNSET.solar(s.m, s.d, SUNSET.sunsetMin(s.m, s.d) + s.off); dir(q.az, Math.max(.05, q.alt)); if (q.alt > -.3) { const w = Math.min(1, (q.alt + .3) / 1.2); c.setRGB(1, .5, .2).multiplyScalar(.005 * w); k = `s${q.az.toFixed(0)},${q.alt.toFixed(1)}` } }
     else if (MOON.state.on) { const [az, al] = MOON.at(MOON.state.t); dir(az, al); if (al > 1.5) { c.setRGB(1, .86, .62).multiplyScalar(.022); k = `m${az.toFixed(0)},${al.toFixed(1)}` } }   /* 東邊山稜線約 1.5° 以下看不到月亮 */
-    else if (!night && DAYLIGHT.getState().time !== 'overcast') { P.copy(sun.position).sub(sun.target.position).normalize(); u.rvD.value.copy(P); if (P.y > .02) { c.setRGB(1, .95, .85).multiplyScalar(.03); k = `d${P.x.toFixed(2)},${P.y.toFixed(2)},${P.z.toFixed(2)}` } }
+    else if (!night && DAYLIGHT.getState().time !== 'overcast') { P.copy(sun.position).sub(sun.target.position).normalize(); u.rvD.value.copy(P); if (P.y > .02) { c.setRGB(1, .95, .85).multiplyScalar(.03); if (TL.on && P.y < .3) c.setRGB(1, .5, .2).multiplyScalar(.02);   /* 時間軸的黃昏：倒影帶用夕陽色 */ k = `d${P.x.toFixed(2)},${P.y.toFixed(2)},${P.z.toFixed(2)}` } }
     if (k) { const d = u.rvD.value.clone(); job(0, k, (x, z) => [x + d.x * 5000, 1 + d.y * 5000, z + d.z * 5000, 1]) }
     /* 煙火：大稻埕的由 fire() 拍成鏡像；101 的合成一個光源 */
     const c2 = u.rvC2.value.setRGB(0, 0, 0), p = [0, 0, 0]; let s = 0; FL.length = 0; if (!night) return;
