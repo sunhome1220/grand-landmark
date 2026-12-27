@@ -19,7 +19,7 @@
   - 操作：`labels`、`views`、`panels`、`lighting`、`hq`、`install`、`stage`、`walk`、`airflow-ui`、`app`（主迴圈）
   - 搜尋建案：`find-items`、`find-sight`、`find-view`、`find`，共用物件是 `FINDX`
 
-建築的開工、完工時間寫在 `data/dates.js`（來源與推估規則在檔頭），`js/years.js` 依年份顯示未開工、施工中、完工；沒列的一般房子照現況顯示。
+建築的開工、完工時間寫在 `data/dates.js`（來源與推估規則在檔頭），`js/years.js` 依年份顯示未開工、施工中、完工；四張實景照量到的工地進度在同檔的 `YRO`。一般房子的完工年在 `data/years-old.js`（內政部實價登錄、新北市使用執照），由 `js/years-old.js` 在第一次看過去的年份時載入；查不到的照現況顯示。
 
 單一程式檔以 30 KB 左右為原則，明顯超過就依功能拆開；`vent`、`interior-plans`、`southwest`、`hq` 內容單一，暫不拆（`data/` 是工具產生的資料，不受此限）。新增檔案要同時加進 `index.html` 和 `tools/bump_version.js`。
 - `og.png`：分享預覽圖
