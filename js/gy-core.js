@@ -50,7 +50,7 @@ GY.Batch = class {
   cyl(f, u, v, y, r0, r1, h, col, n = 6) { for (let i = 0; i < n; i++) { const A = i / n * 6.2832, B = (i + 1) / n * 6.2832, P = (t, r, k) => f(u + Math.cos(t) * r, y + k, v + Math.sin(t) * r); this.quad(P(A, r0, 0), P(B, r0, 0), P(B, r1, h), P(A, r1, h), col); if (r1 > .02) this.tri(P(A, r1, h), P(B, r1, h), f(u, y + h, v), col) } }
   /* 同一份網格可以放進多個場景 */
   done(sets, cast = true) {
-    const g = new T.BufferGeometry(), A = (n, a, z) => g.setAttribute(n, new T.BufferAttribute(a, 3, z)); A('position', new Float32Array(this.p)); A('normal', new Int8Array(this.n), true); A('color', new Uint8Array(this.c), true); A('aE', new Float32Array(this.e)); g.setIndex(new T.BufferAttribute(new Uint32Array(this.i), 1)); g.computeBoundingSphere(); GY.nv = (GY.nv || 0) + this.p.length / 3;
+    const g = new T.BufferGeometry(), A = (n, a, z) => g.setAttribute(n, new T.BufferAttribute(a, 3, z)); A('position', new Float32Array(this.p)); A('normal', new Int8Array(this.n), true); A('color', new Uint8Array(this.c), true); A('aE', new Float32Array(this.e)); g.setIndex(new T.BufferAttribute(new Uint32Array(this.i), 1)); g.computeBoundingSphere(); GY.nv = (GY.nv || 0) + this.p.length / 3; this.p = []; this.n = []; this.c = []; this.e = []; this.i = [];   /* 組裝用的陣列比成品大好幾倍，會被其他函式的閉包留住，用完就清掉 */
     return sets.map(s => { const q = new T.Mesh(g, GY.mat); q.castShadow = cast; q.receiveShadow = true; q.customDepthMaterial = GY.depth; s.add(q); return q })
   }
 };
