@@ -15,7 +15,7 @@ const TL = (() => {
 
   /* 地點 */
   const PLS = {
-    gy: { k: 'gy', n: '貴陽街', t: '貴陽街二段時間軸', gate: '🕰 貴陽街時間軸 1709 → 今天', c: [2345, -650, 700], YR: [1709, 1792, 1853, 1908, 2026], e0: 1, far: { all: 1.35, ls: 1.3, zs: 1.3 }, md: 2200, EV, LB, VW, get G() { return GY }, src: ['data/cityyr.js', 'js/gy-town.js', 'js/gy-river.js', 'js/gy-today.js'], make: () => [GY.town, GY.river, GY.now], sun: { x: 20, z: 60, r: 290, far: 1400, nb: .25, m: 1 }, set: e => GY.setRiver(e), tick: t => GY.tickRiver(t), now: t => GY.tickNow(t), today() { }, off() { } },
+    gy: { k: 'gy', n: '貴陽街', t: '貴陽街二段時間軸', gate: '🕰 貴陽街時間軸 1709 → 今天', c: [2345, -650, 700], YR: [1709, 1792, 1853, 1908, 2026], e0: 1, far: { all: 1.35, ls: 1.3, zs: 1.3 }, md: 2200, EV, LB, VW, get G() { return GY }, src: ['data/cityyr.js', 'js/gy-town.js', 'js/gy-river.js', 'js/gy-today.js', 'js/gy-out.js'], make: () => [GY.town, GY.river, GY.now, () => GY.out(GY, 'wh', (x, z) => Math.hypot(x - 195, z - 30) < 430)], sun: { x: 20, z: 60, r: 290, far: 1400, nb: .25, m: 1 }, set: e => GY.setRiver(e), tick: t => GY.tickRiver(t), now: t => GY.tickNow(t), today() { }, off() { } },
     fc: { ...FCPL, get G() { return FC } }
   }; let X = PLS.gy, swp = false;
 
@@ -46,7 +46,7 @@ const TL = (() => {
   const SRC = ['js/gy-core.js', 'js/gy-temple.js', 'js/gy-light.js', 'js/timeline-rec.js'], got = new Set(); let sv = null, rtA, mixS, mixC, mixM;
   async function build(X) {
     for (const s of [...SRC, ...X.src]) if (!got.has(s)) { await need(s); got.add(s) }
-    const N = X.G; for (const f of X.make()) { await tick(); f() } await tick();
+    const N = X.G; for (const f of X.make()) { await tick(); await f() } await tick();
     /* 歷史場景的光：和主頁同一組天光、太陽方向，陰影範圍換到貴陽街 */
     const H = N.H, U = X.sun; H.background = new T.Color(DAY.sky); H.fog = new T.Fog(DAY.fog, 900, 3200); const hemiH = new T.HemisphereLight(0xdfefff, 0x8a8070, .75); const sunH = new T.DirectionalLight(0xfff3df, 1.35); sunH.castShadow = true; sunH.shadow.mapSize.set(2048, 2048); Object.assign(sunH.shadow.camera, { left: -U.r, right: U.r, top: U.r, bottom: -U.r, near: 50, far: U.far }); sunH.shadow.bias = -.0006; sunH.shadow.normalBias = U.nb; sunH.target.position.set(N.OX + U.x, 0, N.OZ + U.z); H.add(hemiH, sunH, sunH.target);
     /* 半透明量體 */
@@ -93,7 +93,7 @@ const TL = (() => {
     if (!rc) { ctl.update(); if (cam.position.y < 1.6) cam.position.y = 1.6 } draw(dt, now); if (!st.hideUi) { labels3(); if (st.shown !== st.e) { st.shown = st.e; sync() } }
   }
   function draw(dt, now) {
-    const e = st.e, mv = Math.abs(e - st.was) > 1e-5, h = e < D1, s = e > D0; GY.uE.value = e; const N = X.G; if (h) { X.set(e); X.tick(now / 1000) } if (e > 3.5) X.now(now / 1000);
+    const e = st.e, mv = Math.abs(e - st.was) > 1e-5, h = e < D1, s = e > D0; GY.uE.value = e; const N = X.G; if (N.out) N.out.visible = e > 2.95; if (h) { X.set(e); X.tick(now / 1000) } if (e > 3.5) X.now(now / 1000);
     const d = cam.position.distanceTo(ctl.target); N.H.fog.near = Math.max(d * .8 + 500, cam.position.y * 40); N.H.fog.far = N.H.fog.near + 3000 + cam.position.y * 150; S.fog.near = N.H.fog.near; S.fog.far = N.H.fog.far;
     if (h) N.LM.forEach((l, i) => { if (X.ghosts[i]) X.ghosts[i].visible = st.ghost && e < l.E[0] - GY.RAMP * .6 });
     if (s) { X.today(); if (TLSUN.hold({ sun, hemi, scene: S })) st.sh = true; CITYNEAR.tick(); WHST.tick(); carTick(dt); GLASSU.sync(); if (typeof RIVER !== 'undefined') RIVER.tick(dt); R.shadowMap.needsUpdate = SHD.s || mv || st.sh; SHD.s = false; R.render(S, cam) }
