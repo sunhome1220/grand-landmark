@@ -49,6 +49,8 @@ body.timeline{overflow:hidden}body.timeline #view{height:100vh!important;height:
 #tr-set{flex:1;min-width:0;height:44px;padding:0;border:0;background:none;color:#cfc6b8;font:500 14px "Noto Sans TC",sans-serif;text-align:left;white-space:nowrap;cursor:pointer}
 #tr-set b{color:#f4eee4;font-size:15px}#tr-set em{margin-left:10px;font-style:normal;color:#ffd9a8}
 #tr-x{width:48px;height:44px;margin-right:-12px;border:0;background:none;color:#cfc6b8;font-size:17px;cursor:pointer}
+#tr-fly{height:24px;line-height:22px;font-size:13.5px;color:#ffd9a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tr-fly[hidden],#tr-help[hidden]{display:none}
+#tr-help{margin:6px 0 2px 50px}#tr-help table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.35}#tr-help th{font-weight:500;color:#cfc6b8;text-align:left}#tr-help td,#tr-help th{padding:2px 6px 2px 0;border-bottom:1px solid rgba(255,255,255,.1)}#tr-help td:first-child{white-space:nowrap;font-weight:600}
 .tr-pg{display:flex;align-items:center;gap:10px;height:30px;margin-bottom:6px}
 .tr-pg b{flex:none;width:52px;color:#ffd9a8;font-size:19px;font-variant-numeric:tabular-nums}
 .tr-pg span{flex:none;min-width:64px;text-align:right;color:#cfc6b8;font-size:13px;font-variant-numeric:tabular-nums}.tr-pg span:empty{display:none}

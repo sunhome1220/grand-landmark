@@ -45,7 +45,7 @@ const TL = (() => {
 
   /* ---------- 載入與進出 ---------- */
   const ver = (document.querySelector('script[src*="js/timeline.js"]') || { src: '' }).src.split('?')[1] || '', need = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + (ver ? '?' + ver : ''); s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)) }; document.head.appendChild(s) }), tick = () => new Promise(k => setTimeout(k, 30));
-  const SRC = ['data/cityyr.js', 'data/cityfc.js', 'data/qingland.js', 'js/gy-core.js', 'js/gy-temple.js', 'js/gy-light.js', 'js/timeline-out.js', 'js/timeline-rec.js', 'js/fc-core.js', 'js/fc-west.js', 'js/gy-land.js', 'js/gy-town.js', 'js/gy-river.js', 'js/gy-today.js', 'js/fc-town.js', 'js/fc-today.js', 'js/fc-rec.js', 'js/gy-out.js'], got = new Set(), ALL = Object.values(PLS); let sv = null, rtA, mixS, mixC, mixM, M = null, loading = null, LABS = [];   /* M＝建好的歷史場景與光；LABS＝兩個地點的標籤 */
+  const SRC = ['data/cityyr.js', 'data/cityfc.js', 'data/qingland.js', 'js/gy-core.js', 'js/gy-temple.js', 'js/gy-light.js', 'js/timeline-out.js', 'js/timeline-fly.js', 'js/timeline-rec.js', 'js/fc-core.js', 'js/fc-west.js', 'js/gy-land.js', 'js/gy-town.js', 'js/gy-river.js', 'js/gy-today.js', 'js/fc-town.js', 'js/fc-today.js', 'js/fc-rec.js', 'js/gy-out.js'], got = new Set(), ALL = Object.values(PLS); let sv = null, rtA, mixS, mixC, mixM, M = null, loading = null, LABS = [];   /* M＝建好的歷史場景與光；LABS＝兩個地點的標籤 */
   async function build() {
     for (const s of SRC) if (!got.has(s)) { await need(s); got.add(s) }
     /* 兩個地點一起建。夜燈是共用的清單，換地點前要清空 */

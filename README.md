@@ -10,7 +10,7 @@
 - `css/style.css`（基本）、`css/panels.css`（面板、標籤）、`css/layout.css`（手機與橫拿版面，最後載入）
 - `data/terrain.js`、`data/geo.js`：地形高程、YouBike 與戶別資料
 - `js/`：依 `index.html` 的順序載入，前面的檔案不能在載入當下用到後面檔案的東西
-- 時間軸模式：`js/timeline.js`（切換、控制列、標籤）開頁就載入；`js/gy-core.js`、`gy-temple.js`、`gy-town.js`、`gy-river.js`、`gy-land.js`（兩個地點共用的陸地與遠山，輪廓在 `data/qingland.js`）、`gy-today.js`（建模）、`gy-light.js`（上午、黃昏、夜間）、`timeline-rec.js`（錄影模式：路徑、播放控制、手動運鏡、字卡）與 `timeline-out.js`（把取景框合成 1080 寬的影片檔，MediaRecorder）第一次進入時間軸才載入，不寫在 `index.html`，但要留在 `tools/bump_version.js` 清單。史實與示意的區分寫在各檔開頭
+- 時間軸模式：`js/timeline.js`（切換、控制列、標籤）開頁就載入；`js/gy-core.js`、`gy-temple.js`、`gy-town.js`、`gy-river.js`、`gy-land.js`（兩個地點共用的陸地與遠山，輪廓在 `data/qingland.js`）、`gy-today.js`（建模）、`gy-light.js`（上午、黃昏、夜間）、`timeline-rec.js`（錄影模式：路徑、播放控制、手動運鏡、字卡）與 `timeline-out.js`（把取景框合成 1080 寬的影片檔，MediaRecorder）、`timeline-fly.js`（空拍機：手把與鍵盤操作）第一次進入時間軸才載入，不寫在 `index.html`，但要留在 `tools/bump_version.js` 清單。史實與示意的區分寫在各檔開頭
 - 時間軸的「台北城」（和貴陽街是同一個場景、同一個年份，切換只換視角；各自的年代刻度是 `GY.uE`、`FC.uE`）：`js/fc-place.js`（年代、事件、標籤、視角，開頁就載入）；`data/cityfc.js`（城內今天的大樓與街道，官方 LoD1 與 Overture 產生）、`js/fc-core.js`（座標、城牆、城門）、`fc-town.js`（官署、廟、街屋、田、三線路）、`fc-west.js`（鐵路、歷代車站、中華商場、北門高架橋、北門廣場）、`fc-today.js`（今天的場景、隱藏主頁粗略方塊）、`fc-rec.js`（夜燈、錄影鏡頭與字卡）和貴陽街一起載入，也要留在 `tools/bump_version.js` 清單。網址 `?mode=time&place=fc`；分享連結多一個 `gp=fc`，沒有就是貴陽街
   - 建築與基地：`core`、`podium`、`tower`、`site`、`facades`、`roofs`
   - 周邊：`surroundings`、`skyline`、`terrain`、`fireworks`、`traffic`、`river` 等
