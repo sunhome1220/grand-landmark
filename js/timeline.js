@@ -1,7 +1,9 @@
 /* ---------- 時間軸模式：貴陽街二段 1709 → 今天、台北城 1875 → 今天（Sean 2026/12/28） ----------
    網址 ?mode=time 或分享連結的 gy 參數進入。這支只有切換、控制列、標籤與畫面接手；建模在 js/gy-*.js，第一次進入才載入，平常開頁不會變慢。
    e＝年代座標（0 1709、1 1792、2 1853、3 1908、4 今天、5 2036），見 js/gy-core.js。1709–1908 畫歷史場景 GY.H；今天畫主頁場景 S 加上 GY.today；3.62–3.95 兩者淡接。
-   台北城的地點資料（年代、事件、標籤、視角）在 js/fc-place.js，建模在 js/fc-*.js；X＝目前的地點，X.G＝它的命名空間（GY 或 FC），兩邊的 e 都是 0–4 五格 */
+   台北城的地點資料（年代、事件、標籤、視角）在 js/fc-place.js，建模在 js/fc-*.js。
+   兩個地點是同一個場景、同一片地面和河，換地點只換視角、標籤和滑桿刻度（Sean 2026/12/28：「應該只是不同視角，模型應該同步？」）。
+   X＝目前的地點，X.G＝它的命名空間（GY 或 FC）。兩邊的 e 刻度不同（各自的五個年份），st.e 是目前地點的；每一格換算成年份，再算出另一個地點的 e */
 const TL = (() => {
   const $ = (t, a = {}, h) => { const e = document.createElement(t); for (const k in a) k === 'on' ? e.addEventListener('click', a[k]) : e.setAttribute(k, a[k]); if (h != null) e.innerHTML = h; return e }, V3 = a => new T.Vector3(...a);
   const get = (k, d) => { try { return localStorage.getItem('qiaolian-tl-' + k) || d } catch (_) { return d } }, put = (k, v) => { try { localStorage.setItem('qiaolian-tl-' + k, v) } catch (_) { } };
@@ -9,15 +11,15 @@ const TL = (() => {
   /* 事件文字：史實依 Sean 提供的影片腳本 */
   const EV = [[1709, '大溪口河畔，漢人與平埔族交易番薯，形成番薯市街'], [1738, '龍山寺創建'], [1787, '清水巖祖師廟創建'], [1792, '一府二鹿三艋舺，八里坌開港後帆船雲集'], [1853, '頂下郊拚，祖師廟被燒'], [1856, '青山宮動工'], [1860, '淡水河淤積，大船進不了艋舺，商業移往大稻埕'], [1908, '市區改正，番薯市街拓寬，改名歡慈市街'], [1920, '艋舺改名萬華'], [1947, '改名貴陽街，港口成為堤防與河濱公園'], [1968, '華江橋通車'], [2000, '貴陽街二段現況']];
   /* 標籤：[文字, 位置, 從 e, 到 e, 優先（小的先放）] */
-  const LB = [['祖師廟廟埕（推估）', [236, 7, -12], 4.21, 9, 1], ['番薯市街', [-75, 12, 8], -1, 2.96, 0], ['歡慈市街', [-75, 13, 7], 2.96, 3.33, 0], ['貴陽街二段', [-75, 24, 7], 3.33, 9, 0], ['大溪口', [-222, 7, 34], -1, .75, 1], ['艋舺碼頭', [-222, 9, 14], .75, 2.35, 1], ['淤積的泥灘', [-345, 5, 30], 2.2, 3.3, 1], ['淡水河', [-640, 4, -30], -1, 3.3, 3], ['堤防', [-315, 9, 48], 3.4, 9, 1], ['華江河濱公園', [-440, 8, 30], 3.5, 9, 1], ['淡水河', [-1450, 6, -80], 3.5, 9, 3], ['往龍山寺的舊街', [2, 9, 150], .8, 3.1, 4], ['西園路', [2, 12, 90], 3.5, 9, 4], ['華西街', [-145, 14, 60], 3.5, 9, 5], ['康定路', [212, 14, -70], 3.5, 9, 5]];
+  const LB = [['祖師廟廟埕（推估）', [236, 7, -12], 4.21, 9, 1], ['番薯市街', [-75, 12, 8], -1, 2.96, 0], ['歡慈市街', [-75, 13, 7], 2.96, 3.33, 0], ['貴陽街二段', [-75, 24, 7], 3.33, 9, 0], ['大溪口', [-222, 7, 34], -1, .75, 1], ['艋舺碼頭', [-222, 9, 14], .75, 2.35, 1], ['淤積的泥灘', [-345, 5, 30], 2.2, 3.3, 1], ['淡水河', [-640, 4, -30], -1, 3.3, 3, 1], ['堤防', [-315, 9, 48], 3.4, 9, 1], ['華江河濱公園', [-440, 8, 30], 3.5, 9, 1], ['淡水河', [-1450, 6, -80], 3.5, 9, 3, 1], ['台北城', [1340, 40, -142], 2.6, 2.93, 2, 1], ['大稻埕', [820, 14, -1472], 2.1, 3.3, 3, 1], ['往龍山寺的舊街', [2, 9, 150], .8, 3.1, 4], ['西園路', [2, 12, 90], 3.5, 9, 4], ['華西街', [-145, 14, 60], 3.5, 9, 5], ['康定路', [212, 14, -70], 3.5, 9, 5]];
   /* 視角：鏡頭、注視點（以貴陽街／西園路口為原點） */
   const VW = { all: ['全景', [-430, 235, 300], [-50, 0, 20]], dock: ['碼頭', [-395, 34, 96], [-190, 4, 2]], st: ['街上', [-153, 4.3, 11], [-88, 3.9, 7.2]], qs: ['青山宮', [-48, 4.7, -.3], [-35, 5.4, 13]], zs: ['祖師廟', [214, 17, -10], [280, 5, -15]], ls: ['龍山寺', [-14, 34, 432], [0, 6, 330]] };
 
   /* 地點 */
   const PLS = {
-    gy: { k: 'gy', n: '貴陽街', t: '貴陽街二段時間軸', gate: '🕰 貴陽街時間軸 1709 → 今天', c: [2345, -650, 700], YR: [1709, 1792, 1853, 1908, 2026], e0: 1, far: { all: 1.35, ls: 1.3, zs: 1.3 }, md: 2200, EV, LB, VW, get G() { return GY }, src: ['data/cityyr.js', 'js/gy-town.js', 'js/gy-river.js', 'js/gy-today.js', 'js/gy-out.js'], make: () => [GY.town, GY.river, GY.now, () => GY.out(GY, 'wh', (x, z) => Math.hypot(x - 195, z - 30) < 430)], sun: { x: 20, z: 60, r: 290, far: 1400, nb: .25, m: 1 }, set: e => GY.setRiver(e), tick: t => GY.tickRiver(t), now: t => GY.tickNow(t), today() { }, off() { } },
+    gy: { k: 'gy', n: '貴陽街', t: '貴陽街二段時間軸', gate: '🕰 貴陽街時間軸 1709 → 今天', c: [2345, -650, 700], YR: [1709, 1792, 1853, 1908, 2026], e0: 1, far: { all: 1.35, ls: 1.3, zs: 1.3 }, EV, LB, VW, get G() { return GY }, sun: { x: 20, z: 60, r: 290, far: 1400, nb: .25, m: 1 } },
     fc: { ...FCPL, get G() { return FC } }
-  }; let X = PLS.gy, swp = false;
+  }; let X = PLS.gy;
 
   /* ---------- 控制列 ---------- */
   const ui = $('div', { id: 'tlui', hidden: '' }), lay = $('div', { id: 'tl-lab', 'aria-hidden': 'true' }), pan = $('div', { id: 'tlp' });
@@ -35,7 +37,7 @@ const TL = (() => {
   /* 換年代：1.8 秒連續過渡，不跳換 */
   function to(e, ms = 1800) { st.tw = ms ? { a: st.e, b: e, t0: performance.now(), ms } : null; if (!ms) st.e = e }
   const pose = k => { const v = X.VW[k] || X.VW.all, nw = v[3] && (st.tw ? st.tw.b : st.e) > 3.7, p = V3(v[nw ? 3 : 1]), t = V3(v[nw ? 4 : 2]); if (view.clientWidth < view.clientHeight && X.far[k]) p.sub(t).multiplyScalar(X.far[k]).add(t); const o = V3([X.G.OX, 0, X.G.OZ]); return { p: p.add(o), t: t.add(o) } };
-  function look(k, ms = 1800) { const w = pose(k); st.view = k; if (ms) st.cam = { t0: performance.now(), p0: cam.position.clone(), g0: ctl.target.clone(), p1: w.p, g1: w.t, ms }; else { cam.position.copy(w.p); ctl.target.copy(w.t) } flags() }
+  function look(k, ms = 1800) { const w = pose(k); st.view = k; if (ms) st.cam = { t0: performance.now(), p0: cam.position.clone(), g0: ctl.target.clone(), p1: w.p, g1: w.t, ms }; else { st.cam = null; cam.position.copy(w.p); ctl.target.copy(w.t) } flags() }
   ui.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.p) swap(b.dataset.p); else if (b.dataset.e) to(+b.dataset.e); else if (b.dataset.v) look(b.dataset.v); else if (b.dataset.l) { light(LK[(LK.indexOf(TLSUN.k) + 1) % 3]); flags() } else if (b.dataset.t) { st[b.dataset.t] = !st[b.dataset.t]; put(b.dataset.t, st[b.dataset.t] ? '1' : '0'); flags() } else if (b.id === 'tl-min') { st.min = !st.min; pan.classList.toggle('min', st.min); b.textContent = st.min ? '▴' : '▾'; b.setAttribute('aria-label', st.min ? '展開控制列' : '收合控制列') } });
   rng.addEventListener('input', () => { st.tw = null; st.e = +rng.value }); rng.addEventListener('change', () => { const n = Math.round(st.e); if (Math.abs(st.e - n) < .06) st.e = n });
   R.domElement.addEventListener('pointerdown', () => { if (st.on) { st.cam = null; st.view = ''; flags() } }); view.addEventListener('pointerup', e => { if (st.on) e.lbl = 1 }, true); view.addEventListener('dblclick', e => { if (st.on && e.target === R.domElement) e.stopImmediatePropagation() }, true);
@@ -43,45 +45,50 @@ const TL = (() => {
 
   /* ---------- 載入與進出 ---------- */
   const ver = (document.querySelector('script[src*="js/timeline.js"]') || { src: '' }).src.split('?')[1] || '', need = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + (ver ? '?' + ver : ''); s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)) }; document.head.appendChild(s) }), tick = () => new Promise(k => setTimeout(k, 30));
-  const SRC = ['js/gy-core.js', 'js/gy-temple.js', 'js/gy-light.js', 'js/timeline-rec.js'], got = new Set(); let sv = null, rtA, mixS, mixC, mixM;
-  async function build(X) {
-    for (const s of [...SRC, ...X.src]) if (!got.has(s)) { await need(s); got.add(s) }
-    const N = X.G; for (const f of X.make()) { await tick(); await f() } await tick();
-    /* 歷史場景的光：和主頁同一組天光、太陽方向，陰影範圍換到貴陽街 */
-    const H = N.H, U = X.sun; H.background = new T.Color(DAY.sky); H.fog = new T.Fog(DAY.fog, 900, 3200); const hemiH = new T.HemisphereLight(0xdfefff, 0x8a8070, .75); const sunH = new T.DirectionalLight(0xfff3df, 1.35); sunH.castShadow = true; sunH.shadow.mapSize.set(2048, 2048); Object.assign(sunH.shadow.camera, { left: -U.r, right: U.r, top: U.r, bottom: -U.r, near: 50, far: U.far }); sunH.shadow.bias = -.0006; sunH.shadow.normalBias = U.nb; sunH.target.position.set(N.OX + U.x, 0, N.OZ + U.z); H.add(hemiH, sunH, sunH.target);
-    /* 半透明量體 */
-    X.ghosts = N.LM.map(l => { if (!l.box) return null; const [x, z, w, d, h] = l.box, g = new T.Group(), bx = new T.BoxGeometry(w, h, d), m = new T.Mesh(bx, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .2, depthWrite: false })), ln = new T.LineSegments(new T.EdgesGeometry(bx), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .75 })); g.add(m, ln); g.position.set(x, h / 2 + .1, z); g.visible = false; N.root.add(g); return g });
-    X.labs = [...X.LB.map(l => ({ t: l[0], at: l[1], a: l[2], b: l[3], p: l[4] })), ...N.LM.map(l => ({ t: l.n, lm: l, at: l.at, a: l.E[0] - .14, b: l.E[1] + .14, p: /門（/.test(l.n) ? 1.2 : /宮|廟|寺/.test(l.n) ? 1.5 : 4 }))].map(l => { l.d = $('span', l.lm ? { class: 'lm' } : {}); l.d.textContent = l.t; l.v = V3(l.at).add(V3([N.OX, 0, N.OZ])); return l }); X.sunH = sunH; X.hemiH = hemiH;
-    if (!mixM) { mixM = new T.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false }); mixS = new T.Scene(); mixC = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); { const m = new T.Mesh(new T.PlaneGeometry(2, 2), mixM); m.frustumCulled = false; mixS.add(m) } }
-    S.add(N.today); N.today.visible = false; X.ready = true
+  const SRC = ['data/cityyr.js', 'data/cityfc.js', 'data/qingland.js', 'js/gy-core.js', 'js/gy-temple.js', 'js/gy-light.js', 'js/timeline-rec.js', 'js/fc-core.js', 'js/gy-land.js', 'js/gy-town.js', 'js/gy-river.js', 'js/gy-today.js', 'js/fc-town.js', 'js/fc-today.js', 'js/fc-rec.js', 'js/gy-out.js'], got = new Set(), ALL = Object.values(PLS); let sv = null, rtA, mixS, mixC, mixM, M = null, loading = null, LABS = [];   /* M＝建好的歷史場景與光；LABS＝兩個地點的標籤 */
+  async function build() {
+    for (const s of SRC) if (!got.has(s)) { await need(s); got.add(s) }
+    /* 兩個地點一起建。夜燈是共用的清單，換地點前要清空 */
+    for (const f of [() => { GY.LAMP.length = 0 }, GY.land, GY.town, GY.river, GY.now, () => { GY.LAMP.length = 0 }, FC.walls, FC.town, FC.now, FC.lamps, GY.out]) { await tick(); await f() } await tick();
+    /* 歷史場景的光：和主頁同一組天光、太陽方向；陰影範圍跟著地點換（attach） */
+    const H = GY.H; H.background = new T.Color(DAY.sky); H.fog = new T.Fog(DAY.fog, 900, 3200); const hemiH = new T.HemisphereLight(0xdfefff, 0x8a8070, .75); const sunH = new T.DirectionalLight(0xfff3df, 1.35); sunH.castShadow = true; sunH.shadow.mapSize.set(2048, 2048); sunH.shadow.bias = -.0006; H.add(hemiH, sunH, sunH.target);
+    LABS = []; for (const X of ALL) {
+      const N = X.G;
+      /* 半透明量體 */
+      X.ghosts = N.LM.map(l => { if (!l.box) return null; const [x, z, w, d, h] = l.box, g = new T.Group(), bx = new T.BoxGeometry(w, h, d), m = new T.Mesh(bx, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .2, depthWrite: false })), ln = new T.LineSegments(new T.EdgesGeometry(bx), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .75 })); g.add(m, ln); g.position.set(x, h / 2 + .1, z); g.visible = false; N.root.add(g); return g });
+      LABS.push(...[...X.LB.map(l => ({ t: l[0], at: l[1], a: l[2], b: l[3], p: l[4], own: l[5] })), ...N.LM.map(l => ({ t: l.n, lm: l, at: l.at, a: l.E[0] - .14, b: l.E[1] + .14, p: /門（/.test(l.n) ? 1.2 : /宮|廟|寺/.test(l.n) ? 1.5 : 4 }))].map(l => { l.X = X; l.d = $('span', l.lm ? { class: 'lm' } : {}); l.d.textContent = l.t; l.v = V3(l.at).add(V3([N.OX, 0, N.OZ])); return l })); S.add(N.today); N.today.visible = false
+    }
+    lay.replaceChildren(...LABS.map(l => l.d)); mixM = new T.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false }); mixS = new T.Scene(); mixC = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); { const m = new T.Mesh(new T.PlaneGeometry(2, 2), mixM); m.frustumCulled = false; mixS.add(m) }
+    M = { H, sunH, hemiH }
   }
-  /* 放掉顯示卡上的那一份（主記憶體的還在，下次畫到會自動再上傳）。手機記憶體有限，兩個地點不同時佔著 */
+  /* 放掉顯示卡上的那一份（主記憶體的還在，下次畫到會自動再上傳） */
   const free = g => g.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.isInstancedMesh) m.dispose() });
-  /* 載入某個地點；已經載過就直接用 */
-  const load = async P => { if (!P.ready) try { await (P.loading = P.loading || build(P)) } catch (e) { console.warn('時間軸載入失敗', e); P.loading = null; try { for (const g of [P.G.root, P.G.today]) { free(g); g.clear() } } catch (_) { }   /* 蓋到一半的要清掉，不然每重試一次就多佔一份記憶體，手機會當掉 */ window.__share && __share.toast('時間軸沒有載入成功，請檢查網路後再按一次'); return false } return true };
-  /* 接上／拿掉目前地點的場景 */
-  const attach = () => { lay.replaceChildren(...X.labs.map(l => l.d)); TLSUN.at(X.sunH.target.position, X.sun.m); sun.target.position.copy(X.sunH.target.position); X.G.today.visible = true; ctl.maxDistance = X.md; TREC.place(X.k, X.G.REC); face(); st.was = -9; st.shown = null };
-  const detach = () => { X.G.today.visible = false; X.off() };
-  /* 換地點：年代回到該地點的起始年代，光影沿用 */
-  async function swap(k, keep) {
-    if (!PLS[k] || k === X.k || swp) return; swp = true; wait.hidden = false; await tick(); const ok = await load(PLS[k]); wait.hidden = true; swp = false; if (!ok || !st.on) return;
-    const lt = TLSUN.k; TREC.leave(); TLSUN.off(two()); detach(); free(X.G.H); if (X.sunH.shadow.map) { X.sunH.shadow.map.dispose(); X.sunH.shadow.map = null } X = PLS[k]; st.tw = st.cam = null; attach(); light(lt); st.e = X.e0; if (!keep) look('all', 0); url(true); sync(); flags()
+  /* 已經載過就直接用 */
+  const load = async () => { if (!M) try { await (loading = loading || build()) } catch (e) { console.warn('時間軸載入失敗', e); loading = null; try { for (const N of [GY, FC]) for (const g of [N.root, N.today]) { free(g); g.clear() } GY.H.clear(); GY.H.add(GY.root, FC.root) } catch (_) { }   /* 蓋到一半的要清掉，不然每重試一次就多佔一份記憶體，手機會當掉 */ window.__share && __share.toast('時間軸沒有載入成功，請檢查網路後再按一次'); return false } return true };
+  /* 接上目前地點：光和陰影對準那裡、滑桿刻度、錄影鏡頭 */
+  const attach = () => { const U = X.sun, h = M.sunH.shadow; Object.assign(h.camera, { left: -U.r, right: U.r, top: U.r, bottom: -U.r, near: 50, far: U.far }); h.camera.updateProjectionMatrix(); h.normalBias = U.nb; M.sunH.target.position.set(X.G.OX + U.x, 0, X.G.OZ + U.z); TLSUN.at(M.sunH.target.position, U.m); sun.target.position.copy(M.sunH.target.position); for (const P of ALL) P.G.today.visible = true; ctl.maxDistance = 3600; TREC.place(X.k, X.G.REC); face(); st.was = -9; st.shown = null };
+  const detach = () => { for (const P of ALL) P.G.today.visible = false; FC.hide(false) };
+  /* 某個地點現在的 e */
+  const eOf = P => P === X ? st.e : P.G.e(X.G.year(st.e));
+  /* 換地點：同一個場景，年代不變，鏡頭飛過去。1875 年以前台北城還沒有刻度，切過去時年代走到 1875 */
+  function swap(k, keep) {
+    if (!PLS[k] || k === X.k || !st.on) return; const y = st.tw ? X.G.year(st.tw.b) : X.G.year(st.e), e = PLS[k].G.e(X.G.year(st.e)), lt = TLSUN.k; TREC.leave(); X = PLS[k]; st.tw = st.cam = null; attach(); light(lt); st.e = e; const b = Math.max(0, X.G.e(y)); if (Math.abs(b - e) > 1e-6) to(b); if (!keep) look('all', 2000); url(true); sync(); flags()
   }
   async function enter(o = {}) {
-    if (st.on) { if (o.place && o.place !== X.k) await swap(o.place, true); if (o.code) code(o.code); if (o.cam) at(o.cam); if (o.code) TREC.unpack(o.code); return } if (st.ent) return; st.ent = true; if (PLS[o.place]) X = PLS[o.place]; else if (o.code) X = PLS.gy; face(); wait.hidden = false; ui.hidden = false; document.body.classList.add('tlload');   /* 載入中只留畫面和提示，主頁和時間軸的底部面板都先收起來，不會疊在一起 */
+    if (st.on) { if (o.place && o.place !== X.k) swap(o.place, true); if (o.code) code(o.code); if (o.cam) at(o.cam); if (o.code) TREC.unpack(o.code); return } if (st.ent) return; st.ent = true; if (PLS[o.place]) X = PLS[o.place]; else if (o.code) X = PLS.gy; face(); wait.hidden = false; ui.hidden = false; document.body.classList.add('tlload');   /* 載入中只留畫面和提示，主頁和時間軸的底部面板都先收起來，不會疊在一起 */
     if (HQ.on) HQ.stop(); if (HQ.pano) HQ.exitPano(); if (MODE !== 'full') setMode('full'); FIND.leave(); if (MYHOME.state.on) MYHOME.exit(); if (curT === 'a7') tab('ext'); go('hero'); if (FW.on) fwBtn.click();
-    const ok = await load(X); st.ent = false; if (!ok) { wait.hidden = true; ui.hidden = true; document.body.classList.remove('tlload'); return }
+    const ok = await load(); st.ent = false; if (!ok) { wait.hidden = true; ui.hidden = true; document.body.classList.remove('tlload'); return }
     await tick(); wait.hidden = true; anim = null; const nt = night; if (night) document.getElementById('v-night').click();
     sv = { sp: sun.position.clone(), st: sun.target.position.clone(), si: sun.intensity, hi: hemi.intensity, sc: sun.color.clone(), hd: hud.style.display, nt, bg: S.background, md: ctl.maxDistance }; hud.style.display = 'none';
     st.on = true; document.body.classList.remove('tlload'); document.body.classList.add('timeline'); document.querySelectorAll('#modesw button').forEach(b => { const on = b.dataset.m === 'time'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on) }); url(true);
     attach(); size(); light(); cam.zoom = 1; cam.updateProjectionMatrix(); st.e = X.e0; if (o.code) code(o.code); if (o.cam) at(o.cam); else look(X.VW[st.view] ? st.view : 'all', 0); st.was = -9; sync(); flags(); if (o.code) TREC.unpack(o.code)
   }
   function leave() {
-    if (!st.on) return; TREC.leave(); TLSUN.off(two()); st.on = false; st.tw = st.cam = null; ui.hidden = true; document.body.classList.remove('timeline'); hud.style.display = sv.hd; detach(); sun.position.copy(sv.sp); sun.target.position.copy(sv.st); sun.intensity = sv.si; hemi.intensity = sv.hi; sun.color.copy(sv.sc); S.background = sv.bg; ctl.maxDistance = sv.md; markShadow(true, true); if (sv.nt && !night) document.getElementById('v-night').click(); if (rtA) { rtA.dispose(); rtA = null } url(false); go('hero'); if (anim) { cam.position.copy(anim.p1); ctl.target.copy(anim.t1); anim = null } modeUI(); requestAnimationFrame(() => size())
+    if (!st.on) return; TREC.leave(); TLSUN.off(two()); st.on = false; st.tw = st.cam = null; ui.hidden = true; document.body.classList.remove('timeline'); hud.style.display = sv.hd; detach(); sun.position.copy(sv.sp); sun.target.position.copy(sv.st); sun.intensity = sv.si; hemi.intensity = sv.hi; sun.color.copy(sv.sc); S.background = sv.bg; ctl.maxDistance = sv.md; markShadow(true, true); if (sv.nt && !night) document.getElementById('v-night').click(); if (rtA) { rtA.dispose(); rtA = null } free(M.H); if (M.sunH.shadow.map) { M.sunH.shadow.map.dispose(); M.sunH.shadow.map = null } url(false); go('hero'); if (anim) { cam.position.copy(anim.p1); ctl.target.copy(anim.t1); anim = null } modeUI(); requestAnimationFrame(() => size())
   }
   const url = on => { try { const u = new URL(location.href); on ? u.searchParams.set('mode', 'time') : u.searchParams.delete('mode'); on && X.k !== 'gy' ? u.searchParams.set('place', X.k) : u.searchParams.delete('place'); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash) } catch (_) { } };
   /* 光：上午沿用主頁白天（春秋分上午 9:00）的方向與強度；黃昏見 TLSUN */
-  const two = () => [{ sun, hemi, scene: S }, { sun: X.sunH, hemi: X.hemiH, scene: X.G.H }];
+  const two = () => [{ sun, hemi, scene: S }, { sun: M.sunH, hemi: M.hemiH, scene: M.H }];
   function light(k = 'am') { TLSUN.set(k, two()); st.sh = true; markShadow(true, true) }
 
   /* ---------- 每一格 ---------- */
@@ -95,20 +102,20 @@ const TL = (() => {
     if (!rc) { ctl.update(); if (cam.position.y < 1.6) cam.position.y = 1.6 } draw(dt, now); if (!st.hideUi) { labels3(); if (st.shown !== st.e) { st.shown = st.e; sync() } }
   }
   function draw(dt, now) {
-    const e = st.e, mv = Math.abs(e - st.was) > 1e-5, h = e < D1, s = e > D0; GY.uE.value = e; const N = X.G; if (N.outM) N.outM.visible = e > 2.95; if (h) { X.set(e); X.tick(now / 1000) } if (e > 3.5) X.now(now / 1000);
-    const d = cam.position.distanceTo(ctl.target); N.H.fog.near = Math.max(d * .8 + 500, cam.position.y * 40); N.H.fog.far = N.H.fog.near + 3000 + cam.position.y * 150; S.fog.near = N.H.fog.near; S.fog.far = N.H.fog.far;
-    if (h) N.LM.forEach((l, i) => { if (X.ghosts[i]) X.ghosts[i].visible = st.ghost && e < l.E[0] - GY.RAMP * .6 });
-    if (s) { X.today(); if (TLSUN.hold({ sun, hemi, scene: S })) st.sh = true; CITYNEAR.tick(); WHST.tick(); carTick(dt); GLASSU.sync(); if (typeof RIVER !== 'undefined') RIVER.tick(dt); R.shadowMap.needsUpdate = SHD.s || mv || st.sh; SHD.s = false; R.render(S, cam) }
+    const e = st.e, mv = Math.abs(e - st.was) > 1e-5, h = e < D1, s = e > D0; const eg = GY.uE.value = eOf(PLS.gy), ef = FC.uE.value = eOf(PLS.fc), H = M.H; GY.outM.visible = eg > 2.95; if (h) { GY.setRiver(eg); FC.set(ef); GY.tickRiver(now / 1000) } if (e > 3.5) GY.tickNow(now / 1000);
+    const d = cam.position.distanceTo(ctl.target); H.fog.near = Math.max(d * .8 + 500, cam.position.y * 40); H.fog.far = H.fog.near + 3000 + cam.position.y * 150; S.fog.near = H.fog.near; S.fog.far = H.fog.far;
+    if (h) for (const P of ALL) { const e = eOf(P); P.G.LM.forEach((l, i) => { if (P.ghosts[i]) P.ghosts[i].visible = st.ghost && e < l.E[0] - GY.RAMP * .6 }) }
+    if (s) { FC.hide(true); if (TLSUN.hold({ sun, hemi, scene: S })) st.sh = true; CITYNEAR.tick(); WHST.tick(); carTick(dt); GLASSU.sync(); if (typeof RIVER !== 'undefined') RIVER.tick(dt); R.shadowMap.needsUpdate = SHD.s || mv || st.sh; SHD.s = false; R.render(S, cam) }
     /* 陰影：年代在動時才重算；手機隔一格算一次 */
-    if (h) { st.n = (st.n || 0) + 1; const up = st.sh || (mv ? !(IOS || LITE) || st.n % 2 === 0 : st.late); st.late = mv && !up; R.shadowMap.needsUpdate = !!up; if (!s) R.render(N.H, cam); else { R.getDrawingBufferSize(DB); if (!rtA || rtA.width !== DB.x || rtA.height !== DB.y) { if (rtA) rtA.dispose(); const p = { encoding: T.sRGBEncoding }; rtA = R.capabilities.isWebGL2 ? new T.WebGLMultisampleRenderTarget(DB.x, DB.y, p) : new T.WebGLRenderTarget(DB.x, DB.y, p); mixM.map = rtA.texture; mixM.needsUpdate = true } R.setRenderTarget(rtA); R.render(N.H, cam); R.setRenderTarget(null); const t = (e - D0) / (D1 - D0); mixM.opacity = 1 - t * t * (3 - 2 * t); R.autoClear = false; R.render(mixS, mixC); R.autoClear = true } }
+    if (h) { st.n = (st.n || 0) + 1; const up = st.sh || (mv ? !(IOS || LITE) || st.n % 2 === 0 : st.late); st.late = mv && !up; R.shadowMap.needsUpdate = !!up; if (!s) R.render(H, cam); else { R.getDrawingBufferSize(DB); if (!rtA || rtA.width !== DB.x || rtA.height !== DB.y) { if (rtA) rtA.dispose(); const p = { encoding: T.sRGBEncoding }; rtA = R.capabilities.isWebGL2 ? new T.WebGLMultisampleRenderTarget(DB.x, DB.y, p) : new T.WebGLRenderTarget(DB.x, DB.y, p); mixM.map = rtA.texture; mixM.needsUpdate = true } R.setRenderTarget(rtA); R.render(H, cam); R.setRenderTarget(null); const t = (e - D0) / (D1 - D0); mixM.opacity = 1 - t * t * (3 - 2 * t); R.autoClear = false; R.render(mixS, mixC); R.autoClear = true } }
     if (rtA && !(h && s)) { rtA.dispose(); rtA = null; mixM.map = null }   /* 淡接用的全螢幕畫布只在淡接時留著 */
     st.sh = false; st.was = e
   }
   /* 標籤：依年代顯示，重疊時留優先的 */
   function labels3() {
-    if (!st.lab) return; const W = view.clientWidth, Hh = view.clientHeight, e = st.e, used = [], F = st.fr || { x: 0, y: 0, w: W, h: Hh }, X0 = F.x, X1 = F.x + F.w, Y0 = F.y + 20, Y1 = st.fr ? F.y + F.h * (TREC.s.card === '0' ? .84 : .74) : Hh - pan.offsetHeight - 6; X.labs.sort((a, b) => a.p - b.p);
-    for (const l of X.labs) {
-      const gh = l.lm && st.ghost && e < l.a && l.lm.box, on = gh || e >= l.a && e < l.b; let x = 0, y = 0, ok = on; if (on) { const t = gh ? `${l.t}（${l.lm.ys || l.lm.y + ' 年'}才有）` : l.t; if (l.s !== t) { l.s = l.d.textContent = t; l.w = 0; l.d.classList.toggle('gh', !!gh) } if (!l.w) { l.w = l.d.offsetWidth || 80; l.h = l.d.offsetHeight || 24 }
+    if (!st.lab) return; const W = view.clientWidth, Hh = view.clientHeight, eo = new Map(ALL.map(P => [P, eOf(P)])), pr = l => l.X === X ? l.p : l.p + 10, used = [], F = st.fr || { x: 0, y: 0, w: W, h: Hh }, X0 = F.x, X1 = F.x + F.w, Y0 = F.y + 20, Y1 = st.fr ? F.y + F.h * (TREC.s.card === '0' ? .84 : .74) : Hh - pan.offsetHeight - 6; LABS.sort((a, b) => pr(a) - pr(b));   /* 目前地點的先放；另一個地點的靠近才出現 */
+    for (const l of LABS) {
+      const e = l.X === X || !l.own && cam.position.distanceTo(l.v) < 900 ? eo.get(l.X) : -99, gh = l.lm && st.ghost && e > -99 && e < l.a && l.lm.box, on = gh || e >= l.a && e < l.b; let x = 0, y = 0, ok = on; if (on) { const t = gh ? `${l.t}（${l.lm.ys || l.lm.y + ' 年'}才有）` : l.t; if (l.s !== t) { l.s = l.d.textContent = t; l.w = 0; l.d.classList.toggle('gh', !!gh) } if (!l.w) { l.w = l.d.offsetWidth || 80; l.h = l.d.offsetHeight || 24 }
         v.copy(l.v).project(cam); x = (v.x + 1) / 2 * W; y = (1 - v.y) / 2 * Hh; ok = v.z < 1 && x > X0 + l.w / 2 + 4 && x < X1 - l.w / 2 - 4 && y > Y0 && y < Y1 && !used.some(u => Math.abs(u[0] - x) < (u[2] + l.w) / 2 + 4 && Math.abs(u[1] - y) < (u[3] + l.h) / 2 + 2) }
       if (ok) { used.push([x, y, l.w, l.h]); l.d.style.transform = `translate(${(x - l.w / 2).toFixed(1)}px,${(y - l.h).toFixed(1)}px)` } if (l.on !== ok) { l.on = ok; l.d.style.opacity = ok ? 1 : 0 }
     }
@@ -123,6 +130,6 @@ const TL = (() => {
   const api = { st, get on() { return st.on }, get busy() { return !!(st.tw || st.cam) || (st.on && TREC.busy) }, enter, leave, to, look, swap, get place() { return X.k }, get G() { return X.G }, year: () => X.G.year(st.e), flags, sync, frame, draw, step, pack, light, pose, ui, code, title: () => `${X.t}・${now(st.e) ? '今天' : Math.round(X.G.year(st.e)) + ' 年'}`, end: () => st.cam && { p: st.cam.p1, t: st.cam.g1 } };
   /* 網址 ?mode=time（app.js 開頁後會把不認得的 mode 清掉，所以這裡先記下來）；有分享連結時由 share.js 處理 */
   if (/[?&]mode=time\b/.test(location.search) || SHARE.q && SHARE.q.get('gy')) { document.body.classList.add('tlload'); ui.hidden = wait.hidden = false; setTimeout(() => { if (!st.on && !st.ent) { document.body.classList.remove('tlload'); ui.hidden = true } }, 30000) }
-  if (/[?&]mode=time\b/.test(location.search) && !(SHARE.q && SHARE.q.get('gy'))) { const u = new URLSearchParams(location.search), y = +u.get('y'); const w = setInterval(() => { if (!window.__share || !__share.ready) return; clearInterval(w); enter({ place: u.get('place') || 'gy' }).then(() => { if (y && st.on) st.e = X.G.e(y) }) }, 200) }   /* 等其他程式都載入、起始畫面放好 */
+  if (/[?&]mode=time\b/.test(location.search) && !(SHARE.q && SHARE.q.get('gy'))) { const u = new URLSearchParams(location.search), y = +u.get('y'); const w = setInterval(() => { if (!window.__share || !__share.ready) return; clearInterval(w); enter({ place: u.get('place') || 'gy' }).then(() => { if (y && st.on) st.e = Math.max(0, X.G.e(y)) }) }, 200) }   /* 等其他程式都載入、起始畫面放好 */
   return api
 })();

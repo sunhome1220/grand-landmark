@@ -13,10 +13,10 @@ GY.col = h => new T.Color(h).convertSRGBToLinear();
 GY.pick = (r, a) => a[Math.floor(r() * a.length)];
 /* 材質：單一低多邊形材質，顏色放在頂點。uN＝夜燈亮度，頂點第三個值 g 是這個面夜裡有多亮 */
 GY.uN = { value: 0 };
-GY.patch = m => { m.onBeforeCompile = s => { s.uniforms.uE = GY.uE; s.uniforms.uN = GY.uN; s.vertexShader = 'attribute vec3 aE;uniform float uE;varying float vGy;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+GY.patch = (m, uE = GY.uE) => { m.onBeforeCompile = s => { s.uniforms.uE = uE; s.uniforms.uN = GY.uN; s.vertexShader = 'attribute vec3 aE;uniform float uE;varying float vGy;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
  {float rp=abs(aE.y-8.)<.1?.05:${GY.RAMP},k=clamp((uE-aE.x+rp)/rp,0.,1.)*clamp((aE.y+${GY.RAMP}-uE)/${GY.RAMP},0.,1.);k=k*k*(3.-2.*k);transformed.y*=k;vGy=aE.z;if(k<.003)transformed=vec3(0.,-60.,0.);}`); if (s.fragmentShader.includes('#include <emissivemap_fragment>')) s.fragmentShader = 'uniform float uN;varying float vGy;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vGy*uN*vec3(1.,.6,.26)*(.35+vColor.rgb);') }; m.customProgramCacheKey = () => 'gy' + m.type; return m };
-GY.mat = GY.patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: T.DoubleSide }));
-GY.depth = GY.patch(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide }));
+/* 每個地點有自己的年代刻度（GY.uE、FC.uE），所以材質各一份；網格放進哪個地點的 root 或 today，就用那個地點的材質 */
+GY.kit = N => { N.mat = GY.patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: T.DoubleSide }), N.uE); N.depth = GY.patch(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide }), N.uE); N.root.userData.N = N.today.userData.N = N }; GY.kit(GY);
 
 /* 貴陽街中心線（現在的門牌與兩側建物量出來的）；清代沿用同一條線，方便古今同鏡頭 */
 GY.CL = [[-207, 7], [-177, 9], [-115, 9.7], [-83, 6.5], [-45, 3], [-15, 0], [25, -3.5], [55, -5.5], [105, -7.5], [155, -10.5], [183, -9], [212, 5], [255, 13.5], [305, 21], [355, 29], [415, 39]];
@@ -51,7 +51,7 @@ GY.Batch = class {
   /* 同一份網格可以放進多個場景 */
   done(sets, cast = true) {
     const g = new T.BufferGeometry(), A = (n, a, z) => g.setAttribute(n, new T.BufferAttribute(a, 3, z)); A('position', new Float32Array(this.p)); A('normal', new Int8Array(this.n), true); A('color', new Uint8Array(this.c), true); A('aE', new Float32Array(this.e)); g.setIndex(new T.BufferAttribute(new Uint32Array(this.i), 1)); g.computeBoundingSphere(); GY.nv = (GY.nv || 0) + this.p.length / 3; this.p = []; this.n = []; this.c = []; this.e = []; this.i = [];   /* 組裝用的陣列比成品大好幾倍，會被其他函式的閉包留住，用完就清掉 */
-    return sets.map(s => { const q = new T.Mesh(g, GY.mat); q.castShadow = cast; q.receiveShadow = true; q.customDepthMaterial = GY.depth; s.add(q); return q })
+    return sets.map(s => { const N = s.userData.N, q = new T.Mesh(g, N.mat); q.castShadow = cast; q.receiveShadow = true; q.customDepthMaterial = N.depth; s.add(q); return q })
   }
 };
 /* 座標系：原點 (x,z)，u 方向角 a（弧度，0＝往東），v＝u 右轉 90°（flip 時左轉） */
@@ -78,7 +78,9 @@ GY.hip = (B, f, uc, vc, y, a, b, ra, rb, H, lift, col, ridge = GY.col('#d3c3a8')
 };
 
 /* ---------- 重複物件（樹、船）用 InstancedMesh；每個實例帶自己的 [出現, 消失] ---------- */
-GY.inst = (geo, list, sets) => { const n = list.length, o = new T.Object3D(), E = new Float32Array(n * 3), g = geo.clone(), M = []; list.forEach((q, i) => { E[i * 3] = q.E[0]; E[i * 3 + 1] = q.E[1]; o.position.set(q.x, q.y || 0, q.z); o.rotation.set(0, q.a || 0, 0); o.scale.set(q.s, q.sy || q.s, q.s); o.updateMatrix(); M.push(o.matrix.clone()) }); g.setAttribute('aE', new T.InstancedBufferAttribute(E, 3)); return sets.map(s => { const m = new T.InstancedMesh(g, GY.mat, n); M.forEach((q, i) => m.setMatrixAt(i, q)); m.castShadow = true; m.receiveShadow = true; m.customDepthMaterial = GY.depth; m.frustumCulled = false; s.add(m); return m }) };
+GY.inst = (geo, list, sets) => { const n = list.length, o = new T.Object3D(), E = new Float32Array(n * 3), g = geo.clone(), M = []; list.forEach((q, i) => { E[i * 3] = q.E[0]; E[i * 3 + 1] = q.E[1]; o.position.set(q.x, q.y || 0, q.z); o.rotation.set(0, q.a || 0, 0); o.scale.set(q.s, q.sy || q.s, q.s); o.updateMatrix(); M.push(o.matrix.clone()) }); g.setAttribute('aE', new T.InstancedBufferAttribute(E, 3)); GY.sphere(g, M); return sets.map(s => { const N = s.userData.N, m = new T.InstancedMesh(g, N.mat, n); M.forEach((q, i) => m.setMatrixAt(i, q)); m.castShadow = true; m.receiveShadow = true; m.customDepthMaterial = N.depth; m.frustumCulled = n > 20; s.add(m); return m }) };
+/* 整批副本的外接球：不在畫面裡就整批不畫（會動的船和自行車數量少，不裁切） */
+GY.sphere = (g, M) => { g.computeBoundingSphere(); const q = g.boundingSphere, b = new T.Box3(), v = new T.Vector3(), t = new T.Sphere(); let R = 0; for (const m of M) { t.copy(q).applyMatrix4(m); b.expandByPoint(v.copy(t.center)); R = Math.max(R, t.radius) } if (M.length) { b.getBoundingSphere(q); q.radius += R } };
 /* 把一批畫好的面變成可重複使用的幾何 */
 GY.geo = fn => { const B = new GY.Batch(); fn(B, (u, y, v) => [u, y, v]); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(B.n), 3, true)); g.setAttribute('color', new T.BufferAttribute(new Uint8Array(B.c), 3, true)); g.setIndex(B.i); return g };
 GY.TREE = (c, tall) => GY.geo((B, f) => { const G = GY.col(c), r = GY.rand(tall ? 5 : 9); B.cyl(f, 0, 0, 0, .05, .035, .5, GY.col('#5b4a3a'), 5); for (const [x, y, z, q] of tall ? [[0, .62, 0, .2], [.07, .82, .05, .15], [-.08, .45, .06, .14]] : [[0, .72, 0, .27], [.2, .58, .08, .2], [-.17, .6, .14, .2], [.02, .56, -.2, .19]]) { const k = 6, R = [[0, 1], [.75, .55], [.95, -.1], [.5, -.75]].map(([a, h]) => Array.from({ length: k }, (_, i) => { const t = i / k * 6.283, e = q * a * (.88 + r() * .24); return [x + Math.cos(t) * e, y + h * q, z + Math.sin(t) * e] })); for (let j = 0; j < 3; j++) for (let i = 0; i < k; i++) B.quad(R[j][i], R[j][(i + 1) % k], R[j + 1][(i + 1) % k], R[j + 1][i], G.clone().multiplyScalar(1.2 - j * .28)) } });

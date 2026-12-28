@@ -2,7 +2,7 @@
 GY.LAMP = []; GY.uG = { value: 0 }; GY.lamp = (p, s, E, k = 0) => GY.LAMP.push([p, s, E, k]);
 GY.glow = (sets, O = GY) => {   /* O：燈的座標原點（貴陽街 GY、台北城 FC） */
   const n = GY.LAMP.length, g = new T.InstancedBufferGeometry(), P = new Float32Array(n * 3), A = new Float32Array(n * 4); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); GY.LAMP.forEach(([p, s, E, k], i) => { P.set([p[0] + O.OX, p[1], p[2] + O.OZ], i * 3); A.set([s, k, E[0], E[1]], i * 4) }); g.setAttribute('iP', new T.InstancedBufferAttribute(P, 3)); g.setAttribute('iA', new T.InstancedBufferAttribute(A, 4)); g.instanceCount = n;
-  const m = new T.ShaderMaterial({ uniforms: { uE: GY.uE, uG: GY.uG }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false, toneMapped: false,
+  const m = new T.ShaderMaterial({ uniforms: { uE: O.uE, uG: GY.uG }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false, toneMapped: false,
     vertexShader: `attribute vec3 iP;attribute vec4 iA;uniform float uE;varying vec2 vQ;varying float vK;varying float vF;
 #include <common>
 #include <logdepthbuf_pars_vertex>
