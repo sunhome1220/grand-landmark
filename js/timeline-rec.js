@@ -84,6 +84,25 @@ const TREC = (() => {
   const GYR = { PN, CARD, SEG, CAMC, CK, ONE, EK, sig: '《台北第一街》© sunhome1220', miss: (p, e) => p === 'D' && e < 2.35 ? '這個年代還沒有青山宮，建議先選 1908 或今天。' : (p === 'A' || p === 'B') && e < .9 ? '這個年代還沒有祖師廟。' : '' };
   const place = (k, r) => { Q = r || GYR; cur = null; sg.textContent = Q.sig; sh.querySelectorAll('[data-k=path]').forEach(b => { if (Q.PN[b.dataset.x]) b.textContent = Q.PN[b.dataset.x][0] }) };
 
+  /* ---------- 錄影時的標籤（Sean 2026/12/28：「標籤在錄影時若頻繁的換位置會造成干擾」） ----------
+     平常瀏覽是每一格重新挑、重疊就換；錄影時改成少而穩：同時最多三個、只放主要地名；
+     要在框內站穩 0.5 秒、照目前速度 1.5 秒後還在框內才出現，出現後優先留著，消失後 8 秒內不再出現；框內沒有主要地名時才放一個次要的；鏡頭帶得太快（每秒超過框寬四成）就淡出 */
+  const LMAX = 3, lv = new T.Vector3(); let lc = 0;
+  function labels(L, X, eOf) {
+    const F = st.fr, dt = Math.max(1e-3, Math.min(.1, clk - lc)), e = eOf(X), used = []; lc = clk; const y1 = F.y + F.h * (s.card === '0' ? .9 : .72);
+    const cand = L.filter(l => l.X === X && l.p <= 4 && e >= l.a && e < l.b); for (const l of L) if (l.on && !cand.includes(l)) off(l);
+    for (const l of cand) {
+      if (!l.w) { l.w = l.d.offsetWidth || 80; l.h = l.d.offsetHeight || 24 } lv.copy(l.v).project(cam); const x = F.x + (lv.x + 1) / 2 * F.w, y = F.y + (1 - lv.y) / 2 * F.h, m = l.on ? 4 : 18, v = l.fx == null ? 0 : Math.hypot(x - l.fx, y - l.fy) / dt / F.w; const k = 1.5 / dt, x2 = l.fx == null ? x : x + (x - l.fx) * k, y2 = l.fy == null ? y : y + (y - l.fy) * k; l.soon = l.on || x2 > F.x + l.w / 2 && x2 < F.x + F.w - l.w / 2 && y2 > F.y + l.h && y2 < y1; l.fx = x; l.fy = y; l.sp = l.sp == null ? v : l.sp + (v - l.sp) * Math.min(1, dt * 5);
+      l.ok = lv.z < 1 && x > F.x + l.w / 2 + m && x < F.x + F.w - l.w / 2 - m && y > F.y + l.h + m && y < y1 - m && l.sp < (l.on ? .4 : .22); l.hold = l.ok ? (l.hold || 0) + dt : 0
+    }
+    cand.sort((a, b) => (b.on ? 1 : 0) - (a.on ? 1 : 0) || a.p - b.p || (b.hold || 0) - (a.hold || 0));
+    for (const l of cand) {
+      const g = l.on ? 2 : 14, ok = l.ok && used.length < LMAX && (l.on || s.st === 'stop' || l.soon && l.hold > (l.p > 1.5 ? 1.5 : .5) && clk > (l.back || 0)) && (l.p <= 1.5 || l.on || !used.length) && !used.some(u => Math.abs(u[0] - l.fx) < (u[2] + l.w) / 2 + g && Math.abs(u[1] - l.fy) < (u[3] + l.h) / 2 + g);
+      if (l.on || ok) { l.px = l.fx; l.py = l.fy; l.d.style.transform = `translate(${(l.px - l.w / 2).toFixed(1)}px,${(l.py - l.h).toFixed(1)}px)` } if (ok) { used.push([l.fx, l.fy, l.w, l.h]); if (!l.on) { l.on = true; l.d.style.opacity = 1 } } else if (l.on) off(l)
+    }
+  }
+  const off = l => { l.on = false; l.back = clk + 8; l.d.style.opacity = 0 };
+
   /* ---------- 播放 ---------- */
   let ci = -1, ct = 0, co = 0, clk = 0;
   const near = e => { let k = 0; Q.CARD.forEach((c, i) => { if (e >= c[0] - .03) k = i }); return k }, card = i => { ci = i; ct = clk; ctx.textContent = Q.CARD[i][1].replace('{y}', Math.round(TL.G.year(st.tw ? st.tw.b : st.e))); csb.textContent = Q.CARD[i][2] || '' };
@@ -123,5 +142,5 @@ const TREC = (() => {
   const pack = () => s.open ? '.' + [s.path, s.dur, s.mask, ['am', 'dusk', 'night'].indexOf(s.light), (s.lab ? 1 : 0) + (s.card !== '0' ? 2 : 0) + (s.note ? 4 : 0) + (s.geo ? 8 : 0) + (s.card === '2' ? 16 : 0) + (s.sig ? 32 : 0)].join('.') : '';
   function unpack(t) { const m = String(t).match(/^\d+\.\d+\.([A-J])\.(8|12|15|30|45)\.(9|16|0)\.([0-2])\.(\d{1,2})$/); if (!m) return; s.path = m[1]; s.dur = +m[2]; s.mask = m[3]; const l = ['am', 'dusk', 'night'][+m[4]]; s.lab = !!(m[5] & 1); s.card = m[5] & 2 ? m[5] & 16 ? '2' : 'all' : '0'; s.note = !!(m[5] & 4); s.geo = !!(m[5] & 8); s.sig = !!(m[5] & 32); TL.light(l); show(true) }
   const leave = () => show(false);
-  return { s, place, step, play, pause, stop, rec, show, pack, unpack, leave, pose, prep, frame, sync, card: { box: cd, a: ctx, b: csb, get o() { return co } }, el: { nt, sg, geo, gb, bt, ndl, hint, dip }, get busy() { return s.open && (s.st === 'play' || s.seek != null || OUT.on || OUT.arm || Math.abs(o.y - c.y) + Math.abs(o.p - c.p) + Math.abs(o.z - c.z) > 1e-3) } }
+  return { s, place, labels, step, play, pause, stop, rec, show, pack, unpack, leave, pose, prep, frame, sync, card: { box: cd, a: ctx, b: csb, get o() { return co } }, el: { nt, sg, geo, gb, bt, ndl, hint, dip }, get busy() { return s.open && (s.st === 'play' || s.seek != null || OUT.on || OUT.arm || Math.abs(o.y - c.y) + Math.abs(o.p - c.p) + Math.abs(o.z - c.z) > 1e-3) } }
 })();
