@@ -18,7 +18,7 @@ GY.river = () => {
   for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; if (Math.min(Q[a * 3], Q[b * 3], Q[c * 3], Q[d * 3]) > -.2) continue; I.push(a, c, b, b, c, d) }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(n * 3).map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('aH', new T.BufferAttribute(Q, 3)); g.setIndex(I);
   const u = GY.RU = { uA: { value: 0 }, uB: { value: 0 }, uL: { value: -1.3 }, uT: { value: 0 }, uSun: { value: new T.Vector3(.4, .6, .5) }, uSc: { value: new T.Color(0) }, uSky: { value: new T.Color(0x9cc7ea) }, uLow: { value: new T.Color(0xc4dbeb) }, uDk: { value: 1 }, uCam: { value: cam.position } };
-  const NOI = 'float gH(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1.,0.)),f.x),mix(gH(i+vec2(0.,1.)),gH(i+vec2(1.,1.)),f.x),f.y);}\n';
+  const NOI = GY.NOI;
   const bed = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }); bed.onBeforeCompile = s => {
     Object.assign(s.uniforms, u); s.vertexShader = 'attribute vec3 aH;uniform float uA,uB;varying vec3 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y=mix(mix(aH.x,aH.y,uA),aH.z,uB);vW=(modelMatrix*vec4(transformed,1.)).xyz;');
     s.fragmentShader = 'varying vec3 vW;uniform float uL,uB,uT;uniform vec3 uSky,uLow;uniform vec3 uSun,uSc;\n' + NOI + s.fragmentShader.replace('#include <color_fragment>', `float gh=vW.y-uL,gn=gN(vW.xz*.09)*.6+gN(vW.xz*.45)*.4,gw=1.-smoothstep(.05,.95,gh+(gn-.5)*.5);
@@ -41,20 +41,7 @@ GY.river = () => {
  vec3 deep=mix(vec3(.095,.19,.205),vec3(.15,.225,.2),m0)*uDk;diffuseColor.rgb=mix(deep,sky,clamp(fr*1.05,0.,.9));
  vec3 h=normalize(V+uSun);vec2 sl=h.xz/max(h.y,.05)-w*1.5;vec2 az=normalize(uSun.xz+1e-5);float la=dot(sl,az),lb=dot(sl,vec2(-az.y,az.x)),wd=mix(.011,.05,1.-smoothstep(.1,.5,uSun.y));float gl=exp(-lb*lb/(wd*.35)-la*la/wd)*(.35+1.1*smoothstep(.35,.8,n0*.6+m0*.4));diffuseColor.rgb+=uSc*gl;
 #include <color_fragment>`) }; wm.customProgramCacheKey = () => 'gywat';
-  const wat = new T.Mesh(new T.PlaneGeometry(9000, 9000), wm); wat.rotation.x = -Math.PI / 2; GY.root.add(wat);
-
-  /* 陸地：艋舺這岸、對岸（江子翠）、北岸（三重），輪廓照今天的河道，舊時的岸線不明 */
-  const gm = c => { const m = new T.MeshStandardMaterial({ color: c, roughness: 1, side: T.DoubleSide }); return m }, land = (pts, y, m) => { const s = new T.ShapeGeometry(new T.Shape(pts.map(p => new T.Vector2(p[0], -p[1])))); s.rotateX(-Math.PI / 2); const o = new T.Mesh(s, m); o.position.y = y; o.receiveShadow = true; GY.root.add(o); return o };
-  /* 市街範圍的地面是土色，外圍是草地與田；範圍隨年代擴大（示意） */
-  const uR = { value: 20 }, uG = { value: C('#8a9f58') }, mL = gm(0xffffff); mL.onBeforeCompile = s => {
-    s.uniforms.uR = uR; s.uniforms.uG = uG; s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vW=(modelMatrix*vec4(transformed,1.)).xyz;');
-    s.fragmentShader = 'varying vec3 vW;uniform float uR;uniform vec3 uG;\n' + NOI + s.fragmentShader.replace('#include <color_fragment>', `vec2 q=vW.xz-vec2(${GY.OX}.,${GY.OZ}.);float d1=length(vec2(max(0.,abs(q.x-20.)-205.),q.y)),d2=length(vec2(q.x,max(0.,abs(q.y-165.)-165.))),gn=gN(q*.03)*.65+gN(q*.13)*.35;
- diffuseColor.rgb=mix(diffuseColor.rgb,uG*(.8+.4*gn),smoothstep(uR*.75,uR*1.15+14.,min(d1,d2+(uR<40.?60.-uR*1.5:0.))+(gn-.5)*30.));
-#include <color_fragment>`) }; mL.customProgramCacheKey = () => 'gyland';
-  const mF = gm(0x7f9a55), bk = GY.BANK; land([...bk, [900, -1600], [5000, -1800], [5000, 5000], [-1100, 5000]], 0, mL);
-  land([[-1735, 20], [-1700, 160], [-1735, 480], [-1690, 1050], [-1500, 1500], [-1300, 5000], [-7000, 5000], [-7000, 150], [-3000, 60]], -.35, mF); land([[-7000, -500], [-3000, -560], [-1375, -640], [-1230, -660], [-1005, -750], [-805, -850], [-350, -1150], [100, -1650], [400, -5500], [-7000, -5500]], -.35, mF);
-  /* 遠山：用主頁的實際地形 */
-  for (const m of S.children) if (m.isMesh && m.geometry.parameters && /Plane/.test(m.geometry.type) && m.geometry.parameters.widthSegments > 60 && m.geometry.parameters.widthSegments !== 80) { const o = new T.Mesh(m.geometry, m.material); o.position.copy(m.position).sub(GY.root.position); GY.root.add(o) }
+  const wat = new T.Mesh(new T.PlaneGeometry(16000, 16000, 40, 40), wm); wat.rotation.x = -Math.PI / 2; wat.position.set(FC.OX - GY.OX, 0, FC.OZ - GY.OZ); GY.root.add(wat);
 
   /* 碼頭石階、木棧：1709 只有土岸與木棧，1792 起有石階 */
   const B = new GY.Batch(), r = GY.rand(77), f = GY.frame(-213, 7, Math.PI / 2 + .35), WD = C('#80664a'); B.E = [1, 3.3]; for (let i = 0; i < 9; i++) B.box(f, 0, i * .9 - 1, -5, 22 - i * .2, .95, 5.05 - i * .3, C(i & 1 ? '#a39b8b' : '#989081')); B.box(f, 0, -4, -.5, 24, 5.4, .58, C('#aaa191'));
@@ -75,9 +62,9 @@ GY.river = () => {
   let was = -1;
   /* e 變了才更新的部分 */
   function set(e) {
-    if (Math.abs(e - was) < 1e-4) return; was = e; u.uA.value = ss(2.1, 2.96, e); u.uB.value = ss(3.16, 3.62, e); u.uL.value = -1.3 - .75 * u.uA.value; wat.position.y = u.uL.value; mL.color.copy(at(GC, e));
+    if (Math.abs(e - was) < 1e-4) return; was = e; u.uA.value = ss(2.1, 2.96, e); u.uB.value = ss(3.16, 3.62, e); u.uL.value = -1.3 - .75 * u.uA.value; wat.position.y = u.uL.value; GY.LU.uS.value.copy(at(GC, e));
     const wd = ss(2.45, 2.95, e), i = Math.min(3, Math.floor(e)), h = i === 2 ? HW[2] + (HW[3] - HW[2]) * wd : HW[i] + (HW[i + 1] - HW[i]) * ss(0, .9, e - i), q = at(RC, e), s = at(SC, e), p = h * .36;
-    uR.value = i === 3 ? TR[3] + (TR[4] - TR[3]) * (e - 3) ** 2 : TR[i] + (TR[i + 1] - TR[i]) * (e - i);
+    GY.LU.uR.value = i === 3 ? TR[3] + (TR[4] - TR[3]) * (e - 3) ** 2 : TR[i] + (TR[i + 1] - TR[i]) * (e - i);
     SX.forEach((x, k) => { const z = GY.zo(x) + (GY.zc(x) - GY.zo(x)) * wd; [[-h, .05], [h, .05], [-p, .09], [p, .09]].forEach(([d, y], j) => { const m = (k * 4 + j) * 3; rp[m] = x; rp[m + 1] = y; rp[m + 2] = z + d; const c = j < 2 ? q : s; rc[m] = c.r; rc[m + 1] = c.g; rc[m + 2] = c.b }) }); RW.attributes.position.needsUpdate = RW.attributes.color.needsUpdate = true
   }
   function tick(t) { u.uT.value = t; for (const [m, l, dr] of im) { l.forEach((b, i) => { o.position.set(b.x + Math.sin(t * .11 + i) * 1.2, u.uL.value - dr + Math.sin(t * 1.1 + i * 1.7) * .13, b.z + Math.cos(t * .09 + i * 2) * 1.2); o.rotation.set(Math.sin(t * .8 + i) * .022, b.a + Math.sin(t * .15 + i) * .04, Math.sin(t * .95 + i * 2) * .03); o.scale.setScalar(1); o.updateMatrix(); m.setMatrixAt(i, o.matrix) }); m.instanceMatrix.needsUpdate = true } }
