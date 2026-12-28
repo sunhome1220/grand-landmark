@@ -81,5 +81,5 @@ gate(ll);
     S.add(now, fut);
     LMK.push({ name: '艋舺清水巖祖師廟', x: 2622, z: -668, top: 11, y0: .01, r: 26, a: '祖師廟 清水祖師 康定路81號 一甲子 廟埕 廟口 萬華', va: -1.42, vd: 82, ch: 62, alt })
   }
-  return { old, build, alt }
+  return { old, build, alt, gable: (rd, ...a) => { const o = RD; RD = rd; gable(...a); RD = o } }   /* gable 也給 js/guiyang-gates.js 用，第一個參數是屋脊顏色 */
 })();
