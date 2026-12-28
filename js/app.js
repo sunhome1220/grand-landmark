@@ -41,7 +41,7 @@ function loop(now) {
   /* 自動解析度：只在「鏡頭在動」時依幀率調降（拖曳順暢）；停下來 0.35 秒後回到最高解析度，靜止畫面清楚且不再來回切換 */
   { const k = cam.position.x + cam.position.y * 3 + cam.position.z * 7 + ctl.target.x * 11 + ctl.target.y * 13 + ctl.target.z * 17 + cam.fov * 19; if (Math.abs(k - camKey) > 1e-4 || anim || TL.busy) { camKey = k; idleT = 0 } else idleT += dt }
   const MIN_DPR = Math.min(MAX_DPR, 1.1);   // 再低邊緣會明顯變成鋸齒、轉動時一直跳
-  if (!HQ.on && !HQ.pano && !document.hidden) {
+  if (!HQ.on && !HQ.pano && !document.hidden && !TL.st.fix) {
     if (idleT > .35) { if (R.getPixelRatio() !== MAX_DPR) applyDpr(MAX_DPR); slowAcc = fastAcc = 0 }
     else if (rawMs > 4 && rawMs < 120) {
       if (R.getPixelRatio() !== curDpr) applyDpr(curDpr);
