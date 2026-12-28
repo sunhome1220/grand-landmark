@@ -55,15 +55,17 @@ const TL = (() => {
     if (!mixM) { mixM = new T.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false }); mixS = new T.Scene(); mixC = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); { const m = new T.Mesh(new T.PlaneGeometry(2, 2), mixM); m.frustumCulled = false; mixS.add(m) } }
     S.add(N.today); N.today.visible = false; X.ready = true
   }
+  /* 放掉顯示卡上的那一份（主記憶體的還在，下次畫到會自動再上傳）。手機記憶體有限，兩個地點不同時佔著 */
+  const free = g => g.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.isInstancedMesh) m.dispose() });
   /* 載入某個地點；已經載過就直接用 */
-  const load = async P => { if (!P.ready) try { await (P.loading = P.loading || build(P)) } catch (e) { console.warn('時間軸載入失敗', e); P.loading = null; window.__share && __share.toast('時間軸沒有載入成功，請檢查網路後再按一次'); return false } return true };
+  const load = async P => { if (!P.ready) try { await (P.loading = P.loading || build(P)) } catch (e) { console.warn('時間軸載入失敗', e); P.loading = null; try { for (const g of [P.G.root, P.G.today]) { free(g); g.clear() } } catch (_) { }   /* 蓋到一半的要清掉，不然每重試一次就多佔一份記憶體，手機會當掉 */ window.__share && __share.toast('時間軸沒有載入成功，請檢查網路後再按一次'); return false } return true };
   /* 接上／拿掉目前地點的場景 */
   const attach = () => { lay.replaceChildren(...X.labs.map(l => l.d)); TLSUN.at(X.sunH.target.position, X.sun.m); sun.target.position.copy(X.sunH.target.position); X.G.today.visible = true; ctl.maxDistance = X.md; TREC.place(X.k, X.G.REC); face(); st.was = -9; st.shown = null };
   const detach = () => { X.G.today.visible = false; X.off() };
   /* 換地點：年代回到該地點的起始年代，光影沿用 */
   async function swap(k, keep) {
     if (!PLS[k] || k === X.k || swp) return; swp = true; wait.hidden = false; await tick(); const ok = await load(PLS[k]); wait.hidden = true; swp = false; if (!ok || !st.on) return;
-    const lt = TLSUN.k; TREC.leave(); TLSUN.off(two()); detach(); X = PLS[k]; st.tw = st.cam = null; attach(); light(lt); st.e = X.e0; if (!keep) look('all', 0); url(true); sync(); flags()
+    const lt = TLSUN.k; TREC.leave(); TLSUN.off(two()); detach(); free(X.G.H); if (X.sunH.shadow.map) { X.sunH.shadow.map.dispose(); X.sunH.shadow.map = null } X = PLS[k]; st.tw = st.cam = null; attach(); light(lt); st.e = X.e0; if (!keep) look('all', 0); url(true); sync(); flags()
   }
   async function enter(o = {}) {
     if (st.on) { if (o.place && o.place !== X.k) await swap(o.place, true); if (o.code) code(o.code); if (o.cam) at(o.cam); if (o.code) TREC.unpack(o.code); return } if (st.ent) return; st.ent = true; if (PLS[o.place]) X = PLS[o.place]; else if (o.code) X = PLS.gy; face(); wait.hidden = false; ui.hidden = false; document.body.classList.add('tlload');   /* 載入中只留畫面和提示，主頁和時間軸的底部面板都先收起來，不會疊在一起 */
@@ -93,12 +95,13 @@ const TL = (() => {
     if (!rc) { ctl.update(); if (cam.position.y < 1.6) cam.position.y = 1.6 } draw(dt, now); if (!st.hideUi) { labels3(); if (st.shown !== st.e) { st.shown = st.e; sync() } }
   }
   function draw(dt, now) {
-    const e = st.e, mv = Math.abs(e - st.was) > 1e-5, h = e < D1, s = e > D0; GY.uE.value = e; const N = X.G; if (N.out) N.out.visible = e > 2.95; if (h) { X.set(e); X.tick(now / 1000) } if (e > 3.5) X.now(now / 1000);
+    const e = st.e, mv = Math.abs(e - st.was) > 1e-5, h = e < D1, s = e > D0; GY.uE.value = e; const N = X.G; if (N.outM) N.outM.visible = e > 2.95; if (h) { X.set(e); X.tick(now / 1000) } if (e > 3.5) X.now(now / 1000);
     const d = cam.position.distanceTo(ctl.target); N.H.fog.near = Math.max(d * .8 + 500, cam.position.y * 40); N.H.fog.far = N.H.fog.near + 3000 + cam.position.y * 150; S.fog.near = N.H.fog.near; S.fog.far = N.H.fog.far;
     if (h) N.LM.forEach((l, i) => { if (X.ghosts[i]) X.ghosts[i].visible = st.ghost && e < l.E[0] - GY.RAMP * .6 });
     if (s) { X.today(); if (TLSUN.hold({ sun, hemi, scene: S })) st.sh = true; CITYNEAR.tick(); WHST.tick(); carTick(dt); GLASSU.sync(); if (typeof RIVER !== 'undefined') RIVER.tick(dt); R.shadowMap.needsUpdate = SHD.s || mv || st.sh; SHD.s = false; R.render(S, cam) }
     /* 陰影：年代在動時才重算；手機隔一格算一次 */
     if (h) { st.n = (st.n || 0) + 1; const up = st.sh || (mv ? !(IOS || LITE) || st.n % 2 === 0 : st.late); st.late = mv && !up; R.shadowMap.needsUpdate = !!up; if (!s) R.render(N.H, cam); else { R.getDrawingBufferSize(DB); if (!rtA || rtA.width !== DB.x || rtA.height !== DB.y) { if (rtA) rtA.dispose(); const p = { encoding: T.sRGBEncoding }; rtA = R.capabilities.isWebGL2 ? new T.WebGLMultisampleRenderTarget(DB.x, DB.y, p) : new T.WebGLRenderTarget(DB.x, DB.y, p); mixM.map = rtA.texture; mixM.needsUpdate = true } R.setRenderTarget(rtA); R.render(N.H, cam); R.setRenderTarget(null); const t = (e - D0) / (D1 - D0); mixM.opacity = 1 - t * t * (3 - 2 * t); R.autoClear = false; R.render(mixS, mixC); R.autoClear = true } }
+    if (rtA && !(h && s)) { rtA.dispose(); rtA = null; mixM.map = null }   /* 淡接用的全螢幕畫布只在淡接時留著 */
     st.sh = false; st.was = e
   }
   /* 標籤：依年代顯示，重疊時留優先的 */

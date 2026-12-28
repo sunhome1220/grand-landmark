@@ -20,5 +20,5 @@ GY.out = async (N, k, skip) => {
   /* 逐棟上色的網格不能和其他網格共用材質（r128 會拿錯著色器），所以另開一份 */
   const n = Q.length, g = GY.geo((B, f) => { B.box(f, 0, 0, 0, 1, 1, 1, new T.Color(1, 1, 1), new T.Color(.82, .82, .82)) }), E = new Float32Array(n * 3), m = new T.InstancedMesh(g, GY.patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: T.DoubleSide })), n), o = new T.Object3D();
   Q.forEach((q, i) => { E[i * 3] = q[6]; E[i * 3 + 1] = q[7]; o.position.set(q[0], 0, q[1]); o.rotation.set(0, -q[4], 0); o.scale.set(q[2], q[5], q[3]); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, GY.col(q[8] === LOW && q[2] * q[3] > 700 ? '#a39c8e' : GY.pick(r, q[8]))) });
-  g.setAttribute('aE', new T.InstancedBufferAttribute(E, 3)); m.frustumCulled = false; m.receiveShadow = false; m.name = 'gy-out'; N.root.add(m); N.out = m; N.outN = n
+  g.setAttribute('aE', new T.InstancedBufferAttribute(E, 3)); m.frustumCulled = false; m.receiveShadow = false; m.name = 'gy-out'; N.root.add(m); N.outM = m; N.outN = n   /* 不能叫 N.out：貴陽街的 N 就是 GY，會蓋掉 GY.out，之後切台北城就載入失敗 */
 };
