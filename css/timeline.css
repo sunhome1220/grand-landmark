@@ -92,7 +92,7 @@ body.timeline{overflow:hidden}body.timeline #view{height:100vh!important;height:
 #tl-sig{position:absolute;left:5%;bottom:3%;color:rgba(255,255,255,.72);font-size:12px;font-weight:500;text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap}
 #tl-rnote{position:absolute;right:4%;bottom:7%;color:rgba(255,255,255,.88);font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #tl-fade{position:absolute;inset:0;background:#0d0b0a;opacity:0}
-body.timeline.tlrec #tlui #tlp,body.timeline.tlrec #tlui #tl-note:not([hidden]),body.tlrec #tog,body.tlrec #modesw,body.tlrec #toast,body.tlrec #newver,body.timeline #tlui.recs #tlp,body.timeline #tlui.recs #tl-note:not([hidden]){display:none!important}
+body.timeline.tlrec #tlui #tlp,body.timeline.tlrec #tlui #tl-note:not([hidden]),body.tlrec #tog,body.tlrec #modesw,body.tlrec #newver,body.timeline #tlui.recs #tlp,body.timeline #tlui.recs #tl-note:not([hidden]){display:none!important}
 @media (max-height:500px) and (orientation:landscape){#tr-bar{left:auto;right:0;width:250px;padding-right:calc(12px + env(safe-area-inset-right,0px));top:0;display:flex;flex-direction:column;justify-content:flex-end}.tr-bt{grid-template-columns:1fr 1fr}#tr-set{font-size:12.5px}#tr-set b{font-size:13.5px}#tr-set em{margin-left:5px}#tl-rec{left:auto;right:250px;bottom:0;max-height:100%;width:min(520px,60vw);border-radius:14px 0 0 0}.tr-row{margin-top:5px}.tr-row button{height:34px}#tr-live{left:auto;width:250px}}
 #tl-geo{position:absolute;right:4%;top:3%;display:flex;flex-direction:column;align-items:flex-end;gap:5px;color:#fff;font-size:13px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.8);filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
 #tl-geo svg{width:42px;height:42px}
@@ -101,3 +101,8 @@ body.timeline.tlrec #tlui #tlp,body.timeline.tlrec #tlui #tl-note:not([hidden]),
 /* 手機橫拿：地點按鈕移到面板左邊，不多佔高度 */
 @media (max-height:500px){.tl-pl{position:absolute;right:calc(100% + 8px);bottom:38px;width:158px;margin:0}.tl-pl button:not(.on){background:rgba(20,17,15,.8)}}
 @media (max-width:350px){.tl-hd{height:60px}#tl-ev{max-height:60px}}
+/* 運鏡參數 */
+.tr-row.sp>div{flex-wrap:wrap}.tr-row.sp.path button{flex:1 1 28%}
+.sp-p textarea{display:block;width:100%;box-sizing:border-box;margin-top:7px;padding:8px;border:1px solid rgba(255,255,255,.28);border-radius:9px;background:#0f0d0b;color:#f4eee4;font:16px/1.4 monospace;resize:vertical;user-select:text;-webkit-user-select:text}.sp-p[hidden]{display:none}
+.sp-m{margin:6px 0 0 50px;font-size:13px;line-height:1.45;color:#ffd9a8}.sp-m:empty{display:none}.sp-m.er{color:#ff9d8a}
+#tr-res ul{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px}#tr-res li{flex:1 1 30%}#tr-res li button{width:100%;height:40px;font:500 13.5px/38px "Noto Sans TC",sans-serif;line-height:1;padding:0 4px}#tr-res li button.on{border-color:#e08a55;background:rgba(224,138,85,.32)}#tr-res p b{color:#f4eee4;font-weight:600}

@@ -3,15 +3,17 @@
    按鈕、面板都是網頁元素，不會進到影片裡。文字的位置和大小照取景框裡看到的等比放大 */
 const OUT = (() => {
   const FT = '"Noto Sans TC","PingFang TC",sans-serif', TYPES = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1.42E028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
-  let c = null, g = null, mr = null, on = false, arm = 0, go = null, bits = [], sec = 0, t0 = 0, url = '', file = null, box = null, plain = false, warmed = false;
+  let c = null, g = null, mr = null, on = false, arm = 0, go = null, bits = [], sec = 0, t0 = 0, file = null, box = null, plain = false, warmed = false, job = null, wl = null, urls = [];
   const type = () => typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream ? '' : TYPES.find(t => MediaRecorder.isTypeSupported(t)) || '', can = f => { try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [f] })) } catch (_) { return false } };
   const say = t => window.__share && __share.toast(t);
   /* 開始：先放大畫布、把場景畫過一次，畫面穩了再正式錄 */
-  function start(f) { if (on || arm) return; close(); plain = !type(); go = f; arm = 1; TREC.frame() }
+  function start(f, j) { if (on || arm) return; close(); plain = !type(); go = f; job = j || null; arm = 1; TREC.frame(); awake() }   /* j：依序錄好幾段時用，{ note, done(檔案, 是否錄到底) } */
+  /* 錄影中不要讓手機自己關螢幕 */
+  const awake = () => { try { if (navigator.wakeLock && !wl) navigator.wakeLock.request('screen').then(w => { if (on || arm) { wl = w; w.addEventListener('release', () => { wl = null }) } else w.release() }, () => { }) } catch (_) { } };
   /* 兩個場景第一次畫都要編譯和上傳，會卡一下；播放前先畫一次，途中就不會頓 */
   function warm() { if (warmed) return; warmed = true; const S = TL.st, e = S.e, n = performance.now(); for (const v of [3.8, 1, e]) { S.e = v; TL.draw(0, n) } }
   function begin() {
-    arm = 0; on = true; sec = 0; t0 = performance.now(); const { pw, ph } = TL.st.fix;
+    arm = 0; on = true; sec = 0; t0 = performance.now(); fc = 0; f0 = t0; fps = []; const { pw, ph } = TL.st.fix;
     if (plain) say('這個瀏覽器不能直接存影片，請改用手機的螢幕錄影；按鈕會自動隱藏。');
     else try {
       c = document.createElement('canvas'); c.width = pw; c.height = ph; c.id = 'tr-out'; TL.ui.append(c); g = c.getContext('2d', { alpha: false }); draw(); bits = []; const t = type(); mr = new MediaRecorder(c.captureStream(30), { mimeType: t, videoBitsPerSecond: 12e6 }); mr.ondataavailable = e => { if (e.data && e.data.size) bits.push(e.data) }; mr.onerror = () => end(); mr.start(1000)
@@ -21,20 +23,26 @@ const OUT = (() => {
   const drop = () => { if (c) { c.width = c.height = 1; c.remove() } c = g = null };
   /* 結束：回到起點，跳出預覽與存檔。quiet＝關掉錄影模式時，不留檔案 */
   function end(quiet) {
-    if (!on) return; on = false; TREC.el.hint.hidden = true; TL.ui.classList.remove('quiet'); const m = mr, ph = TL.st.fix; mr = null;
-    if (m) { m.onstop = () => { drop(); if (quiet || !bits.length) { bits = []; if (!quiet) say('這段沒有錄到畫面，請再錄一次。'); return } const k = m.mimeType || bits[0].type || 'video/webm', x = /mp4/.test(k) ? 'mp4' : 'webm', b = new Blob(bits, { type: k.split(';')[0] }); bits = []; const d = new Date(), z = n => String(n).padStart(2, '0'); file = new File([b], `taipei-${TL.place}-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.${x}`, { type: b.type }); result(ph) }; try { m.requestData && m.state !== 'inactive' && m.requestData(); m.stop() } catch (_) { m.onstop() } }
+    if (!on) return; on = false; if (wl) wl.release().catch(() => { }); const J = quiet ? null : job, full = TREC.s.st === 'end', q = rate(), nm = TREC.fname(); job = null; TREC.el.hint.hidden = true; TL.ui.classList.remove('quiet'); const m = mr, ph = TL.st.fix; mr = null;
+    if (m) { m.onstop = () => { drop(); if (quiet || !bits.length) { bits = []; if (!quiet) say('這段沒有錄到畫面，請再錄一次。'); if (J) J.done(null, false); return } const k = m.mimeType || bits[0].type || 'video/webm', x = /mp4/.test(k) ? 'mp4' : 'webm', b = new Blob(bits, { type: k.split(';')[0] }); bits = []; const d = new Date(), z = n => String(n).padStart(2, '0'); file = new File([b], `${nm || `taipei-${TL.place}-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`}.${x}`, { type: b.type }); Object.assign(file, { q, sec, ph }); if (J) { if (!IOS) save(file); J.done(file, full) } else show([file]) }; try { m.requestData && m.state !== 'inactive' && m.requestData(); m.stop() } catch (_) { m.onstop() } }
     if (!quiet) { TREC.frame(); TREC.stop() }
   }
-  function result(p) {
-    if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(file); box = document.createElement('div'); box.id = 'tr-res'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '錄好的影片');
-    box.innerHTML = `<div><b>錄好了</b><video controls playsinline muted loop></video><p>${p.pw}×${p.ph}・約 ${Math.max(1, Math.round(sec))} 秒・${(file.size / 1048576).toFixed(1)} MB・${file.name.split('.').pop()}</p><div><button type="button" data-o="share">存到手機／分享</button><a>下載影片檔</a><button type="button" data-o="x">關閉</button></div></div>`;
-    const v = box.querySelector('video'), a = box.querySelector('a'), s = box.querySelector('[data-o=share]'); v.src = url; a.href = url; a.download = file.name; s.hidden = !can(file); a.classList.toggle('main', s.hidden);
-    /* 錄完自動下載（Sean 2026/12/28）。iPhone、iPad 會擋掉或跳詢問，留給按鈕 */
-    const auto = !IOS; if (auto) { a.textContent = '再下載一次'; box.querySelector('b').textContent = '錄好了，已自動下載' }
-    s.addEventListener('click', async () => { try { await navigator.share({ files: [file] }) } catch (e) { if (!e || e.name !== 'AbortError') a.click() } }); box.querySelector('[data-o=x]').addEventListener('click', close); TL.ui.append(box); if (auto) a.click(); const w = v.play(); if (w) w.catch(() => { })
+  /* 實際格數：每秒畫了幾格，掉到多低（Sean 2026/12/28：「30fps 穩定度實機驗證」） */
+  let fc = 0, f0 = 0, fps = []; const rate = () => { const a = fps.slice(1).length ? fps.slice(1) : fps; return a.length ? { avg: Math.round(a.reduce((x, y) => x + y, 0) / a.length), min: Math.min(...a) } : null }, speed = q => !q ? '' : `每秒 ${q.avg} 格，最低 ${q.min} 格` + (q.min >= 28 ? '，夠順' : q.avg >= 28 ? '，偶爾會頓' : '，偏慢，請關掉其他 App 再錄一次');
+  const link = f => { const u = URL.createObjectURL(f); urls.push(u); return u }, save = f => { const a = document.createElement('a'); a.href = link(f); a.download = f.name; document.body.append(a); a.click(); a.remove() };
+  /* 錄好的影片：一段或好幾段都用這個。n＝原本要錄幾段 */
+  function show(L, n = L.length) {
+    close(); box = document.createElement('div'); box.id = 'tr-res'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '錄好的影片'); const auto = !IOS, many = n > 1;
+    box.innerHTML = `<div><b>${many ? `錄好 ${L.length} 段` + (L.length < n ? `（共 ${n} 段）` : '') : '錄好了'}${auto ? '，已自動下載' : ''}</b><video controls playsinline muted loop></video><p></p>${many ? '<ul></ul>' : ''}<div><button type="button" data-o="share">存到手機／分享</button><a>${auto ? '再下載一次' : '下載影片檔'}</a><button type="button" data-o="x">關閉</button></div></div>`;
+    const v = box.querySelector('video'), a = box.querySelector('a'), s = box.querySelector('[data-o=share]'), ul = box.querySelector('ul'), us = L.map(link); let i = 0;
+    const pick = k => { i = k; file = L[k]; v.src = us[k]; a.href = us[k]; a.download = file.name; s.hidden = !can(file); a.classList.toggle('main', s.hidden); box.querySelector('p').innerHTML = `${many ? '' : '<b></b><br>'}${file.ph.pw}×${file.ph.ph}・約 ${Math.max(1, Math.round(file.sec))} 秒・${(file.size / 1048576).toFixed(1)} MB<br>${speed(file.q)}`; if (many) ul.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === k)); else box.querySelector('p b').textContent = file.name; const w = v.play(); if (w) w.catch(() => { }) };
+    if (many) L.forEach((f, k) => { const l = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = f.name; b.addEventListener('click', () => pick(k)); l.append(b); ul.append(l) });
+    s.addEventListener('click', async () => { try { await navigator.share({ files: [L[i]] }) } catch (e) { if (!e || e.name !== 'AbortError') a.click() } }); box.querySelector('[data-o=x]').addEventListener('click', () => close()); TL.ui.append(box); pick(0);
+    /* 錄完自動下載（Sean 2026/12/28）。iPhone、iPad 會擋掉或跳詢問，留給按鈕；好幾段的已經在錄完每一段時存過 */
+    if (auto && !many) a.click()
   }
-  function close() { if (!box) return false; const v = box.querySelector('video'); v.pause(); v.removeAttribute('src'); box.remove(); box = null; if (url) { const u = url; setTimeout(() => URL.revokeObjectURL(u), 30000) } url = '';   /* 晚一點才釋放，免得下載到一半斷掉 */
-     file = null; return true }
+  /* 網址晚一點才釋放，免得下載到一半斷掉 */
+  function close() { const had = !!box, U = urls; urls = []; if (U.length) setTimeout(() => U.forEach(u => URL.revokeObjectURL(u)), 30000); if (!had) return false; const v = box.querySelector('video'); v.pause(); v.removeAttribute('src'); box.remove(); box = null; file = null; return true }
 
   /* ---------- 每一格的合成 ---------- */
   const font = (w, px) => { g.font = `${w} ${px}px ${FT}` }, rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath() };
@@ -55,8 +63,8 @@ const OUT = (() => {
   }
   function tick(dt) {
     if (arm) { arm++; if (arm === 3) warm(); else if (arm > 9) begin(); return }
-    if (!on) return; sec = (performance.now() - t0) / 1000; if (c) draw(dt); const t = `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`, q = TREC.el.hint.lastChild; if (q.textContent.slice(0, t.length) !== t) q.textContent = `${t}　點一下畫面顯示按鈕`
+    if (!on) return; const n = performance.now(); sec = (n - t0) / 1000; fc++; if (n - f0 >= 1000) { fps.push(Math.round(fc * 1000 / (n - f0))); fc = 0; f0 = n } if (c) draw(dt); const t = `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`, q = TREC.el.hint.lastChild; if (q.dataset.t !== t) q.dataset.t = t, q.textContent = `${job ? job.note + '　' : ''}${t}　${fps.length ? '每秒 ' + fps[fps.length - 1] + ' 格　' : ''}點一下畫面顯示按鈕`
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden && on) end() });   /* 切到別的 App 時畫面會停，先收檔 */
-  return { draw, warm, cold: () => { warmed = false }, start, end, tick, close, type, get on() { return on }, get arm() { return arm }, get file() { return file } }
+  return { draw, warm, show, cold: () => { warmed = false }, start, end, tick, close, type, get on() { return on }, get arm() { return arm }, get file() { return file } }
 })();
