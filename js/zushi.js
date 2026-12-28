@@ -5,7 +5,11 @@
    完工後這裡只模擬「店面拆除、廟埕打開」，拆除範圍、鋪面、樹、燈都是推估 */
 const ZUSHI = (() => {
   const X = 2638.2, Z = -663.1, AZ = 9.5, GX = [[2643, -676], [2634, -651], [2636, -664], [2582, -682], [2599, -680], [2618, -676], [2600.5, -657.2]];
-  const alt = { names: ['現況（拆除中）', '完工後（模擬）'], get: () => mode, set(v) { mode = v ? 1 : 0; now.visible = !mode; fut.visible = !!mode }, note: () => mode ? '模擬：廟口店面拆除、廟埕打開。廟方在重新規劃，還沒公布設計圖；範圍、鋪面、樹都是推估' : '2026 年 12 月下旬開拆，牛肉麵店已拆、搬到對面營業。其他店家陸續搬離；工地範圍為示意' };
+  /* 階段：0 拆除前、1 拆除中（2026 年底）、2 店面拆完整地、3 廟埕打開。跟著「年份」和歷史時間軸走（Sean 2026/12/28：「应该也会随着时间轴变化而出现或消失吧」）。
+     有依據：2026 年 12 月下旬開拆、一甲子預計 2027 年夏天搬走。推估：2027 年秋天拆完、2028 年底廟埕打開，廟方沒有公布時程 */
+  const T2 = 2027.7, T3 = 2028.9; let ph = 1, base = 1; const phase = p => { ph = p; mode = p === 3 ? 1 : 0; now.visible = p < 2; pre.visible = p === 0; dem.visible = p === 1; clr.visible = p === 2; fut.visible = p === 3 };
+  const year = Y => { const p = Y === null ? 1 : Y >= T3 ? 3 : Y >= T2 ? 2 : Y < 2026.96 ? 0 : 1; if (p === base) return false; base = p; phase(p); return true };   /* 同一階段內不動，才不會蓋掉手動切換 */
+  const alt = { names: ['現況（拆除中）', '完工後（模擬）'], get: () => mode, set(v) { phase(v ? 3 : base === 3 ? 1 : base) }, note: () => ph === 2 ? '推估：廟口店面約 2027 年秋天拆完。廟方沒有公布時程' : ph === 0 ? '2026 年 12 月開拆以前，廟口被店家圍住；牛肉麵店的樣子是示意' : mode ? '模擬：廟口店面拆除、廟埕打開。廟方在重新規劃，還沒公布設計圖；範圍、鋪面、樹都是推估' : '2026 年 12 月下旬開拆，牛肉麵店已拆、搬到對面營業。其他店家陸續搬離；工地範圍為示意' };
   const old = (x, z) => GX.some(p => Math.hypot(x - p[0], z - p[1]) < 3.6);
   /* 廟口店家 [高, 屋頂色, 輪廓 x,z…] */
   const SHOP = [[5.1, '#6d5148', 2578.5, -686.9, 2590.6, -686, 2588.8, -675.7, 2573.5, -678.3, 2574.1, -683.4], [5.45, '#a9b08e', 2590.4, -685.9, 2609.1, -684.5, 2607.2, -673, 2597.7, -673.8, 2588.7, -675.6],
@@ -13,7 +17,7 @@ const ZUSHI = (() => {
   /* 牛肉麵店已拆（Sean 2026/12/25 現場）。原店面在貴陽街側（Sean 確認），是哪一格沒有確認 */
   const GONE = [2605.2, -644.1, 2608.8, -663.3, 2615, -662, 2611.4, -643.1];
   const SQ = [2574.6, -684, 2578.5, -687, 2616, -684.6, 2620.6, -661.6, 2616.4, -642.4, 2601.6, -644.9, 2603.8, -657.2, 2582.8, -660.9, 2582.4, -670.2, 2572.8, -671.6];
-  const now = new T.Group(), fut = new T.Group(); let mode = 0; fut.visible = false;
+  const now = new T.Group(), fut = new T.Group(), pre = new T.Group(), dem = new T.Group(), clr = new T.Group(); let mode = 0; fut.visible = pre.visible = clr.visible = false;
   function gable(K, cu, cv, y, a, b, H, c, cd, wall, along, tk = 1, hk = tk < 1 ? tk * .65 : 1) {   /* 硬山：屋脊沿 u（along）或沿 v；a＝脊向半長、b＝坡向半寬 */
     const P = (s, y1, t) => along ? [cu + s, y1, cv + t] : [cu + t, y1, cv + s], N = Math.max(4, Math.round(a * 2 / .9)), lift = s => H * .16 * Math.pow(Math.abs(s) / a, 3), hy = t => { const k = Math.abs(t) / b; return y + H * (1 - k) * (1 - .22 * k) };
     for (let i = 0; i < N; i++) { const s0 = -a + 2 * a * i / N, s1 = -a + 2 * a * (i + 1) / N; for (const g of [-1, 1]) for (const [p, q] of [[1, .5], [.5, 0]]) { const A = P(s0, hy(p * b) + lift(s0) * (1 - p * .5), g * p * b), B = P(s1, hy(p * b) + lift(s1) * (1 - p * .5), g * p * b), D = P(s1, hy(q * b) + lift(s1) * (1 - q * .5), g * q * b), E = P(s0, hy(q * b) + lift(s0) * (1 - q * .5), g * q * b), up = P(0, 0, 0), n = along ? [0, 1, g * .5] : [g * .5, 1, 0], w = i % 2 ? c : cd; K.tri(A, B, D, w, n); K.tri(A, D, E, w, n) } }
@@ -72,14 +76,17 @@ gate(ll);
     const blob = (x, y, z, r, c) => { const n = 9, q = [[-.75, .55], [-.2, 1], [.35, .9], [.8, .5], [1, .05]].map(([h, k]) => Array.from({ length: n }, (_, i) => { const a = i / n * 2 * Math.PI, d = r * k * (1 + .13 * Math.sin(i * 2.7 + h * 9 + x)); return [Z - z + Math.sin(a) * d, y + h * r * .8, x - X + Math.cos(a) * d] })); F.loft(q, c, true) };
     for (const [x, z, r] of [[2580.5, -682.6, 2.5], [2589.5, -682, 2.7], [2598.5, -681.4, 2.6], [2607.5, -680.8, 2.4], [2587.5, -663.6, 2.4], [2597, -662, 2.4], [2609, -652.5, 2.6], [2612.5, -657, 2.3]]) { at(F, x, z, .56, 2.4, 2.4, .42, ST); at(F, x, z, .9, .3, .3, 3.2, TK); [[0, 0, 0, 1], [.8, .7, .5, .72], [-.9, .5, -.5, .7]].forEach(([a, b, c, k], i) => blob(x + a * r * .6, 4.6 + b, z + c * r * .6, r * k, GN[i])) }   /* 樹與樹座 */
     for (const [x, z] of [[2576.5, -674.3], [2585.5, -675.4], [2594.5, -678.6], [2603.5, -677.4], [2603, -667.4], [2612.5, -679.6]]) { at(F, x, z, .56, .22, .22, 3, GD); at(F, x, z, 3.5, .5, .5, .6, LP) }
+    /* 拆除前的牛肉麵店（外觀示意）；拆完整地：碎石地與圍籬 */
+    const P0 = TPELM.kit(...ll, 0), D0 = TPELM.kit(...ll, 0), E0 = TPELM.kit(...ll, 0); pr(P0, GONE, 0, 3.18, WS[1]); pr(P0, JNF.scale(GONE, 1.03), 3.18, 3.4, C('#86897f')); for (const e of JNF.edges(GONE)) for (let t = 2.2, k = 1; t < e.L - 1.5; t += 4, k++) { const on = (y, w, hh, d, cc) => JNF.obox(P0.o, e.x0 + e.ux * t + e.nx * d / 2, y, e.z0 + e.uz * t + e.nz * d / 2, e.ux, e.uz, w, hh, d, cc); on(1.45, 3.1, 2.5, .12, GD); on(3, 3.7, .75, .35, SG[k % 4]) }
+    pr(E0, SQ, 0, .5, C('#a3998a')); for (const e of JNF.edges(SQ)) { const n = Math.max(1, Math.round(e.L / 2.4)); for (let i = 0; i < n; i++) { const t = e.L * (i + .5) / n; JNF.obox(E0.o, e.x0 + e.ux * t - e.nx * .3, 1.55, e.z0 + e.uz * t - e.nz * .3, e.ux, e.uz, e.L / n - .08, 2.1, .1, C('#2f7d57')) } }
     /* 拆除中的工地：碎磚堆、殘牆、綠色圍籬 */
-    pr(A, GONE, 0, .3, C('#9b8a78')); { const RB = [C('#a4553f'), C('#8f8377'), C('#b8ab9a'), C('#6f655c')], rn = k => Math.abs(Math.sin(k * 12.9898) * 43758.5) % 1, g = (a, b) => [GONE[0] + (GONE[6] - GONE[0]) * a + (GONE[2] - GONE[0]) * b, GONE[1] + (GONE[7] - GONE[1]) * a + (GONE[3] - GONE[1]) * b];
-      for (let k = 0; k < 110; k++) { const a = .12 + rn(k) * .76, b = .12 + rn(k + 300) * .76, [x, z] = g(a, b), t = rn(k + 600) * 3, e = Math.max(0, 1 - Math.hypot(a - .5, (b - .55) * 1.4) * 2) * 1.3; JNF.obox(A.o, x, .3 + e * rn(k + 50) + .15, z, Math.cos(t), Math.sin(t), .3 + rn(k + 900) * 1.3, .2 + rn(k + 1200) * .5, .3 + rn(k + 1500) * .7, RB[k % 4]) }
-      const [bx, bz] = g(.5, .97); JNF.obox(A.o, bx, 1.2, bz, .98, .19, 5.4, 1.9, .25, RB[2]);
-      for (const [a0, b0, a1, b1] of [[-.02, 0, 1.02, 0], [0, 1, 1, 1]]) { const [x0, z0] = g(a0, b0), [x1, z1] = g(a1, b1), L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L, off = b0 ? .5 : -.5; for (let i = 0; i < 5; i++) { const t = (i + .5) / 5; JNF.obox(A.o, x0 + (x1 - x0) * t, 1.35, z0 + (z1 - z0) * t - off, ux, uz, L / 5 - .08, 2.3, .1, C('#2f7d57')) } } }
-    const mk = (Q, G) => { const o = TPELM.glowMat(Q, (u, y, v, c) => c[0] > .7 && y > 3.3 && y < 4.3 && Q === F ? 1.4 : Q === A && y > 2.55 && y < 3.45 && Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) > .22 ? .5 : 0, 0xffd9a0); o.material.side = T.DoubleSide; o.castShadow = o.receiveShadow = true; G.add(o) }; mk(A, now); mk(F, fut);
-    S.add(now, fut);
+    pr(D0, GONE, 0, .3, C('#9b8a78')); { const RB = [C('#a4553f'), C('#8f8377'), C('#b8ab9a'), C('#6f655c')], rn = k => Math.abs(Math.sin(k * 12.9898) * 43758.5) % 1, g = (a, b) => [GONE[0] + (GONE[6] - GONE[0]) * a + (GONE[2] - GONE[0]) * b, GONE[1] + (GONE[7] - GONE[1]) * a + (GONE[3] - GONE[1]) * b];
+      for (let k = 0; k < 110; k++) { const a = .12 + rn(k) * .76, b = .12 + rn(k + 300) * .76, [x, z] = g(a, b), t = rn(k + 600) * 3, e = Math.max(0, 1 - Math.hypot(a - .5, (b - .55) * 1.4) * 2) * 1.3; JNF.obox(D0.o, x, .3 + e * rn(k + 50) + .15, z, Math.cos(t), Math.sin(t), .3 + rn(k + 900) * 1.3, .2 + rn(k + 1200) * .5, .3 + rn(k + 1500) * .7, RB[k % 4]) }
+      const [bx, bz] = g(.5, .97); JNF.obox(D0.o, bx, 1.2, bz, .98, .19, 5.4, 1.9, .25, RB[2]);
+      for (const [a0, b0, a1, b1] of [[-.02, 0, 1.02, 0], [0, 1, 1, 1]]) { const [x0, z0] = g(a0, b0), [x1, z1] = g(a1, b1), L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L, off = b0 ? .5 : -.5; for (let i = 0; i < 5; i++) { const t = (i + .5) / 5; JNF.obox(D0.o, x0 + (x1 - x0) * t, 1.35, z0 + (z1 - z0) * t - off, ux, uz, L / 5 - .08, 2.3, .1, C('#2f7d57')) } } }
+    const mk = (Q, G) => { const o = TPELM.glowMat(Q, (u, y, v, c) => c[0] > .7 && y > 3.3 && y < 4.3 && Q === F ? 1.4 : Q === A && y > 2.55 && y < 3.45 && Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) > .22 ? .5 : 0, 0xffd9a0); o.material.side = T.DoubleSide; o.castShadow = o.receiveShadow = true; G.add(o) }; mk(A, now); mk(F, fut); mk(P0, pre); mk(D0, dem); mk(E0, clr);
+    S.add(now, fut, pre, dem, clr);
     LMK.push({ name: '艋舺清水巖祖師廟', x: 2622, z: -668, top: 11, y0: .01, r: 26, a: '祖師廟 清水祖師 康定路81號 一甲子 廟埕 廟口 萬華', va: -1.42, vd: 82, ch: 62, alt })
   }
-  return { old, build, alt, gable: (rd, ...a) => { const o = RD; RD = rd; gable(...a); RD = o } }   /* gable 也給 js/guiyang-gates.js 用，第一個參數是屋脊顏色 */
+  return { old, build, alt, year, get phase() { return ph }, gable: (rd, ...a) => { const o = RD; RD = rd; gable(...a); RD = o } }   /* gable 也給 js/guiyang-gates.js 用，第一個參數是屋脊顏色 */
 })();

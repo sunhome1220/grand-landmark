@@ -1,4 +1,4 @@
 // 由 tools/sync.sh（tools/bump_version.js）產生，請勿手動修改
-const VERSION = '2026-12-28.0821';
-const HASH = '9d623e44';
-const NOTE = "貴陽街、西昌街口照實景影片補上轉角的紅磚樓、老街屋、花台和紅磚路；長沙街口搭鷹架的老屋、安家秀工地也照今天的樣子更新。";
+const VERSION = '2026-12-28.0828';
+const HASH = 'b1650bc5';
+const NOTE = "祖師廟廟口會跟著年份變化：拆除前、拆除中、店面拆完、廟埕打開，2027 年以後的時間是推估。";

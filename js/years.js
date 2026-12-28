@@ -103,6 +103,7 @@ const YRS = (() => {
     st.work = work_; st.plan = plan; site.visible = Y !== null; const d8 = list.find(b => /^帝景8/.test(b.n)); if (d8) { const o = !JN.d8.solid.visible || Y !== null && Y < d8.s; if (JN.d8.old.visible !== o) { JN.d8.old.visible = o; ch = true } }
     if (ch || Y === null) { labels(); markShadow(true, true); if (typeof MM !== 'undefined') MM.dirty = true }
     const ay = Y === null ? 0 : Y; if (altY !== null || ay > NOW + .05) { for (const [n, y] of ALT) { const i = items.find(q => q.n === n && q.alt); if (!i) continue; const v = ay >= y ? 1 : 0; if (altY === null || (altY >= y ? 1 : 0) !== v) i.alt.set(v) } altY = ay }
+    if (ZUSHI.year(Y)) { markShadow(true, true); if (typeof MM !== 'undefined') MM.dirty = true }
   }
   /* ---- 面板 ---- */
   const pan = document.createElement('div'); pan.id = 'yrp'; pan.hidden = true; pan.innerHTML = `<div class="yr-hd"><b id="yr-y"></b><span id="yr-t"></span><button type="button" id="yr-x" aria-label="關閉年份">✕</button></div><input id="yr-r" type="range" min="${MIN}" max="${MAX}" step="0.25" aria-label="年份"><div class="yr-b" role="group" aria-label="常用年份">${[['1995', 1995], ['2005', 2005], ['2015', 2015], ['今天', 'now'], ['2030', 2030], ['全部完工', 'all']].map(([t, v]) => `<button type="button" data-y="${v}">${t}</button>`).join('')}</div><button type="button" id="yr-r1" aria-pressed="false">僑蓮雄鋒：完工模樣</button><small>未來的時程多為預計或推估。一般房子的完工年取自內政部實價登錄與新北市使用執照，查不到的照現況顯示。</small>`; view.appendChild(pan);
