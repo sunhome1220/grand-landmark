@@ -1,14 +1,15 @@
-/* ---------- 貴陽街二段的實景（Sean 2026/12/28 早上拍的六段影片，影片沒有放進頁面） ----------
+/* ---------- 貴陽街二段的實景（Sean 2026/12/28 早上拍的十段影片，影片沒有放進頁面） ----------
    青山宮牌樓（西園路口西側，橫匾「艋舺青山宮」「台北第一街」）與街上的彩色燈籠、龍山寺山門與圍牆、西昌街口的「合義成」轉角樓與紅磚老屋、西園路以東的紅磚路面。
    有依據：位置照臺北市 114 年模型的輪廓，樣子、顏色、字照影片。示意：尺寸用影片裡的人與機車比例估（誤差約 0.5 m），剪黏與對聯只取大意，燈籠數量與顏色排列、圍牆長度是示意。
    青山宮祭典的燈籠可能只掛一段時間 */
 const GYG = (() => {
   const X0 = 2345, Z0 = -650, w = (x, z) => [X0 + x, Z0 + z], LL = (x, z) => [25.0342874 - (Z0 + z) / 111320, 121.4766518 + (X0 + x) / 100890];
-  const GATE = w(1.6, 372.1), HY = [103.1, -1.5, 90.6, -1.1, 87.1, 2.4, 85.8, 6.2, 95.2, 6.6, 103.1, 6.9], BR = [99, -21.6, 90.8, -21.7, 90.6, -14.1, 103.2, -14.9, 103.9, -22.3];
+  const GATE = w(1.6, 372.1), HY = [103.1, -1.5, 90.6, -1.1, 87.1, 2.4, 85.8, 6.2, 95.2, 6.6, 103.1, 6.9], BR = [99, -21.6, 90.8, -21.7, 90.6, -14.1, 103.2, -14.9, 103.9, -22.3], FM = [68.5, .1, 57.5, .8, 57.6, 4.2, 62.1, 4.3, 62.1, 14.6, 72.2, 14.9, 72.8, 4.4],
+    SH = [112.4, -2.6, 103.2, -2, 103.1, 6.9, 112.6, 7.3], S3 = [119.1, -2.6, 112.4, -2.2, 112.6, 1.2, 119.3, 4.3], NB = [109.7, -21.8, 103.9, -21.7, 103.2, -14.9, 109.9, -15.2];
   /* 資料把山門當成 4 m 高的實心方塊，擋住整座廟；拿掉改畫牌樓 */
   const old = q => { const [x, z] = JNF.cent(q); return Math.hypot(x - GATE[0], z - GATE[1]) < 2.5 };
   /* 這幾面牆自己畫，歷史時間軸不要再補示意的招牌 */
-  const own = (x, z) => [HY, BR].some(f => { for (let i = 0; i < f.length; i += 2) { const j = (i + 2) % f.length; if (Math.hypot(x - (f[i] + f[j]) / 2, z - (f[i + 1] + f[j + 1]) / 2) < .6) return true } return false });
+  const own = (x, z) => [HY, BR, FM, SH, S3, NB].some(f => { for (let i = 0; i < f.length; i += 2) { const j = (i + 2) % f.length; if (Math.hypot(x - (f[i] + f[j]) / 2, z - (f[i + 1] + f[j + 1]) / 2) < .6) return true } return false });
   const CL = [[-83, 6.5], [-45, 3], [-15, 0], [25, -3.5], [55, -5.5], [105, -7.5], [155, -10.5], [183, -9], [212, 5]], zc = x => { for (let i = 0; i < CL.length - 1; i++) if (x <= CL[i + 1][0]) { const t = (x - CL[i][0]) / (CL[i + 1][0] - CL[i][0]); return CL[i][1] + (CL[i + 1][1] - CL[i][1]) * t } return 5 };
   /* 字：p0、p1＝左右兩端（世界座標 x,z），由左往右排；要由右往左讀的先把字反過來 */
   function text(t, p0, p1, y0, y1, bg, fg, k = .72, serif = true) {
@@ -65,26 +66,53 @@ const GYG = (() => {
 
   /* ---- 西昌街口：合義成（切角三層樓）與對面的紅磚老屋 ---- */
   function corner() {
-    const C = TPELM.C, K = TPELM.kit(...LL(0, 0), 0), W1 = C('#b7b3aa'), W2 = C('#9a968d'), DK = C('#2f3437'), GL = C('#56636a'), FR = C('#3f4346'), RF = C('#5c5e5c'), BLU = C('#2f5fae'), PL = C('#c0a060'), BK = C('#8d4a37'), B2 = C('#a65a42'), PT = C('#8b8680');
+    const C = TPELM.C, K = TPELM.kit(...LL(0, 0), 0), W1 = C('#b7b3aa'), W2 = C('#9a968d'), DK = C('#2f3437'), GL = C('#56636a'), FR = C('#3f4346'), RF = C('#5c5e5c'), BLU = C('#3f78b4'), GA = C('#3a8f5c'), PL = C('#c0a060'), BK = C('#8d4a37'), B2 = C('#a65a42'), PT = C('#8b8680');
     const ed = f => JNF.edges(f.map((v, i) => v + (i & 1 ? Z0 : X0))), on = (e, t, y, l, h, d, c, o = 0) => JNF.obox(K.o, e.x0 + e.ux * t + e.nx * (d / 2 + o), y + h / 2, e.z0 + e.uz * t + e.nz * (d / 2 + o), e.ux, e.uz, l, h, d, c);
     const E = ed(HY).filter(e => e.mx < X0 + 97 && e.nz < .3); let main = null;
     for (const e of E) { const L = e.L, n = L > 9 ? 4 : 1; if (Math.abs(e.nx) > .5 && Math.abs(e.nz) > .5) main = e;
       on(e, L / 2, 3.3, L + .2, 7, .14, W1); on(e, L / 2, 10.3, L + .1, 2.9, .1, RF); on(e, L / 2, .3, L, 3, .08, DK); for (const y of [3.3, 6.7, 9.9]) on(e, L / 2, y, L + .5, .22, .42, W2); on(e, L / 2, 10.1, L + .3, .75, .24, W2);
       for (const t of [.35, L - .35]) on(e, t, .3, .6, 3, .4, W1); if (L > 4.5) for (const t of L > 9 ? [L * .25, L * .5, L * .75] : [L * .3, L * .7]) on(e, t, .3, .34, 3, .34, PL);
       for (const y of [4.55, 7.8]) for (let k = 0; k < n; k++) { const c = L * (k + .5) / n, s = L / n; for (const [d, wd] of s < 3.4 ? [[-.75, .95], [.75, .95]] : s < 4.3 ? [[-1.25, .8], [0, 1.4], [1.25, .8]] : [[-1.7, .8], [0, 1.9], [1.7, .8]]) { on(e, c + d, y, wd, 1.6, .03, GL, .15); on(e, c + d, y + 1.05, wd, .06, .05, FR, .15); for (let q = 0; q <= Math.round(wd / .48); q++) on(e, c + d - wd / 2 + q * wd / Math.round(wd / .48), y, .06, 1.6, .05, FR, .15) } }
-      on(e, L / 2, 3.02, L + .3, .1, 1.3, BLU); on(e, L / 2, 2.8, L + .3, .25, .05, BLU, 1.26) }
+      const aw = L > 9 ? GA : BLU; on(e, L / 2, 3.02, L + .3, .1, 1.3, aw); on(e, L / 2, 2.8, L + .3, .25, .05, aw, 1.26); for (let t = .2; t < L; t += .28) on(e, t, 11, .04, .75, .04, C('#8d8f8c'), .5); on(e, L / 2, 11.7, L + .5, .06, .06, C('#8d8f8c'), .5) }
+    houses(K, ed, on, { W1, W2, DK, GL, FR, BK, B2, PT, GA });
     /* 屋頂鐵架棚 */
     for (const e of E) for (let t = .3; t < e.L; t += 2.2) on(e, t, 10.8, .1, 2.4, .1, C('#4a4c4b'), .12);
     /* 紅磚老屋：磚牆露出、灰泥剝落；一樓攤位 */
     const F = ed(BR).filter(e => e.nx < -.7 || e.nz > .7); F.forEach((e, j) => { const L = e.L; on(e, L / 2, 3, L, 5.9, .12, BK); for (let y = 3.2; y < 8.7; y += .36) for (let t = .3; t < L - .2; t += .62) { const h = Math.abs(Math.sin(y * 91.7 + t * 47.3 + j) * 4375.85) % 1; if (h > .45) on(e, t + (Math.round(y / .36) & 1) * .3, y, .5, .26, .03, h > .8 ? B2 : BK, .12) } for (const [t, y, l, h] of [[.3, 6.6, .42, 1.3], [.52, 4, .5, 1.5], [.78, 5.7, .3, 1], [.18, 3.6, .24, 1.1]]) on(e, L * t, y, L * l, h, .05, PT, .12); on(e, L / 2, 5.95, L, .2, .1, W2, .1); on(e, L / 2, .3, L, 2.6, .1, DK); on(e, L / 2, 2.85, L + .2, .12, 1.5, C('#7d7f7a')); on(e, L / 2, 2.35, L * .8, .5, .06, C('#c02f45'), 1.3); for (const t of [.2, L - .2]) on(e, t, .3, .3, 2.6, .3, W2) });
     const m = TPELM.glowMat(K, (u, y, v, c) => c[2] > c[0] * 1.05 && y > 4 ? .35 : y < 2.8 && y > .2 ? .12 : 0, 0xffd9a0); m.material.side = T.DoubleSide; m.castShadow = m.receiveShadow = true;
-    if (main) { const e = main, d = .45, p = t => [e.x0 + e.ux * t + e.nx * d, e.z0 + e.uz * t + e.nz * d], a = p(e.L / 2 - 1.7), b = p(e.L / 2 + 1.7), flip = e.nx * (b[1] - a[1]) - e.nz * (b[0] - a[0]) > 0; text('成義合', flip ? b : a, flip ? a : b, 3.42, 4.1, '', '#3a3c3c', .86) }
+    if (main) { const e = main, d = .45, p = t => [e.x0 + e.ux * t + e.nx * d, e.z0 + e.uz * t + e.nz * d], a = p(e.L / 2 - 1.7), b = p(e.L / 2 + 1.7), flip = e.nx * (b[1] - a[1]) - e.nz * (b[0] - a[0]) > 0; text('成義合', flip ? b : a, flip ? a : b, 3.42, 4.1, '', '#3a3c3c', .86); const n = E.find(e => e.L > 9), q = t => [n.x0 + n.ux * t + n.nx * d, n.z0 + n.uz * t + n.nz * d], a2 = q(n.L * .3), b2 = q(n.L * .7), s = n.nx * (b2[1] - a2[1]) - n.nz * (b2[0] - a2[0]) > 0; text('成義合', s ? b2 : a2, s ? a2 : b2, 3.42, 4.1, '', '#3a3c3c', .86) }
+    { vsign('老明玉香舖', 107.4, -14.6, -13.4, 3.9, 8.3) }
+  }
+
+  /* 直式招牌，朝東西兩面都有字 */
+  function vsign(t, x, z0, z1, y0, y1) { const h = (y1 - y0) / t.length; for (const s of [-1, 1]) [...t].forEach((c, i) => { const a = w(x + s * .1, s > 0 ? z1 : z0), b = w(x + s * .1, s > 0 ? z0 : z1); text(c, a, b, y1 - (i + 1) * h, y1 - i * h, '#e3b62e', '#b3241c', .84) }) }
+
+  /* ---- 西昌街口另外三個角：全家便利商店的紅磚樓、合義成東邊的老街屋、北側紅磚樓（第二批影片） ---- */
+  function houses(K, ed, on, { W1, W2, DK, GL, FR, BK, B2, PT, GA }) {
+    const C = TPELM.C, WH = C('#eceeea'), GN = C('#1f9a5a'), BU = C('#2b7fc0'), CG = C('#7f9d8e'), C2 = C('#6d897b'), DB = C('#6e3329'), D2 = C('#5c2a23'), MT = C('#8b929a'), M2 = C('#6f767e'), MN = C('#9cc3ae'), LI = C('#d9d4bd'), AC = C('#d5d5d0');
+    const win = (e, t, y, l, h, o = .14) => { on(e, t, y, l, h, .03, GL, o); on(e, t, y + h * .62, l, .06, .05, FR, o); const n = Math.max(1, Math.round(l / .6)); for (let i = 0; i <= n; i++) on(e, t - l / 2 + l * i / n, y, .06, h, .05, FR, o) }, ac = (e, t, y) => on(e, t, y, .8, .6, .4, AC, .14), awn = (e, t, l, c) => { on(e, t, 2.98, l, .1, 1.5, c); on(e, t, 2.7, l, .3, .05, c, 1.46) };
+    /* 全家：一樓店面、綠白招牌帶、二樓深紅磚、上面綠鐵皮 */
+    const F = ed(FM).filter(e => e.L > 5 && (e.nz < -.3 || e.nx > .6)); for (const e of F) { const L = e.L, n = Math.max(1, Math.round(L / 3)), s = L / n; on(e, L / 2, .3, L, 2.8, .06, LI); for (let k = 0; k < n; k++) for (const d of [-.25, .25]) on(e, s * (k + .5) + d * s, .45, s * .4, 2.4, .04, GL, .06); for (let k = 0; k <= n; k++) on(e, Math.min(L - .25, Math.max(.25, k * s)), .3, .5, 2.8, .35, W2);
+      on(e, L / 2, 3.05, L + 1.3, .28, 1, GN); on(e, L / 2, 3.33, L + 1.3, .42, .98, WH); on(e, L / 2, 3.75, L + 1.3, .14, 1, BU); on(e, L / 2, 3.89, L, 2.9, .12, DB); for (let k = 0; k <= n; k++) on(e, Math.min(L - .2, Math.max(.2, k * s)), 3.89, .4, 2.9, .24, D2); on(e, L / 2, 6.6, L + .3, .2, .34, D2); for (let k = 0; k < n; k++) for (const d of [-.62, .62]) win(e, s * (k + .5) + d, 4.5, .95, 1.75, .12);
+      on(e, L / 2, 6.8, L + .1, 1.75, .14, CG); for (let t = .2; t < L; t += .36) on(e, t, 6.8, .05, 1.75, .04, C2, .14); for (let k = 0; k < n; k++) on(e, s * (k + .5), 7.35, 1.1, .7, .04, FR, .16); on(e, L / 2, 8.55, L + .4, .12, .5, C2) }
+    { const at = y => { const o = []; for (let i = 0; i < FM.length; i += 2) o.push([-FM[i + 1], y, FM[i]]); return o }; K.loft([at(7.2), at(8.6)], C2, true) }
+    { const e = F.find(e => Math.abs(e.nx) > .5 && Math.abs(e.nz) > .5) || F[0], p = t => [e.x0 + e.ux * t + e.nx * 1.02, e.z0 + e.uz * t + e.nz * 1.02], a = p(e.L / 2 - 1.9), b = p(e.L / 2 + 1.9), f = e.nx * (b[1] - a[1]) - e.nz * (b[0] - a[0]) > 0; text('全家FamilyMart', f ? b : a, f ? a : b, 3.35, 3.75, '#eceeea', '#1f6fae', .8, false) }
+    /* 合義成東邊：灰泥三層樓（冷氣、屋頂綠棚）、鐵皮封窗那間、紅磚附薄荷綠窗板那間 */
+    { const e = ed(SH).find(e => e.nz < -.7), L = e.L, u = e.ux < 0 ? t => L - t : t => t, h1 = L * .52; on(e, u(h1 / 2), 3.2, h1, 7.6, .12, W1); on(e, L / 2, .3, L, 2.9, .07, DK); for (const y of [3.2, 6.8, 10]) on(e, u(h1 / 2), y, h1, .24, .3, W2); for (const y of [4.7, 7.9]) { for (const t of [.2, .5, .8]) win(e, u(h1 * t), y, .85, 1.7); ac(e, u(h1 * .3), y - .75); ac(e, u(h1 * .68), y - .75) } on(e, u(h1 / 2), 10.8, h1, .9, .12, W1); on(e, u(h1 / 2), 12.9, h1, .08, 3, C('#4fae5e'), -1); for (const t of [.1, h1 - .1]) on(e, u(t), 11.7, .08, 1.2, .08, FR, 1); awn(e, u(h1 / 2), h1, GA);
+      const c = (h1 + L) / 2, l = L - h1; on(e, u(c), 3.2, l, 8.4, .1, BK); for (const y of [4.1, 7.6]) { on(e, u(c), y, l - .7, 2.6, .08, MT, .1); for (let k = 0; k < 11; k++) on(e, u(c), y + k * .24, l - .7, .05, .04, M2, .18) } on(e, u(c), 6.9, l, .3, .26, B2); on(e, u(c), 11.6, l + .3, .14, 1, M2); for (const t of [h1, L - .15]) on(e, u(t), .3, .35, 11.2, .3, BK) }
+    { const e = ed(S3).find(e => e.nz < -.7), L = e.L, n = 2, s = L / n; on(e, L / 2, .3, L, 2.9, .07, DK); on(e, L / 2, 3.2, L, 7, .12, BK); for (let k = 0; k <= n; k++) on(e, Math.min(L - .2, Math.max(.2, k * s)), .3, .42, 9.9, .3, B2); for (const y of [3.3, 6.6, 9.8]) on(e, L / 2, y, L, .24, .28, PT); for (let k = 0; k < n; k++) for (const d of [-.95, 0, .95]) { on(e, s * (k + .5) + d, 4.1, .8, 2, .05, k ? MN : GL, .12); win(e, s * (k + .5) + d, 7.4, .8, 1.7, .12) } awn(e, L / 2, L * .92, GA) }
+    /* 北側紅磚樓 */
+    { const e = ed(NB).find(e => e.nz > .7), L = e.L; on(e, L / 2, .3, L, 2.8, .07, DK); on(e, L / 2, 3.1, L, 4.8, .12, BK); for (let k = 0; k <= 3; k++) on(e, Math.min(L - .2, Math.max(.2, k * L / 3)), .3, .4, 7.9, .3, B2); for (const y of [3.2, 7.7]) on(e, L / 2, y, L, .24, .32, B2); for (let k = 0; k < 3; k++) win(e, L * (k + .5) / 3, 4.3, 1.2, 2.2) }
+    /* 花台：粉白方磚、矮灌木 */
+    const PK = C('#b98a80'), PW = C('#cfc9bd'), SG = [C('#4f7a3c'), C('#5f8a48')]; for (const [x, s] of [[97, 1], [104, 1], [118, 1], [133, 1], [150, 1], [113, -1], [127, -1], [142, -1], [18, -1], [29, -1], [41, -1], [52, -1]]) { const z = zc(x) + s * 4.35, b = (X, Z, y, a, c, h, k) => K.box(-Z, X, y, c, a, h, k); b(x, z, .3, 3, 1.15, .62, PW); for (let r = 0; r < 2; r++) for (let i = 0; i < 10; i++) if ((i + r) & 1) for (const q of [-1, 1]) b(x - 1.35 + i * .3, z + q * .585, .32 + r * .3, .29, .02, .28, PK); K.fr(-z, x, .9, .5, 1.4, .42, 1.25, .55, SG[x & 1]) }
   }
 
   /* ---- 西園路以東的紅磚路面 ---- */
   function road() {
     const P = []; const seg = (x0, x1) => { for (let x = x0; x < x1; x += 4) { const a = x, b = Math.min(x1, x + 4), za = zc(a), zb = zc(b), h = 2.9; for (const [x, z] of [[a, za - h], [b, zb + h], [b, zb - h], [a, za - h], [a, za + h], [b, zb + h]]) P.push(X0 + x, .47, Z0 + z) } }; seg(13, 70); seg(90, 196);
-    const g = new T.BufferGeometry(), N = new Float32Array(P.length); for (let i = 1; i < N.length; i += 3) N[i] = 1; g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); const m = new T.MeshStandardMaterial({ color: 0x96605a, roughness: 1, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); dimN(m, .42); const o = new T.Mesh(g, m); o.receiveShadow = true; S.add(o)
+    const g = new T.BufferGeometry(), N = new Float32Array(P.length); for (let i = 1; i < N.length; i += 3) N[i] = 1; g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); const m = new T.MeshStandardMaterial({ color: 0x96605a, roughness: 1, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); dimN(m, .42); const o = new T.Mesh(g, m); o.receiveShadow = true; S.add(o);
+    /* 每隔一段有一條黃褐色磚帶 */
+    const Q = []; for (const x of [22, 44, 66, 101, 123, 145, 167, 189]) { const a = x - 1.1, b = x + 1.1, h = 2.9; for (const [p, q] of [[a, -h], [b, h], [b, -h], [a, -h], [a, h], [b, h]]) Q.push(X0 + p, .48, Z0 + zc(p) + q) } const g2 = new T.BufferGeometry(), N2 = new Float32Array(Q.length); for (let i = 1; i < N2.length; i += 3) N2[i] = 1; g2.setAttribute('position', new T.Float32BufferAttribute(Q, 3)); g2.setAttribute('normal', new T.BufferAttribute(N2, 3)); const m2 = new T.MeshStandardMaterial({ color: 0xb39a74, roughness: 1, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); dimN(m2, .42); const o2 = new T.Mesh(g2, m2); o2.receiveShadow = true; S.add(o2)
   }
   return { old, own, build() {
     qs(); ls(); corner(); road();
