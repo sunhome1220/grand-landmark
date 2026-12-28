@@ -9,7 +9,7 @@ GY.now = () => {
   for (const b of CITYWH.N) {
     const p = []; for (let i = 2; i < b.length; i += 2) p.push([b[i] - GY.OX, b[i + 1] - GY.OZ]); if (p.length < 3) continue; let ar = 0; p.forEach((a, i) => { const c = p[(i + 1) % p.length]; ar += a[0] * c[1] - c[0] * a[1] });
     p.forEach((a, i) => {
-      const c = p[(i + 1) % p.length], dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz), mx = (a[0] + c[0]) / 2, mz = (a[1] + c[1]) / 2; if (L < 3 || mx < -200 || mx > 400) return;
+      const c = p[(i + 1) % p.length], dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz), mx = (a[0] + c[0]) / 2, mz = (a[1] + c[1]) / 2; if (L < 3 || mx < -200 || mx > 400 || GYG.own(mx, mz)) return;
       { /* 不臨街的牆面也補窗，轉角和巷口才不會是一整片白牆 */
         const q = Math.abs(mz - GY.zc(mx)); if (q < 48 && b[0] > 6) { const s = ar > 0 ? 1 : -1, nx = dz / L * s, nz = -dx / L * s, n = Math.max(1, Math.round(L / 4.6)), w = L / n, f = (u, y) => [a[0] + dx / L * u + nx * .05, y, a[1] + dz / L * u + nz * .05]; if (!(Math.abs(dx) > Math.abs(dz) * 1.5 && q >= 4 && q <= 13.5 && nz * (mz - GY.zc(mx)) <= 0)) { for (let y = 4.4; y < b[0] - 1.6; y += 3.2) for (let k = 0; k < n; k++) if (r() < .72) { B.g = r() < .4 ? .3 : .02; const h = r() < .3 ? .8 : 1.35, m = w * (.28 + r() * .08); B.quad(f(k * w + m, y), f((k + 1) * w - m, y), f((k + 1) * w - m, y + h), f(k * w + m, y + h), r() < .5 ? GL : DK) } B.g = 0 } }
       }
@@ -25,7 +25,7 @@ GY.now = () => {
   /* 機車格：一列一列的小色塊；行道樹 */
   const sc = [], tr = [], SCT = GY.geo((B, f) => { B.box(f, 0, 0, .25, 1.35, .32, .42, C('#6f7a80')); B.box(f, -.15, 0, .67, .7, .28, .12, C('#2f3336')); B.box(f, .55, 0, .3, .16, .4, .75, C('#8f9aa0')); B.box(f, -.5, 0, 0, .42, .12, .42, C('#26282a')); B.box(f, .55, 0, 0, .42, .12, .42, C('#26282a')) });
   for (const s of [-1, 1]) for (let x = -196; x < 206; x += 1) { const zc = GY.zc(x), on = Math.sin(x * .11 + s) > .15 && !(x > -8 && x < 10) && !(x > 72 && x < 86) && Math.abs(x + 145) > 7 && !(x > -48 && x < -24 && s > 0); if (on && r() < .85) sc.push({ x, z: zc + s * 6.1, a: Math.PI / 2 + (r() - .5) * .2, s: 1, E: E1 }) }
-  for (const s of [-1, 1]) for (let x = -188; x < 205; x += 13) if (Math.abs(x) > 9 && Math.abs(x + 145) > 9 && Math.abs(x + 36) > 9 && r() < .8) tr.push({ x: x + s * 3, z: GY.zc(x) + s * 6.9, s: 5 + r() * 1.6, a: r() * 6, E: E1 });
+  for (const s of [-1, 1]) for (let x = -188; x < 205; x += 13) if (Math.abs(x) > 9 && Math.abs(x + 145) > 9 && Math.abs(x + 36) > 9 && r() < .8 && !(x > 68 && x < 102)) tr.push({ x: x + s * 3, z: GY.zc(x) + s * 6.9, s: 5 + r() * 1.6, a: r() * 6, E: E1 });
   GY.inst(SCT, sc, [GY.root, GY.today]);
   /* 路燈（位置示意） */
   for (let x = -186, i = 0; x < 205; x += 23, i++) { const s = i & 1 ? 1 : -1, z = GY.zc(x), f = GY.frame(x, z + s * 6.6, 0, s < 0); B.E = E1; B.cyl(f, 0, 0, 0, .09, .07, 7.2, CO, 5); B.box(f, 0, -.8, 7.1, .16, 1.8, .12, CO); B.g = 1; B.box(f, 0, -1.6, 6.98, .3, .7, .12, C('#f2ead8')); B.g = 0; GY.lamp(f(0, 6.95, -1.6), 1.9, E1); GY.lamp(f(0, .16, -1.8), 9, E1, 1) }
