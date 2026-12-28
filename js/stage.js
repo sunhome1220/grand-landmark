@@ -17,7 +17,7 @@ S.traverse(o => { [].concat(o.material || []).forEach(m => { if (m.__lin) return
 cam.position.set(...V.aerial.p); ctl.target.set(...V.aerial.t);
 const MAX_DPR = Math.min(devicePixelRatio || 1, LITE ? 1 : 2); let curDpr = MAX_DPR, emaMs = 16.7, slowAcc = 0, fastAcc = 0, camKey = 0, idleT = 0;
 function applyDpr(d) { if (Math.abs(d - R.getPixelRatio()) < 0.01) return; R.setPixelRatio(d); size(); if (typeof MM !== 'undefined') MM.dirty = true }
-function size() { const X = typeof TL !== 'undefined' && TL.st.fix; if (X) { R.setPixelRatio(1); R.setSize(X.pw, X.ph, false); cam.aspect = X.pw / X.ph; cam.fov = TL.st.fov; cam.updateProjectionMatrix(); return }   /* 時間軸錄影模式：畫布等於取景框（js/timeline-rec.js） */
+function size() { const X = typeof TL !== 'undefined' && TL.st.fix; if (X) { const k = Math.max(1, X.pw / TL.st.fr.w); R.setPixelRatio(k); R.setSize(X.pw / k + 1e-6, X.ph / k + 1e-6, false); /* 用畫布對螢幕的倍率，路燈、煙火的光點在 1080 影片裡才會和螢幕上看到的一樣亮 */ cam.aspect = X.pw / X.ph; cam.fov = TL.st.fov; cam.updateProjectionMatrix(); return }   /* 時間軸錄影模式：畫布等於取景框（js/timeline-rec.js） */
   const w = view.clientWidth, h = view.clientHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = (() => { try { return wantFov() } catch (_) { return w < h ? 62 : 45 } })(); cam.updateProjectionMatrix();   /* 不要先跳回 62° 再慢慢轉回（原本每次調解析度就會一縮一放） */ if (typeof MM !== 'undefined') MM.dirty = true }
 const ro = new ResizeObserver(size); ro.observe(view); size();
 const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
