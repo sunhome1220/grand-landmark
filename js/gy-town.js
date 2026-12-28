@@ -57,7 +57,7 @@ GY.town = () => {
   /* ---------- 其他街區（只求疏密） ---------- */
   const used = [[-220, 276, -32, 42], [195, 330, -74, 48], [-26, 30, 20, 240], [50, 106, -194, 152], [-170, -116, 30, 134], [-88, -36, 26, 154], [100, 154, 14, 134], [-16, 26, -54, 0], [-34, 34, 284, 378], [170, 282, 352, 388], [206, 258, 450, 505]], tr = [];
   for (let gx = -560; gx < 760; gx += 17) for (let gz = -760; gz < 760; gz += 15) {
-    const x = gx + r() * 6, z = gz + r() * 5; if (GY.bankD(x, z) > -14 || FC.off(x + GY.OX, z + GY.OZ) < 58 || used.some(b => x > b[0] - 7 && x < b[1] + 7 && z > b[2] - 6 && z < b[3] + 6)) continue;
+    const x = gx + r() * 6, z = gz + r() * 5; if (GY.bankD(x, z) > -14 || FC.off(x + GY.OX, z + GY.OZ) < 58 || FC.railD(x + GY.OX - FC.OX, z + GY.OZ - FC.OZ) < 20 || used.some(b => x > b[0] - 7 && x < b[1] + 7 && z > b[2] - 6 && z < b[3] + 6)) continue;
     /* 市街擴張（示意）：先沿貴陽街與往龍山寺的舊街，1853 填滿兩者之間，1908 往外 */
     const d = Math.min(Math.hypot(Math.max(0, Math.abs(x - 40) - 190), z), Math.hypot(x, Math.max(0, Math.abs(z - 170) - 170))), s = d < 46 ? 1 : d < 125 ? 2 : d < 300 ? 3 : 0, q = r();
     if (s && q < (s === 3 ? .62 : .82)) { const ew = r() < .7, w = 9 + r() * 6, dd = 7 + r() * 2, f = GY.frame(x, z, (ew ? 0 : Math.PI / 2) + (r() - .5) * .12), e = 2.7 + r() * .8, wl = r() < .5 ? pick(BRICK) : pick(PLAS), t = r() * .22; B.E = [s - t, 3.18 + r() * .25]; B.box(f, w / 2, dd / 2, 0, w - .5, dd - .8, e, wl); GY.gable(B, f, 0, w, 0, dd / 2, dd, e, e + 2 + r() * .5, pick(ROOF), { ridge: pick(PLAS) }); for (const u of [.25, w - .25]) B.tri(f(u, e, .4), f(u, e, dd - .4), f(u, e + 1.9, dd / 2), wl); if (r() < .5) tr.push({ x: x + 8, z: z + 7, s: 5 + r() * 4, E: [-9, s - .1] }) }
