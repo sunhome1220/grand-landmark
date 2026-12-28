@@ -37,7 +37,7 @@ window.T101=TPELM.t101(DAY101);   // 台北 101 模型在 js/tpelm.js
  {const n=Q.deck.length/2;for(let i=0;i<n;i+=4)add(new T.CylinderGeometry(.7,.7,9,6),band,Q.deck[2*i]*.985+cen(Q.deck)[0]*.015,4.5,Q.deck[2*i+1]*.985+cen(Q.deck)[1]*.015)}
  {const pt=[];for(const[,pd]of[Q.D1,Q.C1])pd.forEach((p,l)=>{const[X,Z]=cen(p),y=[16,30,44,58][l];for(let i=0;i<48;i+=2)pt.push([X+(p[2*i]-X)*.95,y,Z+(p[2*i+1]-Z)*.95])});
   for(let i=0;i<Q.br.length/2;i+=2)pt.push([Q.br[2*i],34.4,Q.br[2*i+1]]);const g=new T.InstancedMesh(crownGeo('far'),LEAFV,pt.length),o=new T.Object3D(),cl=new T.Color();
-  pt.forEach((p,i)=>{o.position.set(p[0],p[1]+2.2,p[2]);o.scale.set(3,2.8,3);o.updateMatrix();g.setMatrixAt(i,o.matrix);cl.setHSL(.27,.36,.27+(i%5)*.015).convertSRGBToLinear();g.setColorAt(i,cl)});g.frustumCulled=false;S.add(g)}
+  pt.forEach((p,i)=>{o.position.set(p[0],p[1]+2.2,p[2]);o.scale.set(3,2.8,3);o.updateMatrix();g.setMatrixAt(i,o.matrix);cl.setHSL(.27,.36,.27+(i%5)*.015).convertSRGBToLinear();g.setColorAt(i,cl)});g.frustumCulled=false;S.add(g);window.TWGRN=g /* 裙樓還沒蓋時不畫，見 js/years.js */}
  window.TW_D1=d.c;window.TW_C1=c.c;window.TWX=[d,c];
 }
 /* ---------- 周邊地標建築（高度依維基百科新北市／臺北市高樓列表；位置依地址與地圖概略換算） ---------- */

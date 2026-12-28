@@ -100,6 +100,7 @@ const YRS = (() => {
     if (Y === null && st.Y === null && !st.stale) return; st.Y = Y; let ch = !!st.stale; st.stale = false; if (!cell && Y !== null) scan();
     let work_ = 0, plan = 0; for (const b of list) { const [k, cap] = Y === null ? [2, 0] : stage(b, Y), on = k === 2 || k === 1 && cap < 0; if (k === 1) work_++; else if (!k) plan++; if (b.on !== on || b.dirty) { vis(b, on); ch = true } if (k === 1 && cap > 0) { if (b.cap !== cap || !b.g.visible) { work(b, cap); b.cap = cap; ch = true } } else if (b.g && b.g.visible) { b.g.visible = false; ch = true } }
     if (YROLD.set(Y !== null && Y < NOW - .05 ? Y : null, () => { markShadow(true, true); if (typeof MM !== 'undefined') MM.dirty = true })) ch = true;
+    TWGRN.visible = !list.some(b => /雙星/.test(b.n) && !b.on);   /* 台北雙星裙樓上的樹：有些在大樓輪廓外，沒跟著藏起來，會浮在半空 */
     st.work = work_; st.plan = plan; site.visible = Y !== null; const d8 = list.find(b => /^帝景8/.test(b.n)); if (d8) { const o = !JN.d8.solid.visible || Y !== null && Y < d8.s; if (JN.d8.old.visible !== o) { JN.d8.old.visible = o; ch = true } }
     if (ch || Y === null) { labels(); markShadow(true, true); if (typeof MM !== 'undefined') MM.dirty = true }
     const ay = Y === null ? 0 : Y; if (altY !== null || ay > NOW + .05) { for (const [n, y] of ALT) { const i = items.find(q => q.n === n && q.alt); if (!i) continue; const v = ay >= y ? 1 : 0; if (altY === null || (altY >= y ? 1 : 0) !== v) i.alt.set(v) } altY = ay }

@@ -23,7 +23,7 @@ const OUT = (() => {
   const drop = () => { if (c) { c.width = c.height = 1; c.remove() } c = g = null };
   /* 結束：回到起點，跳出預覽與存檔。quiet＝關掉錄影模式時，不留檔案 */
   function end(quiet) {
-    if (!on) return; on = false; if (wl) wl.release().catch(() => { }); const J = quiet ? null : job, full = TREC.s.st === 'end', q = rate(), nm = TREC.fname(); job = null; TREC.el.hint.hidden = true; TL.ui.classList.remove('quiet'); const m = mr, ph = TL.st.fix; mr = null;
+    if (!on) { if (quiet) { arm = 0; job = null } return } on = false; if (wl) wl.release().catch(() => { }); const J = quiet ? null : job, full = TREC.s.st === 'end', q = rate(), nm = TREC.fname(); job = null; TREC.el.hint.hidden = true; TL.ui.classList.remove('quiet'); const m = mr, ph = TL.st.fix; mr = null;
     if (m) { m.onstop = () => { drop(); if (quiet || !bits.length) { bits = []; if (!quiet) say('這段沒有錄到畫面，請再錄一次。'); if (J) J.done(null, false); return } const k = m.mimeType || bits[0].type || 'video/webm', x = /mp4/.test(k) ? 'mp4' : 'webm', b = new Blob(bits, { type: k.split(';')[0] }); bits = []; const d = new Date(), z = n => String(n).padStart(2, '0'); file = new File([b], `${nm || `taipei-${TL.place}-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`}.${x}`, { type: b.type }); Object.assign(file, { q, sec, ph }); if (J) { if (!IOS) save(file); J.done(file, full) } else show([file]) }; try { m.requestData && m.state !== 'inactive' && m.requestData(); m.stop() } catch (_) { m.onstop() } }
     if (!quiet) { TREC.frame(); TREC.stop() }
   }
