@@ -1,5 +1,5 @@
 /* ---------- 貴陽街二段的實景（Sean 2026/12/28 早上拍的十段影片，影片沒有放進頁面） ----------
-   青山宮牌樓（西園路口西側，橫匾「艋舺青山宮」「台北第一街」）與街上的彩色燈籠、龍山寺山門與圍牆、西昌街口的「合義成」轉角樓與紅磚老屋、西園路以東的紅磚路面。
+   青山宮牌樓（西園路口西側，橫匾「艋舺青山宮」「台北第一街」）與街上的彩色燈籠、龍山寺山門與圍牆、西昌街口的「合義成」轉角樓與紅磚老屋、西園路以東的紅磚路面、以西的灰色塊磚路面。
    有依據：位置照臺北市 114 年模型的輪廓，樣子、顏色、字照影片。示意：尺寸用影片裡的人與機車比例估（誤差約 0.5 m），剪黏與對聯只取大意，燈籠數量與顏色排列、圍牆長度是示意。
    青山宮祭典的燈籠可能只掛一段時間 */
 const GYG = (() => {
@@ -107,12 +107,14 @@ const GYG = (() => {
     const PK = C('#b98a80'), PW = C('#cfc9bd'), SG = [C('#4f7a3c'), C('#5f8a48')]; for (const [x, s] of [[97, 1], [104, 1], [118, 1], [133, 1], [150, 1], [113, -1], [127, -1], [142, -1], [18, -1], [29, -1], [41, -1], [52, -1]]) { const z = zc(x) + s * 4.35, b = (X, Z, y, a, c, h, k) => K.box(-Z, X, y, c, a, h, k); b(x, z, .3, 3, 1.15, .62, PW); for (let r = 0; r < 2; r++) for (let i = 0; i < 10; i++) if ((i + r) & 1) for (const q of [-1, 1]) b(x - 1.35 + i * .3, z + q * .585, .32 + r * .3, .29, .02, .28, PK); K.fr(-z, x, .9, .5, 1.4, .42, 1.25, .55, SG[x & 1]) }
   }
 
-  /* ---- 西園路以東的紅磚路面 ---- */
+  /* ---- 路面：西園路以東紅磚、以西（牌樓內、青山宮前）灰色塊磚。顏色照影片；灰磚往西鋪到哪裡影片看不清楚，畫到華西街口附近是示意 ---- */
   function road() {
-    const P = []; const seg = (x0, x1) => { for (let x = x0; x < x1; x += 4) { const a = x, b = Math.min(x1, x + 4), za = zc(a), zb = zc(b), h = 2.9; for (const [x, z] of [[a, za - h], [b, zb + h], [b, zb - h], [a, za - h], [a, za + h], [b, zb + h]]) P.push(X0 + x, .47, Z0 + z) } }; seg(13, 70); seg(90, 196);
-    const g = new T.BufferGeometry(), N = new Float32Array(P.length); for (let i = 1; i < N.length; i += 3) N[i] = 1; g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); const m = new T.MeshStandardMaterial({ color: 0x96605a, roughness: 1, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); dimN(m, .42); const o = new T.Mesh(g, m); o.receiveShadow = true; S.add(o);
-    /* 每隔一段有一條黃褐色磚帶 */
-    const Q = []; for (const x of [22, 44, 66, 101, 123, 145, 167, 189]) { const a = x - 1.1, b = x + 1.1, h = 2.9; for (const [p, q] of [[a, -h], [b, h], [b, -h], [a, -h], [a, h], [b, h]]) Q.push(X0 + p, .48, Z0 + zc(p) + q) } const g2 = new T.BufferGeometry(), N2 = new Float32Array(Q.length); for (let i = 1; i < N2.length; i += 3) N2[i] = 1; g2.setAttribute('position', new T.Float32BufferAttribute(Q, 3)); g2.setAttribute('normal', new T.BufferAttribute(N2, 3)); const m2 = new T.MeshStandardMaterial({ color: 0xb39a74, roughness: 1, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); dimN(m2, .42); const o2 = new T.Mesh(g2, m2); o2.receiveShadow = true; S.add(o2)
+    const H = 2.9, face = (P, a, b, za, zb, y) => { for (const [x, z] of [[a, za - H], [b, zb + H], [b, zb - H], [a, za - H], [a, za + H], [b, zb + H]]) P.push(X0 + x, y, Z0 + z) };
+    const lay = (P, color, off) => { const g = new T.BufferGeometry(), N = new Float32Array(P.length); for (let i = 1; i < N.length; i += 3) N[i] = 1; g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); const m = new T.MeshStandardMaterial({ color, roughness: 1, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -off, polygonOffsetUnits: -off }); dimN(m, .42); const o = new T.Mesh(g, m); o.receiveShadow = true; S.add(o) };
+    /* segs：路段 [起, 迄]；bands：橫向磚帶的位置 */
+    const pave = (segs, color, bands, bandColor) => { const P = [], Q = []; for (const [x0, x1] of segs) for (let x = x0; x < x1; x += 4) { const b = Math.min(x1, x + 4); face(P, x, b, zc(x), zc(b), .47) } for (const x of bands) face(Q, x - 1.1, x + 1.1, zc(x), zc(x), .48); lay(P, color, 1); lay(Q, bandColor, 2) };
+    pave([[13, 70], [90, 196]], 0x96605a, [22, 44, 66, 101, 123, 145, 167, 189], 0xb39a74);
+    pave([[-83, -9]], 0x9c9790, [-12, -30, -48, -66], 0xb7b3ab)
   }
   return { old, own, build() {
     qs(); ls(); corner(); road();
