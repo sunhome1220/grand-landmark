@@ -5,7 +5,7 @@
 const WHST2 = (() => {
   function build() {
     const G = ZHONGHE.group(2490, -770), { C, K, prism, on, lamp, done } = G, c = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, C(v)]));
-    const Q = c({ bk: '#756b63', gn: '#67645f', sl: '#8b8781', dk: '#24262a', gl: '#43525d', lg: '#a9b8bd', rl: '#35363a', lp: '#e2c56e', mt: '#979da3', m2: '#5c6167', wh: '#e2e1dc', gr: '#1f7a4a', cm: '#8d857b', c2: '#9c948a', cg: '#c9ccc8', rs: '#b08a4e', st: '#8c949b', tn: '#d8d7c2', tr: '#7f705f', rd: '#8a4b3e', wb: '#dad6ca', sn: '#6b675f', br: '#5d5550', b2: '#8a7f76', ts: '#aaa69f', wn: '#7fa3c4' });
+    const Q = c({ bk: '#756b63', gn: '#67645f', sl: '#8b8781', dk: '#24262a', gl: '#43525d', lg: '#a9b8bd', rl: '#35363a', lp: '#e2c56e', mt: '#979da3', m2: '#5c6167', wh: '#e2e1dc', gr: '#1f7a4a', cm: '#8d857b', c2: '#9c948a', cg: '#c9ccc8', rs: '#b08a4e', st: '#8c949b', tn: '#d8d7c2', tr: '#7f705f', rd: '#8a4b3e', wb: '#dad6ca', sn: '#6b675f', br: '#5d5550', b2: '#8a7f76', ts: '#aaa69f', wn: '#7fa3c4', dg: '#3f5a4e', rr: '#5a2a25', ws: '#6f6b64', wd: '#4a3a32' });
     const edge = (x0, z0, x1, z1, nx, nz) => { const L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L, s = -uz * nx + ux * nz < 0 ? -1 : 1; return { x0, z0, L, ux, uz, nx: -uz * s, nz: ux * s } };   /* 從 (x0,z0) 起算的牆，外側朝 (nx,nz) */
     /* 斜撐：牆外 off 公尺處，從 (t0,y0) 到 (t1,y1) 的細桿 */
     const bar = (e, t0, y0, t1, y1, off, col, w = .07) => { const L = Math.hypot(t1 - t0, y1 - y0), a = -(y1 - y0) / L * w, b = (t1 - t0) / L * w, p = (t, y) => [e.x0 + e.ux * t + e.nx * off, y, e.z0 + e.uz * t + e.nz * off], v = [p(t0 - a, y0 - b), p(t1 - a, y1 - b), p(t1 + a, y1 + b), p(t0 + a, y0 + b)]; for (const i of [0, 1, 2, 0, 2, 3]) { K.o.pos.push(...v[i]); K.o.nor.push(e.nx, .3, e.nz); K.o.col.push(col.r, col.g, col.b) } };
@@ -43,8 +43,9 @@ const WHST2 = (() => {
     {
       const f = [2411, -746.2, 2407.9, -731.4, 2420, -728.7, 2422.1, -738.3, 2420.5, -741.9], E = [edge(2420.5, -741.9, 2411, -746.2, .4, -.9), edge(2422.1, -738.3, 2420.5, -741.9, .9, -.4), edge(2420, -728.7, 2422.1, -738.3, .9, -.2)], y1 = 8.7, y2 = 11.2;
       for (const e of E) {
-        const n = Math.max(1, Math.round(e.L / 3.2)), w = e.L / n; on(e, e.L / 2, 4.4, e.L, 8.8, .2, Q.cm); for (const y of [4.1, 8.2]) on(e, e.L / 2, y, e.L, .35, .45, Q.c2);
-        for (let k = 0; k < n; k++) { const m = w * (k + .5); on(e, m, 1.75, w * .62, 3.5, .26, Q.dk); on(e, m, 6, w * .46, 2.3, .26, Q.dk); on(e, m - w / 2, 4.3, .5, 8.6, .4, Q.c2) }
+        /* 2026/12/28 影片：灰色洗石子牆、二樓弧拱開口與暗紅欄杆、一樓舊木門與鐵拱 */
+        const n = Math.max(1, Math.round(e.L / 3.2)), w = e.L / n; on(e, e.L / 2, 4.4, e.L, 8.8, .2, Q.ws); for (const y of [4.1, 8.2]) on(e, e.L / 2, y, e.L, .35, .45, Q.gn);
+        for (let k = 0; k < n; k++) { const m = w * (k + .5); on(e, m, 1.75, w * .62, 3.5, .26, Q.dk); on(e, m, 6, w * .46, 2.3, .26, Q.dk); on(e, m - w / 2, 4.3, .5, 8.6, .4, Q.gn); on(e, m, 7.25, w * .34, .3, .26, Q.dk); on(e, m, 3.6, w * .5, .25, .26, Q.dk); on(e, m, 5.3, w * .5, .85, .3, Q.rr); on(e, m - w * .13, 1.4, w * .2, 2.6, .29, Q.dg); on(e, m + w * .13, 1.4, w * .2, 2.6, .29, Q.wd); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI, b = (i + 1) / 8 * Math.PI; bar(e, m - Math.cos(a) * w * .46, 2.7 + Math.sin(a) * .75, m - Math.cos(b) * w * .46, 2.7 + Math.sin(b) * .75, 1.32, Q.cg, .035) } if (e === E[2] && k === 0) on(e, m, .65, w * .36, .75, .5, Q.rd, .5) }
         /* 鋼柱、橫桿、生鏽的鷹架 */
         const O = 1.3, L = e.L + 1; for (let k = 0; k <= n; k++) on(e, e.L * k / n, y1 / 2, .22, y1, .22, Q.st, O); for (const y of [3.6, 6.2, 8.5]) on(e, e.L / 2, y, L, .16, .16, Q.st, O);
         const m = Math.max(2, Math.round(e.L / 1.7)), d = e.L / m; for (let k = 0; k <= m; k++) on(e, d * k, y1 / 2, .06, y1, .06, k % 2 ? Q.rs : Q.cg, .8); for (let k = 0; k < m; k++) for (const [a, b] of [[.2, 1.9], [1.9, 3.6], [3.9, 6], [6.3, 8.4]]) { bar(e, d * k, a, d * (k + 1), b, .85, k % 3 ? Q.rs : Q.cg, .025); bar(e, d * (k + 1), a, d * k, b, .87, Q.rs, .025) } for (const y of [1.9, 5, 7.3]) on(e, e.L / 2, y, e.L, .05, .05, Q.rs, .8);
