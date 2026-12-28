@@ -29,9 +29,12 @@ const OUT = (() => {
     if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(file); box = document.createElement('div'); box.id = 'tr-res'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '錄好的影片');
     box.innerHTML = `<div><b>錄好了</b><video controls playsinline muted loop></video><p>${p.pw}×${p.ph}・約 ${Math.max(1, Math.round(sec))} 秒・${(file.size / 1048576).toFixed(1)} MB・${file.name.split('.').pop()}</p><div><button type="button" data-o="share">存到手機／分享</button><a>下載影片檔</a><button type="button" data-o="x">關閉</button></div></div>`;
     const v = box.querySelector('video'), a = box.querySelector('a'), s = box.querySelector('[data-o=share]'); v.src = url; a.href = url; a.download = file.name; s.hidden = !can(file); a.classList.toggle('main', s.hidden);
-    s.addEventListener('click', async () => { try { await navigator.share({ files: [file] }) } catch (e) { if (!e || e.name !== 'AbortError') a.click() } }); box.querySelector('[data-o=x]').addEventListener('click', close); TL.ui.append(box); const w = v.play(); if (w) w.catch(() => { })
+    /* 錄完自動下載（Sean 2026/12/28）。iPhone、iPad 會擋掉或跳詢問，留給按鈕 */
+    const auto = !IOS; if (auto) { a.textContent = '再下載一次'; box.querySelector('b').textContent = '錄好了，已自動下載' }
+    s.addEventListener('click', async () => { try { await navigator.share({ files: [file] }) } catch (e) { if (!e || e.name !== 'AbortError') a.click() } }); box.querySelector('[data-o=x]').addEventListener('click', close); TL.ui.append(box); if (auto) a.click(); const w = v.play(); if (w) w.catch(() => { })
   }
-  function close() { if (!box) return false; const v = box.querySelector('video'); v.pause(); v.removeAttribute('src'); box.remove(); box = null; if (url) URL.revokeObjectURL(url); url = ''; file = null; return true }
+  function close() { if (!box) return false; const v = box.querySelector('video'); v.pause(); v.removeAttribute('src'); box.remove(); box = null; if (url) { const u = url; setTimeout(() => URL.revokeObjectURL(u), 30000) } url = '';   /* 晚一點才釋放，免得下載到一半斷掉 */
+     file = null; return true }
 
   /* ---------- 每一格的合成 ---------- */
   const font = (w, px) => { g.font = `${w} ${px}px ${FT}` }, rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath() };
