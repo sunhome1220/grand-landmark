@@ -9,6 +9,7 @@ description: grand-landmark 專案開發、版號同步與啟動驗證規範
 - 跨檔案共用的頂層 `const`/`let`（如 `MM`、`decoCat`）必須宣告於首次被存取之前，避免 TDZ `ReferenceError`。
 - 在 Windows PowerShell 5.1 執行 `node tools/bump_version.js` 時，務必傳入明確時間戳記（如 `yyyy-MM-dd.HHmm`），不可傳入空字串 `""`。
 - 推送前先執行 `node --check` 與啟動驗證，確認無 JS 執行期錯誤且 `#load` 正常移除。
+- 修改完成並通過語法與啟動驗證後，直接 `commit` 並 `push` 到 `origin/main`，不必再額外詢問確認（但仍不可更動或暫存 `js/games.code-workspace`）。
 
 ## 上線前畫面檢查（防閃爍、防空心）
 - 新增或修改大樓後，除了啟動檢查，也要跑 `tools/check-render.js`（可用 `0/3`、`1/3`、`2/3` 分三份同時跑）。任何一棟出現「要修」就不要上線。
