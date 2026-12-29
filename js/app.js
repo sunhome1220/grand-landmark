@@ -35,9 +35,11 @@ const WC = (() => {
 const carTick = dt => { for (const c of cars) { c.s += c.dir * c.v * dt; const q = at(c.pth, c.s, c.off); c.m.position.set(q.x, SURF(q.y) + .01, q.z); c.m.rotation.y = q.ry + (c.dir < 0 ? Math.PI : 0) } };
 function loop(now) {
   /* 畫面靜止超過 1 秒、只剩車子在動時，降到每秒約 30 格，手機較不發熱；一碰畫面就恢復全速 */
-  if (idleT > 1 && now - last < 28 && !PKD.on && !TL.busy && !anim && !HQ.on && !HQ.pano && !FW.on) { requestAnimationFrame(loop); return }
+  if (idleT > 1 && now - last < 28 && !PKD.on && !TL.busy && !(typeof TREC !== 'undefined' && TREC.mainOn) && !anim && !HQ.on && !HQ.pano && !FW.on) { requestAnimationFrame(loop); return }
   const rawMs = now - last, dt = Math.min(.05, rawMs / 1000); last = now;
+  if (typeof OUT !== 'undefined' && OUT.offline) { requestAnimationFrame(loop); return }   // 逐格離線匯出時暫停即時迴圈，避免搶畫面
   if (PKD.on) { PKD.frame(dt); requestAnimationFrame(loop); return }   // 開車進停車場時，畫面由 js/parking.js 接手
+  if (typeof TREC !== 'undefined' && TREC.mainOn) { anim = null; if (typeof CLOUD !== 'undefined') CLOUD.tick(); TREC.mainFrame(dt, now); requestAnimationFrame(loop); return }   // 主場景導演錄影模式
   if (typeof CLOUD !== 'undefined') CLOUD.tick();
   /* 自動解析度：只在「鏡頭在動」時依幀率調降（拖曳順暢）；停下來 0.35 秒後回到最高解析度，靜止畫面清楚且不再來回切換 */
   { const k = cam.position.x + cam.position.y * 3 + cam.position.z * 7 + ctl.target.x * 11 + ctl.target.y * 13 + ctl.target.z * 17 + cam.fov * 19; if (Math.abs(k - camKey) > 1e-4 || anim || TL.busy) { camKey = k; idleT = 0 } else idleT += dt }
@@ -72,6 +74,7 @@ function loop(now) {
   if (typeof TFAC !== 'undefined') { const c = IG.visible && IN.P ? IN.PT(...IN.P.c) : null; c ? TFAC.hole(UF, Math.sign(c[0]), Math.sign(c[1])) : TFAC.hole(null) }
   if (!HQ.on) KWIN.tick();
   if (!HQ.on && typeof RIVER !== 'undefined') RIVER.tick(dt);
+  if (typeof CANAL !== 'undefined' && CANAL.mainGhost) CANAL.tickMain(now / 1000, night);
   if (HQ.pano) { HQ.renderPano() } else if (HQ.on && !anim) { HQ.step() } else { if (HQ.on && anim) HQ.stop(); R.shadowMap.needsUpdate = SHD.s; SHD.s = false; if (WC.on) WC.render(); else R.render(S, cam); if (IG.visible) { R.shadowMap.needsUpdate = SHD.is; SHD.is = false; R.autoClear = false; R.render(IS, cam); R.autoClear = true } miniMap() }
   if (RING.userData.fade && RING.material.opacity > 0) RING.material.opacity = Math.max(0, RING.material.opacity - dt * 1.2); if (!HQ.pano) { labels(); STN.tick(); compass(); if (typeof CAP !== 'undefined') CAP.tick(now) } requestAnimationFrame(loop)
 }

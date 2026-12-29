@@ -1,0 +1,24 @@
+{
+  "name": "大台北歷史 3D 模型（1709 → 2036）",
+  "short_name": "大台北歷史3D",
+  "description": "從 1709 艋舺番薯市街、1884 臺北城、雙北六大灌溉水圳到現代與 2036 未來的 3D 歷史時間軸模型",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14181e",
+  "theme_color": "#14181e",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

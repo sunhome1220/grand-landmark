@@ -86,7 +86,7 @@ const files = [
   'js/stage.js',
   'js/walk.js',
   'js/airflow-ui.js',
-  'js/parking-plan.js', 'js/parking-vehicles.js', 'js/parking-model.js', 'js/parking.js', 'data/dates.js', 'data/years-old.js', 'data/cityyr.js', 'js/guiyang-gates.js', 'js/gy-out.js', 'js/gy-land.js', 'js/fc-west.js', 'js/fc-north.js', 'data/fcnorth.js', 'data/qingland.js', 'js/years-old.js', 'js/years.js', 'js/fc-place.js', 'js/timeline.js', 'js/gy-core.js', 'js/gy-temple.js', 'js/gy-town.js', 'js/gy-river.js', 'js/gy-today.js', 'js/gy-light.js', 'js/timeline-rec.js', 'js/timeline-out.js', 'js/timeline-fly.js', 'js/timeline-shot.js', 'data/shots.js', 'data/cityfc.js', 'js/fc-core.js', 'js/fc-town.js', 'js/fc-today.js', 'js/fc-rec.js',
+  'js/parking-plan.js', 'js/parking-vehicles.js', 'js/parking-model.js', 'js/parking.js', 'data/dates.js', 'data/years-old.js', 'data/cityyr.js', 'js/guiyang-gates.js', 'js/gy-out.js', 'js/gy-land.js', 'js/fc-west.js', 'js/fc-north.js', 'data/fcnorth.js', 'data/qingland.js', 'js/years-old.js', 'js/years.js', 'js/fc-place.js', 'js/timeline.js', 'js/gy-core.js', 'js/gy-temple.js', 'js/gy-town.js', 'js/gy-river.js', 'js/gy-today.js', 'js/gy-light.js', 'data/canals.js', 'js/canals.js', 'js/mp4-muxer.js', 'js/director.js', 'js/timeline-rec.js', 'js/timeline-out.js', 'js/timeline-fly.js', 'js/timeline-shot.js', 'data/shots.js', 'data/cityfc.js', 'js/fc-core.js', 'js/fc-town.js', 'js/fc-today.js', 'js/fc-rec.js',
   'js/app.js',
   'js/sunset.js',
   'js/moon.js',
@@ -101,6 +101,8 @@ const files = [
   'js/share-boot.js',
   'js/river-streaks.js', 'js/river.js', 'js/caption.js', 'js/share.js', 'js/back.js',
   'js/amenity.js',
+  'js/history-stub.js',
+  'js/history-app.js',
   'js/changelog.js',
 ];
 
@@ -143,13 +145,14 @@ fs.writeFileSync(verPath, verContent, 'utf8');
 const logPath = path.join(dir, 'data/changelog.js');
 if (note && fs.existsSync(logPath)) {
   const src = fs.readFileSync(logPath, 'utf8');
-  const head = 'const CHANGELOG = [\n';
+  const head = src.includes('const CHANGELOG = [\r\n') ? 'const CHANGELOG = [\r\n' : 'const CHANGELOG = [\n';
+  const eol = head.endsWith('\r\n') ? '\r\n' : '\n';
   const at = src.indexOf(head) + head.length;
   if (at < head.length) throw new Error('data/changelog.js 找不到 CHANGELOG 開頭');
   const end = src.indexOf('\n', at);
   const top = JSON.parse(src.slice(at, end).trim().replace(/,$/, ''));
   const line = `  ${JSON.stringify({ v: ver, t: note })},`;
-  const rest = top.t === note || top.v === ver ? src.slice(end) : '\n' + src.slice(at);
+  const rest = top.t === note || top.v === ver ? src.slice(end) : eol + src.slice(at);
   fs.writeFileSync(logPath, src.slice(0, at) + line + rest, 'utf8');
 }
 
@@ -160,4 +163,11 @@ const updatedHtml = rawHtml
     `const VERSION = '${ver}', NOTE = ${JSON.stringify(note)}, box =`
   );
 fs.writeFileSync(indexPath, updatedHtml, 'utf8');
+// 同步更新獨立入口 taipei/index.html 的快取參數 ?v=...
+const taipeiIndex = path.join(dir, 'taipei', 'index.html');
+if (fs.existsSync(taipeiIndex)) {
+  const th = fs.readFileSync(taipeiIndex, 'utf8')
+    .replace(/((?:css|data|js)\/[a-zA-Z0-9_.-]+)\?v=[0-9.-]+/g, `$1?v=${ver}`);
+  fs.writeFileSync(taipeiIndex, th, 'utf8');
+}
 console.log(`synced grand-landmark (${files.length + 1} files), VERSION ${ver}, HASH ${hash}`);

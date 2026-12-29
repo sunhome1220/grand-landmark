@@ -28,7 +28,7 @@ const SHOTS = {
       { name: '東移', file: '05東移', sec: 12, light: 'night',
         camera: [[0, -1000, 500, -500, 100, 0, 0], [3, -500, 560, -350, 900, 60, 100], [8, 2900, 540, 200, 4800, 280, 760], [12, 4080, 420, 460, 5209, 370, 861]],
         year: [[0, '今天']],
-        labels: [[0, 4, '台北城', 0, 40, 0], [5, 12, '東區 101', 5209, 520, 861]], fireworks: 5.5 }
+        labels: [[0, 4, '台北城', 0, 40, 0], [5, 12, '台北 101', 5209, 520, 861]], fireworks: 5.5 }
     ]
   },
   /* 同樣五段的橫式版（Sean 2026/12/28：「在錄影模式選 16:9 匯出，每段約 15–20 秒」）。橫式看得比較寬、上下比較窄，鏡頭位置另外排 */
@@ -53,7 +53,122 @@ const SHOTS = {
       { name: '東移', file: '05東移_橫式', sec: 16, light: 'night',
         camera: [[0, -1000, 420, -480, 100, 0, 0], [4, -500, 480, -330, 900, 60, 100], [10.5, 2900, 480, 200, 4800, 260, 760], [16, 4000, 400, 440, 5209, 330, 861]],
         year: [[0, '今天']],
-        labels: [[0, 5, '台北城', 0, 40, 0], [6.5, 16, '東區 101', 5209, 520, 861]], fireworks: 7.5 }
+        labels: [[0, 5, '台北城', 0, 40, 0], [6.5, 16, '台北 101', 5209, 520, 861]], fireworks: 7.5 }
+    ]
+  },
+  /* Director v2 範例：跨世紀一鏡到底（1709 艋舺 → 1884 台北城 → 環繞 → 北門廣場對齊 101 → 現代與未來） */
+  'taipei-epic': {
+    name: '跨世紀（艋舺→北門101）',
+    file: 'taipei-epic',
+    aspect: '9:16',
+    fps: 30,
+    resolution: 1080,
+    scene: 'timeline',
+    segments: [
+      {
+        name: '舊市區鳥瞰', sec: 8, move: 'fly', ease: 'smooth',
+        from: { at: '艋舺', offset: [-480, 220, 120], look: '貴陽街' },
+        to: { at: '西門', offset: [-260, 280, 80], look: '台北城' },
+        year: [1709, 1884], fov: [46, 54],
+        card: ['1709 → 1884', '從艋舺番薯市街到臺北建城'],
+        labels: [[0.4, 4.5, '艋舺', '艋舺'], [1.0, 5.0, '番薯市街', '貴陽街'], [4.2, 8.0, '臺北城', '台北城']]
+      },
+      {
+        name: '東進放大視野', sec: 6, move: 'fly', ease: 'smooth',
+        to: { at: '台北城', offset: [-680, 480, 620], look: '台北城' },
+        year: [1884, 1884], fov: [54, 62],
+        card: ['1884 · 臺北城完工', '五座城門・護城河環繞']
+      },
+      {
+        name: '繞台北城一圈', sec: 12, move: 'orbit', ease: 'ramp',
+        around: '台北城', radius: 920, height: 420, angle: 360, bank: 0.35,
+        year: 1884,
+        labels: [[0.5, 3.5, '北門', '北門'], [3.5, 6.5, '東門', '東門'], [6.5, 9.5, '南門', '南門'], [9.5, 12.0, '西門', '西門']]
+      },
+      {
+        name: '北門廣場對齊101', sec: 6, move: 'align', ease: 'smooth',
+        targets: ['北門', '台北101'], vantage: '北門廣場', height: 18,
+        year: 1884,
+        card: ['北門 × 台北 101', '百年軸線構圖']
+      },
+      {
+        name: '建城到現代與未來', sec: 12, move: 'hold', ease: 'smooth', drift: 'push',
+        year: [1884, 2036],
+        card: ['1884 → 2036', '從清代府城走向未來台北'],
+        labels: [[1.0, 12.0, '北門（承恩門）', '北門'], [4.0, 12.0, '台北 101', '台北101']]
+      }
+    ]
+  },
+  /* Director v2 主場景範例：僑蓮雄鋒高級航拍 */
+  'qiaolian-aerial': {
+    name: '僑蓮雄鋒空拍',
+    file: 'qiaolian-aerial',
+    aspect: '16:9',
+    fps: 30,
+    resolution: 1080,
+    scene: 'main',
+    segments: [
+      {
+        name: '拉遠升空', sec: 6, move: 'dronie', ease: 'out',
+        around: '僑蓮雄鋒', dist: 85, height: 48, az: 215, factor: 2.8, rise: 95,
+        year: 2026,
+        card: ['僑蓮雄鋒', '板橋江子翠・35 層地標'],
+        labels: [[0.3, 6.0, '僑蓮雄鋒', '僑蓮雄鋒']]
+      },
+      {
+        name: '螺旋環繞', sec: 10, move: 'helix', ease: 'ramp',
+        around: '僑蓮雄鋒', radius: 220, radiusEnd: 170, height: 120, heightEnd: 210, angle: 240, bank: 0.4,
+        year: 2026
+      },
+      {
+        name: '雄鋒望101', sec: 6, move: 'align', ease: 'smooth',
+        targets: ['僑蓮雄鋒', '台北101'], distance: 210, height: 128,
+        year: 2026,
+        labels: [[0.5, 6.0, '僑蓮雄鋒', '僑蓮雄鋒'], [1.5, 6.0, '台北 101', '台北101']]
+      },
+      {
+        name: '希區考克變焦', sec: 6, move: 'dolly_zoom', ease: 'smooth',
+        target: '僑蓮雄鋒', zoomIn: false,
+        year: 2026
+      }
+    ]
+  },
+  /* Director v2 範例：雙北六大灌溉水圳百年興衰（空中鳥瞰 + 開鑿延伸 + 加蓋消退 + 今日疊圖） */
+  'taipei-canals': {
+    name: '雙北水圳百年興衰',
+    file: 'taipei-canals',
+    aspect: '16:9',
+    fps: 30,
+    resolution: 1080,
+    scene: 'timeline',
+    canals: 'ghost',
+    segments: [
+      {
+        name: '乾隆拓墾・水圳開鑿', sec: 10, move: 'fly', ease: 'smooth',
+        from: { at: '台北盆地', offset: [-3200, 3200, 3600], look: '台北盆地' },
+        to: { at: '台北盆地', offset: [-1400, 2800, 3200], look: '台北盆地' },
+        year: [1709, 1768], fov: [48, 52],
+        card: ['1709 → 1768', '雙北六大水圳開鑿・霧裡薛、大安、永豐、後村、瑠公、大坪林'],
+        labels: [[1.5, 9.8, '霧裡薛圳', '霧裡薛圳'], [2.5, 9.8, '大安圳', '大安圳'], [3.0, 9.8, '後村圳', '後村圳'], [4.2, 9.8, '瑠公圳', '瑠公圳']]
+      },
+      {
+        name: '跨河鳥瞰・東西兩岸', sec: 8, move: 'fly', ease: 'smooth',
+        to: { at: '台北城', offset: [-2600, 2200, 2400], look: '瑠公圳' },
+        year: [1768, 1884],
+        card: ['1768 → 1884', '板橋大安圳至臺北城與瑠公圳幹線']
+      },
+      {
+        name: '全盛時期環視', sec: 8, move: 'orbit', ease: 'ramp',
+        around: '台北城', radius: 3400, height: 2200, angle: 120,
+        year: [1884, 1965],
+        card: ['1884 → 1965', '灌溉水網遍佈臺北盆地']
+      },
+      {
+        name: '都市化加蓋・今日疊圖', sec: 10, move: 'hold', ease: 'smooth', drift: 'pull',
+        year: [1965, 2026],
+        card: ['1965 → 今天', '水圳陸續加蓋成為新生南北路、湳仔溝與中港大排'],
+        labels: [[0.5, 10.0, '瑠公圳（新生南北路）', '瑠公圳'], [0.5, 10.0, '大安圳', '大安圳'], [0.5, 10.0, '後村圳', '後村圳']]
+      }
     ]
   }
 };

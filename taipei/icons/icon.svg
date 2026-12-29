@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#111720"/>
+      <stop offset="100%" stop-color="#1a212b"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d8b97c"/>
+      <stop offset="100%" stop-color="#a88b58"/>
+    </linearGradient>
+    <linearGradient id="roofTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#df8c52"/>
+      <stop offset="100%" stop-color="#b85432"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8b857a"/>
+      <stop offset="100%" stop-color="#615d55"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 深岩藍背景 -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+
+  <!-- 細金圓角外框（與雄鋒 3D 成對） -->
+  <rect x="44" y="44" width="424" height="424" rx="84" fill="none" stroke="url(#gold)" stroke-width="7" opacity="0.88"/>
+
+  <!-- 背後柔光月輪 -->
+  <circle cx="256" cy="222" r="134" fill="#ffffff" opacity="0.11"/>
+
+  <!-- 地面金條 -->
+  <rect x="122" y="346" width="268" height="14" rx="2" fill="url(#gold)"/>
+
+  <!-- 北門石塊城座 -->
+  <rect x="148" y="256" width="216" height="90" rx="2" fill="url(#stone)" stroke="#b69a68" stroke-width="4"/>
+  <!-- 簡約石砌橫線 -->
+  <g stroke="#4b4842" stroke-width="2.5" opacity="0.55">
+    <line x1="152" y1="278" x2="360" y2="278"/>
+    <line x1="152" y1="300" x2="210" y2="300"/>
+    <line x1="302" y1="300" x2="360" y2="300"/>
+    <line x1="152" y1="322" x2="206" y2="322"/>
+    <line x1="306" y1="322" x2="360" y2="322"/>
+  </g>
+  <!-- 城座上方壓頂石線 -->
+  <rect x="142" y="248" width="228" height="10" rx="2" fill="url(#gold)"/>
+
+  <!-- 中央拱門洞 -->
+  <path d="M210,346 L210,308 A46,44 0 0 1 302,308 L302,346 Z" fill="#111720" stroke="#c5a468" stroke-width="4"/>
+  <path d="M218,346 L218,311 A38,36 0 0 1 294,311 L294,346 Z" fill="#0d1218" opacity="0.9"/>
+
+  <!-- 朱紅磚城樓牆體 -->
+  <rect x="166" y="180" width="180" height="68" fill="#a83e30" stroke="#c9a96f" stroke-width="3.5"/>
+
+  <!-- 承恩門小匾額（黑底金框） -->
+  <rect x="234" y="230" width="44" height="20" rx="2" fill="#14181e" stroke="#d8b97c" stroke-width="2.5"/>
+  <g fill="#e5c577">
+    <rect x="242" y="237" width="6" height="6" rx="1"/>
+    <rect x="253" y="237" width="6" height="6" rx="1"/>
+    <rect x="264" y="237" width="6" height="6" rx="1"/>
+  </g>
+
+  <!-- 招牌「兩方一圓」小窗 -->
+  <rect x="188" y="196" width="26" height="28" rx="2" fill="#14181e" stroke="#e4d8c0" stroke-width="3"/>
+  <rect x="298" y="196" width="26" height="28" rx="2" fill="#14181e" stroke="#e4d8c0" stroke-width="3"/>
+  <circle cx="256" cy="208" r="14" fill="#14181e" stroke="#e4d8c0" stroke-width="3"/>
+
+  <!-- 下層重簷屋坡 -->
+  <path d="M126,184 Q158,176 174,162 L338,162 Q354,176 386,184 L378,194 Q346,190 330,188 L182,188 Q166,190 134,194 Z" fill="url(#roofTop)" stroke="#d8b97c" stroke-width="3.5" stroke-linejoin="round"/>
+
+  <!-- 上層歇山燕尾屋頂 -->
+  <path d="M150,162 Q188,150 206,120 L306,120 Q324,150 362,162 Z" fill="url(#roofTop)" stroke="#d8b97c" stroke-width="3.5" stroke-linejoin="round"/>
+
+  <!-- 金邊正脊與燕尾翹脊 -->
+  <path d="M190,104 Q202,118 214,120 L298,120 Q310,118 322,104 Q316,122 304,126 L208,126 Q196,122 190,104 Z" fill="url(#gold)"/>
+  <!-- 中央金色寶珠裝飾 -->
+  <circle cx="256" cy="116" r="5" fill="#f0d598"/>
+  <!-- 簷角翹脊點綴 -->
+  <path d="M126,184 Q118,178 115,168" fill="none" stroke="#d8b97c" stroke-width="4" stroke-linecap="round"/>
+  <path d="M386,184 Q394,178 397,168" fill="none" stroke="#d8b97c" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- 底部文字「台北 3D」 -->
+  <text x="256" y="424" text-anchor="middle" fill="#f4efe6" font-family="'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif" font-size="56" font-weight="700" letter-spacing="4">台北 3D</text>
+</svg>
