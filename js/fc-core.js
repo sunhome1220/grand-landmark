@@ -42,18 +42,67 @@ FC.walls = () => {
     const f = FC.side(s), L = SD[s][6], gs = FC.GATES.filter(g => g.face === s).map(g => [FC.gt(g) - g.w / 2 + .3, FC.gt(g) + g.w / 2 - .3]).sort((a, b) => a[0] - b[0]), cuts = [-L - 1.9, ...gs.flat(), L + 1.9];
     for (let c = 0; c < cuts.length; c += 2) { const a = cuts[c], b = cuts[c + 1], n = Math.max(1, Math.round((b - a) / 13)); for (let i = 0; i < n; i++) {
       const t0 = a + (b - a) * i / n, t1 = a + (b - a) * (i + 1) / n, q = r() * .1, E = [.88 + q, FC.e(OUT[s]) + (t0 + L) / (2 * L) * .1 + r() * .05]; B.E = E; const c1 = GY.pick(r, ST), c2 = GY.pick(r, ST);
-      B.quad(f(t0, 0, 2.35), f(t1, 0, 2.35), f(t1, 2.4, 2.12), f(t0, 2.4, 2.12), c1); B.quad(f(t0, 2.4, 2.12), f(t1, 2.4, 2.12), f(t1, 5.1, 1.9), f(t0, 5.1, 1.9), c2);
-      B.quad(f(t0, 0, -2.35), f(t1, 0, -2.35), f(t1, 4.8, -1.9), f(t0, 4.8, -1.9), GY.pick(r, ST)); B.quad(f(t0, 4.8, -1.9), f(t1, 4.8, -1.9), f(t1, 4.8, 1.45), f(t0, 4.8, 1.45), TOP); B.quad(f(t0, 5.1, 1.9), f(t1, 5.1, 1.9), f(t1, 5.1, 1.45), f(t0, 5.1, 1.45), c1); B.quad(f(t0, 4.8, 1.45), f(t1, 4.8, 1.45), f(t1, 5.1, 1.45), f(t0, 5.1, 1.45), c1);
-      if (i === 0) B.quad(f(t0, 0, 2.35), f(t0, 0, -2.35), f(t0, 4.8, -1.9), f(t0, 5.1, 1.9), c1); if (i === n - 1) B.quad(f(t1, 0, 2.35), f(t1, 0, -2.35), f(t1, 4.8, -1.9), f(t1, 5.1, 1.9), c1);
+      B.quad(f(t0, 0, 2.35), f(t1, 0, 2.35), f(t1, 2.4, 2.12), f(t0, 2.4, 2.12), c1);
+      B.quad(f(t0, 2.4, 2.12), f(t1, 2.4, 2.12), f(t1, 5.1, 1.9), f(t0, 5.1, 1.9), c2);
+      B.quad(f(t0, 0, -2.35), f(t1, 0, -2.35), f(t1, 5.55, -1.9), f(t0, 5.55, -1.9), GY.pick(r, ST));
+      B.quad(f(t0, 4.8, -1.48), f(t1, 4.8, -1.48), f(t1, 4.8, 1.45), f(t0, 4.8, 1.45), TOP);
+      B.quad(f(t0, 5.55, -1.9), f(t1, 5.55, -1.9), f(t1, 5.55, -1.48), f(t0, 5.55, -1.48), c2);
+      B.quad(f(t0, 4.8, -1.48), f(t1, 4.8, -1.48), f(t1, 5.55, -1.48), f(t0, 5.55, -1.48), c1);
+      B.quad(f(t0, 5.1, 1.9), f(t1, 5.1, 1.9), f(t1, 5.1, 1.45), f(t0, 5.1, 1.45), c1);
+      B.quad(f(t0, 4.8, 1.45), f(t1, 4.8, 1.45), f(t1, 5.1, 1.45), f(t0, 5.1, 1.45), c1);
+      if (i === 0) { B.quad(f(t0, 0, 2.35), f(t0, 0, -2.35), f(t0, 4.8, -1.9), f(t0, 5.1, 1.9), c1); B.quad(f(t0, 4.8, -1.9), f(t0, 4.8, -1.48), f(t0, 5.55, -1.48), f(t0, 5.55, -1.9), c2) }
+      if (i === n - 1) { B.quad(f(t1, 0, 2.35), f(t1, 0, -2.35), f(t1, 4.8, -1.9), f(t1, 5.1, 1.9), c1); B.quad(f(t1, 4.8, -1.9), f(t1, 4.8, -1.48), f(t1, 5.55, -1.48), f(t1, 5.55, -1.9), c2) }
       const m = Math.round((t1 - t0) / 2.6); for (let k = 0; k < m; k++) { const p = f(t0 + (t1 - t0) * (k + .5) / m, 0, 1.68); mer.push({ x: p[0], z: p[2], a: -(FC.A + s * Math.PI / 2), s: 1, E }) }
     } }
     /* 護城河：離牆 30–39 m，繞過甕城，城門前留橋；拆城時一起填平 */
     W.E = [.72 + s * .03, FC.e(1903) + .02 * s]; { const o0 = 30, o1 = 39, x = L + o1; for (let t = -x; t < x - .1; t += 2 * x / 60) { const b = t + 2 * x / 60, k = (v, o) => Math.max(-L - o, Math.min(L + o, v)); W.quad(f(k(t, o0 - 2), .05, o0 - 2), f(k(b, o0 - 2), .05, o0 - 2), f(k(b, o1 + 2), .05, o1 + 2), f(k(t, o1 + 2), .05, o1 + 2), MUD); W.quad(f(k(t, o0), .1, o0), f(k(b, o0), .1, o0), f(k(b, o1), .1, o1), f(k(t, o1), .1, o1), WA) } }
-    for (const g of FC.GATES) if (g.face === s) { const t = FC.gt(g), h = (a, y, b) => f(t + a, y, b); B.E = [.9, FC.e(1903)]; const o = g.bar ? 23 : 0; B.box(h, o, 34.5, .05, 6.4, 13, .45, ST[2]); for (const q of [-3.1, 3.1]) B.box(h, o + q, 34.5, .5, .35, 13, .8, ST[0]) }
+    const RD = C('#b39d78'), FLG = C('#a59d8d'), CT = C('#b8ae9c');
+    const road = (fn, pts, wd, y, col) => {
+      const hw = wd / 2;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [u0, v0] = pts[i], [u1, v1] = pts[i + 1], du = u1 - u0, dv = v1 - v0, len = Math.hypot(du, dv) || 1;
+        const nu = -dv / len * hw, nv = du / len * hw;
+        fn && B.quad(fn(u0 - nu, y, v0 - nv), fn(u0 + nu, y, v0 + nv), fn(u1 + nu, y, v1 + nv), fn(u1 - nu, y, v1 - nv), col);
+        if (i > 0) B.cyl(fn, u0, v0, y - .03, hw, hw, .035, col, 8);
+      }
+    };
+    for (const g of FC.GATES) if (g.face === s) {
+      const t = FC.gt(g), h = (a, y, b) => f(t + a, y, b), o = g.bar ? 23 : 0;
+      /* 護城河石橋與兩端引坡 */
+      B.E = [.9, FC.e(1903)];
+      B.box(h, o, 34.5, .05, 6.4, 13, .45, ST[2]);
+      for (const q of [-3.1, 3.1]) B.box(h, o + q, 34.5, .5, .35, 13, .8, ST[0]);
+      /* 內側引坡 (v=25.6..28.2) 與外側引坡 (v=40.8..43.4) */
+      for (const [va, ya, vb, yb] of [[25.6, .13, 28.2, .50], [40.8, .50, 43.4, .13]]) {
+        B.quad(h(o - 3.2, ya, va), h(o + 3.2, ya, va), h(o + 3.2, yb, vb), h(o - 3.2, yb, vb), ST[2]);
+        for (const q of [-3.1, 3.1]) {
+          B.quad(h(o + q - .17, ya, va), h(o + q - .17, ya + .45, va), h(o + q - .17, yb + .8, vb), h(o + q - .17, yb, vb), ST[0]);
+          B.quad(h(o + q + .17, ya, va), h(o + q + .17, ya + .45, va), h(o + q + .17, yb + .8, vb), h(o + q + .17, yb, vb), ST[0]);
+          B.quad(h(o + q - .17, ya + .45, va), h(o + q + .17, ya + .45, va), h(o + q + .17, yb + .8, vb), h(o + q - .17, yb + .8, vb), ST[0]);
+        }
+      }
+      /* 城內銜接道路：從門街延伸進城門拱洞 */
+      B.E = [.48, FC.e(1908)];
+      road(h, [[0, -24], [0, g.bar ? 14 : 26.2]], 5.2, .13, RD);
+      road(h, [[0, -24], [0, g.bar ? 14 : 26.2]], 2.2, .17, FLG);
+      if (g.bar) {
+        /* 甕城內石板廣場＋彎出側門接往護城河石橋的動線 */
+        B.E = [.9, FC.e(1902.5)];
+        B.box(h, 0, 12.6, 0, 27.6, 20.6, .14, CT);
+        const pts = [[0, 5.5], [0, 11.5], [2.5, 13.7], [6, 14], [15, 14], [19.5, 14.3], [22, 16.5], [23, 20], [23, 26.2]];
+        B.E = [.9, FC.e(1903)];
+        road(h, [[13, 14], [19.5, 14.3], [22, 16.5], [23, 20], [23, 26.2]], 4.8, .14, RD);
+        road(h, pts, 2.4, .18, FLG);
+      }
+      /* 護城河橋外聯外道路 */
+      B.E = [.85, FC.e(1903)];
+      road(h, [[o, 42.8], [o, 125]], 5.6, .13, RD);
+      road(h, [[o, 42.8], [o, 125]], 2.4, .17, FLG);
+    }
   }
   { const M = GY.geo((Q, f) => { Q.box(f, 0, 0, 5.05, 1.75, .44, .95, ST[1], ST[2]) }); GY.inst(M, mer, [FC.root]) }
   /* 四個角樓：只知道轉角有樓，樣式示意 */
-  for (const [a, b, s] of [[-1, -1, 3], [1, -1, 0], [1, 1, 1], [-1, 1, 2]]) { const f = (u, y, v) => w(a * U + u, y, b * V + v); B.E = [.98, FC.e(OUT[s])]; B.box(f, 0, 0, 0, 8.6, 8.6, 5.1, ST[0], TOP); B.box(f, 0, 0, 5.1, 5.4, 5.4, 2.7, C('#a0644f')); GY.hip(B, f, 0, 0, 7.7, 3.7, 3.7, .7, .3, 2.1, .45, C('#8f5342')) }
+  for (const [a, b, s] of [[-1, -1, 3], [1, -1, 0], [1, 1, 1], [-1, 1, 2]]) { const f = (u, y, v) => w(a * U + u, y, b * V + v); B.E = [.98, FC.e(OUT[s])]; B.box(f, 0, 0, 0, 8.6, 8.6, 5.55, ST[0], TOP); B.box(f, 0, 0, 5.55, 5.4, 5.4, 2.7, C('#a0644f')); GY.hip(B, f, 0, 0, 8.15, 3.7, 3.7, .7, .3, 2.1, .45, C('#8f5342')) }
   B.done([FC.root]); for (const m of W.done([FC.root], false)) m.material = GY.patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .22, side: T.DoubleSide }), FC.uE);
   for (const g of FC.GATES) FC.gate(G, g, GRZ); G.done([FC.root, FC.today]);
   /* 琉璃綠瓦屋頂專用光滑釉面材質 */
@@ -187,24 +236,23 @@ FC.gate = (B, g, R = B) => {
       const a = P[i], b = P[i + 1], c = o(a), d = o(b);
       B.quad(T0(a[0], a[1], v + s * .11), T0(b[0], b[1], v + s * .11), T0(d[0], d[1], v + s * .11), T0(c[0], c[1], v + s * .11), i % 2 ? VS1 : VS2);
     }
-    /* 拱門洞深處暗影與內縮雙扇鐵皮包木門（含鐵條與門釘） */
+    /* 敞開的雙扇鐵皮包木門（向內折貼於拱門洞兩側內壁，供人車通行） */
     if (s > 0) {
-      const dv = hd - 3.6;
-      for (let i = 0; i < N; i++) B.quad(h(P[i][0], P[i][1], dv), h(P[i + 1][0], P[i + 1][1], dv), h(P[i + 1][0], 0, dv), h(P[i][0], 0, dv), DK);
-      /* 雙扇門板（左右略開縫） */
+      const vOut = hd - 3.0, vIn = hd - 4.85;
       for (const sd of [-1, 1]) {
-        const u0 = sd < 0 ? -aw + .08 : .06, u1 = sd < 0 ? -.06 : aw - .08;
-        B.quad(h(u0, 0, dv + .2), h(u1, 0, dv + .2), h(u1, ah + 1.15, dv + .2), h(u0, ah + 1.15, dv + .2), DOOR);
-        for (const iy of [.45, 1.35, 2.25, 3.05]) {
-          B.quad(h(u0, iy, dv + .26), h(u1, iy, dv + .26), h(u1, iy + .16, dv + .26), h(u0, iy + .16, dv + .26), IRON);
+        const uu = sd * (aw - .14), uFace = sd * (aw - .24);
+        B.quad(h(uu, 0, vOut), h(uu, 0, vIn), h(uu, ah + .35, vIn), h(uu, ah + .35, vOut), DOOR);
+        B.quad(h(uFace, 0, vOut), h(uFace, 0, vIn), h(uFace, ah + .35, vIn), h(uFace, ah + .35, vOut), DOOR);
+        for (const iy of [.45, 1.25, 2.05]) {
+          B.quad(h(uFace - sd * .02, iy, vOut - .04), h(uFace - sd * .02, iy, vIn + .04), h(uFace - sd * .02, iy + .14, vIn + .04), h(uFace - sd * .02, iy + .14, vOut - .04), IRON);
           for (let j = 0; j < 4; j++) {
-            const su = u0 + (u1 - u0) * (j + .5) / 4;
-            B.box(h, su, dv + .30, iy + .04, .09, .05, .09, STUD);
+            const sv = vOut + (vIn - vOut) * (j + .5) / 4;
+            B.box(h, uFace - sd * .05, sv, iy + .04, .05, .09, .08, STUD);
           }
         }
       }
-      /* 門檻石 */
-      B.box(h, 0, 0, 0, aw * 2, hd * 2, .12, VS2);
+      /* 門洞石板通行路面（與城內外石板街面齊平） */
+      B.box(h, 0, 0, 0, aw * 2 + .2, hd * 2 + .4, .18, VS2, C('#a89f8e'));
     }
     /* 城座石框額匾底石（實際文字由 FC.plaques 貼上；北門由 FC.FORT 畫向量字） */
     if (g.pl) {
@@ -435,6 +483,79 @@ FC.gate = (B, g, R = B) => {
     B.g = 0;
   }
 
-  /* 甕城（外郭）：北門、東門才有；方形，門開在側面 */
-  if (g.bar) { B.E = [1, FC.e(1901.5)]; const a = 15, d = 24, k = (u, v, lu, lv) => { B.box(h, u, v, 0, lu, lv, 4.5, SA, C('#b9b1a0')); const L = Math.max(lu, lv), n = Math.round(L / 2.6), x = lu > lv; for (let i = 0; i < n; i++) { const q = -L / 2 + L * (i + .5) / n; B.box(h, u + (x ? q : Math.sign(u) * .9), v + (x ? .9 : q), 4.5, x ? 1.7 : .4, x ? .4 : 1.7, .9, SB) } }; k(0, d, a * 2 + 2.6, 2.6); k(-a, hd + (d - hd) / 2, 2.6, d - hd); k(a, hd + 2.5, 2.6, 5); k(a, d - 3.2, 2.6, 4); B.box(h, a, 14.4, 3.4, 2.6, 8, 1.1, SB) }
+  /* 甕城（外郭）：北門、東門才有；緊接主城牆，三面牆皆有外側垛口＋內側宇牆，右側開石拱側門＋門頂垛口＋敞開木門 */
+  if (g.bar) {
+    B.E = [1, FC.e(1901.5)];
+    const a = 15, d = 24, th = 2.8, ht = th / 2, wh = 4.5, v0 = 1.8, v1 = d + ht, vg = 14.0, gw = 2.2, gah = 2.3, gr = 1.35;
+    const CAP = C('#b9b1a0'), MCAP = C('#c2bab0');
+    const merlons = (u0, v0m, len, alongU, outDir) => {
+      const n = Math.max(2, Math.round(len / 2.6));
+      for (let i = 0; i < n; i++) {
+        const q = -len / 2 + len * (i + .5) / n;
+        const u = alongU ? u0 + q : u0 + outDir * (ht - .24);
+        const v = alongU ? v0m + outDir * (ht - .24) : v0m + q;
+        B.box(h, u, v, wh + .35, alongU ? 1.7 : .46, alongU ? .46 : 1.7, .8, SB, MCAP);
+      }
+    };
+    const bWallTop = (u, v, lu, lv, outDir) => {
+      const alongU = lu > lv;
+      /* 外側壓頂與垛口 */
+      if (alongU) {
+        B.box(h, u, v + outDir * (ht - .24), wh, lu, .46, .35, SA, CAP);
+        merlons(u, v, lu, true, outDir);
+      } else {
+        B.box(h, u + outDir * (ht - .24), v, wh, .46, lv, .35, SA, CAP);
+        merlons(u, v, lv, false, outDir);
+      }
+    };
+    /* 1. 前牆（朝城外） */
+    B.box(h, 0, d, 0, a * 2 + th, th, wh, SA, CAP);
+    bWallTop(0, d, a * 2 + th, th, 1);
+    B.box(h, 0, d - ht + .22, wh, a * 2 - th, .42, .65, SA, CAP);
+    /* 2. 左側實牆（緊接主城牆 v=1.8 到前牆 v=25.4） */
+    const sLen = v1 - v0, sMid = (v0 + v1) / 2;
+    B.box(h, -a, sMid, 0, th, sLen, wh, SA, CAP);
+    bWallTop(-a, sMid, th, sLen, -1);
+    B.box(h, -a + ht - .22, (v0 + d - ht) / 2, wh, .42, d - ht - v0, .65, SA, CAP);
+    /* 3. 右側牆（含石拱側門洞，左右兩側牆墩皆接主城牆與前牆） */
+    const p1Len = (vg - gw) - v0, p2Len = v1 - (vg + gw);
+    B.box(h, a, v0 + p1Len / 2, 0, th, p1Len, wh, SA, CAP);
+    B.box(h, a, vg + gw + p2Len / 2, 0, th, p2Len, wh, SA, CAP);
+    /* 側門石拱洞：門洞上方實牆、拱券、內壁、雙色拱石、石額匾框與敞開木門 */
+    const N = 8, GP = i => [vg - Math.cos(Math.PI * i / N) * gw, gah + Math.sin(Math.PI * i / N) * gr];
+    for (const s of [-1, 1]) {
+      const uu = a + s * ht;
+      for (let i = 0; i < N; i++) {
+        const p0 = GP(i), p1 = GP(i + 1);
+        B.quad(h(uu, p0[1], p0[0]), h(uu, p1[1], p1[0]), h(uu, wh, p1[0]), h(uu, wh, p0[0]), SA);
+        if (s > 0) {
+          const o = p => [vg + (p[0] - vg) * 1.18, gah + (p[1] - gah) * 1.24];
+          const c0 = o(p0), c1 = o(p1);
+          B.quad(h(uu + .06, p0[1], p0[0]), h(uu + .06, p1[1], p1[0]), h(uu + .06, c1[1], c1[0]), h(uu + .06, c0[1], c0[0]), i % 2 ? VS1 : VS2);
+        }
+      }
+    }
+    /* 拱券內壁與門洞側壁 */
+    for (let i = 0; i < N; i++) {
+      const p0 = GP(i), p1 = GP(i + 1);
+      B.quad(h(a - ht, p0[1], p0[0]), h(a - ht, p1[1], p1[0]), h(a + ht, p1[1], p1[0]), h(a + ht, p0[1], p0[0]), SB);
+    }
+    for (const sv of [-1, 1]) {
+      const vv = vg + sv * gw;
+      B.quad(h(a - ht, 0, vv), h(a + ht, 0, vv), h(a + ht, gah, vv), h(a - ht, gah, vv), SB);
+    }
+    /* 門頂走道壓頂＋外側額匾框＋內側敞開木門 */
+    B.box(h, a, vg, wh - .22, th, gw * 2, .22, SA, CAP);
+    B.box(h, a + ht + .08, vg, wh - .82, .16, 2.2, .56, VS1);
+    for (const sv of [-1, 1]) {
+      const vv = vg + sv * (gw - .14);
+      B.quad(h(a - ht + .2, 0, vv), h(a - ht - 1.5, 0, vv), h(a - ht - 1.5, gah - .1, vv), h(a - ht + .2, gah - .1, vv), DOOR);
+      for (const iy of [.45, 1.2, 1.9]) {
+        B.quad(h(a - ht + .18, iy, vv - sv * .03), h(a - ht - 1.48, iy, vv - sv * .03), h(a - ht - 1.48, iy + .12, vv - sv * .03), h(a - ht + .18, iy + .12, vv - sv * .03), IRON);
+      }
+    }
+    /* 右牆完整外側垛口（含側門正上方）＋內側宇牆 */
+    bWallTop(a, sMid, th, sLen, 1);
+    B.box(h, a - ht + .22, (v0 + d - ht) / 2, wh, .42, d - ht - v0, .65, SA, CAP);
+  }
 };
