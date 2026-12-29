@@ -59,7 +59,8 @@ const SHOT = (() => {
   let sh = null, box = null, A = null, msg = '', openP = false; const esc = t => t.replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'), say = (t, e) => { msg = t; const p = box.querySelector('.sp-m'); p.textContent = t; p.classList.toggle('er', !!e) };
   function draw() {
     if (!box) return; if (!set) { const k = Object.keys(BI)[0]; if (k) use(check(BI[k]), k) } const here = set && set.place === TL.place, S = here ? set.shots : [];
-    box.innerHTML = (S.length ? `<div class="tr-row path sp"><span>參數</span><div>${S.map((q, i) => `<button type="button" data-k="path" data-x="S${i + 1}">${i + 1} ${esc(q.name)}</button>`).join('')}</div></div>` : '') + `<div class="tr-row sp"><span></span><div>${S.length > 1 ? `<button type="button" data-s="all">● ${S.length} 段依序錄</button>` : ''}<button type="button" data-s="paste" aria-expanded="${openP}">貼上參數</button>${S.length ? '<button type="button" data-s="link">複製網址</button>' : ''}</div></div><div class="sp-p"${openP ? '' : ' hidden'}><textarea rows="5" spellcheck="false" aria-label="運鏡參數" placeholder="把整段運鏡參數貼在這裡，從 { 到 }"></textarea><div class="tr-row"><span></span><div><button type="button" data-s="load" class="on">載入</button><button type="button" data-s="copy">複製目前這組</button></div></div></div><p class="sp-m" role="status"></p>`; say(msg)
+    const G = Object.keys(BI).filter(k => (BI[k].place || 'fc') === TL.place);
+    box.innerHTML = (G.length > 1 ? `<div class="tr-row sp"><span>整組</span><div>${G.map(k => `<button type="button" data-s="set" data-n="${k}"${k === key ? ' class="on"' : ''} aria-pressed="${k === key}">${esc(BI[k].name)}</button>`).join('')}</div></div>` : '') + (S.length ? `<div class="tr-row path sp"><span>參數</span><div>${S.map((q, i) => `<button type="button" data-k="path" data-x="S${i + 1}">${i + 1} ${esc(q.name)}</button>`).join('')}</div></div>` : '') + `<div class="tr-row sp"><span></span><div>${S.length > 1 ? `<button type="button" data-s="all">● ${S.length} 段依序錄</button>` : ''}<button type="button" data-s="paste" aria-expanded="${openP}">貼上參數</button>${S.length ? '<button type="button" data-s="link">複製網址</button>' : ''}</div></div><div class="sp-p"${openP ? '' : ' hidden'}><textarea rows="5" spellcheck="false" aria-label="運鏡參數" placeholder="把整段運鏡參數貼在這裡，從 { 到 }"></textarea><div class="tr-row"><span></span><div><button type="button" data-s="load" class="on">載入</button><button type="button" data-s="copy">複製目前這組</button></div></div></div><p class="sp-m" role="status"></p>`; say(msg)
   }
   const copy = async t => { try { await navigator.clipboard.writeText(t); return true } catch (_) { const a = box.querySelector('textarea'); a.value = t; openP = true; box.querySelector('.sp-p').hidden = false; a.select(); let ok = false; try { ok = document.execCommand('copy') } catch (_) { } return ok } };
   /* 載入後換到那個地點，停在第一段的起點 */
@@ -69,13 +70,14 @@ const SHOT = (() => {
     load() { try { const o = parse(box.querySelector('textarea').value); A.pick('E'); use(o); openP = false; msg = `已載入「${o.name}」，共 ${o.shots.length} 段`; apply() } catch (e) { say(e.message, true) } },
     async copy() { say(await copy(text()) ? '已複製這組參數' : '無法自動複製，請長按文字框裡的內容複製') },
     async link() { try { say(await copy(await link()) ? '已複製網址，打開就會載入這組參數' : '無法自動複製，請長按文字框裡的網址複製') } catch (e) { say('網址沒有產生成功，請改用複製參數', true) } },
+    set(b) { const k = b.dataset.n; A.pick('E'); use(check(BI[k]), k); msg = ''; apply() },
     all() { run() }
   };
   /* 依序錄：每段錄完自動存檔，再接下一段；中途按「結束錄影」就停在那裡，已經錄好的都留著 */
   function run() {
     const n = set.shots.length, F = []; let i = 0; const next = () => { A.pick('S' + (i + 1)); A.sheet(false); OUT.start(() => A.play(), { note: `第 ${i + 1}／${n} 段`, done(f, full) { if (f) F.push(f); i++; if (full && f && i < n) setTimeout(next, 400); else if (F.length) OUT.show(F, n) } }) }; next()
   }
-  function face(el, api) { sh = el; A = api; A.sheet = o => { sh.hidden = !o; A.sync() }; box = sh.querySelector('#tr-shots'); box.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) act[b.dataset.s]() }); box.addEventListener('keydown', e => e.stopPropagation()) }
+  function face(el, api) { sh = el; A = api; A.sheet = o => { sh.hidden = !o; A.sync() }; box = sh.querySelector('#tr-shots'); box.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) act[b.dataset.s](b) }); box.addEventListener('keydown', e => e.stopPropagation()) }
   /* 網址帶 shots 時，進時間軸後載入一次 */
   let booted = false; async function boot() { if (booted) return; booted = true; const v = new URLSearchParams(location.search).get('shots'); if (!v) return; try { await decode(v); msg = ''; apply() } catch (e) { A.show(true); msg = e.message; draw(); A.sheet(true); say(msg, true) } }
   return { draw, face, boot, run, check, parse, text, link, decode, use, get, load, end, rewind, tick, labels, BI, get set() { return set }, get key() { return key }, get cur() { return cur }, get labs() { return LB } }

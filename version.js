@@ -1,4 +1,4 @@
 // 由 tools/sync.sh（tools/bump_version.js）產生，請勿手動修改
-const VERSION = '2026-12-28.1851';
-const HASH = '2d6f5231';
-const NOTE = "錄影模式新增「參數」：台北城 Shorts 五段運鏡選了就能播放和錄影，也可以貼上參數、用網址載入、五段依序錄完";
+const VERSION = '2026-12-28.2344';
+const HASH = 'ca02e42e';
+const NOTE = "運鏡參數新增一組橫式 16:9；1884 年城內的房子不再只露出屋頂；錄影時煙火和路燈的亮度和畫面上看到的一樣";
