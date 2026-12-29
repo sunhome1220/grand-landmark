@@ -10,6 +10,8 @@ FC.e = y => { if (y > 2027) return Math.min(5, 4 + (y - 2027) / 9); const q = FC
 FC.year = e => { if (e > 4) return 2027 + (e - 4) * 9; const q = FC.YR, i = Math.min(3, Math.max(0, Math.floor(e))); return e < 0 ? q[0] + e * 40 : q[i] + (q[i + 1] - q[i]) * (e - i) };
 /* 從某年開始蓋、到某年開始拆 */
 FC.E = (a, b) => [a == null ? -9 : FC.e(a) + GY.RAMP, b == null ? 9 : FC.e(b)];
+/* 短時間內出現或消失的東西：消失值加 40，著色器改用約 1.5 年的過渡（js/gy-core.js GY.patch），到那一年剛好拆完 */
+FC.F = (a, b) => [FC.e(a), (b ? FC.e(b) - .012 : 9) + 40];
 FC.w = GY.frame(0, 0, FC.A);
 /* 某點（主頁座標）離城牆多遠，牆內為負 */
 FC.off = (X, Z) => { const x = X - FC.OX, z = Z - FC.OZ, c = Math.cos(FC.A), s = Math.sin(FC.A); return Math.max(Math.abs(x * c + z * s) - FC.HU, Math.abs(-x * s + z * c) - FC.HV) };
@@ -25,12 +27,13 @@ FC.GATES = [
 FC.Batch = class extends GY.Batch {
   put(P, col) { const [a, b, c] = P, ex = b[0] - a[0], ey = b[1] - a[1], ez = b[2] - a[2], fx = c[0] - a[0], fy = c[1] - a[1], fz = c[2] - a[2], ny = ez * fx - ex * fz; super.put(ny < 0 && Math.abs(ny) > 4 * Math.hypot(ey * fz - ez * fy, ex * fy - ey * fx) ? [...P].reverse() : P, col) }
 };
+/* 四面牆：side 0 北 1 東 2 南 3 西；t 沿牆、o 往城外 */
+FC.SD = ((U, V) => [[0, -V, 1, 0, 0, -1, U], [U, 0, 0, 1, 1, 0, V], [0, V, -1, 0, 0, 1, U], [-U, 0, 0, -1, -1, 0, V]])(FC.HU, FC.HV);
+FC.side = s => { const [cu, cv, tu, tv, ou, ov] = FC.SD[s]; return (t, y, o) => FC.w(cu + tu * t + ou * o, y, cv + tv * t + ov * o) };
+FC.gt = g => { const [cu, cv, tu, tv] = FC.SD[g.face]; return (g.u - cu) * tu + (g.v - cv) * tv };
 FC.walls = () => {
   const B = new FC.Batch(), G = new FC.Batch(), W = new FC.Batch(), C = GY.col, r = GY.rand(1884), U = FC.HU, V = FC.HV, w = FC.w, ST = ['#a7a194', '#9c968a', '#b0aa9c', '#a29b8c'].map(C), TOP = C('#b9b1a0'), WA = C('#5f7f78'), MUD = C('#8f7d5c');
-  /* 四面牆：side 0 北 1 東 2 南 3 西；t 沿牆、o 往城外 */
-  const SD = [[0, -V, 1, 0, 0, -1, U], [U, 0, 0, 1, 1, 0, V], [0, V, -1, 0, 0, 1, U], [-U, 0, 0, -1, -1, 0, V]];
-  FC.side = s => { const [cu, cv, tu, tv, ou, ov] = SD[s]; return (t, y, o) => w(cu + tu * t + ou * o, y, cv + tv * t + ov * o) };
-  FC.gt = g => { const [cu, cv, tu, tv] = SD[g.face]; return (g.u - cu) * tu + (g.v - cv) * tv };
+  const SD = FC.SD;
   /* 拆除先後：西牆最早（1900），接著北、南，東牆最後，1904 年底拆完 */
   const OUT = [1901, 1902.4, 1901.8, 1900], mer = [];
   for (let s = 0; s < 4; s++) {
@@ -55,17 +58,17 @@ FC.walls = () => {
 
 /* 一座城門：h 的 u 沿牆、v 往城外 */
 FC.gate = (B, g) => {
-  const C = GY.col, s0 = FC.side(g.face), t = FC.gt(g), h = (u, y, v) => s0(t + u, y, v), SA = C('#a8a193'), SB = C('#96907f'), RB = C('#a4523f'), RW = C('#b8614a'), DK = C('#1f1a17'), GO = C('#c8a35a'), RF = C('#9c5340'), GR = C('#4b7a5f'), OK = C('#c7b48c'), hw = g.w / 2, hd = g.d / 2, big = g.k === 'grand', bh = big ? 6 : 5.6;
+  const C = GY.col, s0 = FC.side(g.face), t = FC.gt(g), h = (u, y, v) => s0(t + u, y, v), SA = C(g.k === 'fort' ? '#a09b90' : '#a8a193'), SB = C(g.k === 'fort' ? '#8a867d' : '#96907f'), RB = C('#a4523f'), RW = C('#b8614a'), DK = C('#1f1a17'), GO = C('#c8a35a'), RF = C('#9c5340'), GR = C('#4b7a5f'), OK = C('#c7b48c'), hw = g.w / 2, hd = g.d / 2, big = g.k === 'grand', bh = big ? 6 : 5.6;
   const all = [FC.e(1882) + GY.RAMP, g.gone ? FC.e(1900) : 9], old = [all[0], g.re ? FC.e(1966) - GY.RAMP * .5 : all[1]], neu = [FC.e(1966) + GY.RAMP * .5, 9];
   /* 石砌城座：下寬上窄，中間拱門洞貫穿 */
-  B.E = all; const aw = 1.9, ah = 2.5, T0 = (u, y, v) => h(u * (1 - y / bh * .035), y, v * (1 - y / bh * .05));
+  const fort = g.k === 'fort'; B.E = all; const aw = 1.9, ah = 2.5, T0 = (u, y, v) => h(u * (1 - y / bh * .035), y, v * (1 - y / bh * .05));
   for (const s of [-1, 1]) {
     const v = s * hd, N = 8, P = Array.from({ length: N + 1 }, (_, i) => [-Math.cos(Math.PI * i / N) * aw, ah + Math.sin(Math.PI * i / N) * aw]);
     for (const q of [-1, 1]) B.quad(T0(q * hw, 0, v), T0(q * aw, 0, v), T0(q * aw, bh, v), T0(q * hw, bh, v), SA);
     for (let i = 0; i < N; i++) B.quad(T0(P[i][0], P[i][1], v), T0(P[i + 1][0], P[i + 1][1], v), T0(P[i + 1][0], bh, v), T0(P[i][0], bh, v), SA);
-    /* 拱邊石框 */ for (let i = 0; i < N; i++) { const o = p => [p[0] * 1.18, ah + (p[1] - ah) * 1.18]; const a = P[i], b = P[i + 1], c = o(a), d = o(b); B.quad(T0(a[0], a[1], v + s * .06), T0(b[0], b[1], v + s * .06), T0(d[0], d[1], v + s * .06), T0(c[0], c[1], v + s * .06), SB) }
-    for (const y of [1.5, 3, 4.5]) for (const q of [-1, 1]) B.quad(T0(q * hw, y, v + s * .03), T0(q * aw * 1.2, y, v + s * .03), T0(q * aw * 1.2, y + .09, v + s * .03), T0(q * hw, y + .09, v + s * .03), SB);
-    /* 門額 */ B.box(h, 0, s * (hd * .955 + .05), 4.72, 2.8, .16, .72, OK);
+    /* 拱邊石框 */ for (let i = 0; i < N; i++) { const o = p => [p[0] * 1.18, ah + (p[1] - ah) * 1.18]; const a = P[i], b = P[i + 1], c = o(a), d = o(b); B.quad(T0(a[0], a[1], v + s * .1), T0(b[0], b[1], v + s * .1), T0(d[0], d[1], v + s * .1), T0(c[0], c[1], v + s * .1), SB) }
+    if (!fort) for (const y of [1.5, 3, 4.5]) for (const q of [-1, 1]) B.quad(T0(q * hw, y, v + s * .03), T0(q * aw * 1.2, y, v + s * .03), T0(q * aw * 1.2, y + .09, v + s * .03), T0(q * hw, y + .09, v + s * .03), SB);
+    /* 門額 */ if (!fort) B.box(h, 0, s * (hd * .955 + .05), 4.72, 2.8, .16, .72, OK);
     if (s > 0) for (let i = 0; i < N; i++) B.quad(h(P[i][0], P[i][1], hd - 3.2), h(P[i + 1][0], P[i + 1][1], hd - 3.2), h(P[i + 1][0], 0, hd - 3.2), h(P[i][0], 0, hd - 3.2), s ? DK : DK);
   }
   for (const q of [-1, 1]) { B.quad(T0(q * hw, 0, -hd), T0(q * hw, 0, hd), T0(q * hw, bh, hd), T0(q * hw, bh, -hd), SB); B.quad(h(q * aw, 0, -hd), h(q * aw, 0, hd), h(q * aw, ah, hd), h(q * aw, ah, -hd), SB) }
@@ -73,7 +76,8 @@ FC.gate = (B, g) => {
   B.box(h, 0, 0, bh - .02, g.w * .965, g.d * .95, .3, SB, C('#b3aa98'));
   const y0 = bh + .28, roof = (f, y, a, b, H, col, rc, tail) => { B.g = .1; GY.hip(B, f, 0, 0, y, a, b, a * .78, b * .5, H * .5, .75, col, rc); GY.gable(B, f, -a * .84, a * .84, -b * .56, 0, b * .56, y + H * .42, y + H, col, { lift: .75, rh: .42, n: 8, ridge: rc, tail }); for (const q of [-1, 1]) B.tri(f(q * a * .8, y + H * .44, -b * .5), f(q * a * .8, y + H * .44, b * .5), f(q * a * .8, y + H * .95, 0), rc); B.g = 0 }, RC = C('#cdb08e');
   B.E = old;
-  if (g.k === 'open') {
+  if (fort) FC.FORT(B, g, h, [all, old], T0, bh, aw, ah);   /* js/fc-north.js */
+  else if (g.k === 'open') {
     /* 小南門：四面迴廊，中間一間小室 */
     const a = hw - 1, b = hd - 1; for (let i = 0; i < 4; i++) for (const q of [-1, 1]) { B.box(h, -a + 2 * a * i / 3, q * b, y0, .38, .38, 3.6, RB); if (i && i < 3) B.box(h, q * a, -b + 2 * b * i / 3, y0, .38, .38, 3.6, RB) } for (const q of [-1, 1]) { B.box(h, 0, q * b, y0, a * 2, .16, .8, OK); B.box(h, q * a, 0, y0, .16, b * 2, .8, OK) }
     B.box(h, 0, 0, y0, a * 1.15, b * 1.1, 3.8, RW); B.g = .8; for (const q of [-1, 1]) B.box(h, 0, q * b * .56, y0, 1.9, .14, 2.5, DK); B.g = 0; roof(h, y0 + 3.6, a + 1.2, b + 1.2, 3.6, RF, RC, 1.1)

@@ -78,7 +78,9 @@ const LMK=[];
   B(x,z,72,58,50,S1);B(x,z,64,50,8,S2,50);B(x,z,46,38,170,S1,46);for(const s of[-1,1]){B(x+s*23.3,z,.8,16,166,S2,48);B(x,z+s*19.3,20,.8,166,S2,48)}B(x,z,42,34,10,S1,216);B(x,z,34,26,7,S2,226);FR(x,233,z,28,20,8,6,8,S1);add(new T.CylinderGeometry(.4,1.6,5,8),S2,x,242,z);return 246});
  /* 總統府、中正紀念堂、兩廳院：細緻模型在 js/tpelm.js，位置與尺寸照 OSM 輪廓 */
  {const o=TPELM.office();LMK.push({name:'總統府',x:o.x,z:o.z,top:o.top});const c=TPELM.cks();LMK.push({name:'中正紀念堂（70 m）',x:c.x,z:c.z,top:c.top});TPELM.gate();TPELM.park();
-  const a=TPELM.hall(25.03528,121.51820,28.4,false),b=TPELM.hall(25.03703,121.51924,208.4,true);LMK.push({name:'國家戲劇院',x:a.x,z:a.z,top:a.top},{name:'國家音樂廳',x:b.x,z:b.z,top:b.top})}
+  const a=TPELM.hall(25.03528,121.51820,28.4,false),b=TPELM.hall(25.03703,121.51924,208.4,true);LMK.push({name:'國家戲劇院',x:a.x,z:a.z,top:a.top},{name:'國家音樂廳',x:b.x,z:b.z,top:b.top});
+  /* 台北城的四座城門、鐵道部、臺北郵局：模型在 js/fc-core.js、js/fc-north.js，靠近才載入 */
+  for(const [n,x,z,t,al] of [['北門（承恩門）',3488,-1496,14,'台北城 城門 臺北府城北門'],['東門（景福門）',4138,-527,14,'台北城 城門 臺北府城東門 東門圓環'],['南門（麗正門）',3871,-93,15,'台北城 城門 臺北府城南門'],['小南門（重熙門）',3171,-292,14,'台北城 城門 臺北府城小南門'],['鐵道部',3490,-1612,16,'臺灣總督府鐵道部 鐵道部園區 臺灣博物館'],['臺北郵局',3520,-1440,25,'北門郵局 台北郵局']])LMK.push({name:n,x,z,top:t,a:al,mx:2600})}
  NANHAI.build();   /* 歷史博物館、舊科學館、南海劇場 */
  PIER.build();   /* 三重忠孝碼頭 */
  L('圓山大飯店（87 m）',25.0789,121.5262,(x,z)=>{const y=40;   // 山坡上的宮殿式建築：紅柱紅牆、黃色琉璃重簷歇山頂，正面朝南

@@ -49,7 +49,7 @@ const TER={};
  const FP=typeof PEAKS_HF!=='undefined'?Object.values(PEAKS_HF):[],inP=(la,lo,m)=>FP.some(q=>la>q.la0+m&&la<q.la1-m&&lo>q.lo0+m&&lo<q.lo1-m);
  const coarse=(la,lo)=>{const u=(lo-HF.lo0)/(HF.lo1-HF.lo0)*(HF.NX-1),v=(HF.la1-la)/(HF.la1-HF.la0)*(HF.NZ-1),i=Math.min(HF.NX-2,u|0),j=Math.min(HF.NZ-2,v|0),a=u-i,b=v-j,g=(x,y)=>H[y*HF.NX+x];return(g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b};
  const tint=(h,cols,i)=>{let k=0;while(k<ramp.length-2&&h>ramp[k+1][0])k++;const[a0,ca]=ramp[k],[a1,cb]=ramp[k+1];c.set(ca).lerp(new T.Color(cb),Math.max(0,Math.min(1,(h-a0)/(a1-a0)))).convertSRGBToLinear();cols.set([c.r,c.g,c.b],i*3)};
- for(let i=0;i<p.count;i++){let h=H[i];const wx=p.getX(i)+cx,wz=p.getZ(i)+cz;if(h<25||Math.hypot(wx,wz)<2500)h=-8;p.setY(i,inP(HF.la1-(HF.la1-HF.la0)*((i/HF.NX)|0)/(HF.NZ-1),HF.lo0+(HF.lo1-HF.lo0)*(i%HF.NX)/(HF.NX-1),.0032)?Math.max(-8,h-140):h);
+ for(let i=0;i<p.count;i++){let h=H[i];const wx=p.getX(i)+cx,wz=p.getZ(i)+cz;/* 台北盆地裡單獨突起的一格是大樓群被高程資料算成小丘（車站前那格蓋住忠孝西路，Sean 2026/12/29），壓平 */const iso=h<45&&wx>1500&&wx<6200&&wz>-2000&&wz<2000&&![-1,0,1].some(a=>[-HF.NX,0,HF.NX].some(b=>(a||b)&&H[i+a+b]>=25));if(h<25||iso||Math.hypot(wx,wz)<2500)h=-8;p.setY(i,inP(HF.la1-(HF.la1-HF.la0)*((i/HF.NX)|0)/(HF.NZ-1),HF.lo0+(HF.lo1-HF.lo0)*(i%HF.NX)/(HF.NX-1),.0032)?Math.max(-8,h-140):h);
    tint(h,cols,i)}
  geo.setAttribute('color',new T.BufferAttribute(cols,3));geo.computeVertexNormals();
  const m=new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true}));m.material.__lin=1;dimN(m.material,.3);m.position.set(cx,0,cz);S.add(m);
