@@ -5,20 +5,28 @@
    臺北郵局＝1930 年，原本三層，戰後加蓋第四層；入口拱廊 1960 年代末拆除、改成灰色石牆，2021 年復原。撫臺街洋樓 1910 年。citizenM 約 26 層（OSM）。
    示意：各部細部尺寸、北門內側（朝城內那面沒有照片）、石塊大小、郵局加蓋第四層的年份（畫 1965）、台北商業大樓與 citizenM 的完工年（畫 1975、2017）、鐵道部園區其他房子的屋頂與牆 */
 FC.FORT = (B, g, h, E, T0, bh, aw, ah) => {
-  const C = GY.col, hw = g.w / 2, hd = g.d / 2, r = GY.rand(1882 + g.face), ST = ['#6f6c66', '#7b7770', '#646159', '#858079', '#5c5a55'].map(C), RD = C('#96382d'), RD2 = C('#8a3328'), GY1 = C('#8d8a82'), DK = C('#191513'), WH = C('#d8d3c6'), RF = C('#bf5a36'), RC = C('#55524e'), GO = C('#e0b54a'), BK = C('#26211d');
-  /* 石塊：一層一層錯縫，避開拱門 */
-  B.E = E[0]; const rows = 13, rh = bh / rows, R = aw * 1.2;
-  const row = (P, L, k, cut) => { const y = k * rh + .03, y1 = (k + 1) * rh - .02, ym = Math.min(Math.max(y, ah), y1), dy = Math.max(0, Math.abs(ym - ah)), ex = cut ? y1 < ah ? R : dy < R ? Math.sqrt(R * R - dy * dy) : 0 : 0; for (const [a, b] of ex ? [[-L, -ex], [ex, L]] : [[-L, L]]) { let u = a - (k & 1 ? .35 : 0); while (u < b - .05) { const w = .55 + r() * .75, p = Math.max(a, u) + .02, q = Math.min(b, u + w) - .02; if (q - p > .08) B.quad(P(p, y), P(q, y), P(q, y1), P(p, y1), GY.pick(r, ST)); u += w } } };
-  for (let k = 0; k < rows; k++) for (const s of [-1, 1]) { row((u, y) => T0(u, y, s * (hd + .05)), hw, k, true); row((u, y) => T0(s * (hw + .05), y, u), hd, k, false) }
+  const C = GY.col, hw = g.w / 2, hd = g.d / 2, RD = C('#99382b'), RD2 = C('#8a3126'), GY1 = C('#8d8a82'), DK = C('#191513'), WH = C('#e5dfd1'), RF = C('#bd5532'), RF2 = C('#9d4124'), RC = C('#6e6b66'), RC2 = C('#d6d1c6'), GO = C('#e0b54a'), BK = C('#26211d');
+  /* 石座錯縫砌石已移至 FC.gate 共用，北門專注於紅牆、閩南筒瓦、燕尾脊與承恩門匾額 */
   /* 紅牆：接著石座往上收，牆頂跟著屋簷往兩端翹 */
   const a0 = hw * .965, b0 = hd * .95, H = 4.6, k1 = .975, lift = .75, N = 10, top = t => bh + H - .15 + lift * .92 * Math.pow(Math.abs(t), 3); B.E = E[1];
-  const wall = (P, L) => { for (let i = 0; i < N; i++) { const a = -1 + 2 * i / N, b = -1 + 2 * (i + 1) / N; B.quad(P(a * L, bh, 1), P(b * L, bh, 1), P(b * L, top(b), k1), P(a * L, top(a), k1), RD); B.quad(P(a * L, top(a) - .16, k1 * 1.008), P(b * L, top(b) - .16, k1 * 1.008), P(b * L, top(b) + .04, k1 * 1.012), P(a * L, top(a) + .04, k1 * 1.012), WH) } };
+  const wall = (P, L) => { for (let i = 0; i < N; i++) { const a = -1 + 2 * i / N, b = -1 + 2 * (i + 1) / N; B.quad(P(a * L, bh, 1), P(b * L, bh, 1), P(b * L, top(b), k1), P(a * L, top(a), k1), RD); B.quad(P(a * L, top(a) - .18, k1 * 1.008), P(b * L, top(b) - .18, k1 * 1.008), P(b * L, top(b) + .05, k1 * 1.012), P(a * L, top(a) + .05, k1 * 1.012), WH) } };
   for (const s of [-1, 1]) { wall((u, y, k) => h(u * k, y, s * b0 * k), a0); wall((u, y, k) => h(s * a0 * k, y, u * k), b0) }
-  /* 屋頂：下圈四坡、上面人字脊，燕尾翹起 */
+  /* 屋頂：下圈四坡、上面人字脊，加上閩南橘紅筒瓦肋條與灰白燕尾脊 */
   const y = bh + H, a = a0 + .55, b = b0 + .55; GY.hip(B, h, 0, 0, y, a, b, a * .74, b * .5, 1.75, lift, RF, RC);
   GY.gable(B, h, -a * .8, a * .8, -b * .58, 0, b * .58, y + 1.35, y + 3.7, RF, { lift: .8, rh: .5, n: 22, ridge: RC, tail: 1.5 });
-  for (const q of [-1, 1]) { B.tri(h(q * a * .77, y + 1.4, -b * .52), h(q * a * .77, y + 1.4, b * .52), h(q * a * .77, y + 3.6, 0), RD2); /* 垂脊：從正脊兩端往下，尾端翹起 */ for (const s of [-1, 1]) for (const uu of [a * .79, a * .42]) { const p = t => { const v = s * b * (.03 + .6 * t), e = 1 - t; return [q * uu, y + 1.35 + 2.35 * (e * .8 + e * e * .2) + .8 * Math.pow(uu / (a * .8), 3) + (t > .8 ? (t - .8) * 2.6 : 0), v] }; for (let i = 0; i < 6; i++) { const m = p(i / 6), n = p((i + 1) / 6); for (const d of [-.14, .14]) B.quad(h(m[0] + d, m[1], m[2]), h(n[0] + d, n[1], n[2]), h(n[0] + d, n[1] + .4, n[2]), h(m[0] + d, m[1] + .4, m[2]), RC); B.quad(h(m[0] - .14, m[1] + .4, m[2]), h(n[0] - .14, n[1] + .4, n[2]), h(n[0] + .14, n[1] + .4, n[2]), h(m[0] + .14, m[1] + .4, m[2]), RC) } } }
-  /* 四角翹起的脊尾 */ for (const q of [-1, 1]) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const p = (t, e) => h(q * (a * 1.03 + t * .75), y + lift + .1 + t * t * 1 + e, s * (b * 1.03 + t * .55)); B.quad(p(i / 3, 0), p((i + 1) / 3, 0), p((i + 1) / 3, .3 * (1 - (i + 1) / 3)), p(i / 3, .3 * (1 - i / 3)), RC) }
+  /* 交替筒瓦肋條 */
+  const nRib = 18;
+  for (let i = 0; i < nRib; i++) {
+    if (i % 2) continue;
+    const t0 = -1 + 2 * i / nRib, t1 = -1 + 2 * (i + .62) / nRib;
+    const l0 = lift * Math.pow(Math.abs(t0), 3), l1 = lift * Math.pow(Math.abs(t1), 3);
+    for (const s of [-1, 1]) {
+      B.quad(h(t0 * a, y + l0 + .05, s * (b + .03)), h(t1 * a, y + l1 + .05, s * (b + .03)), h(t1 * a * .74, y + 1.79 + l1 * .3, s * (b * .5 + .03)), h(t0 * a * .74, y + 1.79 + l0 * .3, s * (b * .5 + .03)), RF2);
+      B.quad(h(t0 * a * .79, y + 1.39 + l0 * .8, s * (b * .58 + .03)), h(t1 * a * .79, y + 1.39 + l1 * .8, s * (b * .58 + .03)), h(t1 * a * .79, y + 3.74 + l1 * .3, s * .08), h(t0 * a * .79, y + 3.74 + l0 * .3, s * .08), RF2);
+    }
+  }
+  for (const q of [-1, 1]) { B.tri(h(q * a * .77, y + 1.4, -b * .52), h(q * a * .77, y + 1.4, b * .52), h(q * a * .77, y + 3.6, 0), RD2); /* 垂脊：灰脊配白邊 */ for (const s of [-1, 1]) for (const uu of [a * .79, a * .42]) { const p = t => { const v = s * b * (.03 + .6 * t), e = 1 - t; return [q * uu, y + 1.35 + 2.35 * (e * .8 + e * e * .2) + .8 * Math.pow(uu / (a * .8), 3) + (t > .8 ? (t - .8) * 2.6 : 0), v] }; for (let i = 0; i < 6; i++) { const m = p(i / 6), n = p((i + 1) / 6); for (const d of [-.14, .14]) B.quad(h(m[0] + d, m[1], m[2]), h(n[0] + d, n[1], n[2]), h(n[0] + d, n[1] + .4, n[2]), h(m[0] + d, m[1] + .4, m[2]), RC); B.quad(h(m[0] - .14, m[1] + .42, m[2]), h(n[0] - .14, n[1] + .42, n[2]), h(n[0] + .14, n[1] + .42, n[2]), h(m[0] + .14, m[1] + .42, m[2]), RC2) } } }
+  /* 四角翹起的脊尾 */ for (const q of [-1, 1]) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const p = (t, e) => h(q * (a * 1.03 + t * .75), y + lift + .1 + t * t * 1 + e, s * (b * 1.03 + t * .55)); B.quad(p(i / 3, 0), p((i + 1) / 3, 0), p((i + 1) / 3, .3 * (1 - (i + 1) / 3)), p(i / 3, .3 * (1 - i / 3)), RC2) }
   /* 窗：外側兩方一圓，側面窄拱窗 */
   const v = b0 * .99 + .06, box = (u, yy, w, t, c, o) => B.quad(h(u - w / 2, yy, v + o), h(u + w / 2, yy, v + o), h(u + w / 2, yy + t, v + o), h(u - w / 2, yy + t, v + o), c), y0 = bh;
   B.g = .7; for (const u of [-a0 * .5, a0 * .5]) { B.g = 0; box(u, y0 + 1.5, 1.34, 1.5, GY1, .03); B.g = .7; box(u, y0 + 1.65, 1, 1.2, DK, .06) }
@@ -26,10 +34,95 @@ FC.FORT = (B, g, h, E, T0, bh, aw, ah) => {
   for (const s of [-1, 1]) { const w = a0 * .99 + .06, P = [[-.32, .1], [.32, .1], [.32, 2.3], [.22, 2.62], [0, 2.85], [-.22, 2.62], [-.32, 2.3]]; for (let i = 1; i < P.length - 1; i++) B.tri(h(s * w, y0 + P[0][1], P[0][0]), h(s * w, y0 + P[i][1], P[i][0]), h(s * w, y0 + P[i + 1][1], P[i + 1][0]), DK) }
   /* 內側（示意）：中間一道門、兩邊方窗 */
   for (const [u, w, t, yy] of [[0, 1.7, 2.6, 0], [-a0 * .5, 1, 1.2, 1.6], [a0 * .5, 1, 1.2, 1.6]]) B.quad(h(u - w / 2, y0 + yy, -v - .05), h(u + w / 2, y0 + yy, -v - .05), h(u + w / 2, y0 + yy + t, -v - .05), h(u - w / 2, y0 + yy + t, -v - .05), DK); B.g = 0;
-  /* 門額：灰石雕邊、黑底、金字（只有北門有照片可以對） */
+  /* 門額：灰石雕邊、黑底、金字＋暖金打燈 */
   if (g.face === 0) {
-    const y1 = y0 + .02, z = b0 + .1; B.box(h, 0, z, y1, 2.9, .3, 1.32, GY1); B.box(h, 0, z + .16, y1 + .2, 2.34, .06, .92, BK); for (const q of [y1 + .04, y1 + 1.16]) B.box(h, 0, z + .17, q, 2.7, .08, .12, WH);
-    /* 從城外看，u 往左 */ const s = .0062; B.g = .5; FCNORTH.T.forEach((t, i) => { for (let k = 0; k < t.length; k += 6) { const p = j => h((i - 1) * .7 - t[k + j] * s, y1 + .66 + t[k + j + 1] * s, z + .215); B.tri(p(0), p(4), p(2), GO) } }); for (const q of [-1, 1]) B.box(h, q * 1.07, z + .2, y1 + .36, .035, .02, .6, GO); B.g = 0
+    const y1 = y0 + .02, z = b0 + .14; B.box(h, 0, z, y1, 3.2, .32, 1.42, GY1); B.box(h, 0, z + .17, y1 + .2, 2.6, .06, 1.0, BK); for (const q of [y1 + .04, y1 + 1.24]) B.box(h, 0, z + .18, q, 2.95, .08, .12, WH);
+    /* 從城外看，u 往左 */ const s = .0068; B.g = 1.25; FCNORTH.T.forEach((t, i) => { for (let k = 0; k < t.length; k += 6) { const p = j => h((i - 1) * .76 - t[k + j] * s, y1 + .71 + t[k + j + 1] * s, z + .225); B.tri(p(0), p(4), p(2), C('#ffe28a')) } }); for (const q of [-1, 1]) B.box(h, q * 1.16, z + .21, y1 + .38, .04, .02, .64, C('#ffe28a')); B.g = 0
+  }
+  /* 北門夜間暖金洗牆燈位 */
+  B.g = 1.15;
+  for (const s of [-1, 1]) for (const u of [-a0 * .62, a0 * .62]) B.box(h, u, s * (b0 + .14), y0 + .08, .28, .2, .16, C('#f4dfb0'));
+  B.g = 0;
+};
+
+/* ---------- 五座城門石雕中文匾額與宮殿式簷下匾（CanvasTexture，支援時間軸與主頁） ---------- */
+FC.plaques = (targets, timeline) => {
+  const mkTex = (text, grand, style = 'stone') => {
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 192;
+    const x = cv.getContext('2d');
+    if (style === 'eave') {
+      /* 1966 宮殿式簷下匾：朱紅外框＋金內框＋深墨藍底＋亮金楷書 */
+      x.fillStyle = '#9e2b22'; x.fillRect(0, 0, 512, 192);
+      x.strokeStyle = '#e3bc52'; x.lineWidth = 10;
+      x.strokeRect(12, 12, 488, 168);
+      x.fillStyle = '#161b24';
+      x.fillRect(26, 26, 460, 140);
+    } else {
+      /* 石雕額匾：淺石雕框＋深炭底＋金角螭龍飾（宏偉城門）＋亮金書法 */
+      x.fillStyle = '#dcd5c3'; x.fillRect(0, 0, 512, 192);
+      x.strokeStyle = grand ? '#d8b048' : '#8a8172'; x.lineWidth = grand ? 12 : 8;
+      x.strokeRect(10, 10, 492, 172);
+      x.fillStyle = '#1c1713';
+      x.fillRect(28, 28, 456, 136);
+      if (grand) {
+        x.fillStyle = '#e3bc52';
+        for (const [cx, cy] of [[38, 38], [474, 38], [38, 154], [474, 154]]) { x.beginPath(); x.arc(cx, cy, 10, 0, Math.PI * 2); x.fill() }
+      }
+    }
+    x.fillStyle = style === 'eave' ? '#ffe894' : '#ffe48a';
+    x.font = 'bold 104px "Noto Serif TC","DFKai-SB","BiauKai","PMingLiU",serif';
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    const chars = [...text].reverse();
+    chars.forEach((ch, idx) => x.fillText(ch, 116 + idx * 140, 100));
+    const tx = new T.CanvasTexture(cv); tx.encoding = T.sRGBEncoding; tx.anisotropy = 4; return tx;
+  };
+  const putBoard = (g, text, style, pw, ph, py, pv, s, ea, eb, grand) => {
+    const tx = mkTex(text, grand, style);
+    const s0 = FC.side(g.face), t0 = FC.gt(g), h = (u, y, v) => s0(t0 + u, y, v);
+    const m = timeline
+      ? (() => { const mt = GY.patch(new T.MeshStandardMaterial({ map: tx, vertexColors: true, roughness: .42, side: T.DoubleSide }), FC.uE); mt.customProgramCacheKey = () => 'gyPlaque' + style; return mt })()
+      : (() => { const mt = new T.MeshStandardMaterial({ map: tx, roughness: .38, emissive: 0xffd28a, emissiveMap: tx, emissiveIntensity: 0, side: T.DoubleSide }); nightMats.push(mt); if (night) mt.emissiveIntensity = .85; return mt })();
+    const geo = new T.PlaneGeometry(pw, ph);
+    const n = geo.attributes.position.count;
+    const p0 = h(0, py, pv), p1 = h(1, py, pv);
+    const ang = Math.atan2(-(p1[2] - p0[2]), p1[0] - p0[0]);
+    if (timeline) {
+      geo.setAttribute('color', new T.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
+      const eA = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { eA[i * 3] = ea; eA[i * 3 + 1] = eb; eA[i * 3 + 2] = .95 }
+      geo.setAttribute('aE', new T.BufferAttribute(eA, 3));
+    }
+    for (const dst of targets) {
+      const mesh = new T.Mesh(geo, m);
+      mesh.position.set(p0[0], p0[1], p0[2]);
+      /* 修正面向：外側 s>0 時 +Z 須朝城外，避免字體鏡像反轉 */
+      mesh.rotation.y = ang + (s > 0 ? Math.PI : 0);
+      dst.add(mesh);
+    }
+  };
+  for (const g of FC.GATES) {
+    if (!timeline && g.gone) continue;
+    const bh = g.k === 'grand' ? 6 : 5.6, hd = g.d / 2;
+    /* 北門（承恩門）：外側由 FC.FORT 畫向量字，內側補齊石雕匾額 */
+    if (g.face === 0) {
+      putBoard(g, '承恩門', 'stone', 3.1, 1.24, bh + .68, -(hd * .95 + .18), -1, FC.e(1882) + GY.RAMP, 9, false);
+      continue;
+    }
+    if (!g.pl) continue;
+    const grand = !!(g.reBig && g.face === 2) || !!g.gone;
+    const pw = (g.reBig || g.gone) ? 3.8 : 3.35, ph = 1.24;
+    const [ea, eb] = g.gone ? FC.F(1882, 1900) : [FC.e(1882) + GY.RAMP, 9];
+    /* 城座石雕額匾（內外兩面） */
+    for (const s of [-1, 1]) {
+      putBoard(g, g.pl, 'stone', pw, ph, bh - .76, s * (hd * .952 + .26), s, ea, eb, grand);
+    }
+    /* 1966 宮殿式簷下大匾（東門、南門、小南門，內外兩面） */
+    if (g.re) {
+      const ew = g.reBig ? 3.5 : 3.1;
+      for (const s of [-1, 1]) {
+        putBoard(g, g.pl, 'eave', ew, 1.12, bh + 3.45, s * (hd - 1.02), s, FC.e(1966) + GY.RAMP * .5, 9, true);
+      }
+    }
   }
 };
 
@@ -291,9 +384,48 @@ FC.north = Q => {
     /* 塔樓：八角形，紅磚到二樓，頂上一圈白牆黑木窗 */
     for (const t of [1.2, L - 1.2]) { const o = f(t, 0, .2), g = GY.frame(o[0], o[2], 0); B.cyl(g, 0, 0, 0, 3.1, 3.1, 9.6, BR, 8); B.cyl(g, 0, 0, 0, 3.25, 3.25, .9, ST, 8); B.cyl(g, 0, 0, 4.7, 3.2, 3.2, .3, ST, 8); B.cyl(g, 0, 0, 9.6, 3.15, 3.15, 2.3, WH, 8); B.cyl(g, 0, 0, 9.5, 3.25, 3.25, .22, WD, 8); B.cyl(g, 0, 0, 11.6, 3.25, 3.9, .3, WD, 8); B.cyl(g, 0, 0, 11.9, 4, .15, 2.1, SL, 8);
       for (let i = 0; i < 8; i++) { const A = (i + .5) / 8 * 6.2832, q = 3.1 * Math.cos(Math.PI / 8), P = (s, y, e) => g(Math.cos(A) * (q + e) - Math.sin(A) * s, y, Math.sin(A) * (q + e) + Math.cos(A) * s), W = (y, w, h, c, e, k) => { B.g = k; B.quad(P(-w / 2, y, e), P(w / 2, y, e), P(w / 2, y + h, e), P(-w / 2, y + h, e), c); B.g = 0 }; W(9.8, 1.4, 1.7, WD, .1, 0); W(9.95, 1.15, 1.4, GL, .13, .5); W(5.6, 1.35, 3.6, WD, .04, 0); W(6.5, 1.1, 1.9, TL, .08, .5); W(8.6, 1.1, .5, WH, .08, 0); W(5.7, 1.1, .6, WH, .08, 0); W(1.7, 1, 1.5, TL, .05, .4) } }
-    /* 園區其他房子：輪廓照 OSM，白牆深色木板、灰瓦四坡（工務室照照片，其餘比照） */
-    for (const [x, z, l, d, a, h, k] of [[3432, -1633, 40, 11.5, 88, 6.2, 0], [3417.5, -1654, 16, 6, 78, 3.6, 0], [3423, -1681.5, 23, 8, 75, 4, 0], [3445.5, -1663, 19.5, 9.5, -2, 4, 0], [3473, -1658.5, 26, 9, -8, 4.2, 0], [3440.5, -1718, 31, 31, 77, 9, 1]]) { const g = fr(x, z, a * Math.PI / 180), W = k ? BR : WH; B.box(g, 0, 0, 0, l, d, h, W); if (!k) B.box(g, 0, 0, .3, l + .1, d + .1, 1.1, C('#6b3f2a')); B.g = .3; for (const s of [-1, 1]) for (let i = 0, n = Math.round(l / 3.4); i < n; i++) B.box(g, (i + .5) * l / n - l / 2, s * d / 2, 1.5, 1.8, .16, k ? 4 : 1.5, k ? TL : C('#4a3a31')); B.g = 0; GY.hip(B, g, 0, 0, h, l / 2 + .9, d / 2 + .9, k ? l / 2 - .3 : Math.max(.4, l / 2 - d / 2), .3, k ? 5 : d * .3, 0, k ? C('#8d8f8c') : C('#54585b')) }
+    /* 園區其他房子：輪廓照 OSM，白牆深色木板、灰瓦四坡（臺北工場另行精細建模） */
+    for (const [x, z, l, d, a, h, k] of [[3432, -1633, 40, 11.5, 88, 6.2, 0], [3417.5, -1654, 16, 6, 78, 3.6, 0], [3423, -1681.5, 23, 8, 75, 4, 0], [3445.5, -1663, 19.5, 9.5, -2, 4, 0], [3473, -1658.5, 26, 9, -8, 4.2, 0]]) { const g = fr(x, z, a * Math.PI / 180), W = k ? BR : WH; B.box(g, 0, 0, 0, l, d, h, W); if (!k) B.box(g, 0, 0, .3, l + .1, d + .1, 1.1, C('#6b3f2a')); B.g = .3; for (const s of [-1, 1]) for (let i = 0, n = Math.round(l / 3.4); i < n; i++) B.box(g, (i + .5) * l / n - l / 2, s * d / 2, 1.5, 1.8, .16, k ? 4 : 1.5, k ? TL : C('#4a3a31')); B.g = 0; GY.hip(B, g, 0, 0, h, l / 2 + .9, d / 2 + .9, k ? l / 2 - .3 : Math.max(.4, l / 2 - d / 2), .3, k ? 5 : d * .3, 0, k ? C('#8d8f8c') : C('#54585b')) }
     { const g = fr(3455, -1638, 0); B.cyl(g, 0, 0, 0, 4.9, 4.9, 3.6, BR, 8); B.cyl(g, 0, 0, 2.6, 4.98, 4.98, .3, WH, 8); B.cyl(g, 0, 0, 3.6, 5.4, .6, 2, SL, 8); B.cyl(g, 0, 0, 5.4, .8, .8, .9, WH, 8); B.cyl(g, 0, 0, 6.3, 1.1, .1, .6, SL, 8) }
+    /* 臺北工場（1909 紅磚拱窗古蹟倉庫＋太子樓採光氣窗）：獨立精細模型 */
+    {
+      B.E = F(1909);
+      const tf = fr(3440.5, -1718, 77 * Math.PI / 180), L = 31, D = 30, Hw = 9.0, RF = C('#5d6266'), RF2 = C('#4a4e52'), BR1 = C('#944235'), ST1 = C('#d6cfc0');
+      /* 紅磚主體與石基／腰帶 */
+      B.box(tf, 0, 0, 0, L, D, .95, ST1);
+      B.box(tf, 0, 0, .95, L, D, Hw - .95, BR1);
+      B.box(tf, 0, 0, 4.6, L + .28, D + .28, .32, ST1);
+      B.box(tf, 0, 0, Hw - .35, L + .4, D + .4, .38, ST1);
+      /* 東西兩側磚柱壁墩與拱窗 */
+      for (const s of [-1, 1]) {
+        for (let i = -3; i <= 3; i++) {
+          B.box(tf, i * 4.4, s * (D / 2 + .12), .95, .75, .28, Hw - .95, BD);
+          B.box(tf, s * (L / 2 + .12), i * 4.2, .95, .28, .75, Hw - .95, BD);
+        }
+        for (let i = -2; i <= 2; i++) {
+          B.g = .35;
+          B.box(tf, i * 5.1, s * (D / 2 + .06), 1.8, 2.2, .12, 4.8, TL);
+          B.box(tf, s * (L / 2 + .06), i * 4.9, 1.8, .12, 2.2, 4.8, TL);
+          B.g = 0;
+          B.box(tf, i * 5.1, s * (D / 2 + .12), 6.6, 2.5, .16, .28, ST1);
+          B.box(tf, s * (L / 2 + .12), i * 4.9, 6.6, .16, 2.5, .28, ST1);
+        }
+      }
+      /* 雙坡屋頂＋階梯狀紅磚山牆＋太子樓氣窗 */
+      GY.gable(B, tf, -L / 2 - .8, L / 2 + .8, -D / 2 - .8, 0, D / 2 + .8, Hw, Hw + 5.2, RF, { ridge: RF2, n: 6 });
+      for (const s of [-1, 1]) {
+        B.tri(tf(s * (L / 2), Hw, -D / 2), tf(s * (L / 2), Hw, D / 2), tf(s * (L / 2), Hw + 5.1, 0), BR1);
+        B.box(tf, s * (L / 2 + .15), 0, Hw + 1.8, .5, 16, 1.2, ST1);
+        B.box(tf, s * (L / 2 + .15), 0, Hw + 3.0, .5, 10, 1.2, ST1);
+        B.box(tf, s * (L / 2 + .15), 0, Hw + 4.2, .5, 4.5, 1.1, ST1);
+      }
+      /* 太子樓（屋脊採光氣窗） */
+      B.box(tf, 0, 0, Hw + 4.6, L - 5, 6.2, 2.1, BR1);
+      B.g = .45;
+      for (const s of [-1, 1]) for (let i = -3; i <= 3; i++) B.box(tf, i * 3.4, s * 3.15, Hw + 5.0, 2.3, .1, 1.1, GL);
+      B.g = 0;
+      GY.gable(B, tf, -(L - 4) / 2, (L - 4) / 2, -3.9, 0, 3.9, Hw + 6.7, Hw + 8.6, RF2, { ridge: ST1, n: 4 });
+    }
   }
 
   /* ---------- 臺北郵局：西北角是正面（弧形轉角夾著中間平的一段） ---------- */
@@ -318,24 +450,438 @@ FC.north = Q => {
   B.E = F(1975); { const P = [[3455, -1466], [3450, -1455], [3453, -1454], [3453, -1449], [3468, -1445], [3470, -1451], [3467, -1457]], CO = C('#8a867c'); slab(P, 0, 6.8, 3.4, C('#6f6d67'), [C('#2c4a5a'), C('#39424a')], 5, [.1, .86, .7]); slab(P, 6.8, 34.6, 3.1, CO, ['#7d929a', '#56666d', '#a9b7ba', '#48545a'].map(C), 4.4, [.3, .84, .42]); const g = fr(3460, -1453, .3); B.box(g, 0, 0, 34.6, 8, 6, 3.4, C('#7b7870')); B.box(g, -5, -4, 34.6, 7, 4, 2, C('#6d3f38')) }
   B.E = F(2017.4); { const D1 = C('#2f3235'), W = ['#5b6f7a', '#7e939d', '#48565f'].map(C); slab([[3436, -1464], [3433, -1467], [3403, -1438], [3406, -1434], [3412, -1435], [3418, -1441], [3421, -1438], [3425, -1441], [3438, -1442]], 0, 52, 3.5, D1, W, 3.6, [.14, .8, .7]); slab([[3436, -1464], [3433, -1467], [3417, -1451], [3425, -1441], [3438, -1442]], 52, 90, 3.5, C('#34373a'), W, 3.6, [.14, .8, .7]); const f = face([3417, -1451], [3433, -1467], 1), q = f(11, 0, 1), k = Math.hypot(q[0] - (3420 - FC.OX), q[2] - (-1465 - FC.OZ)) < 12 ? 1 : -1; const g = face([3417, -1451], [3433, -1467], k); rect(g, g.L - 5, 83, 3.4, 3.4, .14, C('#c2143f'), .8) }
   B.E = F(1910); { const P = [[3444, -1392], [3441, -1380], [3451, -1377], [3454, -1389]], g = fr(3447.5, -1384.5, -.27), ST = C('#b3ab9b'), WD = C('#d8d2c2'), GN2 = C('#566259'); B.box(g, 0, 0, 0, 10.2, 12, 4.4, ST); B.box(g, 0, 0, 4.4, 9.8, 11.6, 3.2, WD); GY.hip(B, g, 0, 0, 7.6, 5.6, 6.5, 4, 4.8, 2.6, 0, GN2); GY.hip(B, g, 0, 0, 10.2, 4.1, 4.9, 1.2, 2, 1.2, 0, GN2); for (const s of [-1, 1]) for (let i = -1; i < 2; i++) { B.g = .35; B.box(g, s * 5.1, i * 3.6, 0, .14, 2.3, 3.4, DK); B.box(g, i * 3, s * 6, 0, 1.9, .14, 3.4, DK); B.box(g, s * 4.92, i * 3.4, 5.1, .12, 1.4, 1.8, GL); B.box(g, i * 3, s * 5.82, 5.1, 1.4, .12, 1.8, GL); B.g = 0; B.box(g, s * 5.1, i * 3.4, 8.3, 1.6, 1.3, 1.3, WD, GN2) } }
+
+  /* ---------- 國家攝影文化中心（原大阪商船株式會社臺北支店，1937 落成，2014–2020 修復，2021 開館） ---------- */
+  {
+    const pf = fr(3813, -1371, -0.24), CR = C('#d9cfb8'), CR2 = C('#c7bba2'), ST2 = C('#a39b8b'), RFG = C('#2e5c47'), RFG2 = C('#1e4232'), GD = C('#c9a85a'), WN = C('#2f3d44');
+    B.E = F(1937);
+    /* 三層主體（13.5 m）＋騎樓基座 */
+    B.box(pf, 0, 0, 0, 35, 27, 13.5, CR, C('#7e7a72'));
+    B.box(pf, 0, 0, 0, 35.4, 27.4, 4.4, CR2);
+    B.box(pf, 0, 0, 4.35, 36.2, 28.2, .45, ST2);
+    B.box(pf, 0, 0, 13.1, 36.2, 28.2, .65, ST2);
+    /* 圓弧感西北轉角塔樓基底 */
+    B.cyl(pf, -14.2, -10.2, 0, 4.8, 4.8, 13.8, CR, 12);
+    /* 騎樓石柱與水平帶狀窗 */
+    for (const s of [-1, 1]) {
+      for (let i = -3; i <= 3; i++) {
+        B.box(pf, i * 4.8, s * 13.7, 0, .85, .85, 4.4, ST2);
+        if (i < 3) { B.g = .45; B.box(pf, i * 4.8 + 2.4, s * 13.55, .4, 3.6, .16, 3.4, DK); B.g = 0 }
+      }
+      for (const y of [5.4, 9.2]) {
+        B.box(pf, 0, s * 13.7, y - .22, 34.4, .4, .22, ST2);
+        B.box(pf, 0, s * 13.7, y + 2.35, 34.4, .55, .28, ST2);
+        B.g = .38; B.box(pf, 0, s * 13.58, y, 33.4, .14, 2.3, WN); B.g = 0;
+        for (let i = -4; i <= 4; i++) B.box(pf, i * 3.8, s * 13.64, y, .35, .18, 2.35, CR);
+      }
+    }
+    for (const s of [-1, 1]) {
+      for (const y of [5.4, 9.2]) {
+        B.box(pf, s * 17.7, 0, y - .22, .4, 26.4, .22, ST2);
+        B.box(pf, s * 17.7, 0, y + 2.35, .55, 26.4, .28, ST2);
+        B.g = .38; B.box(pf, s * 17.58, 0, y, .14, 25.4, 2.3, WN); B.g = 0;
+        for (let i = -3; i <= 3; i++) B.box(pf, s * 17.64, i * 3.8, y, .18, .35, 2.35, CR);
+      }
+    }
+    /* 轉角興亞式四坡小塔樓（~21.5 m，綠釉瓦頂＋白牆塔身） */
+    B.box(pf, -13.6, -9.6, 13.5, 7.6, 7.6, 3.8, CR);
+    B.g = .55;
+    for (const s of [-1, 1]) {
+      B.box(pf, -13.6, -9.6 + s * 3.85, 14.3, 3.4, .14, 2.0, WN);
+      B.box(pf, -13.6 + s * 3.85, -9.6, 14.3, .14, 3.4, 2.0, WN);
+    }
+    B.g = 0;
+    B.box(pf, -13.6, -9.6, 17.1, 8.2, 8.2, .42, ST2);
+    GY.hip(B, pf, -13.6, -9.6, 17.5, 5.2, 5.2, 1.4, 1.4, 3.1, .45, RFG, GD);
+    B.box(pf, -13.6, -9.6, 20.5, 3.2, .5, .45, GD);
+    B.cyl(pf, -13.6, -9.6, 20.9, .22, .12, 1.1, GD, 6);
+    /* 屋頂女兒牆與退縮機械室 */
+    B.box(pf, 4, 2, 13.5, 12, 10, 2.4, CR2, C('#7e7a72'));
+    /* 2014–2020 修復鷹架與防塵護網（僅時間軸顯示） */
+    if (!FC._isHome) {
+      B.E = FC.S(2014.5, 2020.8);
+      const SC = C('#687078'), NT = C('#bfc7cc');
+      for (const s of [-1, 1]) {
+        B.quad(pf(-18.5, 0, s * 14.6), pf(18.5, 0, s * 14.6), pf(18.5, 15.2, s * 14.6), pf(-18.5, 15.2, s * 14.6), NT);
+        B.quad(pf(s * 18.6, 0, -14.5), pf(s * 18.6, 0, 14.5), pf(s * 18.6, 15.2, 14.5), pf(s * 18.6, 15.2, -14.5), NT);
+        for (const y of [4.2, 8.4, 12.6, 15.2]) {
+          B.box(pf, 0, s * 14.8, y, 37.4, .22, .22, SC);
+          B.box(pf, s * 18.8, 0, y, .22, 29.4, .22, SC);
+        }
+      }
+      for (let i = -3; i <= 3; i++) for (const s of [-1, 1]) B.box(pf, i * 6, s * 14.8, 0, .22, .22, 15.4, SC);
+    }
+  }
+
+  /* ---------- 交八廣場 ＋ 搬遷重組後三井倉庫（台北記憶倉庫，2018.8 起） ---------- */
+  {
+    const mf = GY.frame(-73, -707, FC.A), BR = C('#9c4a38'), BRD = C('#7d392b'), WT = C('#dcd5c4'), RF = C('#5d5852'), RF2 = C('#494540');
+    const PAVE = C('#cbc4b6'), PAV2 = C('#b7afa0'), RBR = C('#a3523f'), GR0 = C('#7fa054'), GR1 = C('#6c8f43'), CURB = C('#a39d92'), STLR = C('#454a50'), LITE = C('#f4dfb0'), TRK = C('#5c4636');
+    const jTree = (u, v, h = 3.0, r = 2.2) => {
+      B.box(mf, u, v, .42, .34, .34, h, TRK);
+      B.cyl(mf, u, v, .42 + h - .35, r * .6, r * .95, r * .6, GR1, 7);
+      B.cyl(mf, u, v, .42 + h + r * .22, r * .95, r * .28, r * .7, GR0, 7);
+    };
+    /* 2016.5–2018.8 整地圍籬（僅時間軸） */
+    if (!FC._isHome) {
+      B.E = FC.S(2016.5, 2018.8);
+      B.box(mf, 8, 2, .28, 54, 38, .12, C('#9b9385'));
+      for (const s of [-1, 1]) B.box(mf, 8, 2 + s * 19, .34, 54, .22, 2.0, C('#2e7d57'));
+      for (const s of [-1, 1]) B.box(mf, 8 + s * 27, 2, .34, .22, 38, 2.0, C('#2e7d57'));
+    }
+    /* 2018.8 起：完工交八廣場＋升級版三井倉庫 */
+    B.E = FC.S(2018.8, null);
+    /* 花崗岩廣場基座與紅磚意象軌道步道 */
+    B.box(mf, 8, 2, .30, 56, 39, .10, PAV2);
+    B.box(mf, 8, 2, .40, 52, 35, .04, PAVE);
+    for (const v of [-12, -2, 8, 16]) B.box(mf, 16, v, .44, 32, .85, .02, RBR);
+    for (const u of [10, 22]) B.box(mf, u, 2, .44, .85, 30, .02, RBR);
+    /* 兩座景觀草丘＋石凳＋喬木 */
+    for (const [u, v, r] of [[22, -8, 6.2], [22, 11, 6.5]]) {
+      B.cyl(mf, u, v, .42, r, r * .95, .26, CURB, 14);
+      B.cyl(mf, u, v, .68, r * .92, r * .62, .45, GR1, 14);
+      B.cyl(mf, u, v, 1.13, r * .62, r * .28, .35, GR0, 14);
+    }
+    jTree(22, -8, 2.8, 2.2); jTree(26, -11, 2.4, 1.8); jTree(22, 11, 2.9, 2.3); jTree(16, 15, 2.3, 1.7); jTree(-12, 14, 2.5, 1.9);
+    for (const [u, v] of [[12, -11], [12, 11], [29, 2]]) B.box(mf, u, v, .42, 3.8, .75, .48, CURB, PAVE);
+    /* 廣場暖金矮燈柱 */
+    B.g = 1.15;
+    for (const [u, v] of [[-12, -13], [0, -14], [14, -15], [30, -12], [30, 16], [14, 17], [-12, 16]]) {
+      B.box(mf, u, v, .42, .18, .18, 2.4, STLR);
+      B.box(mf, u, v, 2.82, .36, .36, .36, LITE);
+    }
+    B.g = 0;
+    /* 三井倉庫（搬遷重組後細節升級：壁墩、拱門框、石腰帶、屋脊、夜燈） */
+    B.box(mf, 0, 0, .40, 14.2, 21.2, 7.6, BR);
+    B.box(mf, 0, 0, .40, 14.5, 21.5, .75, WT);
+    B.box(mf, 0, 0, 3.85, 14.6, 21.6, .42, WT);
+    B.box(mf, 0, 0, 7.6, 14.8, 21.8, .35, WT);
+    for (const s of [-1, 1]) {
+      for (const u of [-4.4, 0, 4.4]) {
+        B.g = .5; B.box(mf, u, s * 10.65, .40, 3.0, .2, 2.5, DK); B.g = 0;
+        B.cyl(mf, u, s * 10.52, 2.75, 1.55, .95, .85, DK, 8);
+        B.box(mf, u, s * 10.72, 3.45, .55, .25, .45, WT);
+        B.g = .4; B.box(mf, u, s * 10.65, 4.9, 1.25, .2, 2.1, DK); B.g = 0;
+        B.box(mf, u, s * 10.70, 7.0, 1.55, .18, .22, WT);
+      }
+      for (const v of [-7.5, -2.5, 2.5, 7.5]) {
+        B.box(mf, s * 7.18, v, .40, .24, .65, 7.2, BRD);
+        B.g = .35; B.box(mf, s * 7.15, v + 2.5 * (v < 7 ? 1 : -1), 4.9, .14, 1.2, 1.9, DK); B.g = 0;
+      }
+    }
+    GY.hip(B, mf, 0, 0, 7.95, 7.9, 11.4, .5, 4.2, 4.2, .18, RF, RF2);
+    B.box(mf, 0, 0, 12.0, .55, 8.6, .42, RF2);
+    B.g = 1.1;
+    for (const s of [-1, 1]) B.box(mf, 0, s * 11.1, .42, .45, .26, .18, LITE);
+    B.g = 0;
+  }
+
+  /* ---------- 東門、南門、小南門圓環道路與周邊五棟地標建築 ---------- */
+  FC.gatesEnv(B);
   if (!Q) B.done([FC.root, FC.today])
 };
+
+/* ---------- 東門、南門、小南門圓環／綠島與五棟指標性建築（主頁與時間軸共用） ---------- */
+FC.gatesEnv = B => {
+  const C = GY.col, F = FC.F;
+  const fr = (x, z, a) => GY.frame(x - FC.OX, z - FC.OZ, a);
+  const ASPH = C('#55585c'), LN = C('#dcd8c8'), CURB = C('#aca699'), GR0 = C('#7ea154'), GR1 = C('#688d40'), GR2 = C('#567736');
+  const FLR = C('#c85252'), FLY = C('#e2a83b'), TRK = C('#5c4636'), STLR = C('#454a50'), LITE = C('#f4dfb0');
+  const tree = (f, u, v, y0, h, r, c = GR1) => {
+    B.box(f, u, v, y0, .38, .38, h, TRK);
+    B.cyl(f, u, v, y0 + h - .4, r * .6, r * .95, r * .65, c, 7);
+    B.cyl(f, u, v, y0 + h + r * .22, r * .95, r * .3, r * .72, GR0, 7);
+  };
+  const zebra = (f, ang, dist, w, len) => {
+    const e = (u, y, v) => { const cs = Math.cos(ang), sn = Math.sin(ang); return f(dist * cs + u * cs - v * sn, y, dist * sn + u * sn + v * cs) };
+    const n = Math.max(4, Math.round(w / 1.4));
+    for (let i = 0; i < n; i++) B.box(e, 0, -w / 2 + (i + .5) * w / n, .44, len, .68, .025, LN);
+  };
+  const ringStripe = (f, r, w, n, y, col, dashed) => {
+    for (let i = 0; i < n; i++) {
+      if (dashed && i % 2) continue;
+      const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2;
+      B.quad(
+        f(Math.cos(a0) * (r - w / 2), y, Math.sin(a0) * (r - w / 2)),
+        f(Math.cos(a1) * (r - w / 2), y, Math.sin(a1) * (r - w / 2)),
+        f(Math.cos(a1) * (r + w / 2), y, Math.sin(a1) * (r + w / 2)),
+        f(Math.cos(a0) * (r + w / 2), y, Math.sin(a0) * (r + w / 2)),
+        col
+      );
+    }
+  };
+
+  /* ===== 1. 東門圓環（景福門圓環，1966 改建後景觀） ===== */
+  {
+    const g = FC.GATES[1], p = FC.w(g.u, 0, g.v), f = GY.frame(p[0], p[2], 0);
+    B.E = F(1966);
+    B.cyl(f, 0, 0, .38, 41, 41, .04, ASPH, 32);
+    ringStripe(f, 38.5, .42, 40, .44, LN, false);
+    ringStripe(f, 31.5, .36, 48, .44, LN, true);
+    ringStripe(f, 25.0, .40, 36, .44, LN, false);
+    for (const a of [.28, 1.32, 1.85, 2.86, 3.42, 4.46, 5.0, 5.95]) zebra(f, a, 40, 9.5, 4.2);
+    /* 中央綠化圓丘＋放射花圃＋樹木＋夜燈 */
+    B.cyl(f, 0, 0, .42, 23.2, 22.8, .30, CURB, 28);
+    B.cyl(f, 0, 0, .72, 22.3, 18.5, .28, GR1, 28);
+    B.cyl(f, 0, 0, 1.00, 18.5, 13.5, .14, GR0, 24);
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2;
+      B.cyl(f, Math.cos(a) * 16.2, Math.sin(a) * 16.2, .94, 2.4, 2.0, .20, i % 2 ? FLR : FLY, 8);
+      tree(f, Math.cos(a + .39) * 18.2, Math.sin(a + .39) * 18.2, .85, 2.3, 1.85, i % 2 ? GR1 : GR2);
+    }
+    B.g = 1.25;
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * Math.PI * 2;
+      B.box(f, Math.cos(a) * 12.2, Math.sin(a) * 12.2, .85, .45, .45, .28, LITE);
+    }
+    B.g = 0;
+  }
+
+  /* ===== 2. 南門圓環（麗正門圓環） ===== */
+  {
+    const g = FC.GATES[2], p = FC.w(g.u, 0, g.v), f = GY.frame(p[0], p[2], 0);
+    B.E = F(1966);
+    B.cyl(f, 0, 0, .38, 34, 34, .04, ASPH, 28);
+    ringStripe(f, 31.8, .38, 36, .44, LN, false);
+    ringStripe(f, 25.5, .32, 36, .44, LN, true);
+    for (const a of [0.15, 1.65, 3.3, 4.75]) zebra(f, a, 33, 8.5, 4.0);
+    B.cyl(f, 0, 0, .42, 20.5, 20.0, .30, CURB, 24);
+    B.cyl(f, 0, 0, .72, 19.6, 15.0, .26, GR1, 24);
+    B.cyl(f, 0, 0, .98, 15.0, 11.5, .12, GR0, 20);
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * Math.PI * 2 + .2;
+      B.cyl(f, Math.cos(a) * 14.5, Math.sin(a) * 14.5, .90, 2.0, 1.6, .18, i % 2 ? FLY : FLR, 7);
+      tree(f, Math.cos(a + .52) * 15.5, Math.sin(a + .52) * 15.5, .82, 2.2, 1.75, GR2);
+    }
+    B.g = 1.25;
+    for (let i = 0; i < 4; i++) {
+      const a = i / 4 * Math.PI * 2 + .4;
+      B.box(f, Math.cos(a) * 11.5, Math.sin(a) * 11.5, .82, .45, .45, .28, LITE);
+    }
+    B.g = 0;
+  }
+
+  /* ===== 3. 小南門槽化綠島（重熙門） ===== */
+  {
+    const g = FC.GATES[3], p = FC.w(g.u, 0, g.v), f = GY.frame(p[0], p[2], FC.A);
+    B.E = F(1966);
+    B.box(f, 0, 0, .38, 52, 34, .04, ASPH);
+    for (const u of [-23, 23]) {
+      for (let i = -4; i <= 4; i++) B.box(f, u, i * 1.6, .44, 3.6, .68, .025, LN);
+    }
+    B.box(f, 0, 0, .42, 36, 20, .28, CURB, GR1);
+    B.box(f, 0, 0, .70, 34, 18, .12, GR0);
+    for (const [u, v] of [[-12, -5], [12, -5], [-12, 5], [12, 5]]) tree(f, u, v, .78, 2.5, 2.0, GR1);
+    B.g = 1.25;
+    for (const [u, v] of [[-8.5, -6.5], [8.5, -6.5], [-8.5, 6.5], [8.5, 6.5]]) B.box(f, u, v, .75, .42, .42, .26, LITE);
+    B.g = 0;
+  }
+
+  /* ===== 4. 張榮發基金會（1998，新古典花崗石＋中央拱門柱廊） ===== */
+  {
+    B.E = F(1998);
+    const f = fr(4254, -490, 18 * Math.PI / 180), GRN = C('#d8d1c2'), GRN2 = C('#c2b9a5'), DKW = C('#3a4850'), RFT = C('#555a5e');
+    B.box(f, 0, 0, 0, 52, 62, 42, GRN, RFT);
+    B.box(f, 0, 0, 0, 53.5, 63.5, 7.5, GRN2);
+    B.box(f, 0, 0, 7.5, 54.0, 64.0, .9, GRN);
+    B.box(f, 0, 0, 37.5, 54.4, 64.4, 1.4, GRN2);
+    B.box(f, 0, 0, 41.2, 53.6, 63.6, 1.2, GRN);
+    /* 四面垂直壁柱與深色帷幕窗格 */
+    for (const s of [-1, 1]) {
+      for (let i = -3; i <= 3; i++) {
+        B.box(f, s * 26.2, i * 8.2, 8.2, .9, 2.0, 29.5, GRN2);
+        if (i < 3) {
+          B.g = .38;
+          for (let y = 10; y < 36; y += 5.0) B.box(f, s * 26.06, i * 8.2 + 4.1, y, .14, 5.4, 3.2, DKW);
+          B.g = 0;
+        }
+      }
+      for (let i = -2; i <= 2; i++) {
+        B.box(f, i * 9.0, s * 31.2, 8.2, 2.0, .9, 29.5, GRN2);
+        if (i < 2) {
+          B.g = .38;
+          for (let y = 10; y < 36; y += 5.0) B.box(f, i * 9.0 + 4.5, s * 31.06, y, 6.2, .14, 3.2, DKW);
+          B.g = 0;
+        }
+      }
+    }
+    /* 西面中央大拱門門廊（面向景福門圓環） */
+    B.box(f, -27.2, 0, 0, 3.6, 19, 16, GRN);
+    B.g = .6; B.box(f, -29.05, 0, 0, .2, 11.5, 11.5, C('#2b241d')); B.g = 0;
+    B.cyl(f, -27.6, -7.2, 0, .9, .8, 15, GRN2, 8);
+    B.cyl(f, -27.6, 7.2, 0, .9, .8, 15, GRN2, 8);
+    B.box(f, -27.4, 0, 15.8, 4.4, 20.5, 1.3, GRN2);
+    /* 屋頂退縮深色斜屋頂機房（實心蓋頂） */
+    GY.hip(B, f, 0, 0, 42.0, 25, 30, 18, 22, 4.2, 0, RFT, C('#474c50'));
+    B.box(f, 0, 0, 46.0, 22, 26, 1.4, GRN2, RFT);
+  }
+
+  /* ===== 5. 國家圖書館（1986，溫潤紅褐磚退縮露台＋奶油白遮陽翼） ===== */
+  {
+    B.E = F(1986);
+    const f = fr(4028, -369, 105 * Math.PI / 180), BRK = C('#a25642'), BRK2 = C('#8f4837'), FIN = C('#d2cab8'), DKW = C('#2d393f'), RFG = C('#8c8880');
+    /* 退縮式三層量體（面對東側中山南路） */
+    B.box(f, 0, 0, 0, 112, 44, 7.5, BRK, RFG);
+    B.box(f, 0, -2.5, 7.5, 104, 38, 7.2, BRK, RFG);
+    B.box(f, 0, -5.0, 14.7, 94, 31, 6.8, BRK2, RFG);
+    B.box(f, 0, -6.0, 21.5, 38, 18, 3.2, FIN, RFG);
+    /* 東、西兩面水平帶狀深窗＋垂直奶油白遮陽翼 */
+    for (const [y0, w, d, off, h] of [[1.0, 112, 44, 0, 5.2], [8.5, 104, 38, -2.5, 5.0], [15.7, 94, 31, -5.0, 4.6]]) {
+      for (const s of [-1, 1]) {
+        B.g = .35; B.box(f, 0, off + s * (d / 2 + .06), y0, w - 4, .14, h, DKW); B.g = 0;
+        const n = Math.round(w / 5.5);
+        for (let i = 0; i <= n; i++) B.box(f, -w / 2 + 2 + (w - 4) * i / n, off + s * (d / 2 + .22), y0 - .4, .55, .48, h + .8, FIN);
+      }
+    }
+    /* 東側入口階梯與前庭 */
+    B.box(f, 0, 25.0, 0, 42, 7.5, .8, FIN);
+    B.box(f, 0, 24.5, .8, 34, 4.5, .6, CURB);
+    B.box(f, 0, 22.8, 7.0, 32, 4.0, .8, FIN);
+  }
+
+  /* ===== 6. 外交部（1972，奶油白石格柵立面＋凱達格蘭大道禮賓柱廊） ===== */
+  {
+    B.E = F(1972);
+    const f = fr(4042, -646, FC.A), CR = C('#dfd8c8'), CR2 = C('#ece6d8'), DKW = C('#334048'), RF = C('#8f8b83');
+    /* 主棟 52×40×19 m ＋ 西翼 24×34×13 m */
+    B.box(f, 0, 0, 0, 52, 40, 19, CR, RF);
+    B.box(f, -34, -10, 0, 24, 34, 13, CR, RF);
+    B.box(f, 0, 0, 18.6, 53.2, 41.2, .9, CR2, RF);
+    B.box(f, -34, -10, 12.6, 25.0, 35.0, .7, CR2, RF);
+    /* 密集垂直遮陽鰭版與深色窗帶 */
+    for (const s of [-1, 1]) {
+      B.g = .35;
+      for (const y of [4.8, 9.2, 13.6]) B.box(f, 0, s * 20.06, y, 48, .12, 2.8, DKW);
+      B.g = 0;
+      for (let i = -9; i <= 9; i++) B.box(f, i * 2.6, s * 20.28, 3.6, .42, .52, 14.8, CR2);
+      B.g = .35;
+      for (const y of [4.8, 9.2, 13.6]) B.box(f, s * 26.06, 0, y, .12, 36, 2.8, DKW);
+      B.g = 0;
+      for (let i = -7; i <= 7; i++) B.box(f, s * 26.28, i * 2.6, 3.6, .52, .42, 14.8, CR2);
+    }
+    /* 南面禮賓柱廊與入口廣場 */
+    B.box(f, 0, 23.0, 0, 30, 6.5, 1.0, CR2);
+    for (let i = -3; i <= 3; i++) B.box(f, i * 4.2, 22.8, 1.0, .85, .85, 6.2, CR2);
+    B.box(f, 0, 22.6, 7.2, 30, 5.2, .85, CR2);
+    for (const u of [-10, 0, 10]) B.cyl(f, u, 29.0, 0, .14, .09, 12.5, C('#d6d8da'), 6);
+  }
+
+  /* ===== 7. 臺灣菸酒公賣局（原專賣局，1922 辰野式紅磚白帶＋銅綠圓頂高塔） ===== */
+  {
+    B.E = F(1922);
+    const f = fr(4027, 121, 146 * Math.PI / 180), BR = C('#9e4535'), WH = C('#e3ded0'), SL = C('#565b60'), CU = C('#537d6e'), DKW = C('#2e383d'), ST2 = C('#b8b0a0');
+    /* 主長翼 94×28×18.5 m＋石砌基座 */
+    B.box(f, 0, 0, 0, 94, 28, 18.5, BR, SL);
+    B.box(f, 0, 0, 0, 95, 29, 3.2, ST2);
+    /* 經典辰野式紅白橫帶 */
+    for (const y of [4.2, 7.6, 11.2, 14.6, 17.8]) B.box(f, 0, 0, y, 94.6, 28.6, .52, WH);
+    /* 前後對稱窗格與突出角翼山牆 */
+    for (const s of [-1, 1]) {
+      for (let i = -8; i <= 8; i++) {
+        if (Math.abs(i) < 2) continue;
+        B.g = .35;
+        for (const y of [4.8, 9.0, 13.0]) B.box(f, i * 4.8, s * 14.12, y, 2.1, .16, 2.6, DKW);
+        B.g = 0;
+      }
+      /* 兩端角翼略凸＋古典三角山牆 */
+      for (const q of [-1, 1]) {
+        B.box(f, q * 38, s * 14.8, 0, 13, 3.4, 19.2, BR);
+        B.box(f, q * 38, s * 14.8, 18.6, 14, 4.0, .65, WH);
+        B.tri(f(q * 38 - 6.6, 19.25, s * 16.5), f(q * 38 + 6.6, 19.25, s * 16.5), f(q * 38, 22.8, s * 16.5), WH);
+      }
+    }
+    GY.hip(B, f, 0, 0, 18.5, 48, 15, 39, 4, 4.8, 0, SL, C('#44484d'));
+    /* 中央八角鼓座＋銅綠穹頂尖塔（約 28.5 m） */
+    B.box(f, 0, 0, 18.5, 14.5, 14.5, 3.6, WH, SL);
+    B.cyl(f, 0, 0, 22.1, 6.2, 6.2, 2.6, WH, 12);
+    B.cyl(f, 0, 0, 24.7, 6.4, 5.2, 1.8, CU, 16);
+    B.cyl(f, 0, 0, 26.5, 5.2, 2.8, 1.6, CU, 16);
+    B.cyl(f, 0, 0, 28.1, 2.8, .7, 1.1, CU, 12);
+    B.cyl(f, 0, 0, 29.2, .45, .14, 2.0, C('#d6b85a'), 8);
+  }
+
+  /* ===== 8. 司法大廈（司法院，1934 國防色磁磚日字形＋中央八角興亞式塔樓） ===== */
+  {
+    B.E = F(1934);
+    const f = fr(3560, -410, 5 * Math.PI / 180), OL = C('#8f9174'), OL2 = C('#7d8066'), ST2 = C('#c7c0ae'), RFG = C('#45594c'), RFG2 = C('#34453a'), DKW = C('#2e373a');
+    /* 日字形中庭建築群：北、中、南三條橫翼＋東、西兩條縱翼（高度 18.5 m） */
+    B.box(f, 0, -40, 0, 78, 18, 18.5, OL, RFG);
+    B.box(f, 0, 0, 0, 78, 18, 18.5, OL, RFG);
+    B.box(f, 0, 40, 0, 78, 18, 18.5, OL, RFG);
+    B.box(f, -30, 0, 0, 18, 96, 18.5, OL, RFG);
+    B.box(f, 30, 0, 0, 18, 96, 18.5, OL, RFG);
+    /* 水平石砌基座與簷口線 */
+    for (const s of [-1, 1]) {
+      B.box(f, s * 39.2, 0, 0, .5, 97, 3.6, ST2);
+      B.box(f, s * 39.2, 0, 17.8, .7, 97.6, .8, ST2);
+      for (let i = -8; i <= 8; i++) {
+        B.g = .32;
+        for (const y of [4.8, 9.2, 13.4]) B.box(f, s * 39.15, i * 5.2, y, .14, 2.4, 2.8, DKW);
+        B.g = 0;
+      }
+    }
+    GY.hip(B, f, -30, 0, 18.5, 10, 49, 2, 41, 3.8, 0, RFG, RFG2);
+    GY.hip(B, f, 30, 0, 18.5, 10, 49, 2, 41, 3.8, 0, RFG, RFG2);
+    GY.hip(B, f, 0, -40, 18.5, 40, 10, 32, 2, 3.8, 0, RFG, RFG2);
+    GY.hip(B, f, 0, 40, 18.5, 40, 10, 32, 2, 3.8, 0, RFG, RFG2);
+    /* 東面正門門廊（面向重慶南路一段） */
+    B.box(f, 41.2, 0, 0, 5.2, 18, 12, OL2);
+    B.box(f, 41.2, 0, 11.8, 5.8, 19, .7, ST2);
+    for (let i = -2; i <= 2; i++) B.box(f, 43.9, i * 3.6, 0, .8, .8, 11.8, ST2);
+    /* 中央標誌性八角興亞式塔樓（~31.5 m） */
+    B.box(f, 18, 0, 18.5, 14, 14, 5.8, OL2, ST2);
+    B.box(f, 18, 0, 23.9, 14.8, 14.8, .55, ST2);
+    B.cyl(f, 18, 0, 24.45, 6.2, 6.2, 3.2, OL, 8);
+    B.g = .5;
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2;
+      B.box(f, 18 + Math.cos(a) * 6.0, Math.sin(a) * 6.0, 25.2, 1.4, 1.4, 1.8, DKW);
+    }
+    B.g = 0;
+    B.cyl(f, 18, 0, 27.65, 7.6, .6, 3.8, RFG, 8);
+    B.cyl(f, 18, 0, 31.4, .55, .18, 1.3, C('#c4a44e'), 8);
+  }
+};
+
 /* 這支畫過的房子（城內座標），js/fc-today.js 的粗略大樓要跳過；FC.nIn＝主頁粗略方塊要藏的範圍 */
-FC.OWN = [[3435, -1437, 3403, -1467, 1], [3471, -1444, 3449, -1467], [3454, -1377, 3441, -1392], [3590, -1389, 3497, -1461], [3519, -1583, 3449, -1661], [3440, -1612, 3412, -1695], [3487, -1650, 3435, -1670], [3460, -1698, 3421, -1738]];
-FC.mine = (x, z, h) => { const X = x + FC.OX, Z = z + FC.OZ; return FC.OWN.some(o => X < o[0] && X > o[2] && Z < o[1] && Z > o[3] && !(o[4] && Z > -1433)) && !(X > 3540 && Z > -1425) && !(X > 3519 && X < 3590 && Z > -1428) };
+FC.OWN = [
+  [3435, -1437, 3403, -1467, 1],
+  [3471, -1444, 3449, -1467],
+  [3454, -1377, 3441, -1392],
+  [3590, -1389, 3497, -1461, 2],
+  [3519, -1583, 3449, -1661],
+  [3440, -1612, 3412, -1695],
+  [3487, -1650, 3435, -1670],
+  [3460, -1698, 3421, -1738],
+  /* 新增西區門戶與城門周邊地標（排除舊灰盒重疊） */
+  [3768, -1366, 3734, -1410], /* 基泰忠孝 */
+  [3840, -1354, 3793, -1393], /* 國家攝影文化中心 */
+  [4312, -1146, 4226, -1272], /* 舊市議會地上權案 */
+  [4296, -450, 4212, -530],   /* 張榮發基金會 */
+  [4074, -298, 3986, -438],   /* 國家圖書館 */
+  [4082, -614, 3990, -702],   /* 外交部 */
+  [4078, 170, 3972, 74],      /* 臺灣菸酒公賣局 */
+  [3610, -352, 3512, -468]    /* 司法大廈 */
+];
+FC.mine = (x, z) => {
+  const X = x + FC.OX, Z = z + FC.OZ;
+  return FC.OWN.some(o => X < o[0] && X > o[2] && Z < o[1] && Z > o[3]
+    && !(o[4] === 1 && Z > -1433)
+    && !(o[4] === 2 && ((X > 3540 && Z > -1425) || (X > 3519 && X < 3590 && Z > -1428))));
+};
 FC.nIn = (x, z) => { const f = FCNORTH.H; let q = false; for (let i = 0, j = f.length - 2; i < f.length; j = i, i += 2) if (f[i + 1] > z !== f[j + 1] > z && x < (f[j] - f[i]) * (z - f[i + 1]) / (f[j + 1] - f[i + 1]) + f[i]) q = !q; return q };
 
 /* ---------- 一般（完整）模式也要有城門（Sean 2026/12/29：東門「跑台北城時有，一般模式時沒」） ----------
-   把四座城門和上面這些房子「今天」的樣子做成一份普通網格放進主頁場景，同位置的粗略方塊收起來；進時間軸時換成 FC.today 那一份 */
+   把四座城門、琉璃瓦屋頂、中文匾額、周邊圓環、地標與北門一帶「今天」的樣子放進主頁場景，同位置的粗略方塊收起來 */
 FC.home = () => {
-  const toGroup = (B, filt = true) => {
+  const toGroup = (B, filt = true, matOpts = null) => {
     const grp = new T.Group();
     const alive = e => !filt || (e[0] <= 4 && (e[1] > 60 ? e[1] - 80 : e[1] > 20 ? e[1] - 40 : e[1]) > 4);
     const P = [[], []], K = [[], []]; let sd = 7; const rn = () => (sd = sd * 16807 % 2147483647) / 2147483647, lit = new Map();
     for (let i = 0; i < B.i.length; i += 3) {
       const k = B.i[i], e = [B.e[k * 3], B.e[k * 3 + 1]];
       if (!alive(e)) continue;
-      if (B.e[k * 3 + 2] > .2 && !lit.has(k)) lit.set(k, rn() < .65);
+      if (B.e[k * 3 + 2] > .2 && !lit.has(k)) lit.set(k, B.e[k * 3 + 2] >= .9 || rn() < .65);
       const w = lit.get(k) ? 1 : 0;
       for (let j = 0; j < 3; j++) {
         const v = B.i[i + j] * 3;
@@ -345,24 +891,46 @@ FC.home = () => {
     }
     P.forEach((p, w) => {
       if (!p.length) return;
-      const g = new T.BufferGeometry(), m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: T.DoubleSide });
+      const g = new T.BufferGeometry(), m = new T.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: .9, side: T.DoubleSide }, matOpts || {}));
       g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
       g.setAttribute('color', new T.Float32BufferAttribute(K[w], 3));
       g.computeVertexNormals();
       if (w) { m.emissive.set(0xffc27a); m.emissiveIntensity = 0; nightMats.push(m) } else dimN(m, .5);
-      if (night) m.emissiveIntensity = w ? .8 : 0;
+      if (night) m.emissiveIntensity = w ? .85 : 0;
       const q = new T.Mesh(g, m); q.castShadow = q.receiveShadow = true; grp.add(q);
     });
     return grp;
   };
-  const B = new FC.Batch(); for (const g of FC.GATES) if (!g.gone) FC.gate(B, g); FC.north(B);
+  const B = new FC.Batch(), GRZ = new FC.Batch();
+  FC._isHome = true;
+  for (const g of FC.GATES) if (!g.gone) FC.gate(B, g, GRZ);
+  FC.north(B);
+  FC._isHome = false;
   const o = toGroup(B, true);
+  const grz = toGroup(GRZ, true, { roughness: .28, metalness: .14 });
+  o.add(grz);
+  /* 東、南、小南門石雕中文匾額 */
+  if (FC.plaques) FC.plaques([o], false);
   o.position.copy(FC.root.position); o.name = 'fc-today'; S.add(o); FC.homeG = o;
   /* 四階段北門廣場：掛在 FC.homeG 下，進時間軸時整組自動隱藏，避免重複 */
   FC.plazaG = [0, 1, 2, 3].map(st => { const pb = new FC.Batch(); FC.plaza(pb, { stage: st }); const pg = toGroup(pb, false); pg.name = 'bm-p' + st; o.add(pg); return pg });
   if (typeof BEIMEN !== 'undefined') BEIMEN.bind(FC.plazaG);
   const at = FC.GATES.filter(g => !g.gone).map(g => { const p = FC.w(g.u, 0, g.v); return [p[0] + FC.OX, p[2] + FC.OZ] });
-  /* 年代滑桿把方塊寫回原位時，js/years.js 會再叫一次 */
-  FC.homeHide = m => { if (!m.isInstancedMesh || m.geometry.type !== 'BoxGeometry' || m.count < 400 || m.parent !== S) return; const A = m.instanceMatrix.array; let n = 0; for (let i = 0; i < m.count; i++) { const x = A[i * 16 + 12], z = A[i * 16 + 14]; if (A[i * 16 + 13] > -800 && (at.some(p => Math.hypot(p[0] - x, p[1] - z) < 15) || FC.mine(x - FC.OX, z - FC.OZ))) { A[i * 16 + 13] = -900; n++ } } if (n) { m.instanceMatrix.needsUpdate = true; FC.homeN = (FC.homeN || 0) + n } };
+  /* 年代滑桿把方塊寫回原位時，js/years.js 會再叫一次；同時隱藏壓在城門拱門裡的隨機 CITYFAR 路樹 */
+  FC.homeHide = m => {
+    if (!m.isInstancedMesh || m.parent !== S) return;
+    const isBox = m.geometry.type === 'BoxGeometry' && m.count >= 400;
+    const isTree = !isBox && m.count > 1000;
+    if (!isBox && !isTree) return;
+    const A = m.instanceMatrix.array; let n = 0;
+    for (let i = 0; i < m.count; i++) {
+      const x = A[i * 16 + 12], z = A[i * 16 + 14];
+      if (A[i * 16 + 13] <= -800) continue;
+      if (isBox ? (at.some(p => Math.hypot(p[0] - x, p[1] - z) < 20) || FC.mine(x - FC.OX, z - FC.OZ)) : at.some(p => Math.hypot(p[0] - x, p[1] - z) < 26)) {
+        A[i * 16 + 13] = -900; n++;
+      }
+    }
+    if (n) { m.instanceMatrix.needsUpdate = true; FC.homeN = (FC.homeN || 0) + n }
+  };
   S.children.forEach(FC.homeHide); markShadow(true, true)
 };
