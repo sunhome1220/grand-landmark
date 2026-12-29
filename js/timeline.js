@@ -51,7 +51,7 @@ const TL = (() => {
     /* 兩個地點一起建。夜燈是共用的清單，換地點前要清空 */
     for (const f of [() => { GY.LAMP.length = 0 }, GY.land, GY.town, GY.river, GY.now, () => { GY.LAMP.length = 0 }, FC.walls, FC.town, FC.west, FC.north, FC.now, FC.lamps, GY.out]) { await tick(); await f() } await tick();
     /* 歷史場景的光：和主頁同一組天光、太陽方向；陰影範圍跟著地點換（attach） */
-    const H = GY.H; H.background = new T.Color(DAY.sky); H.fog = new T.Fog(DAY.fog, 900, 3200); const hemiH = new T.HemisphereLight(0xdfefff, 0x8a8070, .75); const sunH = new T.DirectionalLight(0xfff3df, 1.35); sunH.castShadow = true; sunH.shadow.mapSize.set(2048, 2048); sunH.shadow.bias = -.0006; H.add(hemiH, sunH, sunH.target);
+    const H = GY.H; H.background = new T.Color(DAY.sky); CLOUD.add(H); H.fog = new T.Fog(DAY.fog, 900, 3200); const hemiH = new T.HemisphereLight(0xdfefff, 0x8a8070, .75); const sunH = new T.DirectionalLight(0xfff3df, 1.35); sunH.castShadow = true; sunH.shadow.mapSize.set(2048, 2048); sunH.shadow.bias = -.0006; H.add(hemiH, sunH, sunH.target);
     LABS = []; for (const X of ALL) {
       const N = X.G;
       /* 半透明量體 */

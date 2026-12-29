@@ -90,6 +90,7 @@ const files = [
   'js/app.js',
   'js/sunset.js',
   'js/moon.js',
+  'js/clouds.js',
   'js/myhome.js',
   'js/skycalc.js',
   'js/phototime.js',
