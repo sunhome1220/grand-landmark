@@ -28,10 +28,11 @@
     if (typeof TREC !== 'undefined' && TREC.mainOn) { TREC.mainFrame(dt, now); requestAnimationFrame(loop); return }
     if (typeof CITYNEAR !== 'undefined') CITYNEAR.tick();
     if (typeof TL !== 'undefined' && TL.on) { TL.frame(dt, now); requestAnimationFrame(loop); return }
+    if (document.body.classList.contains('tlload')) { requestAnimationFrame(loop); return }
     if (typeof RIVER !== 'undefined') RIVER.tick(dt);
     if (typeof CANAL !== 'undefined' && CANAL.mainGhost) CANAL.tickMain(now / 1000, night);
     ctl.update();
-    R.render(S, cam);
+    if (typeof LENS !== 'undefined') { LENS.tick(dt); LENS.render(() => R.render(S, cam)) } else R.render(S, cam);
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);

@@ -54,8 +54,28 @@ FC.walls = () => {
       if (i === n - 1) { B.quad(f(t1, 0, 2.35), f(t1, 0, -2.35), f(t1, 4.8, -1.9), f(t1, 5.1, 1.9), c1); B.quad(f(t1, 4.8, -1.9), f(t1, 4.8, -1.48), f(t1, 5.55, -1.48), f(t1, 5.55, -1.9), c2) }
       const m = Math.round((t1 - t0) / 2.6); for (let k = 0; k < m; k++) { const p = f(t0 + (t1 - t0) * (k + .5) / m, 0, 1.68); mer.push({ x: p[0], z: p[2], a: -(FC.A + s * Math.PI / 2), s: 1, E }) }
     } }
-    /* 護城河：離牆 30–39 m，繞過甕城，城門前留橋；拆城時一起填平 */
-    W.E = [.72 + s * .03, FC.e(1903) + .02 * s]; { const o0 = 30, o1 = 39, x = L + o1; for (let t = -x; t < x - .1; t += 2 * x / 60) { const b = t + 2 * x / 60, k = (v, o) => Math.max(-L - o, Math.min(L + o, v)); W.quad(f(k(t, o0 - 2), .05, o0 - 2), f(k(b, o0 - 2), .05, o0 - 2), f(k(b, o1 + 2), .05, o1 + 2), f(k(t, o1 + 2), .05, o1 + 2), MUD); W.quad(f(k(t, o0), .1, o0), f(k(b, o0), .1, o0), f(k(b, o1), .1, o1), f(k(t, o1), .1, o1), WA) } }
+    /* 護城河：依史圖呈現寬窄變化（北、西較寬約 11.5–12 m，東、南約 8–8.5 m），橋口與轉角平滑銜接；中央略深水色 */
+    W.E = [.72 + s * .03, FC.e(1903) + .02 * s]; {
+      const MO = [[29.5, 41.5], [30.2, 38.2], [30.2, 38.5], [29.5, 41.0]][s];
+      const WA2 = C('#4b6d68');
+      const bTs = FC.GATES.filter(g => g.face === s).map(g => FC.gt(g) + (g.bar ? 23 : 0));
+      const moatEdge = t => {
+        const nb = bTs.reduce((m, bt) => Math.max(m, Math.max(0, 1 - Math.abs(t - bt) / 22)), 0);
+        const nc = Math.max(0, 1 - Math.max(0, L - Math.abs(t)) / 24);
+        const bl = Math.max(nb, nc * .6);
+        const wave = (Math.sin(t * .017 + s * 2.1) * 1.3 + Math.sin(t * .041 + s) * .6) * (1 - nb) * (1 - nc);
+        return [MO[0] * (1 - bl) + 30 * bl, (MO[1] + wave) * (1 - bl) + 39 * bl];
+      };
+      const x = L + 40;
+      for (let i = 0; i < 60; i++) {
+        const t0 = -x + 2 * x * i / 60, t1 = -x + 2 * x * (i + 1) / 60;
+        const [a0, a1] = moatEdge(t0), [b0, b1] = moatEdge(t1);
+        const k = (v, o) => Math.max(-L - o, Math.min(L + o, v));
+        W.quad(f(k(t0, a0 - 2.2), .05, a0 - 2.2), f(k(t1, b0 - 2.2), .05, b0 - 2.2), f(k(t1, b1 + 2.2), .05, b1 + 2.2), f(k(t0, a1 + 2.2), .05, a1 + 2.2), MUD);
+        W.quad(f(k(t0, a0), .1, a0), f(k(t1, b0), .1, b0), f(k(t1, b1), .1, b1), f(k(t0, a1), .1, a1), WA);
+        W.quad(f(k(t0, a0 + 1.8), .11, a0 + 1.8), f(k(t1, b0 + 1.8), .11, b0 + 1.8), f(k(t1, b1 - 1.8), .11, b1 - 1.8), f(k(t0, a1 - 1.8), .11, a1 - 1.8), WA2);
+      }
+    }
     const RD = C('#b39d78'), FLG = C('#a59d8d'), CT = C('#b8ae9c');
     const road = (fn, pts, wd, y, col) => {
       const hw = wd / 2;
@@ -98,6 +118,37 @@ FC.walls = () => {
       B.E = [.85, FC.e(1903)];
       road(h, [[o, 42.8], [o, 125]], 5.6, .13, RD);
       road(h, [[o, 42.8], [o, 125]], 2.4, .17, FLG);
+    }
+  }
+  {
+    /* 西北角河溝口引水道（1882–1903）：自西北角護城河向西引淡水河水入城，建城時兼運石材 */
+    const WA2 = C('#4b6d68'), WA_RIV = C('#35565a'), MUD_RIV = C('#5d5b49');
+    const intakeCtrl = [[-343, -781], [-420, -786], [-515, -776], [-625, -784], [-735, -790], [-828, -792], [-868, -794]];
+    const c = new T.CatmullRomCurve3(intakeCtrl.map(p => new T.Vector3(p[0], 0, p[1])), false, 'centripetal');
+    const pts = c.getSpacedPoints(28).map(v => [v.x, v.z]);
+    FC.MOAT_INTAKE = pts;
+    W.E = [.70, FC.e(1903)];
+    const normAt = i => {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+      const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz) || 1;
+      return [-dz / len, dx / len];
+    };
+    const ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t) };
+    const hwAt = i => 5.8 + 3.7 * (i / (pts.length - 1));
+    const nSeg = pts.length - 1;
+    for (let i = 0; i < nSeg; i++) {
+      const [nx0, nz0] = normAt(i), [nx1, nz1] = normAt(i + 1);
+      const u0 = i / nSeg, u1 = (i + 1) / nSeg;
+      const d0 = ss(.82, 1, u0), d1 = ss(.82, 1, u1), dm = (d0 + d1) * .5;
+      const h0 = hwAt(i), h1 = hwAt(i + 1);
+      const p0 = pts[i], p1 = pts[i + 1];
+      const pt = (p, nx, nz, d, y) => [p[0] + nx * d, y, p[1] + nz * d];
+      const cMud = MUD.clone().lerp(MUD_RIV, dm);
+      const cWa = WA.clone().lerp(WA_RIV, dm);
+      const cWa2 = WA2.clone().lerp(WA_RIV, dm);
+      W.quad(pt(p0, nx0, nz0, -(h0 + 2.4), .05 - 1.6 * d0), pt(p1, nx1, nz1, -(h1 + 2.4), .05 - 1.6 * d1), pt(p1, nx1, nz1, h1 + 2.4, .05 - 1.6 * d1), pt(p0, nx0, nz0, h0 + 2.4, .05 - 1.6 * d0), cMud);
+      W.quad(pt(p0, nx0, nz0, -h0, .10 - 1.55 * d0), pt(p1, nx1, nz1, -h1, .10 - 1.55 * d1), pt(p1, nx1, nz1, h1, .10 - 1.55 * d1), pt(p0, nx0, nz0, h0, .10 - 1.55 * d0), cWa);
+      W.quad(pt(p0, nx0, nz0, -(h0 - 1.8), .11 - 1.55 * d0), pt(p1, nx1, nz1, -(h1 - 1.8), .11 - 1.55 * d1), pt(p1, nx1, nz1, h1 - 1.8, .11 - 1.55 * d1), pt(p0, nx0, nz0, h0 - 1.8, .11 - 1.55 * d0), cWa2);
     }
   }
   { const M = GY.geo((Q, f) => { Q.box(f, 0, 0, 5.05, 1.75, .44, .95, ST[1], ST[2]) }); GY.inst(M, mer, [FC.root]) }

@@ -24,8 +24,9 @@ const MAX_DPR = Math.min(devicePixelRatio || 1, LITE ? 1 : 2);
 let curDpr = MAX_DPR;
 
 function wantFov() {
-  const w = view.clientWidth || 1, h = view.clientHeight || 1;
-  return w < h ? Math.max(62, 2 * Math.atan(.368 * h / w) * 180 / Math.PI) : 45;
+  const w = view.clientWidth || 1, h = view.clientHeight || 1, a = w / h;
+  const base = w < h ? Math.max(62, 2 * Math.atan(.368 * h / w) * 180 / Math.PI) : 45;
+  return typeof LENS !== 'undefined' ? LENS.fov(a, base) : base;
 }
 function size() {
   const X = typeof TL !== 'undefined' && TL.st.fix;
@@ -34,7 +35,8 @@ function size() {
     R.setPixelRatio(k);
     R.setSize(X.pw / k + 1e-6, X.ph / k + 1e-6, false);
     cam.aspect = X.pw / X.ph;
-    cam.fov = TL.st.fov;
+    const fb = cam.aspect < 1 ? 60 : 45;
+    cam.fov = TL.st.fov || (typeof LENS !== 'undefined' ? LENS.fov(cam.aspect, fb) : fb);
     cam.updateProjectionMatrix();
     return;
   }

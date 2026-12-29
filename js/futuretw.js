@@ -289,25 +289,55 @@
     /* 中層空中連廊 */
     atBox(4270, -1203, 14, 24, 5, steel, 38, 1, roof);
   }
-  { /* 15. 基泰忠孝（37F / 151.7 m）：摺紙式退縮銀藍玻璃摩天樓 */
+  { /* 15. 基泰忠孝（37F / 151.7 m，2019 周夢龍）：修長冷銀藍垂直玻璃帷幕摩天樓＋細密鋁框遮陽肋＋高層退縮＋頂冠框 */
     use('kitai');
-    const gp = wall('#2c3a44', '#4a5f6e', '#92a5b3', 2, 2, '#ffe0a3');
-    const g = wall('#6a8fa8', '#9ec0d6', '#e4ecf2', 2, 3, '#ffe4ad');
-    const g2 = wall('#4f738c', '#82a7bf', '#dce6ee', 3, 2, '#ffdba0');
-    /* 4F 商業基座 */
-    atBox(3752, -1383, 26, 32, 18, gp, 0, 2.5, stone);
-    /* 下段主量體（18–68 m） */
-    atBox(3752, -1383, 24, 30, 50, g, 18, 2.8, slate);
-    /* 中段摺紙錯動退縮量體（68–112 m） */
-    loft(8, 1, (t, i) => {
-      const r = oct(11.2, 13.8, 2.6);
-      const sx = t * 1.4, sz = -t * 1.2;
-      return [3752 + r[i][0] + sx, -1383 + r[i][1] + sz, 68 + 44 * t];
-    }, g2, slate);
-    /* 上段細長塔身（112–144 m） */
-    atBox(3753, -1384, 18.5, 22, 32, g, 112, 2.6, slate);
-    /* 頂冠光框（144–151.7 m） */
-    atBox(3753, -1384, 15.5, 18, 7.7, steel, 144, 2.0, roof);
+    const mkKitai = isNight => {
+      const c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d');
+      if (isNight) {
+        g.fillStyle = '#05080b'; g.fillRect(0, 0, 128, 256);
+        for (let r = 0; r < 16; r++) for (let k = 0; k < 8; k++) if ((r * 7 + k * 11 + (r ^ k)) % 9 < 2) {
+          g.fillStyle = '#ffe5b0'; g.fillRect(k * 16 + 2, r * 16 + 4, 12, 9);
+        }
+      } else {
+        const gr = g.createLinearGradient(0, 0, 128, 256);
+        gr.addColorStop(0, '#7294ad'); gr.addColorStop(.5, '#5b7d97'); gr.addColorStop(1, '#7a9db5');
+        g.fillStyle = gr; g.fillRect(0, 0, 128, 256);
+        // 細密垂直鋁框＋低調綠建築遮陽板線條（避免粗斑馬紋）
+        g.fillStyle = 'rgba(218,230,238,.48)';
+        for (let k = 0; k < 8; k++) g.fillRect(k * 16, 0, 1.8, 256);
+        g.fillStyle = 'rgba(32,48,62,.32)';
+        for (let r = 0; r < 16; r++) g.fillRect(0, r * 16, 128, 2.2);
+        g.fillStyle = 'rgba(232,242,248,.22)';
+        for (let r = 0; r < 16; r++) g.fillRect(0, r * 16 + 2.2, 128, 1.2);
+      }
+      const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t;
+    };
+    const kGl = fresnelGlass(new T.MeshStandardMaterial({
+      map: mkKitai(0), roughness: .22, metalness: .18, side: T.DoubleSide,
+      emissive: 0xffffff, emissiveMap: mkKitai(1), emissiveIntensity: 0
+    }), { refl: .75, edge: .22 });
+    nightMats.push(kGl); NP.win(kGl, 8, 16, 'office');
+    const gp = wall('#2e3c47', '#435664', '#98aab6', 2, 1, '#ffe2a6');
+    const alu = flat(0xcad4dc, .5);
+    const frame = flat(0x4b5c69, .48);
+    // 1–3F 挑高商場基座（24×30×16 m）
+    atBox(3752, -1383, 24, 30, 16, gp, 0, 1.4, slate);
+    atBox(3752, -1383, 24.8, 30.8, 1.0, alu, 15.5, 1.5, roof);
+    // 4–26F 修長矩形主塔（22×28×84 m）＋垂直銀白外框線腳
+    atBox(3752, -1383, 22, 28, 84, kGl, 16, 1.2, slate);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      atBox(3752 + sx * 10.6, -1383 + sz * 13.6, 1.2, 1.2, 85, alu, 16, .2, roof);
+    }
+    for (const sz of [-1, 1]) {
+      atBox(3752 - 3.6, -1383 + sz * 14.2, .75, .75, 128, alu, 16, .1, roof);
+      atBox(3752 + 3.6, -1383 + sz * 14.2, .75, .75, 128, alu, 16, .1, roof);
+    }
+    // 27–35F 現代錯層微幅退縮塔身（19×23.5×42 m）
+    atBox(3753, -1384, 19, 23.5, 42, kGl, 100, 1.2, slate);
+    atBox(3753, -1384, 19.6, 24.1, 1.1, frame, 141.4, 1.2, roof);
+    // 36–37F 觀星樓頂層玻璃與俐落淺銀框架頂冠（實心封頂）
+    atBox(3753, -1384, 17, 21, 9.2, kGl, 142.5, 1.0, slate);
+    atBox(3753, -1384, 17.8, 21.8, 1.2, alu, 150.5, 1.0, roof);
   }
   { /* 16. 市民大道立體空廊（大天橋，2029 規劃中）：跨市民大道 12 m 寬主空廊＋西延至台北雙星 C1 空橋（清開南牆 x<=4185 與北側京站 z<=-1611） */
     use('csky');

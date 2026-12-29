@@ -66,7 +66,8 @@ function loop(now) {
     if (dm) { SHD.is = true; MM.dirty = true }
   }
   { const fp = cam.position.distanceTo(ctl.target) < 4; ctl.rotateSpeed = fp ? -.28 / cam.zoom : 1; ctl.minDistance = fp ? .05 : 1.5; ctl.enableZoom = !fp; ctl.enablePan = !fp; FPM.on = fp }
-  { const fv = wantFov(); if (Math.abs(cam.fov - fv) > .05) { cam.fov = Math.abs(cam.fov - fv) < .4 ? fv : cam.fov + (fv - cam.fov) * Math.min(1, dt * 8); cam.updateProjectionMatrix() } }
+  { const fv = wantFov(); if (Math.abs(cam.fov - fv) > .05) { cam.fov = (Math.abs(cam.fov - fv) < .4 || (typeof LENS !== 'undefined' && LENS.snapping)) ? fv : cam.fov + (fv - cam.fov) * Math.min(1, dt * 8); cam.updateProjectionMatrix() } }
+  if (typeof LENS !== 'undefined') LENS.tick(dt);
   ctl.update(); if (cam.position.y < 1.5) cam.position.y = 1.5; { const d = cam.position.distanceTo(ctl.target); S.fog.near = Math.max(d * .8 + 1800, cam.position.y * 45); S.fog.far = S.fog.near + 10500 + cam.position.y * 180 }
   /* 室內白天曝光降到 0.85：白牆、白床、淺木地板原本幾乎都 ≥235 亮度糊成一片 */
   { const ie = IG.visible && isI(curK) && !night; if (ie) { if (R.toneMappingExposure !== .85) R.toneMappingExposure = .85; loop.ie = 1 } else if (loop.ie) { R.toneMappingExposure = night ? 1.15 : 1; loop.ie = 0 } }
@@ -75,7 +76,7 @@ function loop(now) {
   if (!HQ.on) KWIN.tick();
   if (!HQ.on && typeof RIVER !== 'undefined') RIVER.tick(dt);
   if (typeof CANAL !== 'undefined' && CANAL.mainGhost) CANAL.tickMain(now / 1000, night);
-  if (HQ.pano) { HQ.renderPano() } else if (HQ.on && !anim) { HQ.step() } else { if (HQ.on && anim) HQ.stop(); R.shadowMap.needsUpdate = SHD.s; SHD.s = false; if (WC.on) WC.render(); else R.render(S, cam); if (IG.visible) { R.shadowMap.needsUpdate = SHD.is; SHD.is = false; R.autoClear = false; R.render(IS, cam); R.autoClear = true } miniMap() }
+  if (HQ.pano) { HQ.renderPano() } else if (HQ.on && !anim) { HQ.step() } else { if (HQ.on && anim) HQ.stop(); const drawMain = () => { R.shadowMap.needsUpdate = SHD.s; SHD.s = false; if (WC.on) WC.render(); else R.render(S, cam); if (IG.visible) { R.shadowMap.needsUpdate = SHD.is; SHD.is = false; R.autoClear = false; R.render(IS, cam); R.autoClear = true } }; if (typeof LENS !== 'undefined') LENS.render(drawMain); else drawMain(); miniMap() }
   if (RING.userData.fade && RING.material.opacity > 0) RING.material.opacity = Math.max(0, RING.material.opacity - dt * 1.2); if (!HQ.pano) { labels(); STN.tick(); compass(); if (typeof CAP !== 'undefined') CAP.tick(now) } requestAnimationFrame(loop)
 }
 mergeStatic(); zoneInstances([tower, IG]);

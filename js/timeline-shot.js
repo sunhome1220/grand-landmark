@@ -98,6 +98,7 @@ const SHOT = (() => {
       FW.on = false; if (FW.sign) FW.sign.visible = false;
       FW.EVD = fw.EVD; FW.shows = fw.shows; fw = null; fwFired = false;
     }
+    if (typeof LENS !== 'undefined') LENS.clearScript();
     cur = null; dir = null;
   }
   const tick = dt => { if (fw) FW.tick(dt) };
@@ -190,7 +191,7 @@ const SHOT = (() => {
     async prompt() { say(await copy(DIRECTOR.prompt()) ? '已複製 AI 導演規格書！直接貼給 AI 即可產生腳本' : '無法自動複製，請見專案目錄 DIRECTOR_PROMPT.md') },
     async pose() {
       const r = n => Math.round(n * 10) / 10;
-      const obj = { pos: [r(cam.position.x), r(cam.position.y), r(cam.position.z)], look: [r(ctl.target.x), r(ctl.target.y), r(ctl.target.z)], fov: Math.round(cam.fov), year: Math.round(TL.year()) };
+      const obj = typeof LENS !== 'undefined' ? LENS.poseJson() : { pos: [r(cam.position.x), r(cam.position.y), r(cam.position.z)], look: [r(ctl.target.x), r(ctl.target.y), r(ctl.target.z)], fov: Math.round(cam.fov), year: Math.round(TL.year()) };
       say(await copy(JSON.stringify(obj)) ? '已複製目前鏡頭座標：' + JSON.stringify(obj) : JSON.stringify(obj));
     },
     async link() { try { say(await copy(await link()) ? '已複製網址，打開就會載入這組腳本' : '無法自動複製，請改用複製腳本') } catch (e) { say('網址沒有產生成功，請改用複製腳本', true) } },

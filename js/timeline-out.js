@@ -203,7 +203,9 @@ const OUT = (() => {
     // 強制鎖定輸出像素尺寸
     const prevFix = TL.st.fix, prevFov = TL.st.fov;
     TL.st.fix = { pw: D.pw, ph: D.ph };
-    TL.st.fov = D.a < 1 ? 60 : 45;
+    const fb = D.a < 1 ? 60 : 45;
+    TL.st.fov = typeof LENS !== 'undefined' ? LENS.fov(D.a, fb) : fb;
+    if (typeof LENS !== 'undefined') LENS.tick(0, true);
     size();
 
     c = document.createElement('canvas'); c.width = D.pw; c.height = D.ph; c.id = 'tr-out';
@@ -349,7 +351,9 @@ const OUT = (() => {
       if (SHOT.dir) SHOT.loadDir(D.a); else TREC.prep();
       TREC.frame();
       TL.st.fix = { pw: D.pw, ph: D.ph };
-      TL.st.fov = D.a < 1 ? 60 : 45;
+      const fb = D.a < 1 ? 60 : 45;
+      TL.st.fov = typeof LENS !== 'undefined' ? LENS.fov(D.a, fb) : fb;
+      if (typeof LENS !== 'undefined') LENS.tick(0, true);
       size();
       offline = true;
       c = document.createElement('canvas'); c.width = D.pw; c.height = D.ph; c.id = 'tr-out';

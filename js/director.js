@@ -196,8 +196,35 @@ const DIRECTOR = (() => {
       let fov = null;
       if (q.fov != null) {
         const a = Array.isArray(q.fov) ? q.fov : [q.fov, q.fov];
-        if (!num(a[0], 15, 100) || !num(a[1] != null ? a[1] : a[0], 15, 100)) bad(`${at} 的 fov 要在 15 到 100 度之間`);
+        if (!num(a[0], 5, 118) || !num(a[1] != null ? a[1] : a[0], 5, 118)) bad(`${at} 的 fov 要在 5 到 118 度之間`);
         fov = [a[0], a[1] != null ? a[1] : a[0]];
+      }
+      let focal = null;
+      if (q.focal != null) {
+        const a = Array.isArray(q.focal) ? q.focal : [q.focal, q.focal];
+        if (!num(a[0], 13, 200) || !num(a[1] != null ? a[1] : a[0], 13, 200)) bad(`${at} 的 focal（等效焦段 mm）要在 13 到 200 之間`);
+        focal = [a[0], a[1] != null ? a[1] : a[0]];
+      }
+      let aperture = null;
+      if (q.aperture != null) {
+        const a = Array.isArray(q.aperture) ? q.aperture : [q.aperture, q.aperture];
+        if (!num(a[0], 1.4, 16) || !num(a[1] != null ? a[1] : a[0], 1.4, 16)) bad(`${at} 的 aperture（光圈 f 值）要在 1.4 到 16 之間`);
+        aperture = [a[0], a[1] != null ? a[1] : a[0]];
+      }
+      let focus = null;
+      if (q.focus != null) {
+        if (q.focus === 'auto') focus = 'auto';
+        else if (typeof q.focus === 'number') {
+          if (!num(q.focus, 1, 10000)) bad(`${at} 的 focus 距離要在 1 到 10000 公尺之間`);
+          focus = [q.focus, q.focus];
+        } else if (Array.isArray(q.focus)) {
+          if (q.focus.length !== 2 || !num(q.focus[0], 1, 10000) || !num(q.focus[1], 1, 10000)) bad(`${at} 的 focus 陣列需為 [起公尺, 迄公尺]（1 到 10000）`);
+          focus = [q.focus[0], q.focus[1]];
+        } else if (typeof q.focus === 'string') {
+          focus = txt(q.focus, 32);
+        } else {
+          bad(`${at} 的 focus 格式不正確`);
+        }
       }
       const ease = q.ease || 'smooth';
       const cut = !!q.cut;
@@ -217,7 +244,7 @@ const DIRECTOR = (() => {
         if (typeof q.fireworks === 'number') fireworks = { at: clamp(q.fireworks, 0, q.sec), type: '101' };
         else if (typeof q.fireworks === 'object') fireworks = { at: clamp(+q.fireworks.at || 0, 0, q.sec), type: q.fireworks.type || '101' };
       }
-      return Object.assign({}, q, { name, move, ease, cut, blend, dip, bank, year, fov, light: q.light || null, card, labels, fireworks });
+      return Object.assign({}, q, { name, move, ease, cut, blend, dip, bank, year, fov, focal, aperture, focus, light: q.light || null, card, labels, fireworks });
     });
     if (total > 300) bad(`總長度 ${total.toFixed(1)} 秒超過上限 300 秒`);
     if (scene === 'main') needTL = false;
@@ -348,12 +375,16 @@ const DIRECTOR = (() => {
     const defaultFov = aspect < 1 ? 56 : 45;
     const minAlt = script.minAlt || 2.5;
 
+    const sensorH = aspect >= 1 ? 36 / Math.max(0.1, aspect) : 36;
+    const f2fov = mm => clamp(2 * Math.atan(sensorH / (2 * clamp(mm, 13, 200))) * RAD, 5, 118);
     let prev = {
       pos: V3(2050, 220, -640),
       target: V3(2345, 10, -650),
       fov: defaultFov,
       year: script.needTimeline ? 1709 : 2026,
-      light: script.light || 'am'
+      light: script.light || 'am',
+      aperture: null,
+      focus: null
     };
 
     const compiled = [];
@@ -362,6 +393,13 @@ const DIRECTOR = (() => {
 
     for (let idx = 0; idx < script.segments.length; idx++) {
       const seg = script.segments[idx];
+      const segFov = seg.focal ? [f2fov(seg.focal[0]), f2fov(seg.focal[1])] : seg.fov;
+      const segAp = seg.aperture ? [seg.aperture[0], seg.aperture[1]] : (prev.aperture != null ? [prev.aperture, prev.aperture] : null);
+      let segFocus = null;
+      if (seg.focus === 'auto') segFocus = { type: 'auto' };
+      else if (Array.isArray(seg.focus)) segFocus = { type: 'dist', a: seg.focus[0], b: seg.focus[1] };
+      else if (typeof seg.focus === 'string') segFocus = { type: 'pt', pt: resolvePoint(seg.focus) };
+      else if (prev.focus) segFocus = prev.focus;
       const t0 = tCursor, t1 = tCursor + seg.sec;
       const ef = easeFn(seg.ease);
       const y0 = seg.year ? seg.year[0] : prev.year;
@@ -374,8 +412,8 @@ const DIRECTOR = (() => {
         const g0 = seg.from && seg.from.look != null ? resolvePoint(seg.from.look) : (seg.lookFrom ? resolvePoint(seg.lookFrom) : prev.target);
         const p1 = seg.to ? resolvePoint(seg.to) : prev.pos;
         const g1 = seg.to && seg.to.look != null ? resolvePoint(seg.to.look) : (seg.lookTo || seg.look ? resolvePoint(seg.lookTo || seg.look) : (seg.to ? resolvePoint(seg.to.at || seg.to) : prev.target));
-        const f0 = seg.fov ? seg.fov[0] : prev.fov;
-        const f1 = seg.fov ? seg.fov[1] : f0;
+        const f0 = segFov ? segFov[0] : prev.fov;
+        const f1 = segFov ? segFov[1] : f0;
         const arcY = seg.arc || 0;
         evalPose = u => {
           const k = ef(u), pos = vLerp(p0, p1, k);
@@ -391,8 +429,8 @@ const DIRECTOR = (() => {
         const h1 = seg.heightEnd != null ? +seg.heightEnd : (seg.move === 'helix' ? h0 + 180 : h0);
         const startDeg = seg.startAz != null ? +seg.startAz : (Math.atan2(prev.pos.x - ctr.x, -(prev.pos.z - ctr.z)) * RAD);
         const sweepDeg = seg.angle != null ? +seg.angle : 360;
-        const f0 = seg.fov ? seg.fov[0] : prev.fov;
-        const f1 = seg.fov ? seg.fov[1] : f0;
+        const f0 = segFov ? segFov[0] : prev.fov;
+        const f1 = segFov ? segFov[1] : f0;
         const lookBias = seg.lookOffset ? V3(seg.lookOffset[0] || 0, seg.lookOffset[1] || 0, seg.lookOffset[2] || 0) : V3(0, 0, 0);
         evalPose = u => {
           const k = ef(u), az = (startDeg + sweepDeg * k) * DEG, r = lerp(radius0, radius1, k), h = lerp(h0, h1, k);
@@ -410,8 +448,8 @@ const DIRECTOR = (() => {
         const h0 = seg.height != null ? +seg.height : Math.max(12, ctr.h * 0.45);
         const r1 = seg.move === 'rocket' ? r0 * 1.15 : r0 * (seg.factor || 3.4);
         const h1 = seg.move === 'rocket' ? h0 + (seg.rise || Math.max(120, ctr.h * 1.8)) : h0 + (seg.rise || Math.max(60, ctr.h * 0.9));
-        const f0 = seg.fov ? seg.fov[0] : prev.fov;
-        const f1 = seg.fov ? seg.fov[1] : f0;
+        const f0 = segFov ? segFov[0] : prev.fov;
+        const f1 = segFov ? segFov[1] : f0;
         evalPose = u => {
           const k = ef(u), r = lerp(r0, r1, k), h = lerp(h0, h1, k);
           return { pos: V3(ctr.x + Math.sin(az) * r, h, ctr.z - Math.cos(az) * r), target: V3(ctr.x, ctr.y, ctr.z), fov: lerp(f0, f1, k) };
@@ -425,20 +463,20 @@ const DIRECTOR = (() => {
         const ux = dx / L0, uy = dy / L0, uz = dz / L0;
         const d0 = seg.distStart != null ? +seg.distStart : L0;
         const d1 = seg.distEnd != null ? +seg.distEnd : d0 * (seg.zoomIn ? 0.52 : 1.9);
-        const f0 = seg.fov ? seg.fov[0] : clamp(prev.fov, 24, 68);
+        const f0 = segFov ? segFov[0] : clamp(prev.fov, 24, 68);
         const K = d0 * Math.tan(f0 * DEG / 2);
         evalPose = u => {
           const k = ef(u), d = lerp(d0, d1, k);
-          const fov = clamp(2 * Math.atan(K / Math.max(1, d)) * RAD, 16, 98);
+          const fov = clamp(2 * Math.atan(K / Math.max(1, d)) * RAD, 10, 108);
           return { pos: V3(ctr.x + ux * d, ctr.y + uy * d, ctr.z + uz * d), target: V3(ctr.x, ctr.y, ctr.z), fov };
         };
         endPose = evalPose(1);
       } else if (seg.move === 'align') {
-        const solved = solveAlign(seg, aspect, minAlt);
-        const p1 = V3(...solved.pos), g1 = V3(...solved.target), f1 = seg.fov ? seg.fov[1] : solved.fov;
+        const solved = solveAlign(segFov ? Object.assign({}, seg, { fov: segFov }) : seg, aspect, minAlt);
+        const p1 = V3(...solved.pos), g1 = V3(...solved.target), f1 = segFov ? segFov[1] : solved.fov;
         const p0 = seg.from ? resolvePoint(seg.from) : (idx === 0 ? p1 : prev.pos);
         const g0 = seg.from ? g1 : (idx === 0 ? g1 : prev.target);
-        const f0 = seg.fov ? seg.fov[0] : (idx === 0 ? f1 : prev.fov);
+        const f0 = segFov ? segFov[0] : (idx === 0 ? f1 : prev.fov);
         evalPose = u => {
           const k = ef(u);
           return { pos: vLerp(p0, p1, k), target: vLerp(g0, g1, k), fov: lerp(f0, f1, k) };
@@ -447,8 +485,8 @@ const DIRECTOR = (() => {
       } else if (seg.move === 'hold') {
         const basePos = seg.at ? resolvePoint(seg.at) : prev.pos;
         const baseTgt = seg.look ? resolvePoint(seg.look) : prev.target;
-        const f0 = seg.fov ? seg.fov[0] : prev.fov;
-        const f1 = seg.fov ? seg.fov[1] : f0;
+        const f0 = segFov ? segFov[0] : prev.fov;
+        const f1 = segFov ? segFov[1] : f0;
         const drift = seg.drift || 'none';
         const dVec = V3(baseTgt.x - basePos.x, baseTgt.y - basePos.y, baseTgt.z - basePos.z);
         const dLen = Math.hypot(dVec.x, dVec.y, dVec.z) || 1;
@@ -474,8 +512,8 @@ const DIRECTOR = (() => {
         // waypoints（Centripetal Catmull-Rom 弧長等速曲線）
         const rawPts = Array.isArray(seg.points) ? seg.points.map(p => resolvePoint(p)) : [];
         if (rawPts.length < 2) bad(`「${seg.name}」的 waypoints 至少需要 2 個點`);
-        const f0 = seg.fov ? seg.fov[0] : prev.fov;
-        const f1 = seg.fov ? seg.fov[1] : f0;
+        const f0 = segFov ? segFov[0] : prev.fov;
+        const f1 = segFov ? segFov[1] : f0;
         const lockTgt = seg.look && seg.look !== 'forward' ? resolvePoint(seg.look) : null;
         if (typeof T !== 'undefined' && T.CatmullRomCurve3) {
           const curve = new T.CatmullRomCurve3(rawPts.map(p => new T.Vector3(p.x, p.y, p.z)), false, 'centripetal');
@@ -506,12 +544,19 @@ const DIRECTOR = (() => {
         allLabels.push({ a: t0 + l.t0, b: t0 + l.t1, text: l.text, x: pt.x, y: topY, z: pt.z, pin: pt.h > 0 });
       }
 
-      compiled.push({ idx, seg, t0, t1, y0, y1, light, evalPose, endPose, ef });
-      prev = { pos: endPose.pos, target: endPose.target, fov: endPose.fov, year: y1, light };
+      compiled.push({ idx, seg, t0, t1, y0, y1, light, ap: segAp, focusSpec: segFocus, evalPose, endPose, ef });
+      prev = { pos: endPose.pos, target: endPose.target, fov: endPose.fov, year: y1, light, aperture: segAp ? segAp[1] : null, focus: segFocus };
       tCursor = t1;
     }
 
     const totalSec = tCursor;
+    const evalFocusAt = (c, pos, u) => {
+      const fs = c.focusSpec;
+      if (!fs || fs.type === 'auto') return null;
+      if (fs.type === 'dist') return lerp(fs.a, fs.b, c.ef(u));
+      if (fs.type === 'pt' && fs.pt) return Math.max(1, vDist(pos, fs.pt));
+      return null;
+    };
 
     function rawEval(t) {
       t = clamp(t, 0, totalSec);
@@ -520,13 +565,15 @@ const DIRECTOR = (() => {
       const u = c.seg.sec > 0 ? clamp((t - c.t0) / c.seg.sec, 0, 1) : 1;
       const p = c.evalPose(u);
       const year = lerp(c.y0, c.y1, c.ef(u));
+      const aperture = c.ap ? lerp(c.ap[0], c.ap[1], c.ef(u)) : null;
+      const focus = evalFocusAt(c, p.pos, u);
       let dip = 0;
       if (c.seg.dip > 0) {
         if (c.idx > 0 && t - c.t0 < c.seg.dip) dip = Math.max(dip, 1 - (t - c.t0) / c.seg.dip);
         if (c.idx < compiled.length - 1 && c.t1 - t < c.seg.dip) dip = Math.max(dip, 1 - (c.t1 - t) / c.seg.dip);
       }
       return {
-        pos: p.pos, target: p.target, fov: p.fov, year, light: c.light,
+        pos: p.pos, target: p.target, fov: p.fov, aperture, focus, year, light: c.light,
         card: c.seg.card, dip, fireworks: c.seg.fireworks ? { at: c.t0 + c.seg.fireworks.at, type: c.seg.fireworks.type } : null,
         segIndex: c.idx, segName: c.seg.name, bank: c.seg.bank, blend: c.seg.blend, cut: c.seg.cut
       };
@@ -536,7 +583,7 @@ const DIRECTOR = (() => {
       t = clamp(t, 0, totalSec);
       const r = rawEval(t);
       const pos = vCopy(r.pos), target = vCopy(r.target);
-      let fov = r.fov;
+      let fov = r.fov, aperture = r.aperture, focus = r.focus;
       // 跨段平滑銜接（非 cut 時在交界處做 C1 混合）
       const c = compiled[r.segIndex];
       if (c && c.seg.blend > 0 && c.idx > 0) {
@@ -548,6 +595,9 @@ const DIRECTOR = (() => {
           pos.x = lerp(pA.pos.x, pos.x, w); pos.y = lerp(pA.pos.y, pos.y, w); pos.z = lerp(pA.pos.z, pos.z, w);
           target.x = lerp(pA.target.x, target.x, w); target.y = lerp(pA.target.y, target.y, w); target.z = lerp(pA.target.z, target.z, w);
           fov = lerp(pA.fov, fov, w);
+          if (prevC.ap && aperture != null) aperture = lerp(prevC.ap[1], aperture, w);
+          const fA = evalFocusAt(prevC, pA.pos, 1);
+          if (fA != null && focus != null) focus = lerp(fA, focus, w);
         }
       }
       // 地面碰撞保護
@@ -563,7 +613,7 @@ const DIRECTOR = (() => {
         roll = clamp(dh / (2 * eps) * 0.25, -1, 1) * 0.16 * r.bank;
       }
       return {
-        pos, target, fov, roll, year: r.year, light: r.light, card: r.card,
+        pos, target, fov, aperture, focus, roll, year: r.year, light: r.light, card: r.card,
         dip: r.dip, fireworks: r.fireworks, segIndex: r.segIndex, segName: r.segName
       };
     }
@@ -579,7 +629,7 @@ const DIRECTOR = (() => {
 ## 格式規範
 - 頂層欄位：\`name\`（片名）、\`file\`（檔名不含副檔名）、\`aspect\`（"9:16" / "16:9" / "both"）、\`fps\`（30 或 60）、\`resolution\`（720 / 1080）、\`scene\`（"auto" / "timeline" / "main"）、\`canals\`（選填，true / "ghost" / false）、\`segments\`（分鏡陣列，1–24 段，總長 ≤ 300 秒）。
 - 每段自動銜接上一段結尾位置，欄位：
-  - \`name\`（段名）、\`sec\`（秒數）、\`move\`（運鏡）、\`year\`（單一年份或 [起, 迄]，範圍 1709–2036 或 "今天"；早於 1990 會自動使用歷史時間軸）、\`fov\`（選填，單值或 [起, 迄]，15–100°）、\`light\`（"am" / "dusk" / "night"）、\`ease\`（"smooth" / "linear" / "in" / "out" / "fast_in" / "ramp"）、\`bank\`（選填，-1~1 轉彎壓坡）、\`blend\`（選填，段間銜接秒數，預設 0.8）、\`cut\`（true 時硬切）、\`dip\`（選填，淡黑秒數）、\`card\`（選填，[主標, 副標]）、\`labels\`（選填，[[起秒, 迄秒, 文字, 地標名或[x,y,z]]]）、\`fireworks\`（選填，第幾秒放 101 煙火）。
+  - \`name\`（段名）、\`sec\`（秒數）、\`move\`（運鏡）、\`year\`（單一年份或 [起, 迄]，範圍 1709–2036 或 "今天"；早於 1990 會自動使用歷史時間軸）、\`fov\`（選填，單值或 [起, 迄]，5–118°）、\`focal\`（選填，等效 35mm 焦段，單值或 [起, 迄]，13–200mm；iPhone 對應：13=0.5× / 24=1× / 28=1.2× / 35=1.5× / 48=2× / 77=3× / 120=5×）、\`aperture\`（選填，光圈 f 值，單值或 [起, 迄]，1.4–16；16 為關閉景深）、\`focus\`（選填，"auto" 自動對焦注視點、距離公尺 1–10000、[起, 迄] 或地標名稱以實現拉焦）、\`light\`（"am" / "dusk" / "night"）、\`ease\`（"smooth" / "linear" / "in" / "out" / "fast_in" / "ramp"）、\`bank\`（選填，-1~1 轉彎壓坡）、\`blend\`（選填，段間銜接秒數，預設 0.8）、\`cut\`（true 時硬切）、\`dip\`（選填，淡黑秒數）、\`card\`（選填，[主標, 副標]）、\`labels\`（選填，[[起秒, 迄秒, 文字, 地標名或[x,y,z]]]）、\`fireworks\`（選填，第幾秒放 101 煙火）。
 
 ## 可用運鏡（move）
 1. \`fly\`: { from?, to, arc?, look? } — 飛向目標，from 省略則從上一段結尾接續。位置支援地標名、{ at: 地標名, offset: [東, 高, 南] }、{ at: 地標名, dist, az, height } 或 [x,y,z]。

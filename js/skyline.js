@@ -70,12 +70,70 @@ const LMK=[];
  LX('宏匯 i-Tower（180.6 m）',-1745,-2676,0,(x,z,a)=>{B(-1760,-2617,71,71,40,G.dark,0,a);B(x,z,43,47,180,G.blue,0,a);return 182});
  L('中悅天匯（123.5 m）',25.0588,121.4505,(x,z)=>{B(x,z,30,26,123.5,G.light);return 125});
  // 臺北市
- LX('新光摩天大樓（244 m）',3898,-1300,0,(x,z)=>{   // 粉棕色花崗石：裙樓、直上的塔身、頂部逐層內收
-  const S1=new T.MeshStandardMaterial({color:0xb79c88,roughness:.65,emissive:0xffd9a0,emissiveIntensity:0,emissiveMap:wl}),S2=new T.MeshStandardMaterial({color:0x8d6f60,roughness:.7});nightMats.push(S1);NP.win(S1,8,16,'office');dimN(S2,.45);
-  /* 夜間（Sean 2026/12/25 實拍）：上半部打暖黃光，越往頂部越亮；24 點後關掉是示意 */
-  {const u={value:0};for(const m of[S1,S2]){const a=m.onBeforeCompile,q=Object.prototype.hasOwnProperty.call(m,'customProgramCacheKey')?m.customProgramCacheKey():'';m.onBeforeCompile=(s,r)=>{if(a)a.call(m,s,r);s.uniforms.uFl=u;s.vertexShader='varying float vWy;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vWy=(modelMatrix*vec4(position,1.)).y;');s.fragmentShader='uniform float uFl;varying float vWy;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=vec3(1.,.55,.2)*uFl*(.2*smoothstep(110.,205.,vWy)+.45*smoothstep(205.,232.,vWy));')};m.customProgramCacheKey=()=>q+'fl'}
+ LX('新光摩天大樓（244 m）',3898,-1300,0,(x,z)=>{   // 郭茂林（KMG）1993：粉米色花崗石垂直肋柱、深古銅灰凹窗、13F裙樓、16F空中大廳、46F觀景層、階梯收束金字塔冠
+  const mkSk=(isNight)=>{
+    const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');
+    let sd=1993;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+    if(isNight){
+      g.fillStyle='#060709';g.fillRect(0,0,256,256);
+      for(let r=0;r<16;r++){const lit=.18+rn()*.35;for(let k=0;k<16;k++)if(rn()<lit){g.fillStyle=['#ffd9a0','#ffebb8','#e4ecff'][(rn()*3)|0];g.globalAlpha=.35+rn()*.55;g.fillRect(k*16+3,r*16+4,10,8)}}
+      g.globalAlpha=1;
+    }else{
+      const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#c6ab96');gr.addColorStop(1,'#ab8e7a');
+      g.fillStyle=gr;g.fillRect(0,0,256,256);
+      // 細緻花崗石橫向樓層帶與深古銅灰凹窗格
+      for(let r=0;r<16;r++){
+        const y=r*16;
+        g.fillStyle='rgba(92,70,58,.24)';g.fillRect(0,y,256,1.5);
+        for(let k=0;k<16;k++){
+          const cx=k*16;
+          g.fillStyle='#3c3a3e';g.fillRect(cx+2.5,y+3.5,11,9);
+          g.fillStyle='rgba(128,154,174,.32)';g.fillRect(cx+3.5,y+4.5,9,3.5);
+          g.fillStyle='rgba(255,244,232,.18)';g.fillRect(cx,y,2,16);
+        }
+      }
+      g.fillStyle='rgba(98,74,60,.28)';for(let k=0;k<4;k++)g.fillRect(k*64-1,0,3,256);
+    }
+    const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.encoding=T.sRGBEncoding;t.anisotropy=8;return t;
+  };
+  const dT=mkSk(0),nT=mkSk(1);dT.repeat.set(1,2);nT.repeat.set(1,2);
+  const S1=new T.MeshStandardMaterial({map:dT,roughness:.62,metalness:.06,emissive:0xffffff,emissiveIntensity:0,emissiveMap:nT});
+  const ST=new T.MeshStandardMaterial({color:0xb89b86,roughness:.68,metalness:.05});
+  const S2=new T.MeshStandardMaterial({color:0x856a5b,roughness:.72,metalness:.08});
+  const GL=fresnelGlass(new T.MeshStandardMaterial({color:0x32404a,roughness:.22,metalness:.35,emissive:0xffdca0,emissiveIntensity:0,emissiveMap:wl}),{refl:.65,edge:.25});
+  nightMats.push(S1,GL);NP.win(S1,12,16,'office');NP.win(GL,8,16,'office');dimN(ST,.48);dimN(S2,.45);
+  /* 夜間上半部漸層暖金投光 */
+  {const u={value:0};for(const m of[S1,ST,S2]){const a=m.onBeforeCompile,q=Object.prototype.hasOwnProperty.call(m,'customProgramCacheKey')?m.customProgramCacheKey():'';m.onBeforeCompile=(s,r)=>{if(a)a.call(m,s,r);s.uniforms.uFl=u;s.vertexShader='varying float vWy;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vWy=(modelMatrix*vec4(position,1.)).y;');s.fragmentShader='uniform float uFl;varying float vWy;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=vec3(1.,.58,.22)*uFl*(.18*smoothstep(115.,202.,vWy)+.42*smoothstep(202.,234.,vWy));')};m.customProgramCacheKey=()=>q+'skfl'}
    let e=0;const en={get emissiveIntensity(){return e},set emissiveIntensity(v){e=v;u.value=v/.75}};nightMats.push(en);NP.dim(en,[1,.8,0])}
-  B(x,z,72,58,50,S1);B(x,z,64,50,8,S2,50);B(x,z,46,38,170,S1,46);for(const s of[-1,1]){B(x+s*23.3,z,.8,16,166,S2,48);B(x,z+s*19.3,20,.8,166,S2,48)}B(x,z,42,34,10,S1,216);B(x,z,34,26,7,S2,226);FR(x,233,z,28,20,8,6,8,S1);add(new T.CylinderGeometry(.4,1.6,5,8),S2,x,242,z);return 246});
+  // 1–13F 新光三越百貨裙樓（帶切角與階梯退縮，實心頂蓋）
+  B(x,z,70,56,42,S1,0);B(x,z,72,58,3,ST,0);B(x,z,71.4,57.4,1.2,S2,41.6);
+  for(const sx of[-1,1])for(const sz of[-1,1])B(x+sx*33.5,z+sz*26.5,5,5,42.5,ST,0);
+  B(x,z,62,48,8,S1,42);B(x,z,63.2,49.2,1.2,ST,49.5);
+  // 14–45F 主塔身（46×38 m）＋四隅雙階切角花崗石柱肋＋16F 空中大廳深玻璃帶
+  B(x,z,46,38,162,S1,50);
+  B(x,z,46.6,38.6,7,GL,63);B(x,z,47.2,39.2,1.1,ST,62.4);B(x,z,47.2,39.2,1.1,ST,69.8);
+  for(const sx of[-1,1])for(const sz of[-1,1]){
+    B(x+sx*21.8,z+sz*17.8,6.2,6.2,163,ST,50);
+    B(x+sx*23.4,z+sz*18.8,3.2,4.4,162,S2,50);
+  }
+  for(const s of[-1,1]){
+    // 四面中央內凹垂直窗帶與雙側花崗石主柱
+    B(x+s*23.1,z,.55,14.5,160,GL,50);
+    B(x+s*23.45,z-7.8,1.1,1.8,162,ST,50);B(x+s*23.45,z+7.8,1.1,1.8,162,ST,50);
+    B(x,z+s*19.1,18.5,.55,160,GL,50);
+    B(x-9.8,z+s*19.45,1.8,1.1,162,ST,50);B(x+9.8,z+s*19.45,1.8,1.1,162,ST,50);
+  }
+  // 46F 觀景層連續深色玻璃帶與挑出簷口
+  B(x,z,47.6,39.6,1.6,ST,211.2);
+  B(x,z,45.6,37.6,7.2,GL,212.8);
+  B(x,z,48.2,40.2,1.6,ST,219.6);
+  // 頂部兩層階梯退縮機房＋斜頂金屬四坡冠＋頂針（全實心封頂）
+  B(x,z,40,32,9,ST,221);B(x,z,40.8,32.8,1.1,S2,229.6);
+  B(x,z,31,24,6.5,S2,230);B(x,z,31.8,24.8,.9,ST,236);
+  FR(x,236.5,z,27,20,10,7,6.5,ST);
+  FR(x,243,z,10,7,3,2,1.8,S2);
+  add(new T.CylinderGeometry(.32,1.1,4.8,8),S2,x,247,z);
+  return 249});
  /* 總統府、中正紀念堂、兩廳院：細緻模型在 js/tpelm.js，位置與尺寸照 OSM 輪廓 */
  {const o=TPELM.office();LMK.push({name:'總統府',x:o.x,z:o.z,top:o.top});const c=TPELM.cks();LMK.push({name:'中正紀念堂（70 m）',x:c.x,z:c.z,top:c.top});TPELM.gate();TPELM.park();
   const a=TPELM.hall(25.03528,121.51820,28.4,false),b=TPELM.hall(25.03703,121.51924,208.4,true);LMK.push({name:'國家戲劇院',x:a.x,z:a.z,top:a.top},{name:'國家音樂廳',x:b.x,z:b.z,top:b.top});

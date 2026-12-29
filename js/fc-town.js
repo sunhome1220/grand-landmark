@@ -17,6 +17,7 @@ FC.LM = [
   { n: '西學堂・番學堂', y: 1887, E: FC.E(1887, 1901), at: [-348, 10, 8], box: [-348, 8, 56, 40, 7] },
   { n: '登瀛書院', y: 1884, ys: '1880 年代', E: FC.E(1883, 1903), at: [-245, 11, 150], box: [-245, 150, 40, 50, 7] },
   { n: '接官亭', y: 1884, E: FC.E(1884, 1901), at: [-255, 8, -768], box: null },
+  { n: '河溝口引水道', y: 1882, E: FC.E(1882, 1903), at: [-590, 6, -782], box: null },
   { n: '臺灣博物館', y: 1915, E: FC.E(1913, null), at: [184, 34, -150], box: [184, -150, 84, 28, 20] },
   { n: '總統府（原總督府）', y: 1919, E: FC.E(1915, null), at: [-120, 74, 160], box: [-120, 158, 80, 130, 24] },
   { n: '中山堂（原公會堂）', y: 1936, E: FC.E(1933, null), at: [-368, 32, -206], box: [-368, -206, 60, 90, 20] },
@@ -98,8 +99,10 @@ FC.town = () => {
   /* 城外聯外道路防擋：護城河橋外 40–130 m 範圍不種樹與農家 */
   const GATE_OUT = FC.GATES.map(g => { const f = FC.side(g.face), t = FC.gt(g) + (g.bar ? 23 : 0), a = f(t, 0, 40), b = f(t, 0, 130); return [a[0], a[2], b[0], b[2]] });
   const onGateRoad = (x, z) => GATE_OUT.some(([x0, z0, x1, z1]) => { const dx = x1 - x0, dz = z1 - z0, tt = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - x0 - dx * tt, z - z0 - dz * tt) < 9 });
+  const INTAKE = FC.MOAT_INTAKE || [];
+  const onMoatIntake = (x, z) => INTAKE.some((p, i) => { if (!i) return false; const a = INTAKE[i - 1], dx = p[0] - a[0], dz = p[1] - a[1], tt = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a[0] - dx * tt, z - a[1] - dz * tt) < 18 });
   const TW = [[-640, -1330, 210, 420]], GX = GY.OX - FC.OX, GZ = GY.OZ - FC.OZ, DD = FC.e(1853) + GY.RAMP, old = () => -4.4 + r() * 3;   /* 大稻埕：中心與半徑；田從 1700 年代起陸續開墾（示意） */
-  for (let gx = -1750; gx < 1500; gx += 26) for (let gz = -1950; gz < 1400; gz += 24) { const x = gx + r() * 9, z = gz + r() * 8, X = x + FC.OX, Z = z + FC.OZ; if (FC.off(X, Z) < 50 || Math.abs(x - GX - 100) < 672 && Math.abs(z - GZ) < 772 || !GY.onLand(X, Z) || FC.railD(x, z) < 20 || onGateRoad(x, z)) continue; const t = Math.min(...TW.map(w => Math.hypot((x - w[0]) / w[2], (z - w[1]) / w[3]))), q = r();
+  for (let gx = -1750; gx < 1500; gx += 26) for (let gz = -1950; gz < 1400; gz += 24) { const x = gx + r() * 9, z = gz + r() * 8, X = x + FC.OX, Z = z + FC.OZ; if (FC.off(X, Z) < 50 || Math.abs(x - GX - 100) < 672 && Math.abs(z - GZ) < 772 || !GY.onLand(X, Z) || FC.railD(x, z) < 20 || onGateRoad(x, z) || onMoatIntake(x, z)) continue; const t = Math.min(...TW.map(w => Math.hypot((x - w[0]) / w[2], (z - w[1]) / w[3]))), q = r();
     if (t < 1) { for (let k = 0; k < 2; k++) if (r() < .8 - t * .35) L1[Math.floor(r() * 3)].push({ x: x + k * 11, z, a: r() < .5 ? 0 : Math.PI / 2 * (r() < .5 ? 1 : 3), s: 1.15, E: [DD + r() * .5, 3.1 + r() * .3] }) } else if (q < .05) { L3.push({ x, z, a: Math.PI + (r() - .5) * .5, s: 1, E: [old(), 3 + r() * .4] }); tr.push({ x: x + 9, z: z - 8, s: 6 + r() * 4, E: [-9, 3.3] }) } else if (q < .42) { B.E = [old(), 3.2 + r() * .2]; B.box(GY.frame(x, z, (r() - .5) * .5), 0, 0, -.6, 21, 18, .67 + r() * .03, GY.pick(r, PD)) } else if (q < .58) tr.push({ x, z, s: 5 + r() * 6, a: r() * 6, E: [-9, 3.3 + r() * .1] }) }
   /* 1879–1881：城址上先種竹子讓土變紮實（史實；棵數示意） */
   for (let s = 0; s < 4; s++) { const f = FC.side(s), L = s % 2 ? FC.HV : FC.HU; for (let t = -L; t < L; t += 9) { const p = f(t, 0, (r() - .5) * 5); tr.push({ x: p[0], z: p[2], s: 6 + r() * 3, a: r() * 6, E: [FC.e(1880) + .1, .56 + r() * .1], b: 1 }) } }

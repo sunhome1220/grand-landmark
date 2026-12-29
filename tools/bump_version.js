@@ -36,6 +36,7 @@ const files = [
   'data/jngreen.js',
   'data/futuretw.js',
   'js/core.js',
+  'js/lens.js',
   'js/podium.js',
   'js/shops.js',
   'js/tower.js',

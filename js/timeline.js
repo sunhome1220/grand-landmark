@@ -247,7 +247,13 @@ const TL = (() => {
     if (st.cam) { const w = st.cam, t = Math.min(1, Math.max(0, (now - w.t0) / w.ms)), k = ez(t); cam.position.lerpVectors(w.p0, w.p1, k); ctl.target.lerpVectors(w.g0, w.g1, k); if (t >= 1) st.cam = null }
   }
   function frame(dt, now) {
-    step(now); FPM.on = false; ctl.rotateSpeed = 1; ctl.minDistance = 3; ctl.enableZoom = ctl.enablePan = true; const rc = TREC.step(dt), fv = st.fov || wantFov(); if (Math.abs(cam.fov - fv) > .01) { cam.fov = fv; cam.updateProjectionMatrix() }
+    step(now); FPM.on = false; ctl.rotateSpeed = 1; ctl.minDistance = 3; ctl.enableZoom = ctl.enablePan = true; const rc = TREC.step(dt), fv = st.fov || wantFov();
+    if (Math.abs(cam.fov - fv) > .01) {
+      const inst = (typeof OUT !== 'undefined' && OUT.offline) || (typeof SHOT !== 'undefined' && SHOT.dir) || (typeof LENS !== 'undefined' && LENS.snapping) || Math.abs(cam.fov - fv) < .35;
+      cam.fov = inst ? fv : cam.fov + (fv - cam.fov) * Math.min(1, dt * 10);
+      cam.updateProjectionMatrix();
+    }
+    if (typeof LENS !== 'undefined') LENS.tick(dt, typeof OUT !== 'undefined' && OUT.offline);
     if (!rc) { ctl.update(); if (cam.position.y < 1.6) cam.position.y = 1.6 } draw(dt, now); if (!st.hideUi) { labels3(); if (st.shown !== st.e) { st.shown = st.e; sync() } } if (typeof OUT !== 'undefined') OUT.tick(dt)   /* 錄影：畫面畫好才能抄進影片 */
   }
   function draw(dt, now) {
@@ -273,9 +279,12 @@ const TL = (() => {
     }
     const d = cam.position.distanceTo(ctl.target); H.fog.near = Math.max(d * .8 + 1800, cam.position.y * 45); H.fog.far = H.fog.near + 10500 + cam.position.y * 180; S.fog.near = H.fog.near; S.fog.far = H.fog.far;
     if (h) for (const P of ALL) { const e = eOf(P); P.G.LM.forEach((l, i) => { if (P.ghosts[i]) P.ghosts[i].visible = st.ghost && e < l.E[0] - GY.RAMP * .6 }) }
-    if (s) { FC.hide(true); if (TLSUN.hold({ sun, hemi, scene: S })) st.sh = true; CITYNEAR.tick(); WHST.tick(); carTick(dt); GLASSU.sync(); if (typeof RIVER !== 'undefined') RIVER.tick(dt); R.shadowMap.needsUpdate = SHD.s || mv || st.sh; SHD.s = false; R.render(S, cam) }
-    /* 陰影：年代在動時才重算；手機隔一格算一次 */
-    if (h) { st.n = (st.n || 0) + 1; const up = st.sh || (mv ? !(IOS || LITE) || st.n % 2 === 0 : st.late); st.late = mv && !up; R.shadowMap.needsUpdate = !!up; if (!s) R.render(H, cam); else { R.getDrawingBufferSize(DB); if (!rtA || rtA.width !== DB.x || rtA.height !== DB.y) { if (rtA) rtA.dispose(); const p = { encoding: T.sRGBEncoding }; rtA = R.capabilities.isWebGL2 ? new T.WebGLMultisampleRenderTarget(DB.x, DB.y, p) : new T.WebGLRenderTarget(DB.x, DB.y, p); mixM.map = rtA.texture; mixM.needsUpdate = true } R.setRenderTarget(rtA); R.render(H, cam); R.setRenderTarget(null); const t = (e - D0) / (D1 - D0); mixM.opacity = 1 - t * t * (3 - 2 * t); R.autoClear = false; R.render(mixS, mixC); R.autoClear = true } }
+    const drawPass = () => {
+      if (s) { FC.hide(true); if (TLSUN.hold({ sun, hemi, scene: S })) st.sh = true; CITYNEAR.tick(); WHST.tick(); carTick(dt); GLASSU.sync(); if (typeof RIVER !== 'undefined') RIVER.tick(dt); R.shadowMap.needsUpdate = SHD.s || mv || st.sh; SHD.s = false; R.render(S, cam) }
+      /* 陰影：年代在動時才重算；手機隔一格算一次 */
+      if (h) { st.n = (st.n || 0) + 1; const up = st.sh || (mv ? !(IOS || LITE) || st.n % 2 === 0 : st.late); st.late = mv && !up; R.shadowMap.needsUpdate = !!up; if (!s) R.render(H, cam); else { const baseRT = R.getRenderTarget(); R.getDrawingBufferSize(DB); if (!rtA || rtA.width !== DB.x || rtA.height !== DB.y) { if (rtA) rtA.dispose(); const p = { encoding: T.sRGBEncoding }; rtA = R.capabilities.isWebGL2 ? new T.WebGLMultisampleRenderTarget(DB.x, DB.y, p) : new T.WebGLRenderTarget(DB.x, DB.y, p); mixM.map = rtA.texture; mixM.needsUpdate = true } R.setRenderTarget(rtA); R.render(H, cam); R.setRenderTarget(baseRT); const t = (e - D0) / (D1 - D0); mixM.opacity = 1 - t * t * (3 - 2 * t); R.autoClear = false; R.render(mixS, mixC); R.autoClear = true } }
+    };
+    if (typeof LENS !== 'undefined') LENS.render(drawPass); else drawPass();
     if (rtA && !(h && s)) { rtA.dispose(); rtA = null; mixM.map = null }   /* 淡接用的全螢幕畫布只在淡接時留著 */
     st.sh = false; st.was = e
   }

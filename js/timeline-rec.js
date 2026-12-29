@@ -5,10 +5,16 @@ const TREC = (() => {
   const ui = TL.ui, st = TL.st, cv = R.domElement;
   const OX = () => TL.on ? TL.G.OX : 0, OZ = () => TL.on ? TL.G.OZ : 0;
   const V = a => new T.Vector3(a[0] + OX(), a[1], a[2] + OZ());
-  const s = { open: false, main: false, st: 'stop', path: 'F', dur: 30, mask: '9', light: 'am', lab: true, card: 'all', note: false, geo: false, sig: false, guide: false, t: 0, seek: null };
+  const s = {
+    open: false, main: false, st: 'stop', path: 'F', dur: 30, mask: '9', light: 'am', lab: true, card: 'all', note: false, geo: false, sig: false, guide: false, t: 0, seek: null,
+    yrMode: 'fix', yrFix: 1, yrA: 1, yrB: 5, yrTouched: false,
+    orbitDir: 1, orbitDeg: 360, panDir: 1,
+    wpMode: 'linear', wps: [],
+    se: { G: { a: null, b: null }, H: { a: null, b: null }, I: { a: null, b: null }, J: { a: null, b: null } }
+  };
   const LEAD = .6, DUR = [8, 12, 15, 30, 45];
   const PN = { E: ['一鏡到底', '今天 → 1792 → 淤積 → 今天，鏡頭全程不停，年代連續變化'], A: ['河港飛入', '從淡水河上空往東飛，沿街降到祖師廟前'], B: ['沿街前進', '低空沿貴陽街由西往東，經過青山宮，到祖師廟前'], C: ['淤積縮時', '高空固定鏡頭，年代從 1792 連續走到今天'], D: ['三廟巡禮', '龍山寺、青山宮、祖師廟，依序推近再拉遠'] };
-  const MV = { F: ['自由', '自己轉動、縮放畫面。按播放時年代會自己往前走，也可以拖進度條換年代'], G: ['環繞', '從目前畫面開始，繞著畫面中心轉（30 秒以上轉一整圈）'], H: ['橫移', '從目前畫面開始，往右平移'], I: ['推近', '從目前畫面開始，慢慢靠近'], J: ['拉遠', '從目前畫面開始，慢慢退後並升高'], K: ['空拍機', '用手把像空拍機一樣飛，按 G／按鈕記下航點轉成導演腳本，按 ✕ 錄影'] };
+  const MV = { F: ['自由', '自己轉動、縮放畫面。按播放時年代會依下方設定固定或從起點走到終點'], G: ['環繞', '繞著畫面中心旋轉（可選順／逆時針、角度與起訖位置）'], H: ['橫移', '往右或往左平移（也可自行設起點與終點）'], I: ['推近', '慢慢靠近目標（也可自行設起點與終點）'], J: ['拉遠', '慢慢退後並升高（也可自行設起點與終點）'], W: ['航點', '依序飛過自訂航點（移動畫面按「＋加航點」記下視角、焦段與光圈，可選直線或平滑曲線）'], K: ['空拍機', '用手把像空拍機一樣飛，按 G／按鈕記下航點轉成導演腳本，按 ✕ 錄影'] };
   const own = () => s.path in MV, free = () => s.path === 'F' || s.path === 'K', shot = () => SHOT.get(s.path);
   const name = () => { const q = shot(); return q ? [q.name, q.dir ? `導演腳本「${SHOT.set.name}」，共 ${SHOT.set.segments.length} 段・${Math.round(q.sec)} 秒` : `「${SHOT.set.name}」的一段，${q.sec} 秒，存成「${q.file}」`] : (own() ? MV : (Q || GYR).PN)[s.path] };
   const CARD = [[0, '1709 · 番薯市街'], [1, '1792 · 一府二鹿三艋舺', '八里坌開港，艋舺躍升全台第三大城'], [2, '1853 · 頂下郊拚'], [2.13, '1860 年代 · 淡水河淤積'], [2.97, '1908 · 市區改正 歡慈市街'], [3.33, '1947 · 改名貴陽街'], [3.93, '今天 · 貴陽街二段'], [4.06, '{y} · 未來', '依公布時程推估']];
@@ -22,12 +28,33 @@ const TREC = (() => {
     '<div class="tr-body">' +
       '<div class="tr-pane" data-pane="shoot">' +
         row('運鏡', 'path', Object.keys(MV).map(k => [k, MV[k][0]]), 'mv') +
+        '<div id="tr-mvopt" hidden></div>' +
         row('路徑', 'path', Object.keys(PN).map(k => [k, PN[k][0]]), 'preset') +
         '<p id="tr-d"></p><div id="tr-help" hidden></div><hr class="tr-sep">' +
         row('長度', 'dur', DUR.map(d => [d, d + ' 秒'])) +
-        row('年代', 'yr', [0, 1, 2, 3, 4, 5].map(i => [i, i])) +
+        '<div class="tr-row yr-mode"><span>年代</span><div><button type="button" data-ym="fix">固定</button><button type="button" data-ym="range">範圍（起→迄）</button></div></div>' +
+        '<div class="tr-row yr-fix"><span></span><div class="tr-yrw">' +
+          '<div class="tr-yrbtns">' + [0, 1, 2, 3, 4, 5].map(i => '<button type="button" data-k="yr" data-x="' + i + '">' + i + '</button>').join('') + '</div>' +
+          '<div class="ln-slw tr-yrsl"><input id="tr-yrf" type="range" min="0" max="5" step="0.01" aria-label="固定年代"><b id="tr-yrfv"></b></div>' +
+        '</div></div>' +
+        '<div class="tr-row yr-rng" hidden><span></span><div class="tr-yrw">' +
+          '<div class="tr-yrsub"><div class="tr-yrhd"><small>起點年</small><b id="tr-yrav"></b></div>' +
+            '<div class="tr-yrbtns">' + [0, 1, 2, 3, 4, 5].map(i => '<button type="button" data-ya="' + i + '">' + i + '</button>').join('') + '</div>' +
+            '<div class="ln-slw tr-yrsl"><input id="tr-yra" type="range" min="0" max="5" step="0.01" aria-label="起始年代"></div>' +
+          '</div>' +
+          '<div class="tr-yrsub"><div class="tr-yrhd"><small>終點年</small><button type="button" class="tr-yswap" data-yswap="1" title="交換起點與終點年代">⇄ 倒轉</button><b id="tr-yrbv"></b></div>' +
+            '<div class="tr-yrbtns">' + [0, 1, 2, 3, 4, 5].map(i => '<button type="button" data-yb="' + i + '">' + i + '</button>').join('') + '</div>' +
+            '<div class="ln-slw tr-yrsl"><input id="tr-yrb" type="range" min="0" max="5" step="0.01" aria-label="結束年代"></div>' +
+          '</div>' +
+        '</div></div>' +
         row('取景框', 'mask', [['9', '9:16 直式'], ['16', '16:9 橫式'], ['0', '不裁切']]) +
         row('光影', 'light', [['am', '上午 9:00'], ['dusk', '黃昏'], ['night', '夜間']]) +
+        (typeof LENS !== 'undefined'
+          ? '<div class="tr-row lens-f"><span>焦段</span><div class="tr-wrap">' + LENS.PRESETS.map(p => `<button type="button" data-lf="${p.mm == null ? 'auto' : p.mm}">${p.label}${p.sub ? `<small>${p.sub}</small>` : ''}</button>`).join('') + '</div></div>' +
+            '<div class="tr-row lens-sl"><span></span><div class="ln-slw"><input id="tr-lfr" type="range" min="13" max="200" step="1" aria-label="錄影等效焦段 mm"><b id="tr-lfv"></b></div></div>' +
+            '<div class="tr-row lens-ap"><span>光圈</span><div class="tr-wrap">' + LENS.APERTURES.map(f => `<button type="button" data-lap="${f}">${f >= 15.5 ? 'f/16 關' : LENS.fmtF(f)}</button>`).join('') + '</div></div>' +
+            '<div class="tr-row lens-fc" hidden><span>對焦</span><div class="tr-fcw"><div class="tr-wrap"><button type="button" data-lfm="auto">自動</button><button type="button" data-lfm="lock">鎖定</button></div><div class="ln-slw tr-fd" hidden><input id="tr-ldr" type="range" min="0" max="1000" step="1" aria-label="錄影對焦距離"><b id="tr-ldv"></b></div></div></div>'
+          : '') +
         row('字卡', 'card', [['all', '全程顯示'], ['2', '2 秒淡出'], ['0', '不顯示']]) +
         '<div class="tr-row disp"><span>顯示</span><div><button type="button" data-t="lab">地名標籤</button><button type="button" data-t="note">示意字樣</button><button type="button" data-t="geo" title="比例尺與指北針">比例尺</button><button type="button" data-t="sig">署名</button><button type="button" data-t="guide" title="三分線與安全區（不會錄進影片）">構圖格線</button></div></div>' +
       '</div>' +
@@ -45,7 +72,7 @@ const TREC = (() => {
     sh.querySelectorAll('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== tabName });
     const bd = sh.querySelector('.tr-body'); if (bd) bd.scrollTop = 0;
   }
-  const bar = $('div', { id: 'tr-bar', hidden: '' }, '<div class="tr-top"><button type="button" id="tr-set" aria-expanded="false"></button><button type="button" id="tr-home" hidden title="回到進入錄影前的位置">↩ 原位置</button><button type="button" id="tr-x" aria-label="關閉錄影模式">✕</button></div><div id="tr-fly" hidden></div><div class="tr-pg"><b id="tr-y"></b><input id="tr-r" type="range" min="0" max="1000" step="1" aria-label="播放進度"><span id="tr-s"></span></div><div class="tr-bt" role="group" aria-label="播放控制"><button type="button" data-a="play"><i>▶\uFE0E</i>播放</button><button type="button" data-a="pause"><i>❚❚</i>暫停</button><button type="button" data-a="stop"><i>■</i>停止</button><button type="button" data-a="rec"><i>●</i><span>錄影</span></button></div>');
+  const bar = $('div', { id: 'tr-bar', hidden: '' }, '<div class="tr-top"><button type="button" id="tr-set" aria-expanded="false"></button><button type="button" id="tr-home" hidden title="回到進入錄影前的位置">↩ 原位置</button><button type="button" id="tr-x" aria-label="關閉錄影模式">✕</button></div><div id="tr-fly" hidden></div><div id="tr-wpbar" hidden></div><div class="tr-pg"><b id="tr-y"></b><input id="tr-r" type="range" min="0" max="1000" step="1" aria-label="播放進度"><span id="tr-s"></span></div><div class="tr-bt" role="group" aria-label="播放控制"><button type="button" data-a="play"><i>▶\uFE0E</i>播放</button><button type="button" data-a="pause"><i>❚❚</i>暫停</button><button type="button" data-a="stop"><i>■</i>停止</button><button type="button" data-a="rec"><i>●</i><span>錄影</span></button></div>');
   const backEl = $('div', { id: 'tr-back', hidden: '' }, '<span>已留在結束位置</span><button type="button">↩ 回到錄影前位置</button>');
   view.appendChild(backEl);
   let entry = null, backT = 0;
@@ -75,7 +102,52 @@ const TREC = (() => {
   fr.append(dip, guide, cd, nt, geo, sg); ui.prepend(mk); ui.append(sh, bar, hint);
   const open = $('button', { type: 'button', id: 'tl-go' }, '🎬 錄影'); ui.querySelector('#tl-min').before(open);
   const q = x => bar.querySelector(x), rg = q('#tr-r');
-  const yr = () => TL.on ? (st.e > 3.97 && st.e < 4.03 ? '今天' : String(Math.round(TL.G.year(st.e)))) : (typeof YRS !== 'undefined' && YRS.st.Y != null ? (Math.abs(YRS.st.Y - YRS.NOW) < 0.2 ? '今天' : String(Math.round(YRS.st.Y))) : '今天');
+  const fmtE = e => !TL.on ? '今天' : (e > 3.97 && e < 4.03 ? '今天' : String(Math.round(TL.G.year(e))));
+  const btnYrLabel = i => !TL.on ? '' : (i < 4 ? TL.G.YR[i] : i === 4 ? '今天' : '2036');
+  const yr = () => TL.on ? fmtE(st.e) : (typeof YRS !== 'undefined' && YRS.st.Y != null ? (Math.abs(YRS.st.Y - YRS.NOW) < 0.2 ? '今天' : String(Math.round(YRS.st.Y))) : '今天');
+  const say = m => { if (window.__share && __share.toast) __share.toast(m) };
+  const capPose = () => ({
+    p: cam.position.clone(),
+    g: ctl.target.clone(),
+    focal: typeof LENS !== 'undefined' ? LENS.st.focal : null,
+    aperture: typeof LENS !== 'undefined' ? LENS.st.aperture : 16,
+    focusMode: typeof LENS !== 'undefined' ? LENS.st.focusMode : 'auto',
+    focusDist: typeof LENS !== 'undefined' ? LENS.st.focusDist : 120,
+    e: TL.on ? (st.tw ? st.tw.b : st.e) : 4
+  });
+  const applyLensPose = q => {
+    if (!q || typeof LENS === 'undefined') return;
+    LENS.setFocal(q.focal != null ? q.focal : null, true);
+    if (q.aperture != null) LENS.setAperture(q.aperture);
+    if (q.focusMode) LENS.setFocusMode(q.focusMode);
+    if (q.focusMode === 'lock' && q.focusDist != null) LENS.setFocusDist(q.focusDist);
+  };
+  const applyLensLerp = (a, b, f) => {
+    if (typeof LENS === 'undefined' || !a || !b) return;
+    const diffF = a.focal !== b.focal;
+    const diffA = Math.abs((a.aperture == null ? 16 : a.aperture) - (b.aperture == null ? 16 : b.aperture)) > 0.05;
+    const bothLock = a.focusMode === 'lock' && b.focusMode === 'lock';
+    const diffD = bothLock && Math.abs((a.focusDist || 120) - (b.focusDist || 120)) > 0.5;
+    if (!diffF && !diffA && !diffD) return;
+    if (diffF && (a.focal != null || b.focal != null)) {
+      const asp = st.fr ? st.fr.w / st.fr.h : (s.mask === '16' ? 16 / 9 : 9 / 16);
+      const fb = LENS.curFocalMm();
+      const mm = (a.focal != null ? a.focal : fb) + ((b.focal != null ? b.focal : fb) - (a.focal != null ? a.focal : fb)) * f;
+      st.fov = LENS.focalToFov(mm, asp);
+    }
+    const apA = a.aperture == null ? 16 : a.aperture, apB = b.aperture == null ? 16 : b.aperture;
+    const sc = { aperture: apA + (apB - apA) * f };
+    if (bothLock) sc.focus = (a.focusDist || 120) + ((b.focusDist || 120) - (a.focusDist || 120)) * f;
+    else if (a.focusMode === 'lock' && f < 0.5) sc.focus = a.focusDist || 120;
+    else if (b.focusMode === 'lock' && f >= 0.5) sc.focus = b.focusDist || 120;
+    LENS.setScript(sc);
+  };
+  const applyYearAt = u => {
+    if (!TL.on || SHOT.dir || SHOT.cur || s.path === 'E' || s.path === 'C' || s.path === 'K') return;
+    const c = Math.max(0, Math.min(1, u));
+    const te = s.yrMode === 'range' ? (s.yrA + (s.yrB - s.yrA) * c) : s.yrFix;
+    TL.to(Math.max(0, Math.min(5, te)), 0);
+  };
 
   /* 主場景光影切換（不依賴時間軸 TLSUN） */
   function setMainLight(k) {
@@ -95,9 +167,127 @@ const TREC = (() => {
   }
   const curLight = () => TL.on && typeof TLSUN !== 'undefined' ? TLSUN.k : mainLight;
 
+  function renderMvOpt() {
+    const el = sh.querySelector('#tr-mvopt'); if (!el) return;
+    if (shot() || !['G', 'H', 'I', 'J', 'W'].includes(s.path)) { el.hidden = true; el.innerHTML = ''; return }
+    el.hidden = false;
+    const se = s.se[s.path] || {};
+    if (s.path === 'G') {
+      el.innerHTML =
+        '<div class="tr-row mvsub"><span>方向</span><div class="tr-wrap">' +
+          '<button type="button" data-od="1" class="' + (s.orbitDir === 1 ? 'on' : '') + '">↻ 順時針</button>' +
+          '<button type="button" data-od="-1" class="' + (s.orbitDir === -1 ? 'on' : '') + '">↺ 逆時針</button>' +
+          [90, 180, 360].map(d => '<button type="button" data-oa="' + d + '" class="' + (s.orbitDeg === d ? 'on' : '') + '">' + d + '°</button>').join('') +
+        '</div></div>' +
+        '<div class="tr-row mvsub"><span>起訖</span><div class="tr-wrap">' +
+          '<button type="button" data-se="a" class="' + (se.a ? 'on' : '') + '">📍 ' + (se.a ? '已設起點' : '設起點') + '</button>' +
+          '<button type="button" data-se="b" class="' + (se.b ? 'on' : '') + '">🏁 ' + (se.b ? '已設終點' : '設終點') + '</button>' +
+          (se.a || se.b ? '<button type="button" data-se="clr">重設起訖</button>' : '') +
+        '</div></div>';
+    } else if (s.path === 'H') {
+      el.innerHTML =
+        '<div class="tr-row mvsub"><span>方向</span><div class="tr-wrap">' +
+          '<button type="button" data-pd="1" class="' + (s.panDir === 1 ? 'on' : '') + '">→ 往右</button>' +
+          '<button type="button" data-pd="-1" class="' + (s.panDir === -1 ? 'on' : '') + '">← 往左</button>' +
+        '</div></div>' +
+        '<div class="tr-row mvsub"><span>起訖</span><div class="tr-wrap">' +
+          '<button type="button" data-se="a" class="' + (se.a ? 'on' : '') + '">📍 ' + (se.a ? '已設起點' : '設起點') + '</button>' +
+          '<button type="button" data-se="b" class="' + (se.b ? 'on' : '') + '">🏁 ' + (se.b ? '已設終點' : '設終點') + '</button>' +
+          (se.a && se.b ? '<button type="button" data-se="toW">轉多點航線</button>' : '') +
+          (se.a || se.b ? '<button type="button" data-se="clr">重設</button>' : '') +
+        '</div></div>';
+    } else if (s.path === 'I' || s.path === 'J') {
+      el.innerHTML =
+        '<div class="tr-row mvsub"><span>起訖</span><div class="tr-wrap">' +
+          '<button type="button" data-se="a" class="' + (se.a ? 'on' : '') + '">📍 ' + (se.a ? '已設起點' : '設起點') + '</button>' +
+          '<button type="button" data-se="b" class="' + (se.b ? 'on' : '') + '">🏁 ' + (se.b ? '已設終點' : '設終點') + '</button>' +
+          (se.a && se.b ? '<button type="button" data-se="toW">轉多點航線</button>' : '') +
+          (se.a || se.b ? '<button type="button" data-se="clr">重設</button>' : '') +
+        '</div></div>';
+    } else if (s.path === 'W') {
+      const pills = s.wps.map((w, i) => '<button type="button" data-wj="' + i + '" title="跳到第 ' + (i + 1) + ' 個航點">' + (i + 1) + (w.focal ? '·' + Math.round(w.focal) : '') + '</button>').join('');
+      el.innerHTML =
+        '<div class="tr-row mvsub"><span>路線</span><div class="tr-wrap">' +
+          '<button type="button" data-wm="linear" class="' + (s.wpMode === 'linear' ? 'on' : '') + '">直線</button>' +
+          '<button type="button" data-wm="smooth" class="' + (s.wpMode === 'smooth' ? 'on' : '') + '">平滑曲線</button>' +
+        '</div></div>' +
+        '<div class="tr-row mvsub"><span>航點</span><div class="tr-wrap">' +
+          '<button type="button" data-wa="add" class="tr-wpadd">＋ 加航點</button>' +
+          '<button type="button" data-wa="pop"' + (s.wps.length ? '' : ' disabled') + '>刪最後</button>' +
+          '<button type="button" data-wa="clr"' + (s.wps.length ? '' : ' disabled') + '>清空</button>' +
+          '<button type="button" data-wa="dir"' + (s.wps.length >= 2 ? '' : ' disabled') + '>轉導演腳本</button>' +
+        '</div></div>' +
+        (s.wps.length ? '<div class="tr-row mvsub"><span></span><div class="tr-wplist">' + pills + '</div></div>' : '');
+    }
+  }
+  function renderWpBar() {
+    const el = q('#tr-wpbar'); if (!el) return;
+    const showBar = s.open && s.st === 'stop' && sh.hidden && !OUT.on && !OUT.arm && !OUT.offline && ['W', 'G', 'H', 'I', 'J'].includes(s.path);
+    const wasHidden = el.hidden;
+    el.hidden = !showBar;
+    if (showBar) {
+      const se = s.se[s.path] || {};
+      if (s.path === 'W') {
+        const pills = s.wps.map((_, i) => '<button type="button" class="wp-n" data-wj="' + i + '" title="預覽第 ' + (i + 1) + ' 點">' + (i + 1) + '</button>').join('');
+        el.innerHTML =
+          '<button type="button" class="wp-add" data-wa="add">＋ 加航點</button>' +
+          '<button type="button" data-wm="toggle">' + (s.wpMode === 'linear' ? '直線' : '平滑') + '</button>' +
+          pills +
+          (s.wps.length ? '<button type="button" data-wa="pop" title="刪最後一點">↩</button><button type="button" data-wa="clr">清空</button>' : '<span class="wp-tip">移到角度點加入（至少 2 點）</span>');
+      } else if (s.path === 'G') {
+        el.innerHTML =
+          '<button type="button" data-od="toggle" class="on">' + (s.orbitDir === 1 ? '↻ 順時針' : '↺ 逆時針') + '</button>' +
+          '<button type="button" data-oa="cycle">' + s.orbitDeg + '°</button>' +
+          '<button type="button" data-se="a" class="' + (se.a ? 'on' : '') + '">📍 起點</button>' +
+          '<button type="button" data-se="b" class="' + (se.b ? 'on' : '') + '">🏁 終點</button>' +
+          (se.a || se.b ? '<button type="button" data-se="clr" title="重設起訖">✕</button>' : '');
+      } else if (s.path === 'H') {
+        el.innerHTML =
+          '<button type="button" data-pd="toggle" class="on">' + (s.panDir === 1 ? '→ 往右' : '← 往左') + '</button>' +
+          '<button type="button" data-se="a" class="' + (se.a ? 'on' : '') + '">📍 起點</button>' +
+          '<button type="button" data-se="b" class="' + (se.b ? 'on' : '') + '">🏁 終點</button>' +
+          (se.a && se.b ? '<button type="button" data-se="toW">＋多點</button>' : '') +
+          (se.a || se.b ? '<button type="button" data-se="clr" title="重設起訖">✕</button>' : '');
+      } else {
+        el.innerHTML =
+          '<button type="button" data-se="a" class="' + (se.a ? 'on' : '') + '">📍 起點</button>' +
+          '<button type="button" data-se="b" class="' + (se.b ? 'on' : '') + '">🏁 終點</button>' +
+          (se.a && se.b ? '<button type="button" data-se="toW">＋多點</button>' : '') +
+          (se.a || se.b ? '<button type="button" data-se="clr" title="重設起訖">✕</button>' : '');
+      }
+    }
+    if (wasHidden !== el.hidden && s.open) frame();
+  }
   function sync() {
     sh.querySelector('.tr-row.preset').hidden = !TL.on;
-    sh.querySelector('.tr-row.yr').hidden = !TL.on;
+    const yrDis = s.path === 'E' || s.path === 'C' || !!shot();
+    sh.querySelector('.tr-row.yr-mode').hidden = !TL.on;
+    sh.querySelector('.tr-row.yr-fix').hidden = !TL.on || s.yrMode !== 'fix';
+    sh.querySelector('.tr-row.yr-rng').hidden = !TL.on || s.yrMode !== 'range';
+    sh.querySelectorAll('[data-ym]').forEach(b => {
+      const o = s.yrMode === b.dataset.ym;
+      b.classList.toggle('on', o); b.setAttribute('aria-pressed', o ? 'true' : 'false'); b.disabled = yrDis;
+    });
+    const yrf = sh.querySelector('#tr-yrf'), yrfv = sh.querySelector('#tr-yrfv');
+    if (yrf) { if (document.activeElement !== yrf) yrf.value = s.yrFix; yrf.disabled = yrDis }
+    if (yrfv) yrfv.textContent = fmtE(s.yrFix);
+    const yra = sh.querySelector('#tr-yra'), yrav = sh.querySelector('#tr-yrav');
+    const yrb = sh.querySelector('#tr-yrb'), yrbv = sh.querySelector('#tr-yrbv');
+    if (yra) { if (document.activeElement !== yra) yra.value = s.yrA; yra.disabled = yrDis }
+    if (yrb) { if (document.activeElement !== yrb) yrb.value = s.yrB; yrb.disabled = yrDis }
+    if (yrav) yrav.textContent = fmtE(s.yrA);
+    if (yrbv) yrbv.textContent = fmtE(s.yrB);
+    sh.querySelectorAll('[data-ya]').forEach(b => {
+      const i = +b.dataset.ya, o = TL.on && Math.abs(s.yrA - i) < .03;
+      b.textContent = btnYrLabel(i); b.classList.toggle('on', o); b.setAttribute('aria-pressed', o ? 'true' : 'false'); b.disabled = yrDis;
+    });
+    sh.querySelectorAll('[data-yb]').forEach(b => {
+      const i = +b.dataset.yb, o = TL.on && Math.abs(s.yrB - i) < .03;
+      b.textContent = btnYrLabel(i); b.classList.toggle('on', o); b.setAttribute('aria-pressed', o ? 'true' : 'false'); b.disabled = yrDis;
+    });
+    const ysw = sh.querySelector('[data-yswap]'); if (ysw) ysw.disabled = yrDis;
+    renderMvOpt();
+    renderWpBar();
     const isSh = !!shot();
     sh.querySelectorAll('[data-s="set"]').forEach(b => {
       const o = isSh && b.dataset.n === SHOT.key;
@@ -106,9 +296,9 @@ const TREC = (() => {
     });
     const dot = sh.querySelector('.tr-dot'); if (dot) dot.hidden = !isSh;
     sh.querySelectorAll('[data-k]').forEach(b => {
-      const k = b.dataset.k, o = k === 'yr' ? (TL.on && Math.abs((st.tw ? st.tw.b : st.e) - b.dataset.x) < .02) : String(s[k]) === b.dataset.x;
+      const k = b.dataset.k, o = k === 'yr' ? (TL.on && Math.abs(s.yrFix - +b.dataset.x) < .03) : String(s[k]) === b.dataset.x;
       b.classList.toggle('on', o); b.setAttribute('aria-pressed', o);
-      if (k === 'yr' && TL.on) { b.textContent = b.dataset.x < 4 ? TL.G.YR[b.dataset.x] : b.dataset.x === '4' ? '今天' : '2036'; b.disabled = s.path === 'E' || s.path === 'C' || !!shot() }
+      if (k === 'yr' && TL.on) { b.textContent = btnYrLabel(+b.dataset.x); b.disabled = yrDis }
       if (k === 'dur') b.disabled = !!shot();
     });
     sh.querySelectorAll('[data-t]').forEach(b => { b.classList.toggle('on', s[b.dataset.t]); b.setAttribute('aria-pressed', s[b.dataset.t]) });
@@ -116,21 +306,54 @@ const TREC = (() => {
     const nm = name() || ['運鏡', ''];
     const m = own() || shot() || !TL.on ? '' : (Q || GYR).miss(s.path, st.e);
     sh.querySelector('#tr-d').textContent = nm[1] + '。' + m;
-    q('#tr-set').innerHTML = `<b>${nm[0].replace(/[&<>]/g, c => '&#' + c.charCodeAt(0) + ';')}</b><span class="tr-meta">・${Math.round(s.dur)} 秒・${{ 9: '9:16', 16: '16:9', 0: '不裁切' }[s.mask]}</span><em>${sh.hidden ? '設定 ▴' : '收起 ▾'}</em>`;
+    const ls = typeof LENS !== 'undefined' ? LENS.summary() : '';
+    const extra = s.path === 'G' ? (s.orbitDir === 1 ? '順' : '逆') + s.orbitDeg + '°' : s.path === 'W' ? s.wps.length + '點' + (s.wpMode === 'linear' ? '直' : '曲') : '';
+    const yt = TL.on && !shot() && s.path !== 'E' && s.path !== 'C' ? (s.yrMode === 'range' ? fmtE(s.yrA) + '→' + fmtE(s.yrB) : fmtE(s.yrFix)) : '';
+    q('#tr-set').innerHTML = '<b>' + nm[0].replace(/[&<>]/g, c => '&#' + c.charCodeAt(0) + ';') + '</b><span class="tr-meta">・' + (extra ? extra + '・' : '') + (yt ? yt + '・' : '') + Math.round(s.dur) + ' 秒・' + ({ 9: '9:16', 16: '16:9', 0: '不裁切' }[s.mask]) + (ls ? '・' + ls : '') + '</span><em>' + (sh.hidden ? '設定 ▴' : '收起 ▾') + '</em>';
+    {
+    const yrf = sh.querySelector('#tr-yrf'), yra = sh.querySelector('#tr-yra'), yrb = sh.querySelector('#tr-yrb');
+    if (yrf) yrf.addEventListener('input', e => { s.yrTouched = true; s.yrFix = +e.target.value; TL.to(s.yrFix, 0); const v = sh.querySelector('#tr-yrfv'); if (v) v.textContent = fmtE(s.yrFix); sync() });
+    if (yra) yra.addEventListener('input', e => { s.yrTouched = true; s.yrMode = 'range'; s.yrA = +e.target.value; TL.to(s.yrA, 0); const v = sh.querySelector('#tr-yrav'); if (v) v.textContent = fmtE(s.yrA); sync() });
+    if (yrb) yrb.addEventListener('input', e => { s.yrTouched = true; s.yrMode = 'range'; s.yrB = +e.target.value; TL.to(s.yrB, 0); const v = sh.querySelector('#tr-yrbv'); if (v) v.textContent = fmtE(s.yrB); sync() });
+  }
+  if (typeof LENS !== 'undefined') {
+      const mmNow = LENS.st.focal != null ? LENS.st.focal : LENS.curFocalMm();
+      sh.querySelectorAll('[data-lf]').forEach(b => {
+        const on = b.dataset.lf === 'auto' ? LENS.st.focal == null : (LENS.st.focal != null && Math.abs(LENS.st.focal - +b.dataset.lf) < 0.6);
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      const lfr = sh.querySelector('#tr-lfr'), lfv = sh.querySelector('#tr-lfv');
+      if (lfr && document.activeElement !== lfr) lfr.value = Math.round(Math.max(LENS.MIN_MM, Math.min(LENS.MAX_MM, mmNow)));
+      if (lfv) lfv.textContent = (LENS.st.focal == null ? '自動 ' : '') + Math.round(mmNow) + 'mm';
+      sh.querySelectorAll('[data-lap]').forEach(b => {
+        const on = Math.abs(LENS.st.aperture - +b.dataset.lap) < 0.15;
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      const fcr = sh.querySelector('.lens-fc'); if (fcr) fcr.hidden = LENS.st.aperture >= 15.5;
+      sh.querySelectorAll('[data-lfm]').forEach(b => {
+        const on = LENS.st.focusMode === b.dataset.lfm;
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      const fdw = sh.querySelector('.tr-fd'); if (fdw) fdw.hidden = LENS.st.focusMode !== 'lock';
+      const ldr = sh.querySelector('#tr-ldr'), ldv = sh.querySelector('#tr-ldv');
+      if (ldr && document.activeElement !== ldr) ldr.value = LENS.distToSlider(LENS.st.focusDist);
+      if (ldv) ldv.textContent = LENS.fmtDist(LENS.st.focusMode === 'lock' ? LENS.st.focusDist : cam.position.distanceTo(ctl.target));
+    }
     nt.hidden = !s.note; geo.hidden = !s.geo; sg.hidden = !s.sig;
     q('#tr-home').hidden = !movedFromEntry();
     guide.hidden = !s.guide || !s.open; guide.classList.toggle('safe9', s.mask === '9');
     btns();
+    if (typeof FLY !== 'undefined' && FLY.syncHud) FLY.syncHud();
   }
   const btns = () => { const r = OUT.on; for (const b of bar.querySelectorAll('[data-a]')) { const a = b.dataset.a, o = a === 'rec' ? r : a === s.st; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o) } q('[data-a=rec] span').textContent = r ? '結束錄影' : '錄影'; q('[data-a=pause]').disabled = s.st !== 'play' && s.st !== 'pause' };
-  let pt = ''; const prog = () => { const y = yr(), u = free() ? (TL.on ? st.e / 5 : 0) : Math.max(0, Math.min(1, s.t / Math.max(0.01, s.dur))), t = free() ? '' : `${Math.floor(Math.max(0, Math.min(s.t, s.dur)))} / ${Math.round(s.dur)} 秒`, k = y + t; if (k !== pt) { pt = k; q('#tr-y').textContent = y; q('#tr-s').textContent = t } if (s.seek == null) rg.value = u * 1000; rg.style.setProperty('--u', (rg.value / 10) + '%') };
+  let pt = ''; const prog = () => { const y = yr(), freeTimed = s.path === 'F' && (s.yrMode === 'range' || s.st !== 'stop'), u = free() && !freeTimed ? (TL.on ? st.e / 5 : 0) : Math.max(0, Math.min(1, s.t / Math.max(0.01, s.dur))), t = free() && !freeTimed ? '' : Math.floor(Math.max(0, Math.min(s.t, s.dur))) + ' / ' + Math.round(s.dur) + ' 秒', k = y + t; if (k !== pt) { pt = k; q('#tr-y').textContent = y; q('#tr-s').textContent = t } if (s.seek == null) rg.value = u * 1000; rg.style.setProperty('--u', (rg.value / 10) + '%') };
   function geoTick() { if (!s.geo || !st.fr) return; const d = cam.position.distanceTo(ctl.target), px = st.fr.h / (2 * d * Math.tan(cam.fov * Math.PI / 360)), m = st.fr.w * .24 / px, e = 10 ** Math.floor(Math.log10(Math.max(1e-3, m))), n = m / e >= 5 ? 5 * e : m / e >= 2 ? 2 * e : e, t = n + ' 公尺'; gb.style.width = (n * px).toFixed(1) + 'px'; if (bt.textContent !== t) bt.textContent = t; const x = ctl.target.x - cam.position.x, z = ctl.target.z - cam.position.z; ndl.setAttribute('transform', `rotate(${(-Math.atan2(x, -z) * 180 / Math.PI).toFixed(1)})`) }
 
   function frame() {
     const c = cv.style; if (!s.open) { mk.hidden = true; guide.hidden = true; st.fr = st.fix = null; st.fov = 0; for (const k of ['position', 'left', 'top', 'width', 'height']) c[k] = ''; return }
     mk.hidden = false; const W = view.clientWidth, H = view.clientHeight, side = W > H && H <= 500, T0 = parseFloat(getComputedStyle(mk).paddingTop) || 8, AW = side ? W - bar.offsetWidth - 12 : W, AH = side ? H - T0 - 8 : H - bar.offsetHeight - T0 - 8;
     s.W = W; s.H = H; const a = s.mask === '9' ? 9 / 16 : s.mask === '16' ? 16 / 9 : AW / AH; let w = AW, h = w / a; if (h > AH) { h = AH; w = h * a } w = Math.max(2, Math.round(w)); h = Math.max(2, Math.round(h)); const x = Math.round((AW - w) / 2), y = Math.round(T0 + (AH - h) / 2), even = n => 2 * Math.round(n / 2), full = OUT.on || OUT.arm || OUT.offline, pw = full ? (a < 1 ? 1080 : 1920) : Math.round(w * MAX_DPR), ph = full ? even(pw / a) : Math.round(h * MAX_DPR);
-    st.fr = { x, y, w, h }; if (!st.fov || !SHOT.dir) st.fov = a < 1 ? 60 : 45; st.fix = { pw, ph };
+    st.fr = { x, y, w, h }; if (!SHOT.dir) st.fov = typeof LENS !== 'undefined' ? LENS.fov(a, a < 1 ? 60 : 45) : (a < 1 ? 60 : 45); st.fix = { pw, ph };
     const B = { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' };
     Object.assign(fr.style, B); Object.assign(c, { position: 'absolute' }, B);
     cd.style.fontSize = Math.max(13, Math.min(44, a < 1 ? w * .062 : h * .058)) + 'px';
@@ -144,10 +367,18 @@ const TREC = (() => {
     if (o === s.open && !s.main) return;
     if (o && !TL.on) return showMain(true);
     const showRet = !o && movedFromEntry();
-    if (o) { hideBack(); entry = { p: cam.position.clone(), g: ctl.target.clone(), e: TL.on ? (st.tw ? st.tw.b : st.e) : null } }
+    if (o) {
+      hideBack();
+      const ce = TL.on ? (st.tw ? st.tw.b : st.e) : null;
+      entry = { p: cam.position.clone(), g: ctl.target.clone(), e: ce };
+      if (TL.on && ce != null) {
+        s.yrFix = ce; s.yrA = ce; s.yrB = ce >= 4.95 ? 0 : 5;
+        if (!s.yrTouched) s.yrMode = s.path === 'F' ? 'range' : 'fix';
+      }
+    }
     if (!o) { s.path = 'F'; kp = null; SHOT.end(); s.main = false; cam.up.set(0, 1, 0); curRoll = 0 }
     s.open = o; s.main = false; s.st = 'stop'; s.seek = null; s.t = 0; bar.hidden = !o; ui.hidden = !TL.on && !o;
-    q('#tr-fly').hidden = s.path !== 'K'; FLY.stop(); sh.hidden = true;
+    q('#tr-fly').hidden = s.path !== 'K'; FLY.stop(); sh.hidden = true; if (typeof FLY !== 'undefined' && FLY.syncHud) FLY.syncHud();
     ui.classList.toggle('recs', o); document.body.classList.toggle('tlrec', o); dip.style.opacity = cd.style.opacity = 0;
     if (o) { s.pl = st.lab; st.lab = s.lab; s.light = curLight(); ci = -1; co = 0; dirCard = null; SHOT.draw() }
     else { st.lab = s.pl; ctl.enabled = true; hint.hidden = true; R.setPixelRatio(curDpr) }
@@ -208,11 +439,73 @@ const TREC = (() => {
   };
   let cur = null; const P = new T.Vector3(), G = new T.Vector3(), P0 = new T.Vector3(), G0 = new T.Vector3(), D = new T.Vector3(), SP = new T.Spherical(), UP = new T.Vector3(0, 1, 0);
   const curve = K => { const c = new T.CatmullRomCurve3(K.map(k => V(k[0])), false, 'centripetal'), g = new T.CatmullRomCurve3(K.map(k => V(k[1])), false, 'centripetal'); c.arcLengthDivisions = 600; return u => { const q = c.getUtoTmapping(u); c.getPoint(q, P); g.getPoint(q, G) } };
+  const wpMove = pts => {
+    const n = pts.length, U = [0];
+    for (let i = 1; i < n; i++) U.push(U[i - 1] + Math.max(0.5, pts[i].p.distanceTo(pts[i - 1].p) + 0.35 * pts[i].g.distanceTo(pts[i - 1].g)));
+    const tot = Math.max(0.5, U[n - 1]); for (let i = 0; i < n; i++) U[i] /= tot;
+    const linear = s.wpMode === 'linear' || n === 2;
+    const L = pts.map(q => [q.p.x, q.p.y, q.p.z, q.g.x, q.g.y, q.g.z]);
+    let M = null;
+    if (!linear) {
+      M = L.map(() => [0, 0, 0, 0, 0, 0]);
+      for (let j = 0; j < 6; j++) for (let i = 1; i < n - 1; i++) {
+        const s0 = (L[i][j] - L[i - 1][j]) / Math.max(1e-6, U[i] - U[i - 1]);
+        const s1 = (L[i + 1][j] - L[i][j]) / Math.max(1e-6, U[i + 1] - U[i]);
+        M[i][j] = s0 * s1 <= 0 ? 0 : 2 * s0 * s1 / (s0 + s1);
+      }
+    }
+    return t => {
+      const k = tz(t, .16);
+      let i = 0; while (i < n - 2 && k > U[i + 1]) i++;
+      const h = Math.max(1e-6, U[i + 1] - U[i]), f = Math.max(0, Math.min(1, (k - U[i]) / h));
+      if (linear) { P.lerpVectors(pts[i].p, pts[i + 1].p, f); G.lerpVectors(pts[i].g, pts[i + 1].g, f) }
+      else {
+        const f2 = f * f, f3 = f2 * f;
+        const ev = j => L[i][j] * (2 * f3 - 3 * f2 + 1) + M[i][j] * h * (f3 - 2 * f2 + f) + L[i + 1][j] * (3 * f2 - 2 * f3) + M[i + 1][j] * h * (f3 - f2);
+        P.set(ev(0), ev(1), ev(2)); G.set(ev(3), ev(4), ev(5));
+      }
+      applyLensLerp(pts[i], pts[i + 1], f);
+    };
+  };
+  function exportWpsToDirector() {
+    if (s.wps.length < 2) { say('至少需要 2 個航點才能轉成導演腳本'); return null }
+    const rd = n => Math.round(n * 10) / 10, p0 = s.wps[0], p1 = s.wps[s.wps.length - 1];
+    const yrSpec = TL.on ? (s.yrMode === 'range' ? [Math.round(TL.G.year(s.yrA)), Math.round(TL.G.year(s.yrB))] : Math.round(TL.G.year(s.yrFix))) : 2026;
+    const seg = { name: '自訂航點', sec: Math.round(s.dur), move: 'waypoints', ease: s.wpMode === 'linear' ? 'linear' : 'smooth', points: s.wps.map(w => [rd(w.p.x), rd(w.p.y), rd(w.p.z)]), look: [rd(p1.g.x), rd(p1.g.y), rd(p1.g.z)], year: yrSpec };
+    if (p0.focal != null || p1.focal != null) { const f0 = p0.focal != null ? Math.round(p0.focal) : 24, f1 = p1.focal != null ? Math.round(p1.focal) : f0; seg.focal = f0 === f1 ? f0 : [f0, f1] }
+    if (Math.abs((p0.aperture || 16) - (p1.aperture || 16)) > 0.1 || (p0.aperture || 16) < 15.5) seg.aperture = Math.abs((p0.aperture || 16) - (p1.aperture || 16)) <= 0.1 ? p0.aperture : [p0.aperture, p1.aperture];
+    const valid = DIRECTOR.validate({ name: '自訂航點腳本', file: 'waypoints-shot', aspect: s.mask === '16' ? '16:9' : '9:16', fps: 30, resolution: 1080, scene: TL.on ? 'timeline' : 'main', segments: [seg] });
+    SHOT.use(valid, ''); SHOT.draw(); pick('D0'); say('已轉成導演腳本，可直接播放或逐格匯出 MP4'); return valid;
+  }
   const MOVE = {
-    G: k => { D.copy(P0).sub(G0).applyAxisAngle(UP, 2 * Math.PI * Math.min(1, s.dur / 30) * k); P.copy(G0).add(D); G.copy(G0) },
-    H: k => { D.copy(G0).sub(P0).cross(UP).normalize().multiplyScalar(P0.distanceTo(G0) * .9 * k); P.copy(P0).add(D); G.copy(G0).add(D) },
-    I: k => { G.copy(G0); P.copy(P0).sub(G0).multiplyScalar(1 - .62 * k).add(G0) },
-    J: k => { G.copy(G0); D.copy(P0).sub(G0); P.copy(D).multiplyScalar(1 + 1.4 * k).add(G0); P.y += D.length() * .5 * k }
+    G: k => {
+      const rad = (s.orbitDeg * Math.PI / 180) * (s.orbitDir === 1 ? -1 : 1), se = s.se.G;
+      if (se && se.b) {
+        const sa = se.a || { p: P0, g: G0, focal: null, aperture: 16, focusMode: 'auto', focusDist: 120 };
+        const dA = D.copy(sa.p).sub(sa.g), rA = Math.hypot(dA.x, dA.z), yA = dA.y, aA = Math.atan2(dA.x, dA.z);
+        const dB = new T.Vector3().copy(se.b.p).sub(se.b.g), rB = Math.hypot(dB.x, dB.z), yB = dB.y;
+        const r = rA + (rB - rA) * k, ang = aA + rad * k;
+        G.lerpVectors(sa.g, se.b.g, k); P.set(G.x + Math.sin(ang) * r, G.y + yA + (yB - yA) * k, G.z + Math.cos(ang) * r); applyLensLerp(sa, se.b, k);
+      } else {
+        const sp = se && se.a ? se.a.p : P0, sg = se && se.a ? se.a.g : G0;
+        D.copy(sp).sub(sg).applyAxisAngle(UP, rad * k); P.copy(sg).add(D); G.copy(sg);
+      }
+    },
+    H: k => {
+      const se = s.se.H;
+      if (se && se.b) { const sa = se.a || { p: P0, g: G0, focal: null, aperture: 16, focusMode: 'auto', focusDist: 120 }; P.lerpVectors(sa.p, se.b.p, k); G.lerpVectors(sa.g, se.b.g, k); applyLensLerp(sa, se.b, k) }
+      else { const sp = se && se.a ? se.a.p : P0, sg = se && se.a ? se.a.g : G0; D.copy(sg).sub(sp).cross(UP).normalize().multiplyScalar(sp.distanceTo(sg) * .9 * k * s.panDir); P.copy(sp).add(D); G.copy(sg).add(D) }
+    },
+    I: k => {
+      const se = s.se.I;
+      if (se && se.b) { const sa = se.a || { p: P0, g: G0, focal: null, aperture: 16, focusMode: 'auto', focusDist: 120 }; P.lerpVectors(sa.p, se.b.p, k); G.lerpVectors(sa.g, se.b.g, k); applyLensLerp(sa, se.b, k) }
+      else { const sp = se && se.a ? se.a.p : P0, sg = se && se.a ? se.a.g : G0; G.copy(sg); P.copy(sp).sub(sg).multiplyScalar(1 - .62 * k).add(sg) }
+    },
+    J: k => {
+      const se = s.se.J;
+      if (se && se.b) { const sa = se.a || { p: P0, g: G0, focal: null, aperture: 16, focusMode: 'auto', focusDist: 120 }; P.lerpVectors(sa.p, se.b.p, k); G.lerpVectors(sa.g, se.b.g, k); applyLensLerp(sa, se.b, k) }
+      else { const sp = se && se.a ? se.a.p : P0, sg = se && se.a ? se.a.g : G0; G.copy(sg); D.copy(sp).sub(sg); P.copy(D).multiplyScalar(1 + 1.4 * k).add(sg); P.y += D.length() * .5 * k }
+    }
   };
   function prep() {
     const p = s.path;
@@ -231,15 +524,23 @@ const TREC = (() => {
           if (TL.on) TL.setYear(ev.year);
           else if (typeof YRS !== 'undefined') YRS.apply(ev.year);
           if (ev.light && ev.light !== curLight()) setMainLight(ev.light);
+          if (typeof LENS !== 'undefined') LENS.setScript({ aperture: ev.aperture, focus: ev.focus });
           dirCard = ev.card;
           SHOT.syncFw(t * d.totalSec, ev.fireworks);
         };
         return cur;
       }
     }
+    if (typeof LENS !== 'undefined') LENS.clearScript();
     dirCard = null; curRoll = 0;
     const q = SHOT.load(p); if (q) return cur = keyed(q.C);
     if (free()) return cur = null;
+    if (p === 'W') {
+      const pts = s.wps.slice();
+      if (pts.length === 1 && (cam.position.distanceTo(pts[0].p) > 0.5 || ctl.target.distanceTo(pts[0].g) > 0.5)) pts.push(capPose());
+      if (pts.length < 2) return cur = null;
+      return cur = wpMove(pts);
+    }
     if (own()) { P0.copy(cam.position); G0.copy(ctl.target); return cur = t => MOVE[p](tz(t, .3)) }
     if (!TL.on) return cur = null;
     if (p === 'E') return cur = keyed((Q || GYR).ONE);
@@ -260,8 +561,9 @@ const TREC = (() => {
     if (Math.abs(curRoll) > 1e-4) cam.rotateZ(curRoll);
     if (TL.on && !SHOT.dir) {
       if (s.path === 'C') TL.to(pch((Q || GYR).CK, t), 0);
-      if (s.path === 'E') TL.to(pch((Q || GYR).EK, t), 0);
-      if (SHOT.cur) TL.to(pch(SHOT.cur.Y, t), 0);
+      else if (s.path === 'E') TL.to(pch((Q || GYR).EK, t), 0);
+      else if (SHOT.cur) TL.to(pch(SHOT.cur.Y, t), 0);
+      else if (s.path !== 'K') applyYearAt(t);
     }
   };
   const ptr = new Map(); let gap = 0; const led = () => s.open && s.path === 'K' || s.open && cur && s.st !== 'stop' || s.open && !own();
@@ -328,18 +630,32 @@ const TREC = (() => {
   function reset(keep = false) {
     const run = s.st !== 'stop'; if (OUT.on || !own()) st.cam = null;
     s.st = 'stop'; s.t = 0; s.seek = null; for (const k in o) o[k] = c[k] = 0; dip.style.opacity = 0; curRoll = 0;
+    if (typeof LENS !== 'undefined' && !SHOT.dir) LENS.clearScript();
     if (keep) { cur = null; live(); return }
     if (!own()) { st.tw = null; prep(); pose(0) }
-    else if (run) { if (cur) { pose(0); cur = null } else if (s.path !== 'K') { cam.position.copy(P0); ctl.target.copy(G0) } if (free() && TL.on) TL.to(s.e0, 0) }
+    else if (run) { if (cur) { pose(0); cur = null } else if (s.path !== 'K' && P0.lengthSq() > 0) { cam.position.copy(P0); ctl.target.copy(G0) } if (free() && TL.on) TL.to(s.e0 != null ? s.e0 : st.e, 0) }
     live();
   }
   function begin() { if (s.st !== 'stop') return; st.cam = null; if (own()) { P0.copy(cam.position); G0.copy(ctl.target); s.e0 = TL.on ? (st.tw ? st.tw.b : st.e) : 4; prep() } s.t = -LEAD }
-  function play() { if (s.st === 'end') reset(); begin(); OUT.warm(); s.st = 'play'; if (free()) st.tw = null; if (!sh.hidden) sh.hidden = true; live(); sync() }
+  function play() {
+    if (s.path === 'W' && s.wps.length < 2) {
+      if (s.wps.length === 1 && (cam.position.distanceTo(s.wps[0].p) > 0.5 || ctl.target.distanceTo(s.wps[0].g) > 0.5)) { /* 1 點 + 目前畫面可飛 */ }
+      else { say('請先按「＋ 加航點」至少記錄 2 個航點'); return }
+    }
+    if (s.st === 'end') reset(); begin(); OUT.warm(); s.st = 'play';
+    if (free()) { st.tw = null; if (s.path === 'F' && TL.on) applyYearAt(0) }
+    if (!sh.hidden) sh.hidden = true; live(); sync();
+  }
   function pause() { if (s.st === 'play') s.st = 'pause'; else if (s.st === 'pause') return play(); live(); sync() }
   function stop(keep = false) { if (OUT.on) return OUT.end(); reset(keep || free()); if (TL.on) TL.sync(); sync() }
   function rec() { if (OUT.on) return OUT.end(); if (OUT.arm) return; if (s.st === 'end') reset(); sh.hidden = true; sync(); OUT.start(() => { if (!free() && s.st !== 'play') play(); wake(1.6) }) }
   rg.addEventListener('change', () => rg.blur());
-  rg.addEventListener('input', () => { const u = rg.value / 1000; if (free()) { if (TL.on) { st.tw = null; s.seek = u * 5 } return } if (s.st === 'stop' || s.st === 'end') { begin(); s.t = s.st === 'end' ? s.dur : 0; s.st = 'pause'; live(); btns() } s.seek = u * s.dur });
+  rg.addEventListener('input', () => {
+    const u = rg.value / 1000;
+    if (s.path === 'F') { if (!TL.on) return; st.tw = null; if (s.yrMode === 'range' || s.st !== 'stop') { if (s.st === 'stop' || s.st === 'end') { begin(); s.t = s.st === 'end' ? s.dur : 0; s.st = 'pause'; live(); btns() } s.seek = u * s.dur } else s.seek = u * 5; return }
+    if (s.path === 'K') { if (TL.on) { st.tw = null; s.seek = u * 5 } return }
+    if (s.st === 'stop' || s.st === 'end') { begin(); s.t = s.st === 'end' ? s.dur : 0; s.st = 'pause'; live(); btns() } s.seek = u * s.dur;
+  });
   let hid = 0; const wake = (t = 4) => { hid = t; ui.classList.remove('quiet') };
 
   function step(dt) {
@@ -347,7 +663,16 @@ const TREC = (() => {
     if (s.W !== view.clientWidth || s.H !== view.clientHeight) frame();
     geoTick(); clk += dt; const g = 1 - Math.exp(-dt * 7); for (const k in o) c[k] += (o[k] - c[k]) * g;
     if (OUT.on && hid > 0 && (hid -= dt) <= 0) ui.classList.add('quiet');
-    if (free()) { if (TL.on) { if (s.seek != null) { st.e += (s.seek - st.e) * g; if (Math.abs(s.seek - st.e) < .004) { st.e = s.seek; s.seek = null } } else if (s.st === 'play') { s.t += dt; if (s.t > 0) st.e = Math.min(5, st.e + dt * 5 / s.dur); if (st.e >= 5) { s.st = 'end'; btns() } } } }
+    if (s.path === 'F') {
+      if (TL.on) {
+        if (s.yrMode === 'range' || s.st !== 'stop') {
+          if (s.seek != null) { s.t += (s.seek - s.t) * g; if (Math.abs(s.seek - s.t) < .02) { s.t = s.seek; s.seek = null } applyYearAt(s.t / Math.max(0.01, s.dur)) }
+          else if (s.st === 'play') { s.t += dt; if (s.t >= s.dur) { s.t = s.dur; s.st = 'end'; s.te = clk; btns() } if (s.t >= 0) applyYearAt(s.t / Math.max(0.01, s.dur)) }
+        } else if (s.seek != null) { st.e += (s.seek - st.e) * g; if (Math.abs(s.seek - st.e) < .004) { st.e = s.seek; s.seek = null } s.yrFix = st.e }
+      } else if (s.st === 'play') { s.t += dt; if (s.t >= s.dur) { s.t = s.dur; s.st = 'end'; s.te = clk; btns() } }
+    } else if (s.path === 'K') {
+      if (TL.on) { if (s.seek != null) { st.e += (s.seek - st.e) * g; if (Math.abs(s.seek - st.e) < .004) { st.e = s.seek; s.seek = null } } else if (s.st === 'play') { s.t += dt; if (s.t > 0) st.e = Math.min(5, st.e + dt * 5 / s.dur); if (st.e >= 5) { s.st = 'end'; btns() } } }
+    }
     else if (s.seek != null) { s.t += (s.seek - s.t) * g; if (Math.abs(s.seek - s.t) < .02) { s.t = s.seek; s.seek = null } }
     else if (s.st === 'play') { s.t += dt; if (s.t >= s.dur) { s.t = s.dur; s.st = 'end'; s.te = clk; btns() } }
     const mv = led(); if (s.path === 'K') FLY.step(dt); else if (mv) pose(s.t / Math.max(0.01, s.dur));
@@ -368,7 +693,18 @@ const TREC = (() => {
     if (typeof RIVER !== 'undefined') RIVER.tick(dt);
     if (typeof FW !== 'undefined') FW.tick(dt);
     const d = cam.position.distanceTo(ctl.target); S.fog.near = Math.max(d * .8 + 1800, cam.position.y * 45); S.fog.far = S.fog.near + 10500 + cam.position.y * 180;
-    R.shadowMap.needsUpdate = SHD.s; SHD.s = false; R.render(S, cam);
+    if (typeof LENS !== 'undefined') {
+      const fv = st.fov || wantFov();
+      if (Math.abs(cam.fov - fv) > .01) {
+        const inst = SHOT.dir || LENS.snapping || Math.abs(cam.fov - fv) < .35;
+        cam.fov = inst ? fv : cam.fov + (fv - cam.fov) * Math.min(1, dt * 10);
+        cam.updateProjectionMatrix();
+      }
+      LENS.tick(dt);
+      LENS.render(() => { R.shadowMap.needsUpdate = SHD.s; SHD.s = false; R.render(S, cam) });
+    } else {
+      R.shadowMap.needsUpdate = SHD.s; SHD.s = false; R.render(S, cam);
+    }
     if (SHOT.dir || SHOT.cur) SHOT.labels(Math.max(0, s.t), dt);
     if (typeof OUT !== 'undefined') OUT.tick(dt);
   }
@@ -378,7 +714,9 @@ const TREC = (() => {
     s.t = t;
     clk = t;
     if (own() && !cur) begin();
-    if (cur) pose(Math.max(0, Math.min(1, t / Math.max(0.01, s.dur))));
+    const u = Math.max(0, Math.min(1, t / Math.max(0.01, s.dur)));
+    if (cur) pose(u);
+    else if (s.path === 'F' && TL.on) applyYearAt(u);
     updateCard(dt);
     const nowMs = t * 1000;
     if (typeof CLOUD !== 'undefined') CLOUD.tick();
@@ -386,6 +724,7 @@ const TREC = (() => {
     if (typeof carTick === 'function') carTick(dt);
     SHOT.tick(dt);
     if (TL.on) {
+      if (typeof LENS !== 'undefined') LENS.tick(dt, true);
       TL.draw(dt, nowMs);
       if (st.lab) labels(TL.labs(), null, () => st.e);
     } else {
@@ -393,8 +732,13 @@ const TREC = (() => {
       if (typeof WHST !== 'undefined') WHST.tick();
       if (typeof GLASSU !== 'undefined') GLASSU.sync();
       const d = cam.position.distanceTo(ctl.target); S.fog.near = Math.max(d * .8 + 1800, cam.position.y * 45); S.fog.far = S.fog.near + 10500 + cam.position.y * 180;
-      R.shadowMap.needsUpdate = true;
-      R.render(S, cam);
+      if (typeof LENS !== 'undefined') {
+        LENS.tick(dt, true);
+        LENS.render(() => { R.shadowMap.needsUpdate = true; R.render(S, cam) });
+      } else {
+        R.shadowMap.needsUpdate = true;
+        R.render(S, cam);
+      }
       if (SHOT.dir || SHOT.cur) SHOT.labels(t, dt);
     }
     geoTick();
@@ -409,6 +753,7 @@ const TREC = (() => {
     const w = q ? { dur: q.sec, light: q.light, mask: (q.dir ? (SHOT.set.aspect === '16:9' ? '16' : '9') : (SHOT.set.frame === '16:9' ? '16' : '9')) } : kp || {};
     if (!q) kp = null;
     const l = s.light; Object.assign(s, w); s.path = x; st.lab = s.lab;
+    if (!s.yrTouched && TL.on && own() && x !== 'K') s.yrMode = x === 'F' ? 'range' : 'fix';
     if (s.light !== l) setMainLight(s.light);
     if (TL.on) TL.flags();
     bar.querySelector('#tr-fly').hidden = x !== 'K';
@@ -428,24 +773,64 @@ const TREC = (() => {
     else if (b.dataset.a) { wake(); ({ play, pause, stop, rec })[b.dataset.a]() }
     else if (sh.contains(b) && b.dataset.k) {
       const k = b.dataset.k, x = b.dataset.x;
-      if (k === 'yr') TL.to(+x);
+      if (k === 'yr') { s.yrTouched = true; s.yrFix = +x; TL.to(+x) }
       else if (k === 'path') pick(x);
       else if (k === 'dur') { reset(); s.dur = +x; reset() }
       else s[k] = x;
       if (k === 'light') setMainLight(x);
       if (k === 'mask') { frame(); if (!own()) reset() }
       sync();
+    } else if (b.dataset.ym) {
+      s.yrTouched = true; s.yrMode = b.dataset.ym;
+      if (TL.on) { if (s.yrMode === 'fix') s.yrFix = st.tw ? st.tw.b : st.e; else { s.yrA = st.tw ? st.tw.b : st.e; if (Math.abs(s.yrB - s.yrA) < 0.1) s.yrB = s.yrA >= 4.9 ? 0 : 5 } }
+      sync();
+    } else if (b.dataset.ya != null) { s.yrTouched = true; s.yrMode = 'range'; s.yrA = +b.dataset.ya; TL.to(s.yrA, 350); sync() }
+    else if (b.dataset.yb != null) { s.yrTouched = true; s.yrMode = 'range'; s.yrB = +b.dataset.yb; TL.to(s.yrB, 350); sync() }
+    else if (b.dataset.yswap) { s.yrTouched = true; const tmp = s.yrA; s.yrA = s.yrB; s.yrB = tmp; TL.to(s.yrA, 300); sync() }
+    else if (b.dataset.od) { s.orbitDir = b.dataset.od === 'toggle' ? -s.orbitDir : +b.dataset.od; sync() }
+    else if (b.dataset.oa) { if (b.dataset.oa === 'cycle') { const L = [90, 180, 360]; s.orbitDeg = L[(L.indexOf(s.orbitDeg) + 1) % L.length] } else s.orbitDeg = +b.dataset.oa; sync() }
+    else if (b.dataset.pd) { s.panDir = b.dataset.pd === 'toggle' ? -s.panDir : +b.dataset.pd; sync() }
+    else if (b.dataset.se && s.se[s.path]) {
+      const act = b.dataset.se, se = s.se[s.path];
+      if (act === 'a') { se.a = capPose(); say('已記錄起點角度') }
+      else if (act === 'b') { se.b = capPose(); say('已記錄終點角度') }
+      else if (act === 'clr') { se.a = se.b = null; say('已重設起訖角度') }
+      else if (act === 'toW' && se.a && se.b) { s.wps = [se.a, se.b]; s.wpMode = 'linear'; se.a = se.b = null; pick('W'); say('已轉為 2 點直線航線，可繼續加航點'); return }
+      sync();
+    } else if (b.dataset.wm) { s.wpMode = b.dataset.wm === 'toggle' ? (s.wpMode === 'linear' ? 'smooth' : 'linear') : b.dataset.wm; sync() }
+    else if (b.dataset.wa) {
+      const act = b.dataset.wa;
+      if (act === 'add') { s.wps.push(capPose()); say('已記錄第 ' + s.wps.length + ' 個航點') }
+      else if (act === 'pop') s.wps.pop();
+      else if (act === 'clr') s.wps.length = 0;
+      else if (act === 'dir') { exportWpsToDirector(); return }
+      sync();
+    } else if (b.dataset.wj != null) {
+      const q = s.wps[+b.dataset.wj];
+      if (q) { st.cam = null; st.tw = null; cam.position.copy(q.p); ctl.target.copy(q.g); ctl.update(); applyLensPose(q); if (TL.on && q.e != null) TL.to(q.e, 0); sync() }
     } else if (sh.contains(b) && b.dataset.t) {
       const t = b.dataset.t; s[t] = !s[t];
       if (t === 'lab') { st.lab = s.lab; if (TL.on) TL.flags() }
       sync();
+    } else if (sh.contains(b) && typeof LENS !== 'undefined' && b.dataset.lf != null) {
+      LENS.setFocal(b.dataset.lf === 'auto' ? null : +b.dataset.lf, false);
+    } else if (sh.contains(b) && typeof LENS !== 'undefined' && b.dataset.lap != null) {
+      LENS.setAperture(+b.dataset.lap);
+    } else if (sh.contains(b) && typeof LENS !== 'undefined' && b.dataset.lfm) {
+      LENS.setFocusMode(b.dataset.lfm);
     }
   });
+  if (typeof LENS !== 'undefined') {
+    const lfr = sh.querySelector('#tr-lfr'), ldr = sh.querySelector('#tr-ldr');
+    if (lfr) lfr.addEventListener('input', e => LENS.setFocal(+e.target.value, true));
+    if (ldr) ldr.addEventListener('input', e => LENS.setFocusDist(LENS.sliderToDist(e.target.value)));
+    LENS.onChange(() => { if (s.open) sync() });
+  }
   addEventListener('keydown', e => { if (!s.open) return; if (e.key === 'Escape') { if (OUT.offline) OUT.cancel(); else if (OUT.on) OUT.end(); else if (!OUT.close()) s.st !== 'stop' ? stop() : (s.main ? showMain(false) : show(false)) } else if (e.key === ' ' && !/BUTTON|INPUT|TEXTAREA/.test((e.target || {}).tagName)) { e.preventDefault(); s.st === 'play' ? pause() : play() } else if (s.path === 'F' && TL.on && /^[1-6]$/.test(e.key)) { s.seek = null; TL.to(+e.key - 1) } });
   let lt = 0; cv.addEventListener('pointerup', e => { if (!s.open || !e.isPrimary || !s.dn || Math.hypot(e.clientX - s.dn[0], e.clientY - s.dn[1]) > 9 || performance.now() - s.dn[2] > 400) return; if (OUT.on) wake(); const n = performance.now(); if (s.path === 'F' && TL.on && n - lt < 380) { lt = 0; s.seek = null; TL.to((Math.round(st.tw ? st.tw.b : st.e) + 1) % 6) } else lt = n }); hint.addEventListener('click', () => wake());
   const pack = () => s.open && TL.on ? '.' + [shot() && !SHOT.key ? 'E' : s.path, shot() && !SHOT.key ? 30 : Math.round(s.dur), s.mask, ['am', 'dusk', 'night'].indexOf(s.light), (s.lab ? 1 : 0) + (s.card !== '0' ? 2 : 0) + (s.note ? 4 : 0) + (s.geo ? 8 : 0) + (s.card === '2' ? 16 : 0) + (s.sig ? 32 : 0)].join('.') : '';
   function unpack(t) { const m = String(t).match(/^\d+\.\d+\.([A-K]|S\d{1,2})\.(\d{1,2})\.(9|16|0)\.([0-2])\.(\d{1,2})$/); const S = m && m[1][1] && SHOT.get(m[1]); if (!m || !S && !DUR.includes(+m[2])) return; s.path = S ? 'F' : m[1][1] ? 'F' : m[1]; if (!S) s.dur = +m[2]; s.mask = m[3]; const l = ['am', 'dusk', 'night'][+m[4]]; s.lab = !!(m[5] & 1); s.card = m[5] & 2 ? m[5] & 16 ? '2' : 'all' : '0'; s.note = !!(m[5] & 4); s.geo = !!(m[5] & 8); s.sig = !!(m[5] & 32); setMainLight(l); show(true); if (S) { const c = s.card, b = s.lab, x = s.mask; pick(m[1]); s.card = c; s.lab = st.lab = b; s.mask = x; if (TL.on) TL.flags(); frame(); reset(); sync() } }
   const leave = () => { if (s.main) showMain(false); else show(false) };
   SHOT.face(sh, { s, pick, play, stop, sync, frame, show, showMain, tab: setTab, isShot: () => !!shot() });
-  return { s, place, pick, fname: () => { const q = shot(); return q ? q.file : '' }, labels, step, mainFrame, renderAt, play, pause, stop, rec, show, showMain, pack, unpack, leave, pose, prep, frame, sync, card: { box: cd, a: ctx, b: csb, get o() { return co } }, el: { nt, sg, geo, gb, bt, ndl, hint, dip }, get mainOn() { return s.open && s.main }, get busy() { return s.open && (s.st === 'play' || s.path === 'K' && FLY.moving || s.seek != null || OUT.on || OUT.arm || OUT.offline || Math.abs(o.y - c.y) + Math.abs(o.p - c.p) + Math.abs(o.z - c.z) > 1e-3) } };
+  return { s, place, pick, fname: () => { const q = shot(); return q ? q.file : '' }, labels, step, mainFrame, renderAt, play, pause, stop, rec, show, showMain, pack, unpack, leave, pose, prep, frame, sync, capPose, exportWpsToDirector, applyYearAt, card: { box: cd, a: ctx, b: csb, get o() { return co } }, el: { nt, sg, geo, gb, bt, ndl, hint, dip }, get mainOn() { return s.open && s.main }, get busy() { return s.open && (s.st === 'play' || s.path === 'K' && FLY.moving || s.seek != null || OUT.on || OUT.arm || OUT.offline || Math.abs(o.y - c.y) + Math.abs(o.p - c.p) + Math.abs(o.z - c.z) > 1e-3) } };
 })();
