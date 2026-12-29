@@ -5,7 +5,7 @@ const TREC = (() => {
   const ui = TL.ui, st = TL.st, cv = R.domElement;
   const OX = () => TL.on ? TL.G.OX : 0, OZ = () => TL.on ? TL.G.OZ : 0;
   const V = a => new T.Vector3(a[0] + OX(), a[1], a[2] + OZ());
-  const s = { open: false, main: false, st: 'stop', path: 'E', dur: 30, mask: '9', light: 'am', lab: true, card: 'all', note: false, geo: false, sig: false, guide: false, t: 0, seek: null };
+  const s = { open: false, main: false, st: 'stop', path: 'F', dur: 30, mask: '9', light: 'am', lab: true, card: 'all', note: false, geo: false, sig: false, guide: false, t: 0, seek: null };
   const LEAD = .6, DUR = [8, 12, 15, 30, 45];
   const PN = { E: ['一鏡到底', '今天 → 1792 → 淤積 → 今天，鏡頭全程不停，年代連續變化'], A: ['河港飛入', '從淡水河上空往東飛，沿街降到祖師廟前'], B: ['沿街前進', '低空沿貴陽街由西往東，經過青山宮，到祖師廟前'], C: ['淤積縮時', '高空固定鏡頭，年代從 1792 連續走到今天'], D: ['三廟巡禮', '龍山寺、青山宮、祖師廟，依序推近再拉遠'] };
   const MV = { G: ['環繞', '從目前畫面開始，繞著畫面中心轉（30 秒以上轉一整圈）'], H: ['橫移', '從目前畫面開始，往右平移'], I: ['推近', '從目前畫面開始，慢慢靠近'], J: ['拉遠', '從目前畫面開始，慢慢退後並升高'], F: ['自由', '自己轉動、縮放畫面。按播放時年代會自己往前走，也可以拖進度條換年代'], K: ['空拍機', '用手把像空拍機一樣飛，按 G／按鈕記下航點轉成導演腳本，按 ✕ 錄影'] };
@@ -82,7 +82,7 @@ const TREC = (() => {
   function show(o) {
     if (OUT.on || OUT.arm) OUT.end(true);
     if (o === s.open && !s.main) return;
-    if (!o) { if (shot()) { if (TL.on) s.path = 'E'; else s.path = 'G' } SHOT.end(); s.main = false; cam.up.set(0, 1, 0); curRoll = 0 }
+    if (!o) { s.path = 'F'; kp = null; SHOT.end(); s.main = false; cam.up.set(0, 1, 0); curRoll = 0 }
     if (o && !TL.on) return showMain(true);
     s.open = o; s.main = false; s.st = 'stop'; s.seek = null; s.t = 0; bar.hidden = !o; ui.hidden = !TL.on && !o;
     q('#tr-fly').hidden = s.path !== 'K'; FLY.stop(); sh.hidden = true;
@@ -100,8 +100,8 @@ const TREC = (() => {
     if (OUT.on || OUT.arm) OUT.end(true);
     s.open = o; s.main = o; s.st = 'stop'; s.seek = null; s.t = 0;
     ui.hidden = !o; bar.hidden = !o;
-    if (o && !own() && !shot()) s.path = 'G';
-    if (!o) { setMainLight('am'); SHOT.end(); cam.up.set(0, 1, 0); curRoll = 0; ctl.enabled = true; hint.hidden = true; R.setPixelRatio(curDpr) }
+    if (o && !own() && !shot()) s.path = 'F';
+    if (!o) { s.path = 'F'; kp = null; setMainLight('am'); SHOT.end(); cam.up.set(0, 1, 0); curRoll = 0; ctl.enabled = true; hint.hidden = true; R.setPixelRatio(curDpr) }
     q('#tr-fly').hidden = s.path !== 'K'; FLY.stop(); sh.hidden = true;
     ui.classList.toggle('recs', o); document.body.classList.toggle('tlrec', o);
     dip.style.opacity = cd.style.opacity = 0;
@@ -348,7 +348,7 @@ const TREC = (() => {
 
   ui.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; if (s.path === 'K') b.blur();
-    if (b === open) { s.lab = st.lab; show(true) }
+    if (b === open) { s.path = 'F'; kp = null; s.lab = st.lab; show(true) }
     else if (b.id === 'tr-x') { if (s.main) showMain(false); else show(false) }
     else if (b.id === 'tr-set') { sh.hidden = !sh.hidden; b.setAttribute('aria-expanded', !sh.hidden); sh.style.setProperty('--b', bar.offsetHeight + 'px'); sync() }
     else if (b.dataset.a) { wake(); ({ play, pause, stop, rec })[b.dataset.a]() }
@@ -370,7 +370,7 @@ const TREC = (() => {
   addEventListener('keydown', e => { if (!s.open) return; if (e.key === 'Escape') { if (OUT.offline) OUT.cancel(); else if (OUT.on) OUT.end(); else if (!OUT.close()) s.st !== 'stop' ? stop() : (s.main ? showMain(false) : show(false)) } else if (e.key === ' ' && !/BUTTON|INPUT|TEXTAREA/.test((e.target || {}).tagName)) { e.preventDefault(); s.st === 'play' ? pause() : play() } else if (s.path === 'F' && TL.on && /^[1-6]$/.test(e.key)) { s.seek = null; TL.to(+e.key - 1) } });
   let lt = 0; cv.addEventListener('pointerup', e => { if (!s.open || !e.isPrimary || !s.dn || Math.hypot(e.clientX - s.dn[0], e.clientY - s.dn[1]) > 9 || performance.now() - s.dn[2] > 400) return; if (OUT.on) wake(); const n = performance.now(); if (s.path === 'F' && TL.on && n - lt < 380) { lt = 0; s.seek = null; TL.to((Math.round(st.tw ? st.tw.b : st.e) + 1) % 6) } else lt = n }); hint.addEventListener('click', () => wake());
   const pack = () => s.open && TL.on ? '.' + [shot() && !SHOT.key ? 'E' : s.path, shot() && !SHOT.key ? 30 : Math.round(s.dur), s.mask, ['am', 'dusk', 'night'].indexOf(s.light), (s.lab ? 1 : 0) + (s.card !== '0' ? 2 : 0) + (s.note ? 4 : 0) + (s.geo ? 8 : 0) + (s.card === '2' ? 16 : 0) + (s.sig ? 32 : 0)].join('.') : '';
-  function unpack(t) { const m = String(t).match(/^\d+\.\d+\.([A-K]|S\d{1,2})\.(\d{1,2})\.(9|16|0)\.([0-2])\.(\d{1,2})$/); const S = m && m[1][1] && SHOT.get(m[1]); if (!m || !S && !DUR.includes(+m[2])) return; s.path = S ? 'E' : m[1][1] ? 'E' : m[1]; if (!S) s.dur = +m[2]; s.mask = m[3]; const l = ['am', 'dusk', 'night'][+m[4]]; s.lab = !!(m[5] & 1); s.card = m[5] & 2 ? m[5] & 16 ? '2' : 'all' : '0'; s.note = !!(m[5] & 4); s.geo = !!(m[5] & 8); s.sig = !!(m[5] & 32); setMainLight(l); show(true); if (S) { const c = s.card, b = s.lab, x = s.mask; pick(m[1]); s.card = c; s.lab = st.lab = b; s.mask = x; if (TL.on) TL.flags(); frame(); reset(); sync() } }
+  function unpack(t) { const m = String(t).match(/^\d+\.\d+\.([A-K]|S\d{1,2})\.(\d{1,2})\.(9|16|0)\.([0-2])\.(\d{1,2})$/); const S = m && m[1][1] && SHOT.get(m[1]); if (!m || !S && !DUR.includes(+m[2])) return; s.path = S ? 'F' : m[1][1] ? 'F' : m[1]; if (!S) s.dur = +m[2]; s.mask = m[3]; const l = ['am', 'dusk', 'night'][+m[4]]; s.lab = !!(m[5] & 1); s.card = m[5] & 2 ? m[5] & 16 ? '2' : 'all' : '0'; s.note = !!(m[5] & 4); s.geo = !!(m[5] & 8); s.sig = !!(m[5] & 32); setMainLight(l); show(true); if (S) { const c = s.card, b = s.lab, x = s.mask; pick(m[1]); s.card = c; s.lab = st.lab = b; s.mask = x; if (TL.on) TL.flags(); frame(); reset(); sync() } }
   const leave = () => { if (s.main) showMain(false); else show(false) };
   SHOT.face(sh, { s, pick, play, stop, sync, frame, show, showMain });
   return { s, place, pick, fname: () => { const q = shot(); return q ? q.file : '' }, labels, step, mainFrame, renderAt, play, pause, stop, rec, show, showMain, pack, unpack, leave, pose, prep, frame, sync, card: { box: cd, a: ctx, b: csb, get o() { return co } }, el: { nt, sg, geo, gb, bt, ndl, hint, dip }, get mainOn() { return s.open && s.main }, get busy() { return s.open && (s.st === 'play' || s.path === 'K' && FLY.moving || s.seek != null || OUT.on || OUT.arm || OUT.offline || Math.abs(o.y - c.y) + Math.abs(o.p - c.p) + Math.abs(o.z - c.z) > 1e-3) } };

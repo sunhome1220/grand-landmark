@@ -168,7 +168,7 @@ const SHOT = (() => {
   }
   const act = {
     paste() { openP = !openP; msg = ''; draw(); A.sync(); if (openP) box.querySelector('textarea').focus() },
-    async load() { try { const o = parse(box.querySelector('textarea').value); A.pick('E'); use(o); openP = false; msg = isV2() ? `已載入導演腳本「${o.name}」，共 ${o.segments.length} 段` : `已載入「${o.name}」，共 ${o.shots.length} 段`; await apply() } catch (e) { say(e.message, true) } },
+    async load() { try { const o = parse(box.querySelector('textarea').value); A.pick('F'); use(o); openP = false; msg = isV2() ? `已載入導演腳本「${o.name}」，共 ${o.segments.length} 段` : `已載入「${o.name}」，共 ${o.shots.length} 段`; await apply() } catch (e) { say(e.message, true) } },
     async copy() { say(await copy(text()) ? '已複製目前腳本' : '無法自動複製，請長按文字框複製') },
     async prompt() { say(await copy(DIRECTOR.prompt()) ? '已複製 AI 導演規格書！直接貼給 AI 即可產生腳本' : '無法自動複製，請見專案目錄 DIRECTOR_PROMPT.md') },
     async pose() {
