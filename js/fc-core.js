@@ -171,7 +171,7 @@ FC.gate = (B, g, R = B) => {
   const RF = C('#9c5340'), GR1 = C('#226b4a'), GR2 = C('#195338'), OK = C('#d6cfbe'), WH = C('#e4e0d5');
   const BL = C('#1d556b'), TL = C('#277357'), IRON = C('#3b3c3e'), STUD = C('#786c58'), DOOR = C('#2c2019');
   const hw = g.w / 2, hd = g.d / 2, big = g.k === 'grand', big2 = !!(g.reBig || g.k === 'grand'), bh = big ? 6 : 5.6;
-  const all = g.gone ? FC.F(1882, 1900) : [FC.e(1882) + GY.RAMP, 9], old = [all[0], g.re ? FC.e(1966) - GY.RAMP * .5 : all[1]], neu = [FC.e(1966) + GY.RAMP * .5, 9];
+  const all = g.gone ? FC.F(1882, 1900) : [FC.e(1882) + GY.RAMP, 9], old = g.re ? FC.S(1884, 1966) : all, neu = FC.S(1966, null);
   const fort = g.k === 'fort', aw = 1.9, ah = 2.5, T0 = (u, y, v) => h(u * (1 - y / bh * .035), y, v * (1 - y / bh * .05));
 
   /* ---------- 石砌城座（所有城門皆採錯縫安山岩／唭哩岸石砌面＋交替拱石＋鐵皮雙扇木門） ---------- */

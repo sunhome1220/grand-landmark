@@ -94,7 +94,10 @@ const LMK=[];
     ['國家圖書館',4028,-369,25,'國圖 中山南路 東門',{y0:.01,r:56,vd:165,va:1.5,ch:68}],
     ['外交部',4040,-648,21,'凱達格蘭大道 東門',{y0:.01,r:40,vd:135,va:0.25,ch:58}],
     ['臺灣菸酒公賣局',4027,121,31,'專賣局 南門 麗正門 南昌路 古蹟',{y0:.01,r:48,vd:150,va:-2.5,ch:60}],
-    ['司法大廈',3560,-410,32,'司法院 重慶南路 小南門 古蹟',{y0:.01,r:52,vd:165,va:1.4,ch:65}]
+    ['司法大廈',3560,-410,32,'司法院 重慶南路 小南門 古蹟',{y0:.01,r:52,vd:165,va:1.4,ch:65}],
+    ['行政院',4373,-1393,22,'臺北市役所 忠孝東路 中山南路',{y0:.01,r:44,vd:145,va:-2.4,ch:58}],
+    ['監察院',4414,-1276,27,'臺北州廳 忠孝東路 中山南路 古蹟',{y0:.01,r:44,vd:145,va:-2.2,ch:62}],
+    ['臺大醫院舊館',4172,-747,21,'台大醫院 西址 常德街 中山南路 古蹟',{y0:.01,r:46,vd:148,va:-2.5,ch:58}]
   ])LMK.push(Object.assign({name:n,x,z,top:t,a:al,mx:2600},ex))}
  NANHAI.build();   /* 歷史博物館、舊科學館、南海劇場 */
  PIER.build();   /* 三重忠孝碼頭 */
@@ -112,6 +115,33 @@ const LMK=[];
   for(const[X,k]of[[9111,-1],[9148,1]]){const g=new T.BoxGeometry(1,1,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const t=p.getY(i)>0,o=p.getX(i)*k>0,hz=p.getZ(i);p.setXYZ(i,(o?(t?6:19):-18)*k,(p.getY(i)+.5)*(k>0?272:262),hz*(t?34:56))}g.computeVertexNormals();add(g,G.teal,X,0,z)}
   B(9129,z,8,30,236,G.dark);B(9200,-12,54,32,24,G.light);return 274});
  LX('國泰置地廣場（212 m）',9100,-677,1,(x,z,a)=>{B(9098,-684,112,60,24,G.light,0,a);B(x,z,52,34,190,G.dark,22,a);return 214});
+ /* 舊市區到信義區中段廊帶指標建築（華山1914、宏盛帝寶、SOGO復興BR4、臺北小巨蛋） */
+ LX('華山 1914 文創園區',5312,-1092,13,(x,z,a)=>{
+  const cs=Math.cos(a),sn=Math.sin(a),at=(u,v)=>[x+u*cs-v*sn,z+u*sn+v*cs];
+  for(const[u,v,w,d,h]of[[-24,-18,32,16,8.5],[14,-22,36,16,9.5],[-18,16,28,15,8],[22,12,32,16,10]]){
+   const[px,pz]=at(u,v);B(px,pz,w,d,h,G.red,0,a);
+   const r=FR(px,h,pz,w+1.2,d+1.2,w+1.2,1.6,4.2,G.dark);r.rotation.y=a;
+  }
+  const[sx,sz]=at(-4,-32);add(new T.CylinderGeometry(1.1,2.0,26,12),G.red,sx,13,sz);add(new T.CylinderGeometry(1.3,1.2,1.4,12),G.dark,sx,26.2,sz);
+  return 28});
+ LX('宏盛帝寶（仁愛帝寶）',6260,-391,1,(x,z,a)=>{
+  B(x,z,94,74,5.5,G.green,0,a);
+  for(const[u,v,h]of[[-32,-18,86],[-11,-18,92],[11,-18,92],[32,-18,86]]){
+   const px=x+u,pz=z+v;B(px,pz,17,22,h-9,G.cream,5.5,a);
+   const r=FR(px,h-3.5,pz,18.2,23.2,13,17,7.5,G.dark);r.rotation.y=a;
+   B(px,pz,10,12,3,G.dark,h+4,a);
+  }
+  return 98});
+ LX('SOGO 忠孝復興館（BR4）',6715,-755,1,(x,z,a)=>{
+  B(x,z,54,68,62,G.teal,0,a);
+  for(let y=12;y<=56;y+=8)B(x,z,54.8,68.8,1.1,G.light,y,a);
+  B(x,z,48,60,4,G.dark,62,a);
+  return 66});
+ LX('臺北小巨蛋',7413,-1827,8,(x,z,a)=>{
+  const bw=add(new T.CylinderGeometry(1,1,24,40),G.blue,x,12,z);bw.scale.set(62,1,52);bw.rotation.y=a;
+  const dm=add(new T.SphereGeometry(1,40,12,0,Math.PI*2,0,Math.PI/2),G.white,x,24,z);dm.scale.set(64,14,54);dm.rotation.y=a;
+  const led=add(new T.BoxGeometry(36,11,1.6),G.blueR,x,14,z-51.5);led.rotation.y=a;
+  return 38});
  /* 國父紀念館：翹起的黃瓦大屋頂 */
  {const[x,z]=[8437,-638],Y=G.yellow;B(x,z,92,92,16,G.cream);FR(x,16,z,104,104,60,60,8,Y);FR(x,24,z,60,60,34,8,7,Y)}
 }

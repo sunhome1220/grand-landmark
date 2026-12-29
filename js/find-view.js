@@ -86,7 +86,7 @@
   /* 把目標往上移，避開下方面板：k＝目標在畫面的高度（0 上緣、.5 正中） */
   const lift = (q, k) => { const [x, y, z] = q.p, dx = q.t[0] - x, dz = q.t[2] - z, L = Math.hypot(dx, dz), half = Math.atan(Math.tan(cam.fov * Math.PI / 360) / q.zoom), a = Math.atan2(q.t[1] - y, L) - Math.atan((1 - 2 * k) * Math.tan(half)); q.t = [q.t[0], y + Math.tan(a) * L, q.t[2]]; return q };
   function show(v, n) {
-    const i = st.cur; if (!i) return; if (i.x > 4200) CITYNEAR.load().catch(() => window.__share.toast('台北市區的建物沒載到，請檢查網路')); if (i === T101I && v !== 'out') { obs(OB.f, OB.d); return } st.view = v; if (v !== 'out' && i.alt && i.alt.win) i.alt.set(1); if (v !== 'mn') { if (MOON.state.x) MOON.exit() } if (v !== 'sr') { if (SUNSET.state.x) SUNSET.exit() } if (v === 'win') { FINDX.rail = drop(FINDX.rail); winInit(i); winGo(false); return } indoor(); if (mine0(i)) tower.visible = true; for (const l of L) l.blk = false; let q, msg = '';
+    const i = st.cur; if (!i) return; if (i.x > 4200) CITYNEAR.load().catch(() => window.__share.toast('台北市區的建物沒載到，請檢查網路')); if (i === T101I && v !== 'out') { obs(OB.f, OB.d); return } if (v === 'deck' && isTw(i)) { twDeck(n != null ? n : TWD.d); return } st.view = v; if (v !== 'out' && i.alt && i.alt.win) i.alt.set(1); if (v !== 'mn') { if (MOON.state.x) MOON.exit() } if (v !== 'sr') { if (SUNSET.state.x) SUNSET.exit() } if (v === 'win') { FINDX.rail = drop(FINDX.rail); winInit(i); winGo(false); return } indoor(); if (mine0(i)) tower.visible = true; for (const l of L) l.blk = false; let q, msg = '';
     if (v === 'out') { q = outside(i); msg = [i.s, i.k === 'p' ? '' : i === T101I ? '高 508 m' : `高約 ${Math.round(i.h)} m`, dist(i)].filter(Boolean).join('・'); const g = JNF.get(i.n, 0); for (const t of [STAGE[i.n], g && g.guess, i.note, i.alt && i.alt.note()]) if (t) msg += '\n' + t }
     else if (v === 'mn' || v === 'sr') { photo(i, v, n); return }
     else {
@@ -140,6 +140,32 @@
     let t = `${OB.f}F ${OB.f === 89 ? '室內，樓面 382' : '戶外，平台 391.8'} m・朝${CD8(Math.atan2(ux, -uz))}`; if (!OB.d) { build(); const v = seen(e, SITE.x, SITE.z, 118, 17); t += `\n雄鋒在 ${(L2 / 1000).toFixed(1)} km 外，${v > .6 ? '看得到整棟' : v > .2 ? '看得到上半部' : v > .03 ? '只露出樓頂' : '被前面的樓擋住'}（模擬）` } FINDX.ui(t)
   }
   const obs = (f, d) => { OB.f = f === 89 ? 89 : 91; if (OD[d]) OB.d = d; st.view = 'obs'; obsGo() };
+  /* ---- 台北雙星 10F 空中綠化觀景平台（離地約 45 m） ---- */
+  const isTw = i => i && (i.n === '台北雙星 D1' || i.n === '台北雙星 C1');
+  const TWD = { d: 0 };
+  const TWDD = [
+    ['北門廣場', () => [3488, 12, -1496], 1.2],
+    ['淡水河夕陽', () => [1800, 15, -1600], 1.1],
+    ['台北車站', () => [4071, 28, -1504], 1.2],
+    ['台北 101', () => [T101[0], 220, T101[1]], 1.4],
+    ['僑蓮雄鋒', () => [SITE.x, 85, SITE.z], 1.5],
+    ['中正紀念堂', () => [4138, 25, -527], 1.2]
+  ];
+  function twDeck(d) {
+    const i = st.cur; if (!isTw(i)) return;
+    st.view = 'deck';
+    TWD.d = Math.max(0, Math.min(TWDD.length - 1, d | 0));
+    const [nm, fn, zm] = TWDD[TWD.d], [tx, ty, tz] = fn();
+    const a = Math.atan2(tx - i.x, -(tz - i.z));
+    const e = [i.x + Math.sin(a) * 46, 45.65, i.z - Math.cos(a) * 46];
+    const q = FP(e, [tx, ty, tz]); q.zoom = zm || 1.1; lift(q, .44);
+    indoor(); for (const l of L) l.blk = false;
+    if (typeof closeTogM === 'function') closeTogM();
+    V.bld = q; go('bld');
+    if (FINDX.mk) FINDX.mk.visible = false;
+    if (FINDX.lab) FINDX.lab.mx = 0;
+    FINDX.ui('10F 空中綠化觀景平台（離地約 45 m）・看' + nm + '，可拖曳 360° 環景');
+  }
   const CD8 = a => ['北', '東北', '東', '東南', '南', '西南', '西', '西北'][Math.round((((a * 180 / Math.PI) + 360) % 360) / 45) % 8];
-  Object.assign(FINDX, { CT, W, bnm, glow, beam, unmark, PT, T101I, OB, OD, obs, CD8 });
+  Object.assign(FINDX, { CT, W, bnm, glow, beam, unmark, PT, T101I, OB, OD, obs, isTw, TWD, TWDD, twDeck, CD8 });
 })();

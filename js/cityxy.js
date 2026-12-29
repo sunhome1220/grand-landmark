@@ -12,7 +12,13 @@ const CITYNEAR = (() => {
       near.push(put(P, mat(0x6a6c70, .4), true)); lamps(Q, null, 1.7, [1, .72, .4]) }
     const v = bin(D.B), n = v.byteLength / 8, bg = new T.BoxGeometry(1, 1, 1); bg.translate(0, .5, 0); { const ix = [...bg.index.array]; ix.splice(18, 6); bg.setIndex(ix); bg.clearGroups() }
     const reps = typeof FUTW !== 'undefined' ? FUTW.filter(o => o.rep).map(o => o.rep) : [];
-    const inRep = (x, z) => reps.some(r => x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3]);
+    const CORRIDOR_REPS = [
+      [5255, -1158, 5365, -1055], /* 華山1914 */
+      [6215, -425, 6315, -340],   /* 宏盛帝寶（仁愛帝寶） */
+      [6676, -798, 6752, -708],   /* SOGO復興館 BR4 */
+      [7335, -1905, 7490, -1750]  /* 臺北小巨蛋 */
+    ];
+    const inRep = (x, z) => reps.some(r => x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3]) || CORRIDOR_REPS.some(r => x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3]);
     const bm = new T.MeshStandardMaterial({ color: 0xffffff, roughness: .85 }), FC = ['#cdc8be', '#bfbbb2', '#b3b1ab', '#c4baac', '#adb0b1', '#bda791', '#a89d93'].map(lin), GC = ['#8fa3ad', '#7f949c', '#a3aeb0', '#b9bcb8'].map(lin), LC = [[1, .78, .47], [1, .87, .67], [.86, .9, 1]], pts = [], pc = []; im = new T.InstancedMesh(bg, bm, n); const A = im.instanceMatrix.array;
     for (let i = 0; i < n; i++) {
       const x = v.getInt16(i * 8, true), z = v.getInt16(i * 8 + 2, true), w = v.getUint8(i * 8 + 4), d = v.getUint8(i * 8 + 5), a = -v.getUint8(i * 8 + 6) * Math.PI / 180, h = v.getUint8(i * 8 + 7), c = Math.cos(a), s = Math.sin(a), k = i * 16; if (h >= 25) tall = i + 1;
@@ -26,7 +32,7 @@ const CITYNEAR = (() => {
   }
   /* 夜間燈點 */
   function lamps(P, C, size, rgb) { const win = !!C; if (!C) { C = []; for (let i = 0; i < P.length; i += 3) C.push(...rgb) } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); const m = new T.PointsMaterial({ size, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false }), o = new T.Points(g, m); o.visible = false; if (win) NP.pts(o); S.add(o); let e = 0; nightMats.push({ get emissiveIntensity() { return e }, set emissiveIntensity(q) { e = q; o.visible = q > .03; m.opacity = Math.min(1, q * 1.3) } }); if (typeof night !== 'undefined' && night) { o.visible = true; m.opacity = .9 } }
-  function tick() { if (!im) return; const on = cam.position.x > 4200; if (on === st.on) return; st.on = on; im.count = on ? all : tall; near.forEach(o => { o.visible = on }) }
+  function tick() { if (!im) return; const on = cam.position.x > 2200 || (typeof TL !== 'undefined' && TL.on); if (on === st.on) return; st.on = on; im.count = on ? all : tall; near.forEach(o => { o.visible = on }) }
   st.tick = tick;
   st.load = () => st.ready || (st.ready = new Promise((ok, no) => { const s = document.createElement('script'), q = (document.querySelector('script[src*="js/cityxy.js"]') || { src: '' }).src.split('?')[1]; s.src = 'data/cityxy.js' + (q ? '?' + q : ''); s.onload = () => { try { build(); ok() } catch (e) { console.error(e); no(e) } }; s.onerror = () => { st.ready = null; no(new Error('cityxy')) }; document.head.appendChild(s) }));
   return st

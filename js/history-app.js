@@ -26,6 +26,7 @@
     if (typeof OUT !== 'undefined' && OUT.offline) { requestAnimationFrame(loop); return }
     if (typeof CLOUD !== 'undefined') CLOUD.tick();
     if (typeof TREC !== 'undefined' && TREC.mainOn) { TREC.mainFrame(dt, now); requestAnimationFrame(loop); return }
+    if (typeof CITYNEAR !== 'undefined') CITYNEAR.tick();
     if (typeof TL !== 'undefined' && TL.on) { TL.frame(dt, now); requestAnimationFrame(loop); return }
     if (typeof RIVER !== 'undefined') RIVER.tick(dt);
     if (typeof CANAL !== 'undefined' && CANAL.mainGhost) CANAL.tickMain(now / 1000, night);
@@ -76,6 +77,7 @@
 
   TL.enter({ place }).then(async () => {
     window.__share.ready = true;
+    if (typeof CITYNEAR !== 'undefined') setTimeout(() => CITYNEAR.load().catch(() => { }), 600);
     if (y && TL.on) TL.setYear(y);
     if (sv) {
       await TL.loadRec();

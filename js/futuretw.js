@@ -309,12 +309,47 @@
     /* 頂冠光框（144–151.7 m） */
     atBox(3753, -1384, 15.5, 18, 7.7, steel, 144, 2.0, roof);
   }
+  { /* 16. 市民大道立體空廊（大天橋，2029 規劃中）：跨市民大道 12 m 寬主空廊＋西延至台北雙星 C1 空橋（清開南牆 x<=4185 與北側京站 z<=-1611） */
+    use('csky');
+    const canopy = fresnelGlass(new T.MeshStandardMaterial({ color: 0xa9cfe0, roughness: .22, transparent: true, opacity: .78, side: T.DoubleSide }), { refl: .6, edge: .2 });
+    const railG = fresnelGlass(new T.MeshStandardMaterial({ color: 0xcce3ee, roughness: .2, transparent: true, opacity: .55, side: T.DoubleSide }), { refl: .5, edge: .15 });
+    const glowStrip = new T.MeshStandardMaterial({ color: 0xffe4ad, emissive: 0xffd185, emissiveIntensity: 0, roughness: .4 });
+    nightMats.push(glowStrip);
+    /* 主跨大天橋（x=4196, z=-1569 → -1603, 長 34 m, 寬 12.6 m, 淨高 5.6 m） */
+    atBox(4196, -1586, 12.6, 34, 1.0, steel, 5.6, .8, wood);
+    atBox(4196, -1586, 12.8, 34, .25, glowStrip, 5.45, .4, glowStrip);
+    for (const dx of [-5.8, 5.8]) put(new T.BoxGeometry(.18, 1.35, 34), railG, 4196 + dx, 7.28, -1586);
+    /* 開放式白色鋼骨門架肋拱（左右立柱＋頂梁）與透明天幕屋頂 */
+    for (let z = -1600; z <= -1572; z += 6.8) {
+      put(new T.BoxGeometry(.42, 4.1, .42), steel, 4196 - 6.1, 8.65, z);
+      put(new T.BoxGeometry(.42, 4.1, .42), steel, 4196 + 6.1, 8.65, z);
+      put(new T.BoxGeometry(12.6, .42, .42), steel, 4196, 10.55, z);
+    }
+    atBox(4196, -1586, 14.0, 36, .7, canopy, 10.6, .8, canopy);
+    /* 南北端透明電梯／手扶梯核心與口袋綠意（清開南牆 x<=4185 與京站 z<=-1611） */
+    for (const zc of [-1566, -1604]) {
+      atBox(4196, zc, 14, 8, 11.4, railG, 0, 1.0, steel);
+      atBox(4196, zc, 12.4, 6.4, .8, leaf, 11.4, .6, leaf);
+      atBox(4196, zc, 15, 9, 1.2, stone, 0, .8, wood);
+    }
+    /* 西延連通空廊：沿市民大道南側接往台北雙星 C1（x=3885 → 4196, z=-1586） */
+    atBox(4040, -1586, 311, 9.0, .95, steel, 6.2, .6, wood);
+    atBox(4040, -1586, 311, 9.2, .22, glowStrip, 6.0, .3, glowStrip);
+    for (const dz of [-4.2, 4.2]) put(new T.BoxGeometry(311, 1.25, .16), railG, 4040, 7.78, -1586 + dz);
+    for (let x = 3900; x <= 4175; x += 28) {
+      put(new T.BoxGeometry(.36, 3.2, .36), steel, x, 8.75, -1586 - 4.35);
+      put(new T.BoxGeometry(.36, 3.2, .36), steel, x, 8.75, -1586 + 4.35);
+      put(new T.BoxGeometry(.36, .36, 9.2), steel, x, 10.2, -1586);
+      atBox(x, -1586, 1.4, 2.2, 6.2, steel, 0, .4, steel);
+    }
+    atBox(4040, -1586, 313, 10.2, .55, canopy, 10.2, .6, canopy);
+  }
 
   /* 標籤錯位表：信義計畫區、西區門戶與南港幾棟靠得較近，左右上下錯開免得互相擠掉 */
   const OFF = {
     sky: [-14, 46], ring: [-14, 14], four: [34, 6], post: [-34, 14],
     a25: [42, 18], hoxi: [-46, 12],
-    e1e2: [-48, 24], hxsq: [32, 16], kitai: [22, 24], council: [38, 16],
+    e1e2: [-48, 24], hxsq: [32, 16], kitai: [22, 24], council: [38, 16], csky: [28, 22],
     tcb: [-26, 18], cpark: [18, 14],
     cr1: [-36, 22], pearl: [10, 32], nstar: [46, 16], pair: [-28, 12]
   };

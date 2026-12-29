@@ -1,4 +1,4 @@
 // 由 tools/sync.sh（tools/bump_version.js）產生，請勿手動修改
-const VERSION = '2026-12-29.1706';
-const HASH = '8a9adc59';
-const NOTE = "強化大台北歷史3D版更版偵測與通知（60秒輪詢、獨立已讀版號、提高按鈕層級）";
+const VERSION = '2026-12-29.1746';
+const HASH = '7824fa16';
+const NOTE = "新增台北雙星10F觀景平台視角、市民大道立體空廊（大天橋）計畫、隱藏台北版看房連結並補齊舊市區至信義區廊帶";

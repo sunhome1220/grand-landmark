@@ -101,6 +101,7 @@ const TL = (() => {
   async function enter(o = {}) {
     if (st.on) { if (o.place && o.place !== X.k) swap(o.place, true); if (o.code) code(o.code); if (o.cam) at(o.cam); if (o.code) TREC.unpack(o.code); return } if (st.ent) return; st.ent = true; if (PLS[o.place]) X = PLS[o.place]; else if (o.code) X = PLS.gy; face(); wait.hidden = false; ui.hidden = false; document.body.classList.add('tlload');   /* 載入中只留畫面和提示，主頁和時間軸的底部面板都先收起來，不會疊在一起 */
     if (HQ.on) HQ.stop(); if (HQ.pano) HQ.exitPano(); if (MODE !== 'full') setMode('full'); FIND.leave(); if (MYHOME.state.on) MYHOME.exit(); if (curT === 'a7') tab('ext'); go('hero'); if (FW.on) fwBtn.click();
+    if (typeof CITYNEAR !== 'undefined') CITYNEAR.load().catch(() => { });
     const ok = await load(); st.ent = false; if (!ok) { wait.hidden = true; ui.hidden = true; document.body.classList.remove('tlload'); return }
     await tick(); wait.hidden = true; anim = null; const nt = night; if (night) document.getElementById('v-night').click();
     sv = { sp: sun.position.clone(), st: sun.target.position.clone(), si: sun.intensity, hi: hemi.intensity, sc: sun.color.clone(), hd: hud.style.display, nt, bg: S.background, md: ctl.maxDistance }; hud.style.display = 'none';
