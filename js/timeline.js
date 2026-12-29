@@ -104,6 +104,7 @@ const TL = (() => {
     if (!rc) { ctl.update(); if (cam.position.y < 1.6) cam.position.y = 1.6 } draw(dt, now); if (!st.hideUi) { labels3(); if (st.shown !== st.e) { st.shown = st.e; sync() } } if (typeof OUT !== 'undefined') OUT.tick(dt)   /* 錄影：畫面畫好才能抄進影片 */
   }
   function draw(dt, now) {
+    CLOUD.tick();   /* 換光影的那一格就要換好，錄影才不會閃一下 */
     const e = st.e, mv = Math.abs(e - st.was) > 1e-5, h = e < D1, s = e > D0; const eg = GY.uE.value = eOf(PLS.gy), ef = FC.uE.value = eOf(PLS.fc), H = M.H; GY.outM.visible = eg > 2.95; if (h) { GY.setRiver(eg); FC.set(ef); GY.tickRiver(now / 1000) } FC.tick(now / 1000); if (e > 3.5) GY.tickNow(now / 1000);
     const d = cam.position.distanceTo(ctl.target); H.fog.near = Math.max(d * .8 + 500, cam.position.y * 40); H.fog.far = H.fog.near + 3000 + cam.position.y * 150; S.fog.near = H.fog.near; S.fog.far = H.fog.far;
     if (h) for (const P of ALL) { const e = eOf(P); P.G.LM.forEach((l, i) => { if (P.ghosts[i]) P.ghosts[i].visible = st.ghost && e < l.E[0] - GY.RAMP * .6 }) }
