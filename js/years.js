@@ -54,7 +54,7 @@ const YRS = (() => {
     if (b.on === on && !b.dirty) return; b.on = on; b.dirty = false;
     for (const q of b.vb) { const A = q.p.array, I = q.idx; for (let k = 0; k < I.length; k++) A[3 * I[k] + 1] = on ? q.y[k] : q.low; const r = q.p.updateRange, a = 3 * I[0], z = 3 * I[I.length - 1] + 3; if (r.count > 0) { const e = Math.max(r.offset + r.count, z); r.offset = Math.min(r.offset, a); r.count = e - r.offset } else if (q.p.__y !== R.info.render.frame || r.count !== -1) { r.offset = a; r.count = z - a } q.p.needsUpdate = true }
     for (const q of b.mb) q.o.visible = on && q.v;
-    for (const q of b.ib) { q.ks.forEach((k, j) => { if (on) q.o.instanceMatrix.array.set(q.m[j], k * 16); else q.o.instanceMatrix.array.fill(0, k * 16, k * 16 + 15) }); q.o.instanceMatrix.needsUpdate = true; if (on && typeof FC !== 'undefined' && FC.kept) FC.keep(q.o) }
+    for (const q of b.ib) { q.ks.forEach((k, j) => { if (on) q.o.instanceMatrix.array.set(q.m[j], k * 16); else q.o.instanceMatrix.array.fill(0, k * 16, k * 16 + 15) }); q.o.instanceMatrix.needsUpdate = true; if (on && typeof FC !== 'undefined') { if (FC.homeHide) FC.homeHide(q.o); if (FC.kept) FC.keep(q.o) } }
   }
   /* ---- 工地：圍網量體＋頂層樓板＋塔吊（示意） ---- */
   const site = new T.Group(); site.name = 'yr-site'; site.visible = false; S.add(site); let net, slab, crane, steel, glass, ochre;
