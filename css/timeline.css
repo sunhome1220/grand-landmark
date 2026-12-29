@@ -283,3 +283,23 @@ body.timeline #lens-pill{top:calc(86px + env(safe-area-inset-top,0px) + var(--st
 #fly-hud .lit kbd,#fly-hud .lit em{color:#1b0f08!important;background:rgba(255,255,255,.45)}
 .fh-r3{height:21px;padding:0 6px}
 @media (max-width:420px){.fh-k{height:22px;padding:0 5.5px;font-size:9.5px}.fh-d{height:20px;padding:0 4px;font-size:8.8px}.fh-p{height:20px;padding:0 4px;font-size:8.8px}.fh-stick{width:34px;height:34px}.fh-stick i{width:14px;height:14px}}
+
+/* 錄影全螢幕：取景框佔滿螢幕，控制列浮在畫面上，播放／錄影時收起（js/timeline-rec.js 的 setFull） */
+#tr-fs{flex:none;height:44px;padding:0 10px;border:1px solid rgba(255,217,168,.38);border-radius:12px;background:rgba(255,255,255,.08);color:#ffd9a8;font:600 13.5px "Noto Sans TC",sans-serif;white-space:nowrap;cursor:pointer}
+#tlui.rfs #tl-mask{padding-top:0}
+#tlui.rfs.recs #tl-mask:not(.no)>i{outline:0}
+#tlui.rfs #tr-bar{z-index:14;background:rgba(20,17,15,.72);border-radius:16px 16px 0 0;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#tlui.rfs #tl-rec{z-index:15}
+#tlui.rfs:not(.quiet) .fh-bl,#tlui.rfs:not(.quiet) .fh-br{bottom:calc(var(--b,170px) + 8px)}
+#tlui.rfs #tr-live{left:auto;right:calc(12px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));bottom:auto;width:auto;height:32px;padding:0 12px;border-radius:16px;background:rgba(14,12,10,.5);color:#fff;font-size:13px}
+@media (max-height:500px) and (orientation:landscape){
+ #tr-bar .tr-top{flex-wrap:wrap}#tr-bar #tr-set{flex:1 1 60%}#tr-bar #tr-fs{order:3;flex:1 1 auto;margin-bottom:4px}
+ #tlui.rfs #tr-bar{left:0;right:0;top:auto;width:auto;max-width:720px;display:block;padding:0 calc(14px + env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px))}
+ #tlui.rfs .tr-top{flex-wrap:nowrap}#tlui.rfs #tr-set{flex:1 1 0}#tlui.rfs #tr-fs{order:0;flex:none;height:36px;margin:0}
+ #tlui.rfs .tr-pg{margin-bottom:3px}
+ #tlui.rfs .tr-bt{grid-template-columns:repeat(4,1fr)}#tlui.rfs .tr-bt button{height:48px;display:flex;align-items:center;justify-content:center;gap:7px}
+ #tlui.rfs #tl-rec{left:0;right:0;margin:0 auto;bottom:var(--b,140px);width:auto;max-width:620px;max-height:calc(100% - var(--b,140px) - 6px);border-radius:14px 14px 0 0}
+ #tlui.rfs:not(.quiet) .fh-bl,#tlui.rfs:not(.quiet) .fh-br{visibility:hidden}   /* 高度不夠，控制列收起時才顯示下排鍵位 */
+ #tr-res>div{font-size:15px}#tr-res video{max-height:calc(100vh - 190px);margin:6px auto}#tr-res p{margin-bottom:8px}#tr-res button,#tr-res a{height:44px;line-height:42px}
+}
+@media (max-width:420px){#tlui.rfs #tr-home{display:none}}   /* 直拿時一排放不下，結束全螢幕後再按 */
