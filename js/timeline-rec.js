@@ -72,7 +72,7 @@ const TREC = (() => {
     sh.querySelectorAll('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== tabName });
     const bd = sh.querySelector('.tr-body'); if (bd) bd.scrollTop = 0;
   }
-  const bar = $('div', { id: 'tr-bar', hidden: '' }, '<div class="tr-top"><button type="button" id="tr-set" aria-expanded="false"></button><button type="button" id="tr-home" hidden title="回到進入錄影前的位置">↩ 原位置</button><button type="button" id="tr-x" aria-label="關閉錄影模式">✕</button></div><div id="tr-fly" hidden></div><div id="tr-wpbar" hidden></div><div class="tr-pg"><b id="tr-y"></b><input id="tr-r" type="range" min="0" max="1000" step="1" aria-label="播放進度"><span id="tr-s"></span></div><div class="tr-bt" role="group" aria-label="播放控制"><button type="button" data-a="play"><i>▶\uFE0E</i>播放</button><button type="button" data-a="pause"><i>❚❚</i>暫停</button><button type="button" data-a="stop"><i>■</i>停止</button><button type="button" data-a="rec"><i>●</i><span>錄影</span></button></div>');
+  const bar = $('div', { id: 'tr-bar', hidden: '' }, '<div class="tr-top"><button type="button" id="tr-set" aria-expanded="false"></button><button type="button" id="tr-home" hidden title="回到進入錄影前的位置">↩ 原位置</button><button type="button" id="tr-fs" aria-pressed="false">⛶ 全螢幕</button><button type="button" id="tr-x" aria-label="關閉錄影模式">✕</button></div><div id="tr-fly" hidden></div><div id="tr-wpbar" hidden></div><div class="tr-pg"><b id="tr-y"></b><input id="tr-r" type="range" min="0" max="1000" step="1" aria-label="播放進度"><span id="tr-s"></span></div><div class="tr-bt" role="group" aria-label="播放控制"><button type="button" data-a="play"><i>▶\uFE0E</i>播放</button><button type="button" data-a="pause"><i>❚❚</i>暫停</button><button type="button" data-a="stop"><i>■</i>停止</button><button type="button" data-a="rec"><i>●</i><span>錄影</span></button></div>');
   const backEl = $('div', { id: 'tr-back', hidden: '' }, '<span>已留在結束位置</span><button type="button">↩ 回到錄影前位置</button>');
   view.appendChild(backEl);
   let entry = null, backT = 0;
@@ -351,16 +351,44 @@ const TREC = (() => {
 
   function frame() {
     const c = cv.style; if (!s.open) { mk.hidden = true; guide.hidden = true; st.fr = st.fix = null; st.fov = 0; for (const k of ['position', 'left', 'top', 'width', 'height']) c[k] = ''; return }
-    mk.hidden = false; const W = view.clientWidth, H = view.clientHeight, side = W > H && H <= 500, T0 = parseFloat(getComputedStyle(mk).paddingTop) || 8, AW = side ? W - bar.offsetWidth - 12 : W, AH = side ? H - T0 - 8 : H - bar.offsetHeight - T0 - 8;
-    s.W = W; s.H = H; const a = s.mask === '9' ? 9 / 16 : s.mask === '16' ? 16 / 9 : AW / AH; let w = AW, h = w / a; if (h > AH) { h = AH; w = h * a } w = Math.max(2, Math.round(w)); h = Math.max(2, Math.round(h)); const x = Math.round((AW - w) / 2), y = Math.round(T0 + (AH - h) / 2), even = n => 2 * Math.round(n / 2), full = OUT.on || OUT.arm || OUT.offline, pw = full ? (a < 1 ? 1080 : 1920) : Math.round(w * MAX_DPR), ph = full ? even(pw / a) : Math.round(h * MAX_DPR);
+    mk.hidden = false; const W = view.clientWidth, H = view.clientHeight, side = W > H && H <= 500, T0 = s.full ? 0 : parseFloat(getComputedStyle(mk).paddingTop) || 8, AW = s.full ? W : side ? W - bar.offsetWidth - 12 : W, AH = s.full ? H : side ? H - T0 - 8 : H - bar.offsetHeight - T0 - 8; if (!OUT.on || !s.asp) s.asp = AW / AH;   /* 錄到一半進出全螢幕或轉手機時，「不裁切」的比例維持開錄時的，影片才不會變形 */
+    s.W = W; s.H = H; const a = s.mask === '9' ? 9 / 16 : s.mask === '16' ? 16 / 9 : s.asp; let w = AW, h = w / a; if (h > AH) { h = AH; w = h * a } w = Math.max(2, Math.round(w)); h = Math.max(2, Math.round(h)); const x = Math.round((AW - w) / 2), y = Math.round(T0 + (AH - h) / 2), even = n => 2 * Math.round(n / 2), full = OUT.on || OUT.arm || OUT.offline, pw = full ? (a < 1 ? 1080 : 1920) : Math.round(w * MAX_DPR), ph = full ? even(pw / a) : Math.round(h * MAX_DPR);
     st.fr = { x, y, w, h }; if (!SHOT.dir) st.fov = typeof LENS !== 'undefined' ? LENS.fov(a, a < 1 ? 60 : 45) : (a < 1 ? 60 : 45); st.fix = { pw, ph };
     const B = { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' };
     Object.assign(fr.style, B); Object.assign(c, { position: 'absolute' }, B);
     cd.style.fontSize = Math.max(13, Math.min(44, a < 1 ? w * .062 : h * .058)) + 'px';
+    ui.style.setProperty('--b', bar.offsetHeight + 'px');
     guide.hidden = !s.guide; guide.classList.toggle('safe9', s.mask === '9');
     sh.style.setProperty('--b', bar.offsetHeight + 'px');
     size();
   }
+
+  /* ---------- 全螢幕（Sean 2026/12/30：「錄影橫向時想改成可全螢幕」） ----------
+     取景框放到整個螢幕，控制列浮在畫面上：播放、錄影時自動收起，點畫面叫回來；沒在播放時點畫面可收起或叫回。
+     電腦、Android、iPad 會連瀏覽器的網址列一起藏；iPhone 的 Safari 不開放網頁這樣做，只能放大到網頁範圍，從主畫面圖示開啟才會真正滿版。 */
+  const FSD = document, fsEl = () => FSD.fullscreenElement || FSD.webkitFullscreenElement || null; let fsTip = false;
+  function setFull(v) {
+    v = !!v && s.open; if (v === !!s.full) return;
+    const W = view.clientWidth, H = view.clientHeight;
+    s.full = v; s.tap = false; ui.classList.toggle('rfs', v); wake();
+    const b = q('#tr-fs'); b.textContent = v ? '✕ 結束全螢幕' : '⛶ 全螢幕'; b.setAttribute('aria-pressed', v);
+    if (v) {
+      sh.hidden = true; let m = '';
+      if (W > H && H <= 500 && s.mask === '9' && !shot() && s.st === 'stop' && !OUT.on && !OUT.arm) { s.mask = '16'; m = '手機橫拿，已改成 16:9 橫式' }   /* 直式框在橫螢幕只剩中間一條 */
+      const e = FSD.documentElement, f = e.requestFullscreen || e.webkitRequestFullscreen, land = s.mask === '16';
+      if (f) {
+        try { Promise.resolve(f.call(e, { navigationUI: 'hide' })).then(() => { if (!s.full) return offNative(); if (land && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => { }) }, () => { }) } catch (_) { }
+      } else if (!fsTip && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) { fsTip = true; m = (m ? m + '；' : '') + '要連網址列一起藏，請從主畫面圖示開啟' }
+      if (!m && land && W < H) m = '把手機橫過來，畫面會更大';
+      if (m) say(m);
+    } else offNative();
+    frame(); sync();
+  }
+  function offNative() {
+    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock() } catch (_) { }
+    const f = FSD.exitFullscreen || FSD.webkitExitFullscreen; if (fsEl() && f) try { Promise.resolve(f.call(FSD)).catch(() => { }) } catch (_) { }
+  }
+  for (const n of ['fullscreenchange', 'webkitfullscreenchange']) FSD.addEventListener(n, () => { if (!fsEl() && s.full) setFull(false) });   /* 按 Esc 或返回鍵離開 */
 
   function show(o) {
     if (OUT.on || OUT.arm) OUT.end(true);
@@ -376,7 +404,7 @@ const TREC = (() => {
         if (!s.yrTouched) s.yrMode = s.path === 'F' ? 'range' : 'fix';
       }
     }
-    if (!o) { s.path = 'F'; kp = null; SHOT.end(); s.main = false; cam.up.set(0, 1, 0); curRoll = 0 }
+    if (!o) { setFull(false); s.path = 'F'; kp = null; SHOT.end(); s.main = false; cam.up.set(0, 1, 0); curRoll = 0 }
     s.open = o; s.main = false; s.st = 'stop'; s.seek = null; s.t = 0; bar.hidden = !o; ui.hidden = !TL.on && !o;
     q('#tr-fly').hidden = s.path !== 'K'; FLY.stop(); sh.hidden = true; if (typeof FLY !== 'undefined' && FLY.syncHud) FLY.syncHud();
     ui.classList.toggle('recs', o); document.body.classList.toggle('tlrec', o); dip.style.opacity = cd.style.opacity = 0;
@@ -396,7 +424,7 @@ const TREC = (() => {
     s.open = o; s.main = o; s.st = 'stop'; s.seek = null; s.t = 0;
     ui.hidden = !o; bar.hidden = !o;
     if (o && !own() && !shot()) s.path = 'F';
-    if (!o) { s.path = 'F'; kp = null; setMainLight('am'); SHOT.end(); cam.up.set(0, 1, 0); curRoll = 0; ctl.enabled = true; hint.hidden = true; R.setPixelRatio(curDpr) }
+    if (!o) { setFull(false); s.path = 'F'; kp = null; setMainLight('am'); SHOT.end(); cam.up.set(0, 1, 0); curRoll = 0; ctl.enabled = true; hint.hidden = true; R.setPixelRatio(curDpr) }
     q('#tr-fly').hidden = s.path !== 'K'; FLY.stop(); sh.hidden = true;
     ui.classList.toggle('recs', o); document.body.classList.toggle('tlrec', o);
     dip.style.opacity = cd.style.opacity = 0;
@@ -651,18 +679,21 @@ const TREC = (() => {
   function rec() { if (OUT.on) return OUT.end(); if (OUT.arm) return; if (s.st === 'end') reset(); sh.hidden = true; sync(); OUT.start(() => { if (!free() && s.st !== 'play') play(); wake(1.6) }) }
   rg.addEventListener('change', () => rg.blur());
   rg.addEventListener('input', () => {
+    if (s.full) wake();
     const u = rg.value / 1000;
     if (s.path === 'F') { if (!TL.on) return; st.tw = null; if (s.yrMode === 'range' || s.st !== 'stop') { if (s.st === 'stop' || s.st === 'end') { begin(); s.t = s.st === 'end' ? s.dur : 0; s.st = 'pause'; live(); btns() } s.seek = u * s.dur } else s.seek = u * 5; return }
     if (s.path === 'K') { if (TL.on) { st.tw = null; s.seek = u * 5 } return }
     if (s.st === 'stop' || s.st === 'end') { begin(); s.t = s.st === 'end' ? s.dur : 0; s.st = 'pause'; live(); btns() } s.seek = u * s.dur;
   });
-  let hid = 0; const wake = (t = 4) => { hid = t; ui.classList.remove('quiet') };
+  let hid = 0; const wake = (t = 4) => { hid = t; s.tap = false; ui.classList.remove('quiet') };
 
   function step(dt) {
     if (!s.open || OUT.offline) return false;
     if (s.W !== view.clientWidth || s.H !== view.clientHeight) frame();
     geoTick(); clk += dt; const g = 1 - Math.exp(-dt * 7); for (const k in o) c[k] += (o[k] - c[k]) * g;
-    if (OUT.on && hid > 0 && (hid -= dt) <= 0) ui.classList.add('quiet');
+    if (s.full && s.st === 'play' && hid <= 0 && !ui.classList.contains('quiet')) hid = 3;
+    if ((OUT.on || s.full && s.st === 'play' && sh.hidden) && hid > 0 && (hid -= dt) <= 0) ui.classList.add('quiet');
+    if (s.full && !OUT.on && s.st !== 'play' && !s.tap && ui.classList.contains('quiet')) wake();
     if (s.path === 'F') {
       if (TL.on) {
         if (s.yrMode === 'range' || s.st !== 'stop') {
@@ -767,6 +798,7 @@ const TREC = (() => {
     const b = e.target.closest('button'); if (!b) return; if (s.path === 'K') b.blur();
     if (b === open) { s.path = 'F'; kp = null; s.lab = st.lab; show(true) }
     else if (b.id === 'tr-home') restoreEntry();
+    else if (b.id === 'tr-fs') { b.blur(); setFull(!s.full) }
     else if (b.id === 'tr-x') { if (s.main) showMain(false); else show(false) }
     else if (b.id === 'tr-set') { sh.hidden = !sh.hidden; b.setAttribute('aria-expanded', !sh.hidden); if (!sh.hidden) setTab(shot() ? 'dir' : 'shoot'); sh.style.setProperty('--b', bar.offsetHeight + 'px'); sync() }
     else if (b.dataset.tab) setTab(b.dataset.tab);
@@ -826,8 +858,8 @@ const TREC = (() => {
     if (ldr) ldr.addEventListener('input', e => LENS.setFocusDist(LENS.sliderToDist(e.target.value)));
     LENS.onChange(() => { if (s.open) sync() });
   }
-  addEventListener('keydown', e => { if (!s.open) return; if (e.key === 'Escape') { if (OUT.offline) OUT.cancel(); else if (OUT.on) OUT.end(); else if (!OUT.close()) s.st !== 'stop' ? stop() : (s.main ? showMain(false) : show(false)) } else if (e.key === ' ' && !/BUTTON|INPUT|TEXTAREA/.test((e.target || {}).tagName)) { e.preventDefault(); s.st === 'play' ? pause() : play() } else if (s.path === 'F' && TL.on && /^[1-6]$/.test(e.key)) { s.seek = null; TL.to(+e.key - 1) } });
-  let lt = 0; cv.addEventListener('pointerup', e => { if (!s.open || !e.isPrimary || !s.dn || Math.hypot(e.clientX - s.dn[0], e.clientY - s.dn[1]) > 9 || performance.now() - s.dn[2] > 400) return; if (OUT.on) wake(); const n = performance.now(); if (s.path === 'F' && TL.on && n - lt < 380) { lt = 0; s.seek = null; TL.to((Math.round(st.tw ? st.tw.b : st.e) + 1) % 6) } else lt = n }); hint.addEventListener('click', () => wake());
+  addEventListener('keydown', e => { if (!s.open) return; if (e.key === 'Escape') { if (OUT.offline) OUT.cancel(); else if (OUT.on) OUT.end(); else if (!OUT.close()) s.full ? setFull(false) : s.st !== 'stop' ? stop() : (s.main ? showMain(false) : show(false)) } else if (e.key === ' ' && !/BUTTON|INPUT|TEXTAREA/.test((e.target || {}).tagName)) { e.preventDefault(); s.st === 'play' ? pause() : play() } else if (s.path === 'F' && TL.on && /^[1-6]$/.test(e.key)) { s.seek = null; TL.to(+e.key - 1) } });
+  let lt = 0; cv.addEventListener('pointerup', e => { if (!s.open || !e.isPrimary || !s.dn || Math.hypot(e.clientX - s.dn[0], e.clientY - s.dn[1]) > 9 || performance.now() - s.dn[2] > 400) return; if (OUT.on) wake(); else if (s.full) { if (ui.classList.contains('quiet')) wake(); else if (!sh.hidden) { sh.hidden = true; sync() } else { ui.classList.add('quiet'); s.tap = true } } const n = performance.now(); if (s.path === 'F' && TL.on && n - lt < 380) { lt = 0; s.seek = null; TL.to((Math.round(st.tw ? st.tw.b : st.e) + 1) % 6) } else lt = n }); hint.addEventListener('click', () => wake());
   const pack = () => s.open && TL.on ? '.' + [shot() && !SHOT.key ? 'E' : s.path, shot() && !SHOT.key ? 30 : Math.round(s.dur), s.mask, ['am', 'dusk', 'night'].indexOf(s.light), (s.lab ? 1 : 0) + (s.card !== '0' ? 2 : 0) + (s.note ? 4 : 0) + (s.geo ? 8 : 0) + (s.card === '2' ? 16 : 0) + (s.sig ? 32 : 0)].join('.') : '';
   function unpack(t) { const m = String(t).match(/^\d+\.\d+\.([A-K]|S\d{1,2})\.(\d{1,2})\.(9|16|0)\.([0-2])\.(\d{1,2})$/); const S = m && m[1][1] && SHOT.get(m[1]); if (!m || !S && !DUR.includes(+m[2])) return; s.path = S ? 'F' : m[1][1] ? 'F' : m[1]; if (!S) s.dur = +m[2]; s.mask = m[3]; const l = ['am', 'dusk', 'night'][+m[4]]; s.lab = !!(m[5] & 1); s.card = m[5] & 2 ? m[5] & 16 ? '2' : 'all' : '0'; s.note = !!(m[5] & 4); s.geo = !!(m[5] & 8); s.sig = !!(m[5] & 32); setMainLight(l); show(true); if (S) { const c = s.card, b = s.lab, x = s.mask; pick(m[1]); s.card = c; s.lab = st.lab = b; s.mask = x; if (TL.on) TL.flags(); frame(); reset(); sync() } }
   const leave = () => { if (s.main) showMain(false); else show(false) };
