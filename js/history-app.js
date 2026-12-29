@@ -40,6 +40,54 @@
   const tBtn = document.querySelector('#modesw button[data-m="time"]');
   if (tBtn) tBtn.hidden = true;
 
+  /* 右上角「選項」選單與 GPS 定位鈕 */
+  const moreBtn = document.getElementById('v-more'), togm = document.getElementById('togm'), gpsBtn = document.getElementById('v-gps');
+  const closeTogM = () => { if (!togm || togm.hidden) return; togm.hidden = true; if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false') };
+  window.closeTogM = closeTogM;
+  if (moreBtn && togm) {
+    moreBtn.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const open = togm.hidden;
+      togm.hidden = !open;
+      moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', ev => {
+      if (!togm.hidden && !togm.contains(ev.target) && ev.target !== moreBtn && !moreBtn.contains(ev.target)) closeTogM();
+    });
+    addEventListener('keydown', ev => { if (ev.key === 'Escape') closeTogM() });
+  }
+  const bindTog = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', () => { fn(); closeTogM() }) };
+  bindTog('v-tl-lab', () => typeof TL !== 'undefined' && TL.toggleFlag('lab'));
+  bindTog('v-tl-sun', () => typeof TL !== 'undefined' && TL.toggleSunFlow());
+  bindTog('v-tl-cn', () => typeof TL !== 'undefined' && TL.toggleFlag('canalGhost'));
+  bindTog('v-tl-gh', () => typeof TL !== 'undefined' && TL.toggleFlag('ghost'));
+  if (gpsBtn) {
+    gpsBtn.addEventListener('click', () => {
+      if (!navigator.geolocation) { toast('此瀏覽器不支援 GPS 定位'); return }
+      if (!location.protocol.startsWith('https') && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+        toast('GPS 定位需要 HTTPS 連線'); return;
+      }
+      gpsBtn.classList.add('busy'); gpsBtn.disabled = true;
+      toast('正在取得目前位置…');
+      navigator.geolocation.getCurrentPosition(pos => {
+        gpsBtn.classList.remove('busy'); gpsBtn.disabled = false;
+        const r = typeof TL !== 'undefined' ? TL.locate(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy) : { ok: false };
+        if (r && r.ok) {
+          gpsBtn.classList.add('on');
+          toast('已定位到目前位置，拉動年份條可看前世今生');
+        } else if (r && r.distKm != null) {
+          toast(`您目前不在大台北模型範圍內（距台北市中心約 ${r.distKm} 公里）`);
+        } else {
+          toast('定位完成，但歷史場景尚未就緒');
+        }
+      }, err => {
+        gpsBtn.classList.remove('busy'); gpsBtn.disabled = false;
+        const m = err && err.code === 1 ? '尚未允許定位權限，請在瀏覽器設定中開啟' : err && err.code === 3 ? '取得定位逾時，請到開闊處再試' : '暫時無法取得位置，請稍後再試';
+        toast(m);
+      }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 });
+    });
+  }
+
   /* Service Worker：避開瀏覽器 HTTP 快取拿到舊頁（搭配 <base href="../"> 解析至根目錄 sw.js） */
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => { });

@@ -1,5 +1,5 @@
 /* 時間軸模式（js/timeline.js）：直式手機為準 */
-body.timeline #view>*:not(canvas):not(#tlui):not(#tog):not(#modesw):not(#toast):not(#findp),body.timeline #v-hq,body.timeline #v-more,body.timeline #togm,body.timeline #bldp,body.timeline #homep,body.timeline #a2hs,body.timeline main,body.timeline #deco{display:none!important}
+body.timeline #view>*:not(canvas):not(#tlui):not(#tog):not(#modesw):not(#toast):not(#findp),body.timeline #v-hq,body.timeline:not(.his-entry) #v-more,body.timeline:not(.his-entry) #togm,body.timeline #bldp,body.timeline #homep,body.timeline #a2hs,body.timeline main,body.timeline #deco{display:none!important}
 body.tlload #a2hs,body.tlload #view>*:not(canvas):not(#tlui):not(#toast):not(#load),#tlui #tlp,#tlui #tl-note{display:none!important}body.timeline #tlui #tlp,body.timeline #tlui #tl-note:not([hidden]){display:block!important}
 body.timeline{overflow:hidden}body.timeline #view{height:100vh!important;height:var(--vh,100dvh)!important}
 #modesw button[data-m=time].on{background:#c8794a;color:#1b0f08}
@@ -22,8 +22,12 @@ body.timeline{overflow:hidden}body.timeline #view{height:100vh!important;height:
 #tl-ev{flex:1;min-width:0;font-size:14px;line-height:20px;max-height:40px;overflow:hidden}
 #tl-min{align-self:flex-start;flex:none;width:44px;height:44px;margin:-6px -8px -6px -4px;border:0;background:none;color:#cfc6b8;font-size:20px;cursor:pointer}
 .tl-ax{padding-top:2px}
-/* 滑桿兩端對齊第一顆和最後一顆年代按鈕的中心 */
-#tl-r{display:block;width:calc(80% + 24px);margin:0 auto;height:26px;accent-color:#e08a55;cursor:pointer;touch-action:none}
+/* 滑桿兩端對齊第一顆和最後一顆年代按鈕的中心，並預留里程碑刻度點 */
+.tl-rw{position:relative;width:calc(80% + 24px);margin:0 auto}
+#tl-ticks{position:absolute;left:9px;right:9px;top:calc(50% - 8px);height:0;pointer-events:none;z-index:3}
+#tl-ticks i{position:absolute;top:0;width:4px;height:4px;border-radius:50%;background:rgba(255,224,178,.95);box-shadow:0 0 0 1px rgba(20,17,15,.75);transform:translate(-50%,-50%);transition:transform .16s ease,background .16s ease}
+#tl-ticks i.hit{transform:translate(-50%,-50%) scale(2.1);background:#fff;box-shadow:0 0 8px rgba(255,217,168,.95)}
+#tl-r{position:relative;z-index:2;display:block;width:100%;margin:0;height:26px;background:transparent;accent-color:#e08a55;cursor:pointer;touch-action:none}
 .tl-ys{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
 .tl-ys button,.tl-ch button,.tl-vw button{height:42px;border:1px solid rgba(255,255,255,.22);border-radius:9px;background:rgba(255,255,255,.07);color:#f4eee4;font:600 15px "Noto Sans TC",sans-serif;cursor:pointer;white-space:nowrap}
 .tl-ys button.on{background:#c8794a;border-color:#c8794a;color:#1b0f08}
@@ -32,8 +36,9 @@ body.timeline{overflow:hidden}body.timeline #view{height:100vh!important;height:
 .tl-ch{display:flex;gap:5px;margin-top:6px}
 .tl-ch button{flex:1 1 auto;height:40px;padding:0 8px;font-size:14px;font-weight:500}
 .tl-ch button.on,.tl-vw button.on{background:rgba(224,138,85,.28);border-color:#e08a55}
-#tlp.min .tl-ch,#tlp.min .tl-vw,#tlp.min #tl-r{display:none}
-#tlp.min .tl-hd{margin-bottom:6px}#tlp.min #tl-ev{white-space:nowrap;overflow:hidden;display:block;text-overflow:ellipsis}
+#tlp.min .tl-ch,#tlp.min .tl-vw,#tlp.min .tl-ys{display:none}
+#tlp.min .tl-rw{width:100%;margin-top:2px}
+#tlp.min .tl-hd{margin-bottom:2px}#tlp.min #tl-ev{white-space:nowrap;overflow:hidden;display:block;text-overflow:ellipsis}
 #tlui button:focus-visible,#tl-r:focus-visible{outline:2px solid #ffd9a8;outline-offset:1px}
 @media (max-height:500px){#tlp{left:auto;right:0;width:min(560px,68vw);margin:0;border-radius:14px 0 0 0;padding:6px 12px 8px}#tl-ev{font-size:13px}#tl-r{height:20px}.tl-ys button,.tl-ch button,.tl-vw button,.tl-pl button{height:32px}.tl-ch,.tl-vw{margin-top:5px}#tl-note{top:auto;bottom:8px}}
 /* 錄影模式（js/timeline-rec.js） */
@@ -137,4 +142,13 @@ body.tlrec #top,body.tlrec #tabs,body.tlrec #btns,body.tlrec #compass,body.tlrec
 #v-home-link.his-home:hover{background:#c8794a;color:#1b0f08}
 body.his-entry #modesw{display:none!important}
 body.his-entry #tog,body.timeline #tog{top:8px;z-index:15}
+body.his-entry #togm{z-index:16;min-width:152px}
+body.his-entry #togm button{display:flex;align-items:center;justify-content:flex-start;width:100%;box-sizing:border-box;min-height:36px;padding:7px 12px;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:rgba(255,255,255,.06);color:#f4eee4;font:500 13.5px/1.25 "Noto Sans TC",sans-serif;cursor:pointer;text-align:left;white-space:nowrap}
+body.his-entry #togm button:hover{background:rgba(255,255,255,.14)}
+body.his-entry #togm button.on{background:rgba(200,121,74,.34);border-color:#e08a55;color:#fff4e3}
+#tog>#v-gps{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Ccircle cx='12' cy='12' r='8' stroke-opacity='.85'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3'/%3E%3C/svg%3E")}
+#tog>#v-gps.on{background:#2b8cff;border-color:#6cb4ff;color:#fff}
+@keyframes gpsPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.08);opacity:.72}}
+#tog>#v-gps.busy::before{animation:gpsPulse 1s ease-in-out infinite}
+#tl-lab span.gps{background:rgba(25,112,232,.92);border:1px solid rgba(255,255,255,.8);box-shadow:0 2px 10px rgba(25,112,232,.55);font-weight:700}
 #tog>#v-log{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'/%3E%3C/svg%3E")}
