@@ -107,14 +107,17 @@ const files = [
 ];
 
 const indexPath = path.join(dir, 'index.html');
+const taipeiIndex = path.join(dir, 'taipei', 'index.html');
 const verPath = path.join(dir, 'version.js');
-const rawHtml = fs.readFileSync(indexPath, 'utf8');
-const normHtml = rawHtml
+const normHtmlFn = s => s
   .replace(/\?v=[0-9.-]+/g, '?v=VER')
   .replace(/const VERSION = '[^']+', NOTE = .*, box =/, "const VERSION = 'VER', NOTE = \"\", box =");
+const rawHtml = fs.readFileSync(indexPath, 'utf8');
+const rawTaipei = fs.existsSync(taipeiIndex) ? fs.readFileSync(taipeiIndex, 'utf8') : '';
 
 const h = crypto.createHash('md5');
-h.update(normHtml);
+h.update(normHtmlFn(rawHtml));
+if (rawTaipei) h.update(normHtmlFn(rawTaipei));
 for (const rel of files) {
   const p = path.join(dir, rel);
   if (fs.existsSync(p)) h.update(fs.readFileSync(p));
@@ -163,11 +166,14 @@ const updatedHtml = rawHtml
     `const VERSION = '${ver}', NOTE = ${JSON.stringify(note)}, box =`
   );
 fs.writeFileSync(indexPath, updatedHtml, 'utf8');
-// 同步更新獨立入口 taipei/index.html 的快取參數 ?v=...
-const taipeiIndex = path.join(dir, 'taipei', 'index.html');
-if (fs.existsSync(taipeiIndex)) {
-  const th = fs.readFileSync(taipeiIndex, 'utf8')
-    .replace(/((?:css|data|js)\/[a-zA-Z0-9_.-]+)\?v=[0-9.-]+/g, `$1?v=${ver}`);
+// 同步更新獨立入口 taipei/index.html 的快取參數 ?v=... 與內嵌版號
+if (rawTaipei) {
+  const th = rawTaipei
+    .replace(/((?:css|data|js)\/[a-zA-Z0-9_.-]+)\?v=[0-9.-]+/g, `$1?v=${ver}`)
+    .replace(
+      /const VERSION = '[^']+', NOTE = .*, box =/,
+      `const VERSION = '${ver}', NOTE = ${JSON.stringify(note)}, box =`
+    );
   fs.writeFileSync(taipeiIndex, th, 'utf8');
 }
 console.log(`synced grand-landmark (${files.length + 1} files), VERSION ${ver}, HASH ${hash}`);

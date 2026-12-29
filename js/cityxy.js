@@ -11,9 +11,12 @@ const CITYNEAR = (() => {
         if (w > 5) for (let t = 0; t < L; t += w > 9 ? 34 : 46) for (const s of [-1, 1]) Q.push(a + ux * t + nx * s * .9, 9, b + uz * t + nz * s * .9) } }
       near.push(put(P, mat(0x6a6c70, .4), true)); lamps(Q, null, 1.7, [1, .72, .4]) }
     const v = bin(D.B), n = v.byteLength / 8, bg = new T.BoxGeometry(1, 1, 1); bg.translate(0, .5, 0); { const ix = [...bg.index.array]; ix.splice(18, 6); bg.setIndex(ix); bg.clearGroups() }
+    const reps = typeof FUTW !== 'undefined' ? FUTW.filter(o => o.rep).map(o => o.rep) : [];
+    const inRep = (x, z) => reps.some(r => x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3]);
     const bm = new T.MeshStandardMaterial({ color: 0xffffff, roughness: .85 }), FC = ['#cdc8be', '#bfbbb2', '#b3b1ab', '#c4baac', '#adb0b1', '#bda791', '#a89d93'].map(lin), GC = ['#8fa3ad', '#7f949c', '#a3aeb0', '#b9bcb8'].map(lin), LC = [[1, .78, .47], [1, .87, .67], [.86, .9, 1]], pts = [], pc = []; im = new T.InstancedMesh(bg, bm, n); const A = im.instanceMatrix.array;
     for (let i = 0; i < n; i++) {
       const x = v.getInt16(i * 8, true), z = v.getInt16(i * 8 + 2, true), w = v.getUint8(i * 8 + 4), d = v.getUint8(i * 8 + 5), a = -v.getUint8(i * 8 + 6) * Math.PI / 180, h = v.getUint8(i * 8 + 7), c = Math.cos(a), s = Math.sin(a), k = i * 16; if (h >= 25) tall = i + 1;
+      if (inRep(x, z)) { A.fill(0, k, k + 15); A[k + 15] = 1; im.setColorAt(i, FC[0]); continue }
       A[k] = c * w; A[k + 2] = -s * w; A[k + 5] = h + 2.5; A[k + 8] = s * d; A[k + 10] = c * d; A[k + 12] = x; A[k + 13] = -2.5; A[k + 14] = z; A[k + 15] = 1; const F = h > 60 && w * d > 700 ? GC : FC; im.setColorAt(i, F[(rn() * F.length) | 0]);
       for (let q = Math.min(LITE ? 2 : 14, Math.ceil((w + d) * h / 700)); q--;) { const e = (rn() * 4) | 0, u = rn() - .5, lx = e < 2 ? u * w : (e === 2 ? .5 : -.5) * w + (e === 2 ? .5 : -.5), lz = e < 2 ? (e ? .5 : -.5) * d + (e ? .5 : -.5) : u * d, b = .35 + rn() * .5, l = LC[(rn() * 3) | 0]; pts.push(x + lx * c + lz * s, 2 + rn() * Math.max(1, h - 3), z - lx * s + lz * c); pc.push(l[0] * b, l[1] * b, l[2] * b) }
     }

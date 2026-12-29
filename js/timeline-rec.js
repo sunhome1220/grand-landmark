@@ -156,7 +156,7 @@ const TREC = (() => {
       const a = st.fr ? st.fr.w / st.fr.h : (s.mask === '16' ? 16 / 9 : 9 / 16);
       const d = SHOT.loadDir(a);
       if (d) {
-        if (TL.on && d.script.canals) { st.canal = d.script.canals; TL.flags() }
+        if (TL.on && d.script.canals) { st.canalGhost = d.script.canals === 'ghost'; TL.flags() }
         cur = t => {
           const ev = d.evalAt(t * d.totalSec);
           P.set(ev.pos.x, ev.pos.y, ev.pos.z);

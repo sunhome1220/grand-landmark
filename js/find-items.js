@@ -11,12 +11,19 @@ const FINDX = {};   // 這幾個檔案共用的狀態與函式（會變的值一
   D.P.forEach((p, i) => { const b = []; D.B.forEach((q, k) => { if (q[0] === i) b.push([q[3], q[1], flr(q[1], FLOORS[k][0], q[2], FLOORS[k][1])]) }); if (b.length) add(p[0], [p[0] === '久泰宸品' ? '即將完工' : p[1], p[2]].filter(Boolean).join(' '), 'b', b) });
   { const q = items.find(i => i.n === '麗翠珍寶'); if (q) q.va = 1.35 }   /* 從河岸側看，南邊緊鄰新濠一川 */
   add('三輝玳門', '已完工', 'b', [[OLDFP.sh, 108, flr(108, 32, 3.2, 0)]]); add('昇陽立都', '已完工', 'b', [[OLDFP.y35, 119, flr(119, 35, 3.25, 0)], [OLDFP.y27, 91, flr(91, 27, 3.2, 0)]]);
-  FUTW.forEach(o => add(o.n.replace(/ (約 )?\d.*$/, ''), (/規劃/.test(o.n) ? '規劃中' : '興建中 ' + (o.n.match(/(\d{4})）/) || ['', ''])[1]), 'l', [[sq(o.x, o.z, 22), o.h]]));
+  FUTW.forEach(o => {
+    const yr = (o.n.match(/(\d{4})）/) || ['', ''])[1];
+    const st = o.st || (/規劃/.test(o.n) ? 'plan' : 'todo');
+    const lbl = st === 'done' ? ('已完工' + (yr ? ' ' + yr : '')) : st === 'plan' ? '規劃中' : ('興建中' + (yr ? ' ' + yr : ''));
+    add(o.n.replace(/\s+(?:約\s*)?\d+(?:\.\d+)?(?:／\d+)?\s*m.*$/, ''), lbl, 'l', o.b || [[sq(o.x, o.z, 22), o.h]], o.a || '');
+    Object.assign(items[items.length - 1], { fk: o.k, site: o.site || null });
+  });
   SWB.forEach(b => { add(b.n, b.s || '已完工', 'b', (b.B || [[b.f, b.h, b.fl]]).map(([f, h, fl, f0]) => [f, h, Object.assign(flr(h, fl, 3.2, 0), f0 && { f0 })]), b.a); Object.assign(items[items.length - 1], { va: b.va, bn: b.bn, sd: b.dt, note: b.note, alt: b.alt }); if (b.B) { const q = items[items.length - 1]; q.x = q.cx; q.z = q.cz } });
   /* 板橋、三重、萬華、中和 2021 年後完工的新成屋（data/newbuild.js） */
   items.forEach(i => { i.dt = i.sd || (/新碩鼎和|台北晶麒/.test(i.n) ? '萬華' : '板橋') });
   NEWB.B.forEach(([n, d, y, fl, h, est, f, a]) => { add(n, `已完工 ${y}・${NEWB.D[d]}`, 'b', f.map(q => [q, h + .05, flr(h, fl, 3.2, 0)]), a); Object.assign(items[items.length - 1], { dt: NEWB.D[d], note: est ? '位置依門牌，輪廓大小為推估' : '' }) });
   LMK.forEach(l => { if (/^新巨蛋/.test(l.name)) return; if (l.y0) { add(l.name.replace(/（.*$/, ''), '地標', 'p', [[sq(l.x, l.z, l.r), l.top - l.y0]], l.a); Object.assign(items[items.length - 1], { y0: l.y0, vd: l.vd, va: l.va, ch: l.ch, alt: l.alt }) } else if (l.r) add(l.name.replace(/（.*$/, ''), '地標', 'p', [[sq(l.x, l.z, l.r), l.top]], l.a + ' ' + l.name); else if (/總統府|紀念堂|國家/.test(l.name)) add(l.name.replace(/（.*$/, ''), '地標', 'p', [[sq(l.x, l.z, 58), l.top]], '兩廳院'); else if (!/摩天輪|大巨蛋/.test(l.name)) add(l.name.replace(/（.*$/, ''), '', 'l', [[sq(l.x, l.z, 20), l.top]], /三重站聯開/.test(l.name) ? '潤泰CITY PARK' : '') });
+  if (typeof BEIMEN !== 'undefined') { const bm = items.find(i => i.n === '北門'); if (bm) bm.alt = BEIMEN.alt }
   add('台北 101', '', 'l', [[sq(T101[0], T101[1], 24), 455]], 'taipei101'); add('台北雙星 D1', '興建中', 'l', [[sq(TW_D1[0], TW_D1[1], 30), 360]], '台北雙子星'); add('台北雙星 C1', '興建中', 'l', [[sq(TW_C1[0], TW_C1[1], 28), 280]], '台北雙子星');
   CITYFAR.C.forEach(c => add(c.n, '學校', 'p', [[c.g[0], 16]]));
   JN.labels.forEach(l => { if (l[1] !== 'pk') return; const n = l[0].replace('🌳 ', ''), e = l[4] || {}, y0 = Math.round(l[2][1] - 10), r = e.area ? Math.min(260, Math.max(25, Math.sqrt(e.area) * .6)) : l[3] > 4000 ? 260 : 70; add(n, e.dt ? `${e.dt}區公園綠地・約 ${e.area < 1e4 ? Math.round(e.area / 100) * 100 + ' m²' : (e.area / 1e4).toFixed(1) + ' 公頃'}` : '公園', 'p', [[sq(l[2][0], l[2][2], r), 6]]); const i = items[items.length - 1]; if (e.dt) i.pd = e.dt; if (y0 > 2) Object.assign(i, { y0, vd: 260, ch: 190 }); if (items.some(q => q !== i && q.n === n)) i.cn = n + Math.round(l[2][0] / 40) + ',' + Math.round(l[2][2] / 40) });

@@ -4,8 +4,16 @@
    1940 第三代車站（1986 拆）；1961/4/22 中華商場落成，八棟三層、總長 1,171 m（1992/10 拆）；1978/10/10 北門高架橋通車，繞過北門北側；1982/5/1 忠孝橋；1988/7 淡水線停駛；1989/9/2 鐵路地下化、
    第四代車站（149×110×48 m）；1995 延平南北路匝道、1999 塔城街匝道拆除；2016/2 高架橋、2016/10 臺北西站拆除；2017/8 北門廣場；2018/10 三井倉庫東移 51 m 重組開放。
    示意：鐵軌的線形與股數（照今市民大道、中華路與史料描述畫，沒有找到可對位的舊圖）、清代鐵橋位置、高架橋寬度高度與匝道線形、各車站與鐵道飯店的外形大小、臺北西站的外形與啟用年、列車 */
-/* 平滑曲線：[x, z, 高] 每 st 公尺一點 */
-FC.path = (P, st = 20) => { const c = new T.CatmullRomCurve3(P.map(p => new T.Vector3(p[0], p[2] || 0, p[1])), false, 'centripetal'); return c.getSpacedPoints(Math.max(2, Math.round(c.getLength() / st))).map(v => [v.x, v.z, v.y]) };
+/* 平滑曲線與高架橋工具（若 fc-north.js 已載入則直接共用） */
+if (!FC.path) {
+  FC.path = (P, st = 20) => { const c = new T.CatmullRomCurve3(P.map(p => new T.Vector3(p[0], p[2] || 0, p[1])), false, 'centripetal'); return c.getSpacedPoints(Math.max(2, Math.round(c.getLength() / st))).map(v => [v.x, v.z, v.y]) };
+  FC.ribbon = (B, q, w, y, col, o = 0) => { const e = q.map((p, i) => { const a = q[Math.max(0, i - 1)], b = q[Math.min(q.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L; return [-1, 1].map(s => [p[0] + nx * (o + s * w / 2), p[2] + y, p[1] + nz * (o + s * w / 2)]) }); for (let i = 0; i < q.length - 1; i++) B.quad(e[i][0], e[i + 1][0], e[i + 1][1], e[i][1], col); return e };
+  FC.deck = (B, q, w, piers = 30) => {
+    const C = GY.col, RD = C('#6a6d70'), CO = C('#b7b2a6'), DK = C('#8f8b82'); FC.ribbon(B, q, w, 0, RD); FC.ribbon(B, q, .35, .06, C('#dcd8c8')); let run = piers / 2;
+    const a = FC.ribbon(B, q, w * .8, -1.35, DK), e = q.map((p, i) => { const s = Math.max(0, i - 1), t = Math.min(q.length - 1, i + 1), L = Math.hypot(q[t][0] - q[s][0], q[t][1] - q[s][1]) || 1, nx = -(q[t][1] - q[s][1]) / L * w / 2, nz = (q[t][0] - q[s][0]) / L * w / 2; return [-1, 1].map(k => (y, m = 1) => [p[0] + nx * k * m, Math.max(.02, p[2] + y), p[1] + nz * k * m]) });
+    for (let i = 0; i < q.length - 1; i++) { for (const k of [0, 1]) { B.quad(e[i][k](-1), e[i + 1][k](-1), e[i + 1][k](.95), e[i][k](.95), CO); if (q[i][2] < 3.2) B.quad(e[i][k](-9), e[i + 1][k](-9), e[i + 1][k](-1), e[i][k](-1), CO) } run += Math.hypot(q[i + 1][0] - q[i][0], q[i + 1][1] - q[i][1]); if (run > piers && q[i][2] > 3.2) { run = 0; const f = GY.frame(q[i][0], q[i][1], Math.atan2(q[i + 1][1] - q[i][1], q[i + 1][0] - q[i][0])); B.box(f, 0, 0, 0, 1.6, w * .34, q[i][2] - 2, CO); B.box(f, 0, 0, q[i][2] - 2.2, 1.9, w * .82, .9, CO) } }
+  };
+}
 /* 鐵路：yr＝[通車, 停用]、w＝路床寬 */
 FC.RAIL = [
   { n: 'main', yr: [1901.6, 1989.7], w: 11, k: 2, p: [[3000, -330], [2300, -380], [1596, -456], [1100, -545], [800, -600], [558, -647], [154, -762], [20, -800], [-60, -806], [-130, -785], [-190, -757], [-240, -735], [-290, -706], [-328, -668], [-356, -620], [-393, -509], [-504, -87], [-594, 219], [-642, 443], [-720, 580], [-860, 700], [-1080, 800], [-1319, 880], [-1800, 1130], [-2350, 1560], [-2620, 1760], [-3000, 1960]] },
@@ -14,14 +22,6 @@ FC.RAIL = [
 for (const R of FC.RAIL) R.q = FC.path(R.p);
 /* 點到鐵路的距離（台北城座標）；田、農家、樹要讓開 */
 FC.railD = (x, z) => { let d = 1e9; for (const R of FC.RAIL) for (const p of R.q) d = Math.min(d, Math.hypot(p[0] - x, p[1] - z)); return Math.abs((x * Math.cos(FC.A) + z * Math.sin(FC.A)) - 130) < 220 && Math.abs(-x * Math.sin(FC.A) + z * Math.cos(FC.A) + 775) < 95 ? 0 : d };
-/* 長條：沿 q 畫寬 w、偏移 o 的帶子；q 第三個值是高 */
-FC.ribbon = (B, q, w, y, col, o = 0) => { const e = q.map((p, i) => { const a = q[Math.max(0, i - 1)], b = q[Math.min(q.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L; return [-1, 1].map(s => [p[0] + nx * (o + s * w / 2), p[2] + y, p[1] + nz * (o + s * w / 2)]) }); for (let i = 0; i < q.length - 1; i++) B.quad(e[i][0], e[i + 1][0], e[i + 1][1], e[i][1], col); return e };
-/* 高架橋：橋面、兩側護欄、底面、橋墩 */
-FC.deck = (B, q, w, piers = 30) => {
-  const C = GY.col, RD = C('#6a6d70'), CO = C('#b7b2a6'), DK = C('#8f8b82'); FC.ribbon(B, q, w, 0, RD); FC.ribbon(B, q, .35, .06, C('#dcd8c8')); let run = piers / 2;
-  const a = FC.ribbon(B, q, w * .8, -1.35, DK), e = q.map((p, i) => { const s = Math.max(0, i - 1), t = Math.min(q.length - 1, i + 1), L = Math.hypot(q[t][0] - q[s][0], q[t][1] - q[s][1]) || 1, nx = -(q[t][1] - q[s][1]) / L * w / 2, nz = (q[t][0] - q[s][0]) / L * w / 2; return [-1, 1].map(k => (y, m = 1) => [p[0] + nx * k * m, Math.max(.02, p[2] + y), p[1] + nz * k * m]) });
-  for (let i = 0; i < q.length - 1; i++) { for (const k of [0, 1]) { B.quad(e[i][k](-1), e[i + 1][k](-1), e[i + 1][k](.95), e[i][k](.95), CO); if (q[i][2] < 3.2) B.quad(e[i][k](-9), e[i + 1][k](-9), e[i + 1][k](-1), e[i][k](-1), CO) } run += Math.hypot(q[i + 1][0] - q[i][0], q[i + 1][1] - q[i][1]); if (run > piers && q[i][2] > 3.2) { run = 0; const f = GY.frame(q[i][0], q[i][1], Math.atan2(q[i + 1][1] - q[i][1], q[i + 1][0] - q[i][0])); B.box(f, 0, 0, 0, 1.6, w * .34, q[i][2] - 2, CO); B.box(f, 0, 0, q[i][2] - 2.2, 1.9, w * .82, .9, CO) } }
-};
 FC.west = () => {
   const B = new FC.Batch(), H = new FC.Batch(), C = GY.col, F = FC.F, DK = C('#3a3f42'), WT = C('#d8d2c2'), BR = C('#9a4a38'), GR = C('#5f6365'), GL = C('#5d6d75'), at = (x, z) => GY.frame(x, z, FC.A), ys = (u, v) => FC.w(u, 0, v), sh = (f, du, dv) => (u, y, v) => f(u + du, y, v + dv);   /* B 今天的場景也要（淡接時兩邊一致），H 只在歷史場景 */
   /* 整排窗：f 的 v0 面上，w 寬、n 格 */
@@ -55,9 +55,9 @@ FC.west = () => {
     const wh = f => { B.box(f, 0, 0, 0, 14, 21, 7.6, BR); B.box(f, 0, 0, 3.8, 14.4, 21.4, .4, WT); GY.hip(B, f, 0, 0, 7.6, 7.8, 11.3, .4, 4, 4, 0, C('#6b6560')); for (const s of [-1, 1]) for (const u of [-4.4, 0, 4.4]) { B.box(f, u, s * 10.55, 0, 3, .2, 2.4, DK); B.cyl(f, u, s * 10.4, 2.2, 1.5, .9, .8, DK, 8); B.box(f, u, s * 10.55, 4.8, 1.1, .2, 2.1, DK) } };
     B.E = F(1914.8, 2016.3); wh(at(-124, -721)); B.E = F(2018.8); wh(at(-73, -707)) }
   { /* 臺北西站（2016 年 10 月拆） */
-    const p = ys(-105, -694), f = at(p[0], p[2]); B.E = F(1989, 2016.8); B.box(f, 0, 0, 0, 76, 20, 9, C('#c9c4b8')); for (const y of [1, 5.4]) win(B, f, 10.1, 72, y, 2.4, 14, y > 2 ? GL : DK); B.box(f, 0, 14, 4, 78, 9, .5, C('#7f9aa8')) }
-  { /* 北門廣場（2017）：鋪面、草地，地上標出舊城牆的位置 */
-    const g = FC.GATES[0], f = sh(FC.w, g.u, g.v); B.E = F(2017.6); B.box(f, 4, 2, .3, 62, 46, .16, C('#bdb5a5')); B.box(f, 24, 14, .4, 18, 14, .2, C('#86a35c')); B.box(f, -17, 15, .4, 16, 12, .2, C('#86a35c')); for (const s of [-1, 1]) B.box(f, s * 19 + 4, 0, .46, 21, 4, .3, C('#8f897c')); { const p = ys(-105, -694), q = at(p[0], p[2]); B.box(q, 0, 6, .3, 110, 34, .16, C('#c4bdae')); for (let u = -44; u <= 44; u += 22) B.box(q, u, 8, .4, 12, 9, .3, C('#86a35c')) } }
+    const p = ys(-105, -694), f = at(p[0], p[2]); B.E = FC.S(1989, 2016.8); B.box(f, 0, 0, 0, 76, 20, 9, C('#c9c4b8')); for (const y of [1, 5.4]) win(B, f, 10.1, 72, y, 2.4, 14, y > 2 ? GL : DK); B.box(f, 0, 14, 4, 78, 9, .5, C('#7f9aa8')) }
+  /* 北門廣場改建前後四階段（js/fc-north.js） */
+  FC.plaza(B, { west: true });
 
   /* ---------- 中華商場：沿鐵路東側八棟，一樓兩側騎樓、二三樓外廊 ---------- */
   { const q = FC.path([[-342, -630], [-379, -512], [-490, -91], [-580, 215], [-628, 439]], 1), n = q.length, W = C('#c6c0b0'), SG = ['#a8503c', '#4f7384', '#c09a48', '#5f7a58', '#8a5a78', '#b9b3a4'].map(C), r = GY.rand(1961); B.E = F(1961.3, 1992.8);
@@ -66,7 +66,7 @@ FC.west = () => {
       B.g = .9; for (let i = 0; i < 2; i++) { const u = (i - .5) * L * .55 + r() * 12, h = 4 + r() * 5; B.box(f, u, 0, 10.5, 9 + r() * 6, .5, h, GY.pick(r, SG)) } B.g = 0 } }
 
   /* ---------- 北門高架橋、忠孝橋 ---------- */
-  B.E = F(1978.8, 2016.1); FC.deck(B, FC.path([[-740, -858, 9.6], [-675, -836, 9.6], [-561, -805, 9.4], [-440, -778, 8], [-330, -757, 7.6], [-250, -741, 7.6], [-195, -733, 7.6], [-145, -713, 7.6], [-88, -686, 7.4], [-20, -663, 6], [60, -640, 3], [125, -622, .6]], 12), 21);
+  B.E = FC.S(1978.8, 2016.08); FC.deck(B, FC.path([[-740, -858, 9.6], [-675, -836, 9.6], [-561, -805, 9.4], [-440, -778, 8], [-330, -757, 7.6], [-250, -741, 7.6], [-195, -733, 7.6], [-145, -713, 7.6], [-88, -686, 7.4], [-20, -663, 6], [60, -640, 3], [125, -622, .6]], 12), 21);
   B.E = F(1978.8, 1995.5); FC.deck(B, FC.path([[-150, -712, 7.4], [-160, -684, 6.6], [-186, -652, 5], [-220, -604, 2.4], [-238, -545, .5]], 9), 7); FC.deck(B, FC.path([[-160, -722, 7.4], [-152, -752, 6.6], [-158, -806, 4.4], [-170, -870, 1.8], [-178, -910, .5]], 9), 7);
   B.E = F(1978.8, 1999.5); FC.deck(B, FC.path([[-350, -762, 7.5], [-322, -788, 6.4], [-306, -830, 4], [-298, -880, 1.6], [-294, -910, .5]], 9), 7);
   H.E = F(1982.3); FC.deck(H, FC.path([[-740, -858, 9.6], [-934, -980, 9.8], [-1300, -1202, 10], [-1661, -1423, 9.6], [-1918, -1562, 9.2]], 25), 31.5, 74.5);

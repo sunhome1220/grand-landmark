@@ -12,6 +12,8 @@ FC.year = e => { if (e > 4) return 2027 + (e - 4) * 9; const q = FC.YR, i = Math
 FC.E = (a, b) => [a == null ? -9 : FC.e(a) + GY.RAMP, b == null ? 9 : FC.e(b)];
 /* 短時間內出現或消失的東西：消失值加 40，著色器改用約 1.5 年的過渡（js/gy-core.js GY.patch），到那一年剛好拆完 */
 FC.F = (a, b) => [FC.e(a), (b ? FC.e(b) - .012 : 9) + 40];
+/* 極短階段緊密切換（北門廣場拆引道／施工／完工四階段）：消失值加 80，rp=rq=0.002 */
+FC.S = (a, b) => [FC.e(a), (b ? FC.e(b) : 9) + 80];
 FC.w = GY.frame(0, 0, FC.A);
 /* 某點（主頁座標）離城牆多遠，牆內為負 */
 FC.off = (X, Z) => { const x = X - FC.OX, z = Z - FC.OZ, c = Math.cos(FC.A), s = Math.sin(FC.A); return Math.max(Math.abs(x * c + z * s) - FC.HU, Math.abs(-x * s + z * c) - FC.HV) };

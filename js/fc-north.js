@@ -33,6 +33,232 @@ FC.FORT = (B, g, h, E, T0, bh, aw, ah) => {
   }
 };
 
+/* ---------- 共用道路／高架橋工具（主頁 FC.home() 與時間軸 fc-west.js 共用） ---------- */
+if (!FC.path) {
+  FC.path = (P, st = 20) => { const c = new T.CatmullRomCurve3(P.map(p => new T.Vector3(p[0], p[2] || 0, p[1])), false, 'centripetal'); return c.getSpacedPoints(Math.max(2, Math.round(c.getLength() / st))).map(v => [v.x, v.z, v.y]) };
+  FC.ribbon = (B, q, w, y, col, o = 0) => { const e = q.map((p, i) => { const a = q[Math.max(0, i - 1)], b = q[Math.min(q.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L; return [-1, 1].map(s => [p[0] + nx * (o + s * w / 2), p[2] + y, p[1] + nz * (o + s * w / 2)]) }); for (let i = 0; i < q.length - 1; i++) B.quad(e[i][0], e[i + 1][0], e[i + 1][1], e[i][1], col); return e };
+  FC.deck = (B, q, w, piers = 30) => {
+    const C = GY.col, RD = C('#6a6d70'), CO = C('#b7b2a6'), DK = C('#8f8b82'); FC.ribbon(B, q, w, 0, RD); FC.ribbon(B, q, .35, .06, C('#dcd8c8')); let run = piers / 2;
+    FC.ribbon(B, q, w * .8, -1.35, DK);
+    const e = q.map((p, i) => { const s = Math.max(0, i - 1), t = Math.min(q.length - 1, i + 1), L = Math.hypot(q[t][0] - q[s][0], q[t][1] - q[s][1]) || 1, nx = -(q[t][1] - q[s][1]) / L * w / 2, nz = (q[t][0] - q[s][0]) / L * w / 2; return [-1, 1].map(k => (y) => [p[0] + nx * k, Math.max(.02, p[2] + y), p[1] + nz * k]) });
+    for (let i = 0; i < q.length - 1; i++) { for (const k of [0, 1]) { B.quad(e[i][k](-1), e[i + 1][k](-1), e[i + 1][k](.95), e[i][k](.95), CO); if (q[i][2] < 3.2) B.quad(e[i][k](-9), e[i + 1][k](-9), e[i + 1][k](-1), e[i][k](-1), CO) } run += Math.hypot(q[i + 1][0] - q[i][0], q[i + 1][1] - q[i][1]); if (run > piers && q[i][2] > 3.2) { run = 0; const f = GY.frame(q[i][0], q[i][1], Math.atan2(q[i + 1][1] - q[i][1], q[i + 1][0] - q[i][0])); B.box(f, 0, 0, 0, 1.6, w * .34, q[i][2] - 2, CO); B.box(f, 0, 0, q[i][2] - 2.2, 1.9, w * .82, .9, CO) } }
+  };
+}
+
+/* ---------- 北門廣場與臺北行旅廣場改建四階段（2026/12/29） ----------
+   opts.stage: 0|1|2|3（主頁單一階段，常亮 E=[-9,9]）；未指定（時間軸）則一次寫入四個階段並用 FC.S() 緊密切換。
+   opts.west: true 時代表由 fc-west.js 呼叫（階段 0 不重複畫北門高架橋與臺北西站）。 */
+FC.plaza = (B, opts = {}) => {
+  const C = GY.col, g = FC.GATES[0], f = (u, y, v) => FC.w(g.u + u, y, g.v + v);
+  const sh = (fn, du, dv) => (u, y, v) => fn(u + du, y, v + dv);
+  const tq = FC.w(-105, 0, -694), tp = GY.frame(tq[0], tq[2], FC.A);
+  const solo = opts.stage != null, want = st => !solo || opts.stage === st;
+  const setE = (a, b) => { B.E = solo ? [-9, 9] : FC.S(a, b) };
+  /* 共用配色 */
+  const ASPH = C('#55585c'), LN = C('#dcd8c8'), CURB = C('#a39d92'), CO = C('#b7b2a6'), DKCO = C('#8e8a80');
+  const GR0 = C('#83a358'), GR1 = C('#6f9147'), GR2 = C('#587838'), TRK = C('#5c4636');
+  const PAVE = C('#ccc5b8'), PAV2 = C('#bdb5a6'), PAV3 = C('#9c9588'), DRKS = C('#625e57');
+  const QILI = C('#7f7a70'), QIL2 = C('#6a655c'), FNCG = C('#2e7d57'), FNCY = C('#e6b23a'), FNCK = C('#232527');
+  const STLR = C('#474c52'), MESH = C('#c7ccd0'), YEL = C('#e2a829'), WOOD = C('#8c623d'), LITE = C('#f4dfb0');
+  /* 小工具：景觀樹、圓形草丘、矮石凳、怪手 */
+  const tree = (fn, u, v, y0 = .4, h = 3.2, r = 2.4, c = GR1) => {
+    B.box(fn, u, v, y0, .38, .38, h, TRK);
+    B.cyl(fn, u, v, y0 + h - .4, r * .6, r * .95, r * .65, c, 7);
+    B.cyl(fn, u, v, y0 + h + r * .25, r * .95, r * .3, r * .75, GR0, 7);
+  };
+  const disc = (fn, u, v, y, h, r, c, n = 16, r2 = r * .88) => {
+    B.cyl(fn, u, v, y, r, r2, h, c, n);
+  };
+  const exc = (fn, u, v, ang) => {
+    const e = (x, y, z) => { const cs = Math.cos(ang), sn = Math.sin(ang); return fn(u + cs * x - sn * z, y, v + sn * x + cs * z) };
+    B.box(e, 0, 0, .35, 3.8, 2.3, .7, FNCK); /* 履帶 */
+    B.box(e, -.4, 0, 1.05, 2.7, 2.1, 1.35, YEL); /* 車身 */
+    B.box(e, .4, .4, 2.4, 1.2, .95, 1.15, YEL); /* 駕駛室 */
+    B.g = .3; B.box(e, 1.02, .4, 2.55, .08, .75, .75, C('#304048')); B.g = 0;
+    /* 破碎臂 */
+    for (let i = 0; i < 6; i++) { const t = i / 5; B.box(e, 1.1 + t * 2.6, 0, 2.1 + t * 2.2, .9, .36, .46, YEL) }
+    for (let i = 0; i < 5; i++) { const t = i / 4; B.box(e, 3.7 + t * 1.6, 0, 4.3 - t * 2.6, .46, .34, .85, YEL) }
+    B.box(e, 5.4, 0, 1.1, .32, .32, 1.1, STLR);
+  };
+
+  /* ===== 階段 0：改建前（1978.8–2016.08）高架橋包夾圓環 ===== */
+  if (want(0)) {
+    setE(1978.8, 2016.08);
+    /* 環繞北門的柏油圓環車道與白線 */
+    disc(f, 0, 1, .22, .06, 26, ASPH, 24, 26);
+    disc(f, 0, 1, .26, .04, 23.8, LN, 24, 23.8);
+    disc(f, 0, 1, .28, .04, 23.3, ASPH, 24, 23.3);
+    /* 狹小槽化島水泥基座與花台 */
+    disc(f, 0, 0, .30, .24, 15.5, CURB, 20, 15);
+    disc(f, 0, 0, .54, .06, 14.3, PAVE, 20, 14.1);
+    for (const [u, v] of [[-10.5, -5.5], [10.5, -5.5], [-10.5, 5.5], [10.5, 5.5]]) {
+      B.box(f, u, v, .6, 4.2, 2.6, .48, CURB);
+      B.box(f, u, v, 1.08, 3.6, 2.0, .14, GR1);
+      tree(f, u, v, 1.15, 2.5, 1.8, GR2);
+    }
+    /* 防撞警示桿 */
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * 6.2832;
+      B.box(f, Math.cos(a) * 14.8, Math.sin(a) * 14.8, .54, .22, .22, .95, i % 2 ? FNCY : FNCK);
+    }
+    /* 若由主頁 FC.home() 單獨繪製，補上繞過北門北側的高架橋與舊臺北西站 */
+    if (!opts.west) {
+      FC.deck(B, FC.path([[-561, -805, 9.4], [-440, -778, 8], [-330, -757, 7.6], [-250, -741, 7.6], [-195, -733, 7.6], [-145, -713, 7.6], [-88, -686, 7.4], [-20, -663, 6], [60, -640, 3], [125, -622, .6]], 12), 21);
+      B.box(tp, 0, 0, 0, 76, 20, 9, C('#c9c4b8'));
+      B.g = .35;
+      for (const y of [1, 5.4]) for (let i = 0; i < 14; i++) B.box(tp, -36 + (i + .5) * 72 / 14, 10.1, y, 3.6, .16, 2.4, y > 2 ? C('#5d6d75') : C('#3a3f42'));
+      B.g = 0;
+      B.box(tp, 0, 14, 4, 78, 9, .5, C('#7f9aa8'));
+    }
+  }
+
+  /* ===== 階段 1：2016 春節 6 天拆引道（2016.08–2016.55） ===== */
+  if (want(1)) {
+    setE(2016.08, 2016.55);
+    /* 北門古蹟防震保護鋼架與半圍護防塵網 */
+    const pw = 9.8, pd = 8.0;
+    for (const u of [-pw, 0, pw]) for (const v of [-pd, pd]) B.box(f, u, v, .3, .38, .38, 12.2, STLR);
+    for (const u of [-pw, pw]) B.box(f, u, 0, .3, .38, .38, 12.2, STLR);
+    for (const y of [3.5, 7.0, 10.5, 12.2]) {
+      for (const s of [-1, 1]) {
+        B.box(f, 0, s * pd, y, pw * 2, .28, .28, STLR);
+        B.box(f, s * pw, 0, y, .28, pd * 2, .28, STLR);
+      }
+    }
+    for (const s of [-1, 1]) {
+      B.quad(f(-pw, .3, s * (pd + .14)), f(pw, .3, s * (pd + .14)), f(pw, 6.2, s * (pd + .14)), f(-pw, 6.2, s * (pd + .14)), MESH);
+      B.quad(f(s * (pw + .14), .3, -pd), f(s * (pw + .14), .3, pd), f(s * (pw + .14), 6.2, pd), f(s * (pw + .14), 6.2, -pd), MESH);
+    }
+    /* 拆除工區土石鋪底與黃黑警示圍籬 */
+    B.box(f, 0, -24, .24, 92, 24, .12, C('#91887a'));
+    for (let u = -44; u <= 44; u += 4) {
+      B.box(f, u, -12, .32, 3.8, .22, 1.8, (u / 4) & 1 ? FNCY : FNCK);
+      B.box(f, u, -36, .32, 3.8, .22, 1.8, (u / 4) & 1 ? FNCK : FNCY);
+    }
+    /* 殘餘斷裂高架橋墩與碎裂橋面段落 */
+    for (const [u, v, h] of [[-26, -24, 5.4], [-4, -25, 4.2], [18, -23, 3.6], [36, -21, 2.8]]) {
+      B.box(f, u, v, .35, 2.2, 6.5, h, CO);
+      B.box(f, u, v, .35 + h, 2.6, 13.5, 1.0, DKCO);
+    }
+    /* 局部未拆完橋面殘段 */
+    B.box(f, -26, -24, 5.8, 16, 15, 1.15, CO);
+    B.box(f, 18, -23, 4.2, 14, 15, 1.15, DKCO);
+    /* 混凝土碎塊堆 */
+    const rn = GY.rand(2016);
+    for (let i = 0; i < 65; i++) {
+      const u = -34 + rn() * 68, v = -31 + rn() * 14, s = .6 + rn() * 1.9;
+      B.box(f, u, v, .35 + rn() * .9, s, s * (.6 + rn() * .6), .4 + rn() * .7, i % 3 ? DKCO : CO);
+    }
+    /* 2 台黃色大型怪手＋夜間施工投光燈柱 */
+    exc(f, -12, -23, .35);
+    exc(f, 9, -22, 2.8);
+    B.g = 1.2;
+    for (const [u, v] of [[-22, -13], [22, -13], [0, -35]]) {
+      B.box(f, u, v, .35, .28, .28, 7.6, STLR);
+      B.box(f, u, v, 7.9, 1.4, .55, .45, LITE);
+    }
+    B.g = 0;
+  }
+
+  /* ===== 階段 2：廣場與路型改建施工（2016.55–2017.65） ===== */
+  if (want(2)) {
+    setE(2016.55, 2017.65);
+    /* 北移拉直的忠孝西路新柏油帶 */
+    B.box(f, 4, -36, .24, 120, 14, .08, ASPH);
+    B.box(f, 4, -36, .32, 118, .35, .03, LN);
+    /* 工區碎石路床 */
+    B.box(f, 4, 2, .26, 66, 48, .10, C('#9b9385'));
+    /* 綠色工地圍籬包圍未來廣場 */
+    for (const [u0, v0, u1, v1] of [[-29, -22, 37, -22], [37, -22, 37, 26], [37, 26, -29, 26], [-29, 26, -29, -22]]) {
+      const L = Math.hypot(u1 - u0, v1 - v0), n = Math.max(2, Math.round(L / 3.2)), du = (u1 - u0) / n, dv = (v1 - v0) / n;
+      for (let i = 0; i < n; i++) {
+        const um = u0 + du * (i + .5), vm = v0 + dv * (i + .5);
+        const horiz = Math.abs(du) > Math.abs(dv);
+        B.box(f, um, vm, .32, horiz ? Math.abs(du) - .1 : .18, horiz ? .18 : Math.abs(dv) - .1, 2.2, i % 6 === 0 ? C('#d8d6ce') : FNCG);
+      }
+    }
+    /* 清代北城牆基礎考古試掘坑（木柵欄圍設＋深色石砌遺構） */
+    B.box(f, 20, -2, .36, 14, 7.5, .08, C('#4e4439'));
+    for (let u = 14.5; u <= 25.5; u += 2.2) B.box(f, u, -2, .44, 1.9, 1.6, .55, QIL2);
+    for (const s of [-1, 1]) {
+      B.box(f, 20, -2 + s * 4.0, .36, 14.6, .18, 1.0, WOOD);
+      B.box(f, 20 + s * 7.2, -2, .36, .18, 8.2, 1.0, WOOD);
+    }
+    /* 堆疊花崗岩地磚棧板 */
+    for (const [u, v] of [[-18, 12], [-14, 12], [-18, 16], [12, 16], [16, 16]]) {
+      B.box(f, u, v, .36, 2.4, 2.0, .22, WOOD);
+      B.box(f, u, v, .58, 2.1, 1.8, .95, PAVE);
+    }
+    /* 東側行旅廣場工區碎石與圍籬 */
+    B.box(tp, 0, 6, .26, 110, 34, .10, C('#9b9385'));
+    for (const s of [-1, 1]) B.box(tp, 0, 6 + s * 17, .32, 110, .22, 2.0, FNCG);
+    for (const s of [-1, 1]) B.box(tp, s * 55, 6, .32, .22, 34, 2.0, FNCG);
+  }
+
+  /* ===== 階段 3：北門廣場與臺北行旅廣場完工（2017.65 起，今日預設） ===== */
+  if (want(3)) {
+    setE(2017.65, null);
+    /* 多層次花崗岩大廣場鋪面 */
+    B.box(f, 4, 2, .26, 68, 52, .08, PAV3);
+    B.box(f, 4, 2, .34, 64, 48, .06, PAVE);
+    B.box(f, 0, 0, .40, 26, 22, .04, PAV2);
+    /* 北側昔日甕城（外廓）半弧深色石帶 */
+    for (let i = 0; i < 14; i++) {
+      const a0 = Math.PI + i / 14 * Math.PI, a1 = Math.PI + (i + 1) / 14 * Math.PI, r0 = 12.6, r1 = 13.8;
+      B.quad(f(Math.cos(a0) * r0, .45, -5 + Math.sin(a0) * r0 * .78), f(Math.cos(a1) * r0, .45, -5 + Math.sin(a1) * r0 * .78),
+             f(Math.cos(a1) * r1, .45, -5 + Math.sin(a1) * r1 * .78), f(Math.cos(a0) * r1, .45, -5 + Math.sin(a0) * r1 * .78), DRKS);
+    }
+    /* 清代北城牆唭哩岸石基座意象（東西向分段延伸＋嵌地石條） */
+    for (const [u, l] of [[-21, 22], [22, 24]]) {
+      B.box(f, u, 0, .40, l, 4.2, .12, DRKS);
+      B.box(f, u, 0, .52, l - 1.2, 2.8, .48, QILI);
+      B.box(f, u, 0, 1.00, l - 3.6, 2.4, .22, QIL2);
+    }
+    /* 三座緩坡景觀草丘（東北、東南、西側）＋石砌擋土坐階＋喬木 */
+    const mound = (u, v, r, h) => {
+      disc(f, u, v, .40, .28, r, CURB, 14, r * .97);
+      disc(f, u, v, .68, h * .45, r * .94, GR1, 14, r * .72);
+      disc(f, u, v, .68 + h * .45, h * .45, r * .72, GR0, 14, r * .36);
+    };
+    mound(24, -12, 8.2, .85);
+    mound(23, 15, 9.5, 1.05);
+    mound(-18, 15, 8.8, .95);
+    for (const [u, v, y, h, r] of [[24, -12, 1.45, 3.0, 2.6], [27, -14, .9, 2.6, 2.0], [22, 16, 1.6, 3.2, 2.8], [26, 13, 1.0, 2.5, 2.1], [-18, 15, 1.5, 3.1, 2.6], [-21, 13, .95, 2.4, 1.9], [-21, -13, .45, 2.8, 2.2]]) {
+      tree(f, u, v, y, h, r, GR1);
+    }
+    /* 弧形花崗岩座椅 */
+    for (const [u, v, lu, lv] of [[-12, -14, 5.2, .8], [13, -15, 5.2, .8], [10, 14, 5.6, .8], [-6, 17, 5.2, .8]]) {
+      B.box(f, u, v, .40, lu, lv, .48, PAV3, PAVE);
+    }
+    /* 「巖疆鎖鑰」／歷史解說碑座 */
+    B.box(f, -11, 11.5, .40, 2.8, 1.6, .35, DRKS);
+    B.box(f, -11, 11.5, .75, 2.1, .9, 1.45, QIL2);
+    B.box(f, -11, 11.5, 2.20, 2.3, 1.1, .22, DRKS);
+    for (const u of [-7, 9]) { B.box(f, u, 13.5, .40, .18, .18, 1.35, STLR); B.box(f, u, 13.5, 1.75, 1.2, .55, .14, C('#3a3e44')) }
+    /* 廣場周邊景觀燈柱與打亮承恩門城座的夜間暖金投光燈 */
+    B.g = 1.1;
+    for (const [u, v] of [[-24, -18], [0, -20], [28, -18], [32, 2], [28, 22], [-24, 22]]) {
+      B.box(f, u, v, .40, .2, .2, 3.8, STLR);
+      B.box(f, u, v, 4.2, .45, .45, .45, LITE);
+    }
+    B.g = 1.35;
+    for (const [u, v] of [[-9.5, -7.2], [9.5, -7.2], [-9.5, 7.2], [9.5, 7.2]]) {
+      B.box(f, u, v, .40, .55, .55, .28, LITE);
+    }
+    B.g = 0;
+
+    /* 東側銜接「臺北行旅廣場」（原臺北西站改建）：大草坪、喬木列、木質平台與現代玻璃候車長廊 */
+    B.box(tp, 0, 6, .28, 112, 34, .08, PAVE);
+    B.box(tp, -12, 7, .36, 76, 26, .08, GR0);
+    B.box(tp, 38, 6, .36, 26, 24, .12, WOOD);
+    for (let u = -42; u <= 20; u += 12) { tree(tp, u, -2, .42, 3.0, 2.3, GR1); tree(tp, u, 15, .42, 2.9, 2.2, GR2) }
+    /* 現代玻璃頂候車長廊 */
+    for (let u = -36; u <= 36; u += 9) B.box(tp, u, -10.2, .36, .32, .32, 3.2, STLR);
+    B.box(tp, 0, -10.2, 3.56, 78, 3.8, .22, C('#b9cbd4'), C('#dce6eb'));
+    B.g = .85; B.box(tp, 0, -10.2, 3.46, 74, .6, .08, LITE); B.g = 0;
+  }
+};
+
 FC.north = Q => {
   const B = Q || new FC.Batch(), C = GY.col, F = FC.F, fr = (x, z, a) => GY.frame(x - FC.OX, z - FC.OZ, a), sh = (f, du, dv) => (u, y, v) => f(u + du, y, v + dv), DK = C('#22282b'), GL = C('#4e5f66');
   /* 一面牆的座標：從 a 走到 b（主頁座標），t 沿牆、o 往外（out＝1 或 -1 選邊） */
@@ -102,11 +328,39 @@ FC.nIn = (x, z) => { const f = FCNORTH.H; let q = false; for (let i = 0, j = f.l
 /* ---------- 一般（完整）模式也要有城門（Sean 2026/12/29：東門「跑台北城時有，一般模式時沒」） ----------
    把四座城門和上面這些房子「今天」的樣子做成一份普通網格放進主頁場景，同位置的粗略方塊收起來；進時間軸時換成 FC.today 那一份 */
 FC.home = () => {
-  const B = new FC.Batch(), o = new T.Group(); for (const g of FC.GATES) if (!g.gone) FC.gate(B, g); FC.north(B);
-  const alive = e => e[0] <= 4 && (e[1] > 20 ? e[1] - 40 : e[1]) > 4, P = [[], []], K = [[], []]; let sd = 7; const rn = () => (sd = sd * 16807 % 2147483647) / 2147483647, lit = new Map();
-  for (let i = 0; i < B.i.length; i += 3) { const k = B.i[i], e = [B.e[k * 3], B.e[k * 3 + 1]]; if (!alive(e)) continue; if (B.e[k * 3 + 2] > .2 && !lit.has(k)) lit.set(k, rn() < .5); const w = lit.get(k) ? 1 : 0; for (let j = 0; j < 3; j++) { const v = B.i[i + j] * 3; P[w].push(B.p[v], B.p[v + 1], B.p[v + 2]); K[w].push(B.c[v] / 255, B.c[v + 1] / 255, B.c[v + 2] / 255) } }
-  P.forEach((p, w) => { const g = new T.BufferGeometry(), m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: T.DoubleSide }); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(K[w], 3)); g.computeVertexNormals(); if (w) { m.emissive.set(0xffc27a); m.emissiveIntensity = 0; nightMats.push(m) } else dimN(m, .5); if (night) m.emissiveIntensity = w ? .75 : 0; const q = new T.Mesh(g, m); q.castShadow = q.receiveShadow = true; o.add(q) });
+  const toGroup = (B, filt = true) => {
+    const grp = new T.Group();
+    const alive = e => !filt || (e[0] <= 4 && (e[1] > 60 ? e[1] - 80 : e[1] > 20 ? e[1] - 40 : e[1]) > 4);
+    const P = [[], []], K = [[], []]; let sd = 7; const rn = () => (sd = sd * 16807 % 2147483647) / 2147483647, lit = new Map();
+    for (let i = 0; i < B.i.length; i += 3) {
+      const k = B.i[i], e = [B.e[k * 3], B.e[k * 3 + 1]];
+      if (!alive(e)) continue;
+      if (B.e[k * 3 + 2] > .2 && !lit.has(k)) lit.set(k, rn() < .65);
+      const w = lit.get(k) ? 1 : 0;
+      for (let j = 0; j < 3; j++) {
+        const v = B.i[i + j] * 3;
+        P[w].push(B.p[v], B.p[v + 1], B.p[v + 2]);
+        K[w].push(B.c[v] / 255, B.c[v + 1] / 255, B.c[v + 2] / 255);
+      }
+    }
+    P.forEach((p, w) => {
+      if (!p.length) return;
+      const g = new T.BufferGeometry(), m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: T.DoubleSide });
+      g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+      g.setAttribute('color', new T.Float32BufferAttribute(K[w], 3));
+      g.computeVertexNormals();
+      if (w) { m.emissive.set(0xffc27a); m.emissiveIntensity = 0; nightMats.push(m) } else dimN(m, .5);
+      if (night) m.emissiveIntensity = w ? .8 : 0;
+      const q = new T.Mesh(g, m); q.castShadow = q.receiveShadow = true; grp.add(q);
+    });
+    return grp;
+  };
+  const B = new FC.Batch(); for (const g of FC.GATES) if (!g.gone) FC.gate(B, g); FC.north(B);
+  const o = toGroup(B, true);
   o.position.copy(FC.root.position); o.name = 'fc-today'; S.add(o); FC.homeG = o;
+  /* 四階段北門廣場：掛在 FC.homeG 下，進時間軸時整組自動隱藏，避免重複 */
+  FC.plazaG = [0, 1, 2, 3].map(st => { const pb = new FC.Batch(); FC.plaza(pb, { stage: st }); const pg = toGroup(pb, false); pg.name = 'bm-p' + st; o.add(pg); return pg });
+  if (typeof BEIMEN !== 'undefined') BEIMEN.bind(FC.plazaG);
   const at = FC.GATES.filter(g => !g.gone).map(g => { const p = FC.w(g.u, 0, g.v); return [p[0] + FC.OX, p[2] + FC.OZ] });
   /* 年代滑桿把方塊寫回原位時，js/years.js 會再叫一次 */
   FC.homeHide = m => { if (!m.isInstancedMesh || m.geometry.type !== 'BoxGeometry' || m.count < 400 || m.parent !== S) return; const A = m.instanceMatrix.array; let n = 0; for (let i = 0; i < m.count; i++) { const x = A[i * 16 + 12], z = A[i * 16 + 14]; if (A[i * 16 + 13] > -800 && (at.some(p => Math.hypot(p[0] - x, p[1] - z) < 15) || FC.mine(x - FC.OX, z - FC.OZ))) { A[i * 16 + 13] = -900; n++ } } if (n) { m.instanceMatrix.needsUpdate = true; FC.homeN = (FC.homeN || 0) + n } };
