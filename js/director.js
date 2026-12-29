@@ -502,7 +502,8 @@ const DIRECTOR = (() => {
 
       for (const l of seg.labels) {
         const pt = resolvePoint(l.target);
-        allLabels.push({ a: t0 + l.t0, b: t0 + l.t1, text: l.text, x: pt.x, y: pt.y, z: pt.z });
+        const topY = pt.h > 0 ? Math.max(pt.y, pt.h + Math.min(24, Math.max(3, pt.h * 0.06))) : pt.y;
+        allLabels.push({ a: t0 + l.t0, b: t0 + l.t1, text: l.text, x: pt.x, y: topY, z: pt.z, pin: pt.h > 0 });
       }
 
       compiled.push({ idx, seg, t0, t1, y0, y1, light, evalPose, endPose, ef });

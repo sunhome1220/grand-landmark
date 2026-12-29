@@ -8,16 +8,67 @@ const TREC = (() => {
   const s = { open: false, main: false, st: 'stop', path: 'F', dur: 30, mask: '9', light: 'am', lab: true, card: 'all', note: false, geo: false, sig: false, guide: false, t: 0, seek: null };
   const LEAD = .6, DUR = [8, 12, 15, 30, 45];
   const PN = { E: ['一鏡到底', '今天 → 1792 → 淤積 → 今天，鏡頭全程不停，年代連續變化'], A: ['河港飛入', '從淡水河上空往東飛，沿街降到祖師廟前'], B: ['沿街前進', '低空沿貴陽街由西往東，經過青山宮，到祖師廟前'], C: ['淤積縮時', '高空固定鏡頭，年代從 1792 連續走到今天'], D: ['三廟巡禮', '龍山寺、青山宮、祖師廟，依序推近再拉遠'] };
-  const MV = { G: ['環繞', '從目前畫面開始，繞著畫面中心轉（30 秒以上轉一整圈）'], H: ['橫移', '從目前畫面開始，往右平移'], I: ['推近', '從目前畫面開始，慢慢靠近'], J: ['拉遠', '從目前畫面開始，慢慢退後並升高'], F: ['自由', '自己轉動、縮放畫面。按播放時年代會自己往前走，也可以拖進度條換年代'], K: ['空拍機', '用手把像空拍機一樣飛，按 G／按鈕記下航點轉成導演腳本，按 ✕ 錄影'] };
+  const MV = { F: ['自由', '自己轉動、縮放畫面。按播放時年代會自己往前走，也可以拖進度條換年代'], G: ['環繞', '從目前畫面開始，繞著畫面中心轉（30 秒以上轉一整圈）'], H: ['橫移', '從目前畫面開始，往右平移'], I: ['推近', '從目前畫面開始，慢慢靠近'], J: ['拉遠', '從目前畫面開始，慢慢退後並升高'], K: ['空拍機', '用手把像空拍機一樣飛，按 G／按鈕記下航點轉成導演腳本，按 ✕ 錄影'] };
   const own = () => s.path in MV, free = () => s.path === 'F' || s.path === 'K', shot = () => SHOT.get(s.path);
   const name = () => { const q = shot(); return q ? [q.name, q.dir ? `導演腳本「${SHOT.set.name}」，共 ${SHOT.set.segments.length} 段・${Math.round(q.sec)} 秒` : `「${SHOT.set.name}」的一段，${q.sec} 秒，存成「${q.file}」`] : (own() ? MV : (Q || GYR).PN)[s.path] };
   const CARD = [[0, '1709 · 番薯市街'], [1, '1792 · 一府二鹿三艋舺', '八里坌開港，艋舺躍升全台第三大城'], [2, '1853 · 頂下郊拚'], [2.13, '1860 年代 · 淡水河淤積'], [2.97, '1908 · 市區改正 歡慈市街'], [3.33, '1947 · 改名貴陽街'], [3.93, '今天 · 貴陽街二段'], [4.06, '{y} · 未來', '依公布時程推估']];
 
   /* ---------- 介面 ---------- */
   let Q = null, mainSv = null, mainLight = 'am', curRoll = 0, dirCard = null;
-  const row = (n, k, o) => `<div class="tr-row ${k}"><span>${n}</span><div>${o.map(([v, t]) => `<button type="button" data-k="${k}" data-x="${v}">${t}</button>`).join('')}</div></div>`;
-  const sh = $('div', { id: 'tl-rec', hidden: '' }, row('路徑', 'path', Object.keys(PN).map(k => [k, PN[k][0]])) + row('運鏡', 'path', Object.keys(MV).map(k => [k, MV[k][0]])) + '<div id="tr-shots"></div><p id="tr-d"></p><div id="tr-help" hidden></div>' + row('長度', 'dur', DUR.map(d => [d, d + ' 秒'])) + row('年代', 'yr', [0, 1, 2, 3, 4, 5].map(i => [i, i])) + row('取景框', 'mask', [['9', '9:16 直式'], ['16', '16:9 橫式'], ['0', '不裁切']]) + row('光影', 'light', [['am', '上午 9:00'], ['dusk', '黃昏'], ['night', '夜間']]) + row('字卡', 'card', [['all', '全程顯示'], ['2', '2 秒淡出'], ['0', '不顯示']]) + `<div class="tr-row"><span>顯示</span><div><button type="button" data-t="lab">地名標籤</button><button type="button" data-t="note">示意字樣</button><button type="button" data-t="geo" title="比例尺與指北針">比例尺</button><button type="button" data-t="sig">署名</button><button type="button" data-t="guide" title="三分線與安全區（不會錄進影片）">構圖格線</button></div></div>`);
-  const bar = $('div', { id: 'tr-bar', hidden: '' }, '<div class="tr-top"><button type="button" id="tr-set" aria-expanded="false"></button><button type="button" id="tr-x" aria-label="關閉錄影模式">✕</button></div><div id="tr-fly" hidden></div><div class="tr-pg"><b id="tr-y"></b><input id="tr-r" type="range" min="0" max="1000" step="1" aria-label="播放進度"><span id="tr-s"></span></div><div class="tr-bt" role="group" aria-label="播放控制"><button type="button" data-a="play"><i>▶\uFE0E</i>播放</button><button type="button" data-a="pause"><i>❚❚</i>暫停</button><button type="button" data-a="stop"><i>■</i>停止</button><button type="button" data-a="rec"><i>●</i><span>錄影</span></button></div>');
+  const row = (n, k, o, cls = '') => `<div class="tr-row ${k}${cls ? ' ' + cls : ''}"><span>${n}</span><div>${o.map(([v, t]) => `<button type="button" data-k="${k}" data-x="${v}">${t}</button>`).join('')}</div></div>`;
+  const sh = $('div', { id: 'tl-rec', hidden: '' },
+    '<div class="tr-grab" aria-hidden="true"></div>' +
+    '<div class="tr-tabs" role="tablist"><button type="button" role="tab" data-tab="shoot" class="on" aria-selected="true">🎬 拍攝設定</button><button type="button" role="tab" data-tab="dir" aria-selected="false">🎞 導演與匯出<i class="tr-dot" hidden></i></button></div>' +
+    '<div class="tr-body">' +
+      '<div class="tr-pane" data-pane="shoot">' +
+        row('運鏡', 'path', Object.keys(MV).map(k => [k, MV[k][0]]), 'mv') +
+        row('路徑', 'path', Object.keys(PN).map(k => [k, PN[k][0]]), 'preset') +
+        '<p id="tr-d"></p><div id="tr-help" hidden></div><hr class="tr-sep">' +
+        row('長度', 'dur', DUR.map(d => [d, d + ' 秒'])) +
+        row('年代', 'yr', [0, 1, 2, 3, 4, 5].map(i => [i, i])) +
+        row('取景框', 'mask', [['9', '9:16 直式'], ['16', '16:9 橫式'], ['0', '不裁切']]) +
+        row('光影', 'light', [['am', '上午 9:00'], ['dusk', '黃昏'], ['night', '夜間']]) +
+        row('字卡', 'card', [['all', '全程顯示'], ['2', '2 秒淡出'], ['0', '不顯示']]) +
+        '<div class="tr-row disp"><span>顯示</span><div><button type="button" data-t="lab">地名標籤</button><button type="button" data-t="note">示意字樣</button><button type="button" data-t="geo" title="比例尺與指北針">比例尺</button><button type="button" data-t="sig">署名</button><button type="button" data-t="guide" title="三分線與安全區（不會錄進影片）">構圖格線</button></div></div>' +
+      '</div>' +
+      '<div class="tr-pane" data-pane="dir" hidden><div id="tr-shots"></div></div>' +
+    '</div>'
+  );
+  let tabName = 'shoot';
+  function setTab(k) {
+    tabName = k === 'dir' ? 'dir' : 'shoot';
+    sh.querySelectorAll('[data-tab]').forEach(b => {
+      const on = b.dataset.tab === tabName;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    sh.querySelectorAll('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== tabName });
+    const bd = sh.querySelector('.tr-body'); if (bd) bd.scrollTop = 0;
+  }
+  const bar = $('div', { id: 'tr-bar', hidden: '' }, '<div class="tr-top"><button type="button" id="tr-set" aria-expanded="false"></button><button type="button" id="tr-home" hidden title="回到進入錄影前的位置">↩ 原位置</button><button type="button" id="tr-x" aria-label="關閉錄影模式">✕</button></div><div id="tr-fly" hidden></div><div class="tr-pg"><b id="tr-y"></b><input id="tr-r" type="range" min="0" max="1000" step="1" aria-label="播放進度"><span id="tr-s"></span></div><div class="tr-bt" role="group" aria-label="播放控制"><button type="button" data-a="play"><i>▶\uFE0E</i>播放</button><button type="button" data-a="pause"><i>❚❚</i>暫停</button><button type="button" data-a="stop"><i>■</i>停止</button><button type="button" data-a="rec"><i>●</i><span>錄影</span></button></div>');
+  const backEl = $('div', { id: 'tr-back', hidden: '' }, '<span>已留在結束位置</span><button type="button">↩ 回到錄影前位置</button>');
+  view.appendChild(backEl);
+  let entry = null, backT = 0;
+  const movedFromEntry = () => !!entry && (
+    cam.position.distanceTo(entry.p) > 2 ||
+    ctl.target.distanceTo(entry.g) > 2 ||
+    (TL.on && entry.e != null && Math.abs(st.e - entry.e) > .03)
+  );
+  const hideBack = () => { clearTimeout(backT); backEl.hidden = true };
+  const showBack = () => { clearTimeout(backT); backEl.hidden = false; backT = setTimeout(() => { backEl.hidden = true }, 7000) };
+  function restoreEntry() {
+    if (!entry) return;
+    hideBack();
+    st.cam = null; st.tw = null; st.view = '';
+    if (s.open && !own()) { s.path = 'F'; SHOT.end(); cur = null; s.st = 'stop'; s.t = 0; live() }
+    cam.position.copy(entry.p);
+    ctl.target.copy(entry.g);
+    if (TL.on && entry.e != null) TL.to(entry.e, 0);
+    ctl.update();
+    if (TL.on) TL.sync();
+    if (s.open) sync();
+  }
+  backEl.querySelector('button').addEventListener('click', restoreEntry);
   const mk = $('div', { id: 'tl-mask', hidden: '' }, '<i></i>'), fr = mk.firstChild, cd = $('div', { id: 'tl-card' }, '<span></span><br><small></small>'), ctx = cd.firstChild, csb = cd.lastChild, nt = $('div', { id: 'tl-rnote', hidden: '' }, '歷史場景為示意，非精確復原'), hint = $('div', { id: 'tr-live', hidden: '' }, '<i></i><span></span>'), dip = $('div', { id: 'tr-dip' });
   const guide = $('div', { id: 'tr-guide', hidden: '' }, '<b class="g-v1"></b><b class="g-v2"></b><b class="g-h1"></b><b class="g-h2"></b><div class="g-safe"></div>');
   const sg = $('div', { id: 'tl-sig', hidden: '' }, '《台北第一街》© sunhome1220'), geo = $('div', { id: 'tl-geo', hidden: '' }, '<svg viewBox="-20 -20 40 40"><g><path d="M0-13 5 4 0 1-5 4Z" fill="#fff"/><text y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">北</text></g></svg><p><i></i><span></span></p>'), ndl = geo.querySelector('g'), gb = geo.querySelector('i'), bt = geo.querySelector('span');
@@ -45,8 +96,15 @@ const TREC = (() => {
   const curLight = () => TL.on && typeof TLSUN !== 'undefined' ? TLSUN.k : mainLight;
 
   function sync() {
-    sh.querySelector('.tr-row.path:not(.sp)').hidden = !TL.on;
+    sh.querySelector('.tr-row.preset').hidden = !TL.on;
     sh.querySelector('.tr-row.yr').hidden = !TL.on;
+    const isSh = !!shot();
+    sh.querySelectorAll('[data-s="set"]').forEach(b => {
+      const o = isSh && b.dataset.n === SHOT.key;
+      b.classList.toggle('on', o);
+      b.setAttribute('aria-pressed', o ? 'true' : 'false');
+    });
+    const dot = sh.querySelector('.tr-dot'); if (dot) dot.hidden = !isSh;
     sh.querySelectorAll('[data-k]').forEach(b => {
       const k = b.dataset.k, o = k === 'yr' ? (TL.on && Math.abs((st.tw ? st.tw.b : st.e) - b.dataset.x) < .02) : String(s[k]) === b.dataset.x;
       b.classList.toggle('on', o); b.setAttribute('aria-pressed', o);
@@ -58,8 +116,9 @@ const TREC = (() => {
     const nm = name() || ['運鏡', ''];
     const m = own() || shot() || !TL.on ? '' : (Q || GYR).miss(s.path, st.e);
     sh.querySelector('#tr-d').textContent = nm[1] + '。' + m;
-    q('#tr-set').innerHTML = `<b>${nm[0].replace(/[&<>]/g, c => '&#' + c.charCodeAt(0) + ';')}</b>・${Math.round(s.dur)} 秒・${{ 9: '9:16', 16: '16:9', 0: '不裁切' }[s.mask]}<em>${sh.hidden ? '設定 ▴' : '收起 ▾'}</em>`;
+    q('#tr-set').innerHTML = `<b>${nm[0].replace(/[&<>]/g, c => '&#' + c.charCodeAt(0) + ';')}</b><span class="tr-meta">・${Math.round(s.dur)} 秒・${{ 9: '9:16', 16: '16:9', 0: '不裁切' }[s.mask]}</span><em>${sh.hidden ? '設定 ▴' : '收起 ▾'}</em>`;
     nt.hidden = !s.note; geo.hidden = !s.geo; sg.hidden = !s.sig;
+    q('#tr-home').hidden = !movedFromEntry();
     guide.hidden = !s.guide || !s.open; guide.classList.toggle('safe9', s.mask === '9');
     btns();
   }
@@ -76,21 +135,24 @@ const TREC = (() => {
     Object.assign(fr.style, B); Object.assign(c, { position: 'absolute' }, B);
     cd.style.fontSize = Math.max(13, Math.min(44, a < 1 ? w * .062 : h * .058)) + 'px';
     guide.hidden = !s.guide; guide.classList.toggle('safe9', s.mask === '9');
+    sh.style.setProperty('--b', bar.offsetHeight + 'px');
     size();
   }
 
   function show(o) {
     if (OUT.on || OUT.arm) OUT.end(true);
     if (o === s.open && !s.main) return;
-    if (!o) { s.path = 'F'; kp = null; SHOT.end(); s.main = false; cam.up.set(0, 1, 0); curRoll = 0 }
     if (o && !TL.on) return showMain(true);
+    const showRet = !o && movedFromEntry();
+    if (o) { hideBack(); entry = { p: cam.position.clone(), g: ctl.target.clone(), e: TL.on ? (st.tw ? st.tw.b : st.e) : null } }
+    if (!o) { s.path = 'F'; kp = null; SHOT.end(); s.main = false; cam.up.set(0, 1, 0); curRoll = 0 }
     s.open = o; s.main = false; s.st = 'stop'; s.seek = null; s.t = 0; bar.hidden = !o; ui.hidden = !TL.on && !o;
     q('#tr-fly').hidden = s.path !== 'K'; FLY.stop(); sh.hidden = true;
     ui.classList.toggle('recs', o); document.body.classList.toggle('tlrec', o); dip.style.opacity = cd.style.opacity = 0;
     if (o) { s.pl = st.lab; st.lab = s.lab; s.light = curLight(); ci = -1; co = 0; dirCard = null; SHOT.draw() }
     else { st.lab = s.pl; ctl.enabled = true; hint.hidden = true; R.setPixelRatio(curDpr) }
     frame();
-    if (o) { if (s.path === 'K') { st.cam = null; FLY.sync(true) } reset() } else { st.view = ''; size() }
+    if (o) { if (s.path === 'K') { st.cam = null; FLY.sync(true) } reset() } else { st.view = ''; size(); if (showRet) showBack() }
     if (TL.on) { TL.flags(); TL.sync() }
     sync();
   }
@@ -98,6 +160,8 @@ const TREC = (() => {
   /* 主場景直接開啟導演錄影模式（不載入歷史場景） */
   function showMain(o) {
     if (OUT.on || OUT.arm) OUT.end(true);
+    const showRet = !o && movedFromEntry();
+    if (o) { hideBack(); entry = { p: cam.position.clone(), g: ctl.target.clone(), e: TL.on ? (st.tw ? st.tw.b : st.e) : null } }
     s.open = o; s.main = o; s.st = 'stop'; s.seek = null; s.t = 0;
     ui.hidden = !o; bar.hidden = !o;
     if (o && !own() && !shot()) s.path = 'F';
@@ -107,7 +171,7 @@ const TREC = (() => {
     dip.style.opacity = cd.style.opacity = 0;
     if (o) { s.pl = st.lab; st.lab = s.lab; s.light = curLight(); ci = -1; co = 0; dirCard = null; SHOT.draw(); sg.textContent = '© sunhome1220'; nt.textContent = '3D 場景為示意' }
     frame();
-    if (o) { if (s.path === 'K') { st.cam = null; FLY.sync(true) } reset() } else size();
+    if (o) { if (s.path === 'K') { st.cam = null; FLY.sync(true) } reset() } else { size(); if (showRet) showBack() }
     sync();
   }
 
@@ -216,15 +280,22 @@ const TREC = (() => {
     const F = st.fr, dt = Math.max(1e-3, Math.min(.1, clk - lc)), e = eOf(X), used = []; lc = clk; const y1 = F.y + F.h * (s.card === '0' ? .9 : .72);
     const cand = L.filter(l => l.X === X && l.p <= 4 && e >= l.a && e < l.b); for (const l of L) if (l.on && !cand.includes(l)) off(l);
     for (const l of cand) {
-      if (!l.w) { l.w = l.d.offsetWidth || 80; l.h = l.d.offsetHeight || 24 } lv.copy(l.v).project(cam); const x = F.x + (lv.x + 1) / 2 * F.w, y = F.y + (1 - lv.y) / 2 * F.h, m = l.on ? 4 : 18, v = l.fx == null ? 0 : Math.hypot(x - l.fx, y - l.fy) / dt / F.w; const k = 1.5 / dt, x2 = l.fx == null ? x : x + (x - l.fx) * k, y2 = l.fy == null ? y : y + (y - l.fy) * k; l.soon = l.on || x2 > F.x + l.w / 2 && x2 < F.x + F.w - l.w / 2 && y2 > F.y + l.h && y2 < y1; l.fx = x; l.fy = y; l.sp = l.sp == null ? v : l.sp + (v - l.sp) * Math.min(1, dt * 5);
+      if (!l.w) { l.w = l.d.offsetWidth || 64; l.h = l.d.offsetHeight || 20 } lv.copy(l.v).project(cam); const x = F.x + (lv.x + 1) / 2 * F.w, y = F.y + (1 - lv.y) / 2 * F.h, m = l.on ? 4 : 18, v = l.fx == null ? 0 : Math.hypot(x - l.fx, y - l.fy) / dt / F.w; const k = 1.5 / dt, x2 = l.fx == null ? x : x + (x - l.fx) * k, y2 = l.fy == null ? y : y + (y - l.fy) * k; l.soon = l.on || x2 > F.x + l.w / 2 && x2 < F.x + F.w - l.w / 2 && y2 > F.y + l.h && y2 < y1; l.fx = x; l.fy = y; l.sp = l.sp == null ? v : l.sp + (v - l.sp) * Math.min(1, dt * 5);
       l.ok = lv.z < 1 && x > F.x + l.w / 2 + m && x < F.x + F.w - l.w / 2 - m && y > F.y + l.h + m && y < y1 - m && l.sp < (l.on ? .4 : .22); l.hold = l.ok ? (l.hold || 0) + dt : 0
     }
     cand.sort((a, b) => (b.on ? 1 : 0) - (a.on ? 1 : 0) || a.p - b.p || (b.hold || 0) - (a.hold || 0));
     for (const l of cand) {
-      const g = l.on ? 2 : 14, ok = l.ok && used.length < LMAX && (l.on || s.st === 'stop' || l.soon && l.hold > (l.p > 1.5 ? 1.5 : .5) && clk > (l.back || 0)) && (l.p <= 1.5 || l.on || !used.length) && !used.some(u => Math.abs(u[0] - l.fx) < (u[2] + l.w) / 2 + g && Math.abs(u[1] - l.fy) < (u[3] + l.h) / 2 + g);
-      l.anc = 'c';
-      if (l.on || ok) { l.px = l.fx; l.py = l.fy; l.d.style.transform = `translate(${(l.px - l.w / 2).toFixed(1)}px,${(l.py - l.h / 2).toFixed(1)}px)` }
-      if (ok) { used.push([l.fx, l.fy, l.w, l.h]); if (!l.on) { l.on = true; l.d.style.opacity = 1 } } else if (l.on) off(l)
+      const lift = l.lm ? 16 : 8, py = Math.max(F.y + l.h + 6, l.fy - lift), cy = py - l.h / 2;
+      const g = l.on ? 2 : 14, ok = l.ok && used.length < LMAX && (l.on || s.st === 'stop' || l.soon && l.hold > (l.p > 1.5 ? 1.5 : .5) && clk > (l.back || 0)) && (l.p <= 1.5 || l.on || !used.length) && !used.some(u => Math.abs(u[0] - l.fx) < (u[2] + l.w) / 2 + g && Math.abs(u[1] - cy) < (u[3] + l.h) / 2 + g);
+      l.anc = 'b';
+      if (l.on || ok) {
+        const stem = l.lm ? Math.max(0, Math.min(32, l.fy - py)) : 0;
+        l.stem = stem; l.sx = l.w / 2;
+        l.d.classList.toggle('pin', stem >= 6);
+        if (stem >= 6) { l.d.style.setProperty('--stem', stem.toFixed(1) + 'px'); l.d.style.setProperty('--sx', (l.w / 2).toFixed(1) + 'px') }
+        l.px = l.fx; l.py = py; l.d.style.transform = `translate(${(l.px - l.w / 2).toFixed(1)}px,${(l.py - l.h).toFixed(1)}px)`;
+      }
+      if (ok) { used.push([l.fx, cy, l.w, l.h]); if (!l.on) { l.on = true; l.d.style.opacity = 1 } } else if (l.on) off(l)
     }
   }
   const off = l => { l.on = false; l.back = clk + 8; l.d.style.opacity = 0 };
@@ -254,9 +325,10 @@ const TREC = (() => {
 
   /* ---------- 播放控制 ---------- */
   const live = () => { ctl.enabled = !led() };
-  function reset() {
+  function reset(keep = false) {
     const run = s.st !== 'stop'; if (OUT.on || !own()) st.cam = null;
     s.st = 'stop'; s.t = 0; s.seek = null; for (const k in o) o[k] = c[k] = 0; dip.style.opacity = 0; curRoll = 0;
+    if (keep) { cur = null; live(); return }
     if (!own()) { st.tw = null; prep(); pose(0) }
     else if (run) { if (cur) { pose(0); cur = null } else if (s.path !== 'K') { cam.position.copy(P0); ctl.target.copy(G0) } if (free() && TL.on) TL.to(s.e0, 0) }
     live();
@@ -264,7 +336,7 @@ const TREC = (() => {
   function begin() { if (s.st !== 'stop') return; st.cam = null; if (own()) { P0.copy(cam.position); G0.copy(ctl.target); s.e0 = TL.on ? (st.tw ? st.tw.b : st.e) : 4; prep() } s.t = -LEAD }
   function play() { if (s.st === 'end') reset(); begin(); OUT.warm(); s.st = 'play'; if (free()) st.tw = null; if (!sh.hidden) sh.hidden = true; live(); sync() }
   function pause() { if (s.st === 'play') s.st = 'pause'; else if (s.st === 'pause') return play(); live(); sync() }
-  function stop() { if (OUT.on) return OUT.end(); reset(); if (TL.on) TL.sync(); sync() }
+  function stop(keep = false) { if (OUT.on) return OUT.end(); reset(keep || free()); if (TL.on) TL.sync(); sync() }
   function rec() { if (OUT.on) return OUT.end(); if (OUT.arm) return; if (s.st === 'end') reset(); sh.hidden = true; sync(); OUT.start(() => { if (!free() && s.st !== 'play') play(); wake(1.6) }) }
   rg.addEventListener('change', () => rg.blur());
   rg.addEventListener('input', () => { const u = rg.value / 1000; if (free()) { if (TL.on) { st.tw = null; s.seek = u * 5 } return } if (s.st === 'stop' || s.st === 'end') { begin(); s.t = s.st === 'end' ? s.dur : 0; s.st = 'pause'; live(); btns() } s.seek = u * s.dur });
@@ -281,7 +353,7 @@ const TREC = (() => {
     const mv = led(); if (s.path === 'K') FLY.step(dt); else if (mv) pose(s.t / Math.max(0.01, s.dur));
     if (s.st === 'play' && s.t > 0 || s.st === 'end') SHOT.tick(dt);
     if (s.st === 'end' && OUT.on && !free() && clk - s.te > .7) OUT.end();
-    prog(); updateCard(dt); return mv;
+    prog(); updateCard(dt); q('#tr-home').hidden = !movedFromEntry(); return mv;
   }
 
   /* 主場景每一格（由 app.js 呼叫） */
@@ -295,7 +367,7 @@ const TREC = (() => {
     if (typeof GLASSU !== 'undefined') GLASSU.sync();
     if (typeof RIVER !== 'undefined') RIVER.tick(dt);
     if (typeof FW !== 'undefined') FW.tick(dt);
-    const d = cam.position.distanceTo(ctl.target); S.fog.near = Math.max(d * .8 + 500, cam.position.y * 40); S.fog.far = S.fog.near + 3000 + cam.position.y * 150;
+    const d = cam.position.distanceTo(ctl.target); S.fog.near = Math.max(d * .8 + 1800, cam.position.y * 45); S.fog.far = S.fog.near + 10500 + cam.position.y * 180;
     R.shadowMap.needsUpdate = SHD.s; SHD.s = false; R.render(S, cam);
     if (SHOT.dir || SHOT.cur) SHOT.labels(Math.max(0, s.t), dt);
     if (typeof OUT !== 'undefined') OUT.tick(dt);
@@ -320,7 +392,7 @@ const TREC = (() => {
       if (typeof CITYNEAR !== 'undefined') CITYNEAR.tick();
       if (typeof WHST !== 'undefined') WHST.tick();
       if (typeof GLASSU !== 'undefined') GLASSU.sync();
-      const d = cam.position.distanceTo(ctl.target); S.fog.near = Math.max(d * .8 + 500, cam.position.y * 40); S.fog.far = S.fog.near + 3000 + cam.position.y * 150;
+      const d = cam.position.distanceTo(ctl.target); S.fog.near = Math.max(d * .8 + 1800, cam.position.y * 45); S.fog.far = S.fog.near + 10500 + cam.position.y * 180;
       R.shadowMap.needsUpdate = true;
       R.render(S, cam);
       if (SHOT.dir || SHOT.cur) SHOT.labels(t, dt);
@@ -349,8 +421,10 @@ const TREC = (() => {
   ui.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; if (s.path === 'K') b.blur();
     if (b === open) { s.path = 'F'; kp = null; s.lab = st.lab; show(true) }
+    else if (b.id === 'tr-home') restoreEntry();
     else if (b.id === 'tr-x') { if (s.main) showMain(false); else show(false) }
-    else if (b.id === 'tr-set') { sh.hidden = !sh.hidden; b.setAttribute('aria-expanded', !sh.hidden); sh.style.setProperty('--b', bar.offsetHeight + 'px'); sync() }
+    else if (b.id === 'tr-set') { sh.hidden = !sh.hidden; b.setAttribute('aria-expanded', !sh.hidden); if (!sh.hidden) setTab(shot() ? 'dir' : 'shoot'); sh.style.setProperty('--b', bar.offsetHeight + 'px'); sync() }
+    else if (b.dataset.tab) setTab(b.dataset.tab);
     else if (b.dataset.a) { wake(); ({ play, pause, stop, rec })[b.dataset.a]() }
     else if (sh.contains(b) && b.dataset.k) {
       const k = b.dataset.k, x = b.dataset.x;
@@ -372,6 +446,6 @@ const TREC = (() => {
   const pack = () => s.open && TL.on ? '.' + [shot() && !SHOT.key ? 'E' : s.path, shot() && !SHOT.key ? 30 : Math.round(s.dur), s.mask, ['am', 'dusk', 'night'].indexOf(s.light), (s.lab ? 1 : 0) + (s.card !== '0' ? 2 : 0) + (s.note ? 4 : 0) + (s.geo ? 8 : 0) + (s.card === '2' ? 16 : 0) + (s.sig ? 32 : 0)].join('.') : '';
   function unpack(t) { const m = String(t).match(/^\d+\.\d+\.([A-K]|S\d{1,2})\.(\d{1,2})\.(9|16|0)\.([0-2])\.(\d{1,2})$/); const S = m && m[1][1] && SHOT.get(m[1]); if (!m || !S && !DUR.includes(+m[2])) return; s.path = S ? 'F' : m[1][1] ? 'F' : m[1]; if (!S) s.dur = +m[2]; s.mask = m[3]; const l = ['am', 'dusk', 'night'][+m[4]]; s.lab = !!(m[5] & 1); s.card = m[5] & 2 ? m[5] & 16 ? '2' : 'all' : '0'; s.note = !!(m[5] & 4); s.geo = !!(m[5] & 8); s.sig = !!(m[5] & 32); setMainLight(l); show(true); if (S) { const c = s.card, b = s.lab, x = s.mask; pick(m[1]); s.card = c; s.lab = st.lab = b; s.mask = x; if (TL.on) TL.flags(); frame(); reset(); sync() } }
   const leave = () => { if (s.main) showMain(false); else show(false) };
-  SHOT.face(sh, { s, pick, play, stop, sync, frame, show, showMain });
+  SHOT.face(sh, { s, pick, play, stop, sync, frame, show, showMain, tab: setTab, isShot: () => !!shot() });
   return { s, place, pick, fname: () => { const q = shot(); return q ? q.file : '' }, labels, step, mainFrame, renderAt, play, pause, stop, rec, show, showMain, pack, unpack, leave, pose, prep, frame, sync, card: { box: cd, a: ctx, b: csb, get o() { return co } }, el: { nt, sg, geo, gb, bt, ndl, hint, dip }, get mainOn() { return s.open && s.main }, get busy() { return s.open && (s.st === 'play' || s.path === 'K' && FLY.moving || s.seek != null || OUT.on || OUT.arm || OUT.offline || Math.abs(o.y - c.y) + Math.abs(o.p - c.p) + Math.abs(o.z - c.z) > 1e-3) } };
 })();

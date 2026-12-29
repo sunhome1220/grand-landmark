@@ -37,7 +37,7 @@ const OUT = (() => {
   function end(quiet) {
     if (!on) { if (quiet) { arm = 0; job = null } return } on = false; if (wl) wl.release().catch(() => { }); const J = quiet ? null : job, full = TREC.s.st === 'end', q = rate(), nm = TREC.fname(); job = null; TREC.el.hint.hidden = true; TL.ui.classList.remove('quiet'); const m = mr, ph = TL.st.fix; mr = null;
     if (m) { m.onstop = () => { drop(); if (quiet || !bits.length) { bits = []; if (!quiet) say('這段沒有錄到畫面，請再錄一次。'); if (J) J.done(null, false); return } const k = m.mimeType || bits[0].type || 'video/webm', x = /mp4/.test(k) ? 'mp4' : 'webm', b = new Blob(bits, { type: k.split(';')[0] }); bits = []; const d = new Date(), z = n => String(n).padStart(2, '0'); file = new File([b], `${nm || `taipei-${TL.on ? TL.place : 'main'}-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`}.${x}`, { type: b.type }); Object.assign(file, { q, sec, ph }); if (J) { if (!IOS) save(file); J.done(file, full) } else show([file]) }; try { m.requestData && m.state !== 'inactive' && m.requestData(); m.stop() } catch (_) { m.onstop() } }
-    if (!quiet) { TREC.frame(); TREC.stop() }
+    if (!quiet) { TREC.frame(); TREC.stop(true) }
   }
   let fc = 0, f0 = 0, fps = []; const rate = () => { const a = fps.slice(1).length ? fps.slice(1) : fps; return a.length ? { avg: Math.round(a.reduce((x, y) => x + y, 0) / a.length), min: Math.min(...a) } : null }, speed = q => !q ? '' : `每秒 ${q.avg} 格，最低 ${q.min} 格` + (q.min >= 28 ? '，夠順' : q.avg >= 28 ? '，偶爾會頓' : '，偏慢，請關掉其他 App 再錄一次');
   const link = f => { const u = URL.createObjectURL(f); urls.push(u); return u }, save = f => { const a = document.createElement('a'); a.href = link(f); a.download = f.name; document.body.append(a); a.click(); a.remove() };
@@ -108,10 +108,20 @@ const OUT = (() => {
           // 依標籤錨點對齊（c = 置中對齊、b = 底部對齊），修正錄影標籤上飄半格問題
           const top = l.anc === 'c' ? (l.py - F.y) * k - h / 2 : (l.py - F.y) * k - h;
           g.globalAlpha = l.q;
-          g.fillStyle = l.gh ? 'rgba(255,255,255,.2)' : l.lm ? 'rgba(122,52,34,.86)' : 'rgba(18,16,14,.74)';
-          rr(x - w / 2, top, w, h, 5 * k); g.fill();
+          g.fillStyle = l.gh ? 'rgba(255,255,255,.2)' : l.lm ? 'rgba(122,52,34,.86)' : 'rgba(18,16,14,.78)';
+          rr(x - w / 2, top, w, h, 6 * k); g.fill();
           if (l.gh) { g.save(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = Math.max(1, k); g.setLineDash([4 * k, 3 * k]); g.stroke(); g.restore() }
-          g.fillStyle = '#fff'; font(600, 15 * k); g.fillText(l.d.textContent, x, top + h / 2);
+          else { g.save(); g.strokeStyle = l.lm ? 'rgba(255,217,168,.38)' : 'rgba(255,255,255,.22)'; g.lineWidth = Math.max(1, k); g.stroke(); g.restore() }
+          if (l.stem >= 6) {
+            const sx = x - w / 2 + (l.sx != null ? l.sx * k : w / 2), y0 = top + h, y1 = y0 + l.stem * k;
+            g.save();
+            g.strokeStyle = 'rgba(255,255,255,.78)'; g.lineWidth = Math.max(1, k);
+            g.beginPath(); g.moveTo(sx, y0); g.lineTo(sx, y1); g.stroke();
+            g.fillStyle = '#fff';
+            g.beginPath(); g.arc(sx, y1, 2 * k, 0, Math.PI * 2); g.fill();
+            g.restore();
+          }
+          g.fillStyle = '#fff'; font(600, (l.gh ? 11.5 : 12) * k); g.fillText(l.d.textContent, x, top + h / 2);
         }
       }
       g.textAlign = 'left';

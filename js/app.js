@@ -67,7 +67,7 @@ function loop(now) {
   }
   { const fp = cam.position.distanceTo(ctl.target) < 4; ctl.rotateSpeed = fp ? -.28 / cam.zoom : 1; ctl.minDistance = fp ? .05 : 1.5; ctl.enableZoom = !fp; ctl.enablePan = !fp; FPM.on = fp }
   { const fv = wantFov(); if (Math.abs(cam.fov - fv) > .05) { cam.fov = Math.abs(cam.fov - fv) < .4 ? fv : cam.fov + (fv - cam.fov) * Math.min(1, dt * 8); cam.updateProjectionMatrix() } }
-  ctl.update(); if (cam.position.y < 1.5) cam.position.y = 1.5; { const d = cam.position.distanceTo(ctl.target); S.fog.near = Math.max(d * .8 + 500, cam.position.y * 40); S.fog.far = S.fog.near + 3000 + cam.position.y * 150 }
+  ctl.update(); if (cam.position.y < 1.5) cam.position.y = 1.5; { const d = cam.position.distanceTo(ctl.target); S.fog.near = Math.max(d * .8 + 1800, cam.position.y * 45); S.fog.far = S.fog.near + 10500 + cam.position.y * 180 }
   /* 室內白天曝光降到 0.85：白牆、白床、淺木地板原本幾乎都 ≥235 亮度糊成一片 */
   { const ie = IG.visible && isI(curK) && !night; if (ie) { if (R.toneMappingExposure !== .85) R.toneMappingExposure = .85; loop.ie = 1 } else if (loop.ie) { R.toneMappingExposure = night ? 1.15 : 1; loop.ie = 0 } }
   /* 看室內時收起塔樓自己在那一戶的窗框（不能只放在找我家裡，沒開那個功能就不會執行） */

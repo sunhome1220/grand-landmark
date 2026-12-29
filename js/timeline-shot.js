@@ -51,7 +51,7 @@ const SHOT = (() => {
     const lay = document.getElementById('tl-lab');
     LB = list.map(r => {
       const d = document.createElement('span'); d.className = 'sh'; d.textContent = r.text; lay.append(d);
-      return { d, a: r.a, b: r.b, v: new T.Vector3(r.x + ox, r.y, r.z + oz), up: 0, anc: 'b' };
+      return { d, a: r.a, b: r.b, v: new T.Vector3(r.x + ox, r.y, r.z + oz), pin: r.pin !== false, up: 0, anc: 'b', stem: 0, sx: 0 };
     });
   }
   function setupFw(at, type = '101') {
@@ -111,24 +111,36 @@ const SHOT = (() => {
   function labels(t, dt, durLimit) {
     const F = TL.st.fr, used = [], g = 1 - Math.exp(-Math.max(.001, dt) * 6);
     const total = durLimit || (dir ? dir.totalSec : cur ? cur.q.sec : 0);
+    const hasCard = typeof TREC !== 'undefined' && TREC.s.card !== '0' && !!TREC.card.a.textContent && (TREC.card.o > .02 || TREC.s.st === 'stop');
+    const cdH = hasCard ? (TREC.card.box.offsetHeight || F.h * .14) : 0;
+    const cardBot = F.y + F.h * .84 + 6, cardTop = F.y + F.h * .84 - cdH - 10;
     for (const l of LB) {
-      if (!l.w) { l.w = l.d.offsetWidth || 80; l.h = l.d.offsetHeight || 24 }
+      if (!l.w) { l.w = l.d.offsetWidth || 64; l.h = l.d.offsetHeight || 20 }
       pv.copy(l.v).project(cam);
       const m = l.on ? 0 : 6, ax = F.x + (pv.x + 1) / 2 * F.w, ay = F.y + (1 - pv.y) / 2 * F.h;
-      const ok = t >= l.a && (t < l.b || l.b >= total) && pv.z < 1 && ax > F.x + m && ax < F.x + F.w - m && ay > F.y + l.h + m && ay < F.y + F.h * .93 - m;
+      const ok = t >= l.a && (t < l.b || l.b >= total) && pv.z < 1 && ax > F.x + m && ax < F.x + F.w - m && ay > F.y + l.h + m && ay < F.y + F.h * .96 - m;
       const x = Math.max(F.x + l.w / 2 + 6, Math.min(F.x + F.w - l.w / 2 - 6, ax));
-      let up = 0;
+      let up = l.pin ? 16 : 8;
       if (ok) {
+        if (hasCard && ay - up > cardTop && ay - up - l.h < cardBot) up = Math.max(up, ay - cardTop);
         for (let k = 0; k < 6; k++) {
-          const u = used.find(u => Math.abs(u[0] - x) < (u[2] + l.w) / 2 + 5 && Math.abs(u[1] - (ay - up)) < (u[3] + l.h) / 2 + 5);
+          const cy = ay - up - l.h / 2;
+          const u = used.find(u => Math.abs(u[0] - x) < (u[2] + l.w) / 2 + 5 && Math.abs(u[1] - cy) < (u[3] + l.h) / 2 + 5);
           if (!u) break;
           up = ay - (u[1] - (u[3] + l.h) / 2 - 6);
         }
         l.up = l.on && !OUT.offline ? l.up + (up - l.up) * g : up;
-        used.push([x, ay - up, l.w, l.h]);
+        const py = Math.max(F.y + l.h + 6, ay - l.up);
+        used.push([x, py - l.h / 2, l.w, l.h]);
+        const stem = l.pin ? Math.max(0, Math.min(42, ay - py)) : 0;
+        const sx = Math.max(6, Math.min(l.w - 6, ax - (x - l.w / 2)));
+        l.anc = 'b'; l.stem = stem; l.sx = sx;
+        l.d.classList.toggle('pin', stem >= 6);
+        if (stem >= 6) { l.d.style.setProperty('--stem', stem.toFixed(1) + 'px'); l.d.style.setProperty('--sx', sx.toFixed(1) + 'px') }
+        l.px = x; l.py = py; l.d.style.transform = `translate(${(l.px - l.w / 2).toFixed(1)}px,${(l.py - l.h).toFixed(1)}px)`;
+      } else if (l.on) {
+        l.d.classList.toggle('pin', l.stem >= 6);
       }
-      l.anc = 'b';
-      if (ok || l.on) { l.px = x; l.py = ay - l.up; l.d.style.transform = `translate(${(l.px - l.w / 2).toFixed(1)}px,${(l.py - l.h).toFixed(1)}px)` }
       if (!!l.on !== ok) { l.on = ok; l.d.style.opacity = ok ? 1 : 0 }
     }
   }
@@ -139,18 +151,23 @@ const SHOT = (() => {
   const say = (t, e) => { msg = t; if (!box) return; const p = box.querySelector('.sp-m'); if (p) { p.textContent = t; p.classList.toggle('er', !!e) } };
   function draw() {
     if (!box) return;
-    if (!set) { const k = Object.keys(BI)[0]; if (k) use(check(BI[k]), k) }
-    const v2List = Object.keys(BI).filter(k => isV2(BI[k]));
+    const isHis = document.body.classList.contains('his-entry');
+    const v2List = Object.keys(BI).filter(k => isV2(BI[k]) && (!isHis || BI[k].scene !== 'main'));
     const v1List = TL.on ? Object.keys(BI).filter(k => !isV2(BI[k]) && (BI[k].place || 'fc') === TL.place) : [];
     const G = [...v2List, ...v1List];
+    if (!set || (isHis && set.scene === 'main')) { const k = G[0] || Object.keys(BI)[0]; if (k) use(check(BI[k]), k) }
+    const isAct = !!(A && A.isShot && A.isShot());
     const S = !isV2() && set && (!TL.on || set.place === TL.place) ? set.shots : [];
     box.innerHTML =
-      (G.length ? `<div class="tr-row sp"><span>導演</span><div>${G.map(k => `<button type="button" data-s="set" data-n="${k}"${k === key ? ' class="on"' : ''} aria-pressed="${k === key}">${esc(BI[k].name)}</button>`).join('')}</div></div>` : '') +
+      (!isAct ? '<p class="sp-hint">選一組導演腳本可直接套用自動分鏡，或直接用目前角度逐格匯出 MP4。</p>' : '') +
+      (G.length ? `<div class="tr-row sp"><span>導演</span><div>${G.map(k => { const on = isAct && k === key; return `<button type="button" data-s="set" data-n="${k}"${on ? ' class="on"' : ''} aria-pressed="${on}">${esc(BI[k].name)}</button>` }).join('')}</div></div>` : '') +
       (isV2() ? `<div class="tr-row path sp"><span>目前</span><div><button type="button" data-k="path" data-x="D0">▶ ${esc(set.name)}（${set.segments.length} 段）</button></div></div>` : '') +
       (S.length ? `<div class="tr-row path sp"><span>分段</span><div>${S.map((q, i) => `<button type="button" data-k="path" data-x="S${i + 1}">${i + 1} ${esc(q.name)}</button>`).join('')}</div></div>` : '') +
       `<div class="tr-row sp"><span>腳本</span><div>${S.length > 1 ? `<button type="button" data-s="all">● ${S.length} 段依序錄</button>` : ''}<button type="button" data-s="paste" aria-expanded="${openP}">貼上腳本</button><button type="button" data-s="prompt">📋 AI 規格</button><button type="button" data-s="pose">📍 複製鏡頭</button>${set ? '<button type="button" data-s="link">複製網址</button>' : ''}</div></div>` +
-      `<div class="tr-row sp ex"><span>匯出</span><div><button type="button" data-s="exa" data-v="cur"${exAspect === 'cur' ? ' class="on"' : ''}>目前比例</button><button type="button" data-s="exa" data-v="both"${exAspect === 'both' ? ' class="on"' : ''}>直+橫雙版</button><button type="button" data-s="exf" data-v="30"${exFps === 30 ? ' class="on"' : ''}>30fps</button><button type="button" data-s="exf" data-v="60"${exFps === 60 ? ' class="on"' : ''}>60fps</button><button type="button" data-s="exr" data-v="720"${exRes === 720 ? ' class="on"' : ''}>720p</button><button type="button" data-s="exr" data-v="1080"${exRes === 1080 ? ' class="on"' : ''}>1080p</button></div></div>` +
-      `<div class="tr-row sp"><span></span><div><button type="button" data-s="export" class="on">⬇ 逐格匯出 MP4（零掉格）</button></div></div>` +
+      '<hr class="tr-sep">' +
+      `<div class="tr-row sp ex"><span>比例</span><div><button type="button" data-s="exa" data-v="cur"${exAspect === 'cur' ? ' class="on"' : ''}>目前比例</button><button type="button" data-s="exa" data-v="both"${exAspect === 'both' ? ' class="on"' : ''}>直+橫雙版</button></div></div>` +
+      `<div class="tr-row sp ex spec"><span>規格</span><div><button type="button" data-s="exf" data-v="30"${exFps === 30 ? ' class="on"' : ''}>30fps</button><button type="button" data-s="exf" data-v="60"${exFps === 60 ? ' class="on"' : ''}>60fps</button><button type="button" data-s="exr" data-v="720"${exRes === 720 ? ' class="on"' : ''}>720p</button><button type="button" data-s="exr" data-v="1080"${exRes === 1080 ? ' class="on"' : ''}>1080p</button></div></div>` +
+      `<div class="tr-row sp full"><button type="button" data-s="export" class="on">⬇ 逐格匯出 MP4（零掉格）</button></div>` +
       `<div class="sp-p"${openP ? '' : ' hidden'}><textarea rows="6" spellcheck="false" aria-label="導演腳本 JSON" placeholder="貼上 Director v2 腳本或舊版 shots 參數，從 { 到 }"></textarea><div class="tr-row"><span></span><div><button type="button" data-s="load" class="on">載入</button><button type="button" data-s="copy">複製目前腳本</button></div></div></div><p class="sp-m" role="status"></p>`;
     say(msg);
   }
@@ -199,7 +216,7 @@ const SHOT = (() => {
   let booted = false;
   async function bootVal(v) {
     if (booted || !v) return; booted = true;
-    try { await decode(v); msg = ''; await apply() } catch (e) { if (TL.on) A.show(true); else A.showMain(true); msg = e.message; draw(); A.sheet(true); say(msg, true) }
+    try { await decode(v); msg = ''; await apply() } catch (e) { if (TL.on) A.show(true); else A.showMain(true); msg = e.message; draw(); A.tab && A.tab('dir'); A.sheet(true); say(msg, true) }
   }
   async function boot() { const v = new URLSearchParams(location.search).get('director') || new URLSearchParams(location.search).get('shots'); if (v) await bootVal(v) }
   return { draw, face, boot, bootVal, run, check, parse, text, link, decode, use, get, load, loadDir, end, rewind, tick, syncFw, labels, BI, isV2, get set() { return set }, get key() { return key }, get cur() { return cur }, get dir() { return dir }, get labs() { return LB } };
