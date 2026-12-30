@@ -152,7 +152,7 @@ const TL = (() => {
   const ver = (document.querySelector('script[src*="js/timeline.js"]') || { src: '' }).src.split('?')[1] || '', need = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + (ver ? '?' + ver : ''); s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)) }; document.head.appendChild(s) }), tick = () => new Promise(k => setTimeout(k, 30));
   const REC_SRC = ['js/mp4-muxer.js', 'js/director.js', 'js/timeline-out.js', 'js/timeline-fly.js', 'data/shots.js', 'js/timeline-shot.js', 'js/timeline-rec.js'];
   const CANAL_SRC = ['data/canals.js', 'js/canals.js'];
-  const HIST_SRC = ['data/canals.js', 'js/canals.js', 'data/cityyr.js', 'data/cityfc.js', 'data/fcnorth.js', 'data/qingland.js', 'js/gy-core.js', 'js/gy-temple.js', 'js/gy-light.js', 'js/fc-core.js', 'js/fc-west.js', 'js/fc-north.js', 'js/gy-land.js', 'js/gy-town.js', 'js/gy-river.js', 'js/gy-today.js', 'js/fc-town.js', 'js/fc-life.js', 'js/fc-today.js', 'js/fc-rec.js', 'js/gy-out.js'];
+  const HIST_SRC = ['data/canals.js', 'js/canals.js', 'data/cityyr.js', 'data/cityfc.js', 'data/fcnorth.js', 'data/qingland.js', 'js/gy-core.js', 'js/gy-temple.js', 'js/gy-light.js', 'js/fc-core.js', 'js/fc-west.js', 'js/fc-north.js', 'js/fc-ximen.js', 'js/gy-land.js', 'js/gy-town.js', 'js/gy-river.js', 'js/gy-today.js', 'js/fc-town.js', 'js/fc-life.js', 'js/fc-today.js', 'js/fc-rec.js', 'js/gy-out.js'];
   const got = {}, once = s => got[s] = got[s] || need(s).catch(e => { delete got[s]; throw e }), ALL = Object.values(PLS); let sv = null, rtA, mixS, mixC, mixM, M = null, loading = null, recLoading = null, canalLoading = null, LABS = [];   /* M＝建好的歷史場景與光；LABS＝兩個地點的標籤 */
   async function loadCanals() {
     if (canalLoading) return canalLoading;
@@ -173,7 +173,7 @@ const TL = (() => {
     await loadRec();
     for (const s of HIST_SRC) await once(s);
     /* 兩個地點一起建。夜燈是共用的清單，換地點前要清空 */
-    for (const f of [() => { GY.LAMP.length = 0 }, GY.land, GY.town, GY.river, GY.now, () => { GY.LAMP.length = 0 }, FC.walls, FC.town, FC.west, FC.north, FC.now, FC.lamps, FC.life, GY.out]) { await tick(); await f() } GY.far(); await tick();
+    for (const f of [() => { GY.LAMP.length = 0 }, GY.land, GY.town, GY.river, GY.now, () => { GY.LAMP.length = 0 }, FC.walls, FC.town, FC.west, FC.north, () => { FC.ximen(); FC.ximenSigns([FC.root, FC.today], true) }, FC.now, FC.lamps, FC.life, GY.out]) { await tick(); await f() } GY.far(); await tick();
     /* 歷史場景的光：和主頁同一組天光、太陽方向；陰影範圍跟著地點換（attach） */
     const H = GY.H; H.background = new T.Color(DAY.sky); CLOUD.add(H); H.fog = new T.Fog(DAY.fog, 900, 3200); const hemiH = new T.HemisphereLight(0xdfefff, 0x8a8070, .75); const sunH = new T.DirectionalLight(0xfff3df, 1.35); sunH.castShadow = true; sunH.shadow.mapSize.set(2048, 2048); sunH.shadow.bias = -.0006; H.add(hemiH, sunH, sunH.target);
     LABS = []; for (const X of ALL) {
@@ -193,7 +193,7 @@ const TL = (() => {
   /* 接上目前地點：光和陰影對準那裡、滑桿刻度、錄影鏡頭 */
   const attach = () => { if (FC.homeG) FC.homeG.visible = false; const U = X.sun, h = M.sunH.shadow; Object.assign(h.camera, { left: -U.r, right: U.r, top: U.r, bottom: -U.r, near: 50, far: U.far }); h.camera.updateProjectionMatrix(); h.normalBias = U.nb; M.sunH.target.position.set(X.G.OX + U.x, 0, X.G.OZ + U.z); TLSUN.at(M.sunH.target.position, U.m); sun.target.position.copy(M.sunH.target.position); for (const P of ALL) P.G.today.visible = true; ctl.maxDistance = 3600; TREC.place(X.k, X.G.REC); face(); st.was = -9; st.shown = null };
   /* 一般模式：看到台北城附近才載入城門和北門一帶的房子（js/fc-north.js FC.home） */
-  let hm = 0; const home = async () => { hm = 1; try { for (const s of ['data/fcnorth.js', 'js/gy-core.js', 'js/fc-core.js', 'js/fc-north.js']) await once(s); FC.home(); FC.homeG.visible = !st.on } catch (e) { console.warn('城門載入失敗', e); setTimeout(() => { hm = 0 }, 60000) } };
+  let hm = 0; const home = async () => { hm = 1; try { for (const s of ['data/fcnorth.js', 'js/gy-core.js', 'js/fc-core.js', 'js/fc-north.js', 'js/fc-ximen.js']) await once(s); FC.home(); FC.homeG.visible = !st.on } catch (e) { console.warn('城門載入失敗', e); setTimeout(() => { hm = 0 }, 60000) } };
   const detach = () => { if (FC.homeG) FC.homeG.visible = true; for (const P of ALL) P.G.today.visible = false; FC.hide(false); if (st.gps) { st.gps.pinS.visible = st.gps.pinH.visible = false } if (typeof CANAL !== 'undefined') CANAL.update({ showHist: false, showNow: CANAL.mainGhost, ghost: true }) };
   /* 某個地點現在的 e */
   const eOf = P => P === X ? st.e : P.G.e(X.G.year(st.e));
