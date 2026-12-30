@@ -1,4 +1,4 @@
 // 由 tools/sync.sh（tools/bump_version.js）產生，請勿手動修改
-const VERSION = '2026-12-30.1056';
-const HASH = 'eac5b0cb';
-const NOTE = "補強清領時期祖師廟周邊地貌（祖師廟後街、橫街延伸、蓮花池沼澤、西門外水田水塘與荒塚）";
+const VERSION = '2026-12-30.1120';
+const HASH = 'b1ca171e';
+const NOTE = "沒有新版時，按重新整理會留在原畫面；同一版的檔案不再重複下載";
