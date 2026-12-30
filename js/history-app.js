@@ -98,22 +98,7 @@
   const rb = document.getElementById('v-rel');
   if (rb) {
     const ver = (document.querySelector('script[src*="history-app.js?v="]') || { src: '' }).src.split('v=')[1] || '';
-    const lbl = n => {
-      rb.setAttribute('aria-label', n ? '有新版，點此更新' : '重新整理');
-      rb.classList.toggle('new', !!n);
-      rb.innerHTML = n ? '<span class="nv">有新版，點我更新</span>' : '';
-      rb.title = '目前版本 ' + ver + (n ? '；新版 ' + n : '');
-    };
-    lbl('');
-    window.__markNewVer = v => lbl(v);
-    rb.addEventListener('click', async () => {
-      rb.disabled = true; rb.classList.add('spin');
-      const t = rb.querySelector('.nv'); if (t) t.textContent = '更新中…';
-      try { if ('serviceWorker' in navigator) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.update().catch(() => { }))) } } catch (_) { }
-      try { if (self.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))) } } catch (_) { }
-      const u = new URL(location.href); u.searchParams.set('v', Date.now());
-      location.replace(u.pathname + u.search + u.hash);
-    });
+    setupRefresh(rb, ver);   /* js/refresh.js */
   }
 
   const u = new URLSearchParams(location.search);

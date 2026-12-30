@@ -1135,6 +1135,10 @@ FC.OWN = [
   [3440, -1612, 3412, -1695],
   [3487, -1650, 3435, -1670],
   [3460, -1698, 3421, -1738],
+  /* 舊西門（js/fc-ximen.js） */
+  [3333, -880, 3238, -960],   /* 弧形玻璃大樓、德立莊、4 號出口 */
+  [3316, -835, 3263, -871],   /* oaní */
+  [3246, -837, 3236, -848],   /* 廣場上的樓梯口 */
   /* 新增西區門戶與城門周邊地標（排除舊灰盒重疊） */
   [3768, -1366, 3734, -1410], /* 基泰忠孝 */
   [3840, -1354, 3793, -1393], /* 國家攝影文化中心 */
@@ -1194,7 +1198,7 @@ FC.home = () => {
   const B = new FC.Batch(), GRZ = new FC.Batch();
   FC._isHome = true;
   for (const g of FC.GATES) if (!g.gone) FC.gate(B, g, GRZ);
-  FC.north(B);
+  FC.north(B); FC.ximen(B);
   { B.E = [-9, 9]; FC.station4(B); }
   FC._isHome = false;
   const o = toGroup(B, true);
@@ -1202,6 +1206,7 @@ FC.home = () => {
   o.add(grz);
   /* 東、南、小南門石雕中文匾額 */
   if (FC.plaques) FC.plaques([o], false);
+  FC.ximenSigns([o], false);
   o.position.copy(FC.root.position); o.name = 'fc-today'; S.add(o); FC.homeG = o;
   /* 四階段北門廣場：掛在 FC.homeG 下，進時間軸時整組自動隱藏，避免重複 */
   FC.plazaG = [0, 1, 2, 3].map(st => { const pb = new FC.Batch(); FC.plaza(pb, { stage: st }); const pg = toGroup(pb, false); pg.name = 'bm-p' + st; o.add(pg); return pg });
@@ -1217,7 +1222,7 @@ FC.home = () => {
     for (let i = 0; i < m.count; i++) {
       const x = A[i * 16 + 12], z = A[i * 16 + 14];
       if (A[i * 16 + 13] <= -800) continue;
-      if (isBox ? (at.some(p => Math.hypot(p[0] - x, p[1] - z) < 20) || FC.mine(x - FC.OX, z - FC.OZ)) : at.some(p => Math.hypot(p[0] - x, p[1] - z) < 26)) {
+      if (isBox ? (at.some(p => Math.hypot(p[0] - x, p[1] - z) < 20) || FC.mine(x - FC.OX, z - FC.OZ) || (x > 3211 && x < 3252 && z > -850 && z < -790)) : at.some(p => Math.hypot(p[0] - x, p[1] - z) < 26)) {
         A[i * 16 + 13] = -900; n++;
       }
     }
