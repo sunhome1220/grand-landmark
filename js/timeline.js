@@ -10,7 +10,7 @@ const TL = (() => {
   const st = { on: false, ready: false, e: 1, tw: null, lab: get('lab', '1') === '1', ghost: get('ghost', '0') === '1', canalGhost: get('canal-ghost', '0') === '1', sunFlow: get('sunflow', '1') === '1', view: 'all', focus: '', cam: null, min: false, snaps: [], lastSnap: null, gps: null }, D0 = 3.62, D1 = 3.95;
   /* 里程碑刻度年份（滑桿上的阻尼吸附點） */
   const MILESTONES = {
-    fc: [1884, 1895, 1904, 1909, 1919, 1966, 1978, 1989, 2016, 2017.6, 2026, 2029.9, 2036],
+    fc: [1884, 1895, 1904, 1909, 1919, 1936, 1966, 1978, 1989, 1999, 2016, 2017.6, 2026, 2029.9, 2036],
     gy: [1709, 1738, 1792, 1853, 1908, 1947, 1968, 2026, 2036]
   };
   /* 事件文字：史實依 Sean 提供的影片腳本 */
@@ -151,7 +151,7 @@ const TL = (() => {
   const ver = (document.querySelector('script[src*="js/timeline.js"]') || { src: '' }).src.split('?')[1] || '', need = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + (ver ? '?' + ver : ''); s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)) }; document.head.appendChild(s) }), tick = () => new Promise(k => setTimeout(k, 30));
   const REC_SRC = ['js/mp4-muxer.js', 'js/director.js', 'js/timeline-out.js', 'js/timeline-fly.js', 'data/shots.js', 'js/timeline-shot.js', 'js/timeline-rec.js'];
   const CANAL_SRC = ['data/canals.js', 'js/canals.js'];
-  const HIST_SRC = ['data/canals.js', 'js/canals.js', 'data/cityyr.js', 'data/cityfc.js', 'data/fcnorth.js', 'data/qingland.js', 'js/gy-core.js', 'js/gy-temple.js', 'js/gy-light.js', 'js/fc-core.js', 'js/fc-west.js', 'js/fc-north.js', 'js/fc-ximen.js', 'js/gy-land.js', 'js/gy-town.js', 'js/gy-river.js', 'js/gy-today.js', 'js/fc-town.js', 'js/fc-life.js', 'js/fc-today.js', 'js/fc-rec.js', 'js/gy-out.js'];
+  const HIST_SRC = ['data/canals.js', 'js/canals.js', 'data/cityyr.js', 'data/cityfc.js', 'data/fcnorth.js', 'data/qingland.js', 'js/gy-core.js', 'js/gy-temple.js', 'js/gy-light.js', 'js/fc-core.js', 'js/fc-west.js', 'js/fc-north.js', 'js/fc-ximen.js', 'js/fc-zhongshan.js', 'js/gy-land.js', 'js/gy-town.js', 'js/gy-river.js', 'js/gy-today.js', 'js/fc-town.js', 'js/fc-life.js', 'js/fc-today.js', 'js/fc-rec.js', 'js/gy-out.js'];
   const got = {}, once = s => got[s] = got[s] || need(s).catch(e => { delete got[s]; throw e }), ALL = Object.values(PLS); let sv = null, rtA, mixS, mixC, mixM, M = null, loading = null, recLoading = null, canalLoading = null, LABS = [];   /* M＝建好的歷史場景與光；LABS＝兩個地點的標籤 */
   async function loadCanals() {
     if (canalLoading) return canalLoading;
@@ -172,7 +172,7 @@ const TL = (() => {
     await loadRec();
     for (const s of HIST_SRC) await once(s);
     /* 兩個地點一起建。夜燈是共用的清單，換地點前要清空 */
-    for (const f of [() => { GY.LAMP.length = 0 }, GY.land, GY.town, GY.river, GY.now, () => { GY.LAMP.length = 0 }, FC.walls, FC.town, FC.west, FC.north, () => { FC.ximen(); FC.ximenSigns([FC.root, FC.today], true) }, FC.now, FC.lamps, FC.life, GY.out]) { await tick(); await f() } GY.far(); await tick();
+    for (const f of [() => { GY.LAMP.length = 0 }, GY.land, GY.town, GY.river, GY.now, () => { GY.LAMP.length = 0 }, FC.walls, FC.town, FC.west, FC.north, () => { FC.ximen(); FC.ximenSigns([FC.root, FC.today], true) }, FC.zhongshan, FC.now, FC.lamps, FC.life, GY.out]) { await tick(); await f() } GY.far(); await tick();
     /* 歷史場景的光：和主頁同一組天光、太陽方向；陰影範圍跟著地點換（attach） */
     const H = GY.H; H.background = new T.Color(DAY.sky); CLOUD.add(H); H.fog = new T.Fog(DAY.fog, 900, 3200); const hemiH = new T.HemisphereLight(0xdfefff, 0x8a8070, .75); const sunH = new T.DirectionalLight(0xfff3df, 1.35); sunH.castShadow = true; sunH.shadow.mapSize.set(2048, 2048); sunH.shadow.bias = -.0006; H.add(hemiH, sunH, sunH.target);
     LABS = []; for (const X of ALL) {
