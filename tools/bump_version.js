@@ -87,7 +87,7 @@ const files = [
   'js/stage.js',
   'js/walk.js',
   'js/airflow-ui.js',
-  'js/parking-plan.js', 'js/parking-vehicles.js', 'js/parking-model.js', 'js/parking.js', 'data/dates.js', 'data/years-old.js', 'data/cityyr.js', 'js/guiyang-gates.js', 'js/gy-out.js', 'js/gy-land.js', 'js/fc-west.js', 'js/fc-north.js', 'js/fc-ximen.js', 'js/fc-zhongshan.js', 'data/fcnorth.js', 'data/qingland.js', 'js/years-old.js', 'js/years.js', 'js/fc-place.js', 'js/timeline.js', 'js/gy-core.js', 'js/gy-temple.js', 'js/gy-town.js', 'js/gy-xie.js', 'js/gy-river.js', 'js/gy-today.js', 'js/gy-light.js', 'data/canals.js', 'js/canals.js', 'js/mp4-muxer.js', 'js/director.js', 'js/timeline-rec.js', 'js/timeline-out.js', 'js/timeline-fly.js', 'js/timeline-shot.js', 'data/shots.js', 'data/cityfc.js', 'js/fc-core.js', 'js/fc-skin.js', 'js/fc-town.js', 'js/fc-life.js', 'js/fc-today.js', 'js/fc-rec.js',
+  'js/parking-plan.js', 'js/parking-vehicles.js', 'js/parking-model.js', 'js/parking.js', 'data/dates.js', 'data/years-old.js', 'data/cityyr.js', 'js/guiyang-gates.js', 'js/gy-out.js', 'js/gy-land.js', 'js/fc-west.js', 'js/fc-north.js', 'js/fc-ximen.js', 'js/fc-zhongshan.js', 'data/fcnorth.js', 'data/qingland.js', 'js/years-old.js', 'js/years.js', 'js/fc-place.js', 'js/timeline.js', 'js/gy-core.js', 'js/gy-temple.js', 'js/gy-town.js', 'js/gy-xie.js', 'js/gy-river.js', 'js/gy-today.js', 'js/gy-light.js', 'data/canals.js', 'js/canals.js', 'js/mp4-muxer.js', 'js/director.js', 'js/timeline-rec.js', 'js/timeline-out.js', 'js/timeline-fly.js', 'js/timeline-shot.js', 'js/timeline-fw.js', 'data/shots.js', 'data/cityfc.js', 'js/fc-core.js', 'js/fc-skin.js', 'js/fc-town.js', 'js/fc-life.js', 'js/fc-today.js', 'js/fc-rec.js',
   'js/refresh.js',
   'js/app.js',
   'js/sunset.js',

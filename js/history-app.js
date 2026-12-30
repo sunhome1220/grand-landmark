@@ -60,6 +60,7 @@
   const bindTog = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', () => { fn(); closeTogM() }) };
   bindTog('v-tl-lab', () => typeof TL !== 'undefined' && TL.toggleFlag('lab'));
   bindTog('v-tl-sun', () => typeof TL !== 'undefined' && TL.toggleSunFlow());
+  bindTog('v-tl-fw', () => typeof TL !== 'undefined' && TL.toggleFw());
   bindTog('v-tl-cn', () => typeof TL !== 'undefined' && TL.toggleFlag('canalGhost'));
   bindTog('v-tl-gh', () => typeof TL !== 'undefined' && TL.toggleFlag('ghost'));
   if (gpsBtn) {

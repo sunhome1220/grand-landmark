@@ -38,6 +38,8 @@ body.timeline{overflow:hidden}body.timeline #view{height:100vh!important;height:
 .tl-ch{display:flex;gap:5px;margin-top:6px}
 .tl-ch button{flex:1 1 auto;height:40px;padding:0 8px;font-size:14px;font-weight:500}
 .tl-ch button.on,.tl-vw button.on{background:rgba(224,138,85,.28);border-color:#e08a55}
+.tl-ch button[hidden]{display:none}
+@media (max-width:460px){.tl-ch{gap:4px}.tl-ch button{padding:0 3px;font-size:13px}}
 #tlp.min .tl-ch,#tlp.min .tl-vw,#tlp.min .tl-ys{display:none}
 #tlp.min .tl-rw{width:100%;margin-top:2px}
 #tlp.min .tl-hd{margin-bottom:2px}#tlp.min #tl-ev{white-space:nowrap;overflow:hidden;display:block;text-overflow:ellipsis}

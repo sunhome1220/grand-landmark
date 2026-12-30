@@ -1,5 +1,5 @@
 /* ---------- 煙火模擬：台北 101、大稻埕、淡江大橋（依實際位置與高度；地形與建物會遮擋） ---------- */
-const FW={on:false,pool:[],shows:[],t101:0};
+const FW={on:false,pool:[],shows:[],t101:0,yr:null};
 /* 粒子在 GPU 上依時間計算位置（含拖尾、空氣阻力、重力、閃爍），CPU 每幀只更新幾個 uniform；粒子數依裝置分級 */
 {const N=LITE?70:IOS?120:190,K=LITE?3:IOS?5:7,NV=N*K,aD=new Float32Array(NV*3),aQ=new Float32Array(NV*3);
  for(let i=0;i<N;i++){const z=Math.random()*2-1,a=Math.random()*Math.PI*2,r=Math.sqrt(1-z*z),s=.78+Math.random()*.22,q0=Math.random(),q1=Math.random();
@@ -99,7 +99,7 @@ FW.DD=[[25.0512,121.5014],[25.0538,121.5028],[25.0564,121.5041]].map(p=>GEO(...p
  /* 第三段：由上往下收，再全塔金色瀑布 */
  for(let i=7;i>=0;i--)EV.push([23+(7-i)*.32,()=>fanSec(i,GOLD,0xfff1d0,58,i%2===0)]);
  for(let k=0;k<4;k++)EV.push([27+k*1.2,()=>{for(let i=0;i<8;i++)fallSec(i,GOLD)}]);
- EV.push([28,()=>setSign(yr)]);
+ EV.push([28,()=>setSign(FW.yr||yr)]);
  /* 第四段：扇形配花彈 */
  for(let k=0;k<9;k++)EV.push([32+k*.72,()=>{const i=k*3%8;fanSec(i,k%2?0xff5a6e:SILV,k%2?0xffd0b0:0xbfd4ff,70,false);burstSec((i+4)%8,null,30)}]);
  for(let k=0;k<6;k++)EV.push([38.5+k*.35,()=>{for(let j=0;j<3;j++)FW.spawn(X()+(Math.random()-.5)*40,470+Math.random()*80,Z()+(Math.random()-.5)*40,70+Math.random()*30,{col:[GOLD,SILV,null][j],sz:1.1,mode:['willow','chrys','ring'][j]})}]);

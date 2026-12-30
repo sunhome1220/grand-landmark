@@ -220,5 +220,5 @@ const SHOT = (() => {
     try { await decode(v); msg = ''; await apply() } catch (e) { if (TL.on) A.show(true); else A.showMain(true); msg = e.message; draw(); A.tab && A.tab('dir'); A.sheet(true); say(msg, true) }
   }
   async function boot() { const v = new URLSearchParams(location.search).get('director') || new URLSearchParams(location.search).get('shots'); if (v) await bootVal(v) }
-  return { draw, face, boot, bootVal, run, check, parse, text, link, decode, use, get, load, loadDir, end, rewind, tick, syncFw, labels, BI, isV2, get set() { return set }, get key() { return key }, get cur() { return cur }, get dir() { return dir }, get labs() { return LB } };
+  return { draw, face, boot, bootVal, run, check, parse, text, link, decode, use, get, load, loadDir, end, rewind, tick, syncFw, labels, BI, isV2, get set() { return set }, get key() { return key }, get cur() { return cur }, get dir() { return dir }, get fwOn() { return !!fw }, get labs() { return LB } };
 })();
