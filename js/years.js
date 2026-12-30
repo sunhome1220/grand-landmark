@@ -7,11 +7,11 @@
    - 完工（Y >= e）：完整建築外觀，標籤恢復正式名稱。
    一般房子（內政部、新北市資料的完工年）在 js/years-old.js。 */
 const YRS = (() => {
-  const $ = id => document.getElementById(id), { items, LBI } = FINDX, NOW = (() => { const d = new Date(), y = d.getFullYear(); return y + (d - new Date(y, 0, 1)) / 31557600000 })(), MIN = 1990, MAX = 2036;
+  const $ = id => document.getElementById(id), { items, LBI } = FINDX, NOW = (() => { const d = new Date(), y = d.getFullYear(); return y + (d - new Date(y, 0, 1)) / 31557600000 })(), MIN = 1965, MAX = 2036;
   /* ---- 清單 ---- */
   const list = [];
   for (const i of items) {
-    if (i.k === 'p' || i.nm) continue; const fl = i.b[0][2] ? i.b[0][2].n : Math.round(i.h / 4.2), d = YRD[i.n], t = i.s || ''; let s = 0, e = 0, f = 0;
+    if ((i.k === 'p' || i.nm) && !YRD[i.n]) continue; const fl = i.b[0][2] ? i.b[0][2].n : Math.round(i.h / 4.2), d = YRD[i.n], t = i.s || ''; let s = 0, e = 0, f = 0;
     if (d) [s, e, f] = d; else { const m = t.match(/(20\d\d)/); if (/規劃/.test(t)) { e = m ? +m[1] + .9 : 2032; f = 3; if (e < NOW + 3) e = NOW + 4 } else if (/興建|預售|改建|即將/.test(t)) { e = m ? +m[1] + .9 : NOW + 1.5; f = 3; if (e < NOW) e = NOW + .5 } else if (m) { e = +m[1] + .5; f = 1 } else continue }
     if (!s) { s = e - 1.3 - fl * .085; f |= 1; if (/規劃/.test(t)) s = Math.max(s, NOW + .5); else if (/預售/.test(t)) s = Math.min(s, NOW + .2); else if (/興建|改建/.test(t)) s = Math.min(s, NOW - .5) }
     list.push({
@@ -40,7 +40,7 @@ const YRS = (() => {
   }
   const who = (x, z, far, tag) => { const u = Math.floor((x + HALF) / C), v = Math.floor((z + HALF) / C); if (u < 0 || v < 0 || u >= N || v >= N) return -1; const c = cells[cell[v * N + u]]; if (!c) return -1; let r = -1, m = far; for (const k of c) { const b = list[k]; if (tag && !b.todo) continue; for (const p of b.P) { const d = dseg(x, z, p) - (b.fut ? 40 : 0); if (d < m) { m = d; r = k } } } return r };
   list.forEach(b => b.todo = !/已完工|^$/.test(b.i.s || '') || !b.i.b[0][2]);
-  const tall = list.map((b, k) => k).filter(k => list[k].i.k === 'l' && !list[k].fut);
+  const tall = list.map((b, k) => k).filter(k => (list[k].i.k === 'l' || YRD[list[k].n]) && !list[k].fut);
   function scan() {
     if (!cell) grid(); S.updateMatrixWorld(true); const todo = []; S.traverse(o => { if (!seen.has(o) && (o.isMesh || o.isPoints || o.isLine) && !o.__yr) todo.push(o) }); if (!todo.length) return false; let hit = false; const fh = typeof FC !== 'undefined' && FC.kept; if (fh) FC.hide(false);
     for (const o of todo) {
@@ -81,7 +81,7 @@ const YRS = (() => {
       }
       const at = o.geometry && o.geometry.attributes.position; if (!at || at.isInterleavedBufferAttribute || !at.array) continue; const A = at.array, n = at.count, G = new Map(); if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const wide = o.geometry.boundingSphere.radius > 800 && o.parent !== JN.done, far = tag ? 14 : wide ? .35 : 3;
       if (o.geometry.boundingSphere.radius > 12000) continue;
-      if (!wide && !tag) { const c = o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld); let r = -1, m = 95; if (o.geometry.boundingSphere.radius * Math.max(Math.hypot(M[0], M[1], M[2]), Math.hypot(M[4], M[5], M[6])) < 330) list.forEach((b, k) => { if (b.i.k !== 'l' || b.fut) return; const d = Math.hypot(c.x - b.i.x, c.z - b.i.z); if (d < m) { m = d; r = k } }); if (r >= 0) { list[r].mb.push({ o, v: o.visible }); hit = true; continue } }
+      if (!wide && !tag) { const c = o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld); let r = -1, m = 95; if (o.geometry.boundingSphere.radius * Math.max(Math.hypot(M[0], M[1], M[2]), Math.hypot(M[4], M[5], M[6])) < 330) list.forEach((b, k) => { if ((b.i.k !== 'l' && !YRD[b.n]) || b.fut) return; const d = Math.hypot(c.x - b.i.x, c.z - b.i.z); if (d < m) { m = d; r = k } }); if (r >= 0) { list[r].mb.push({ o, v: o.visible }); hit = true; continue } }
       const iy = .8; let own = null, lx = NaN, lz = NaN, lb = -1;
       for (let k = 0; k < n; k++) { const x0 = A[3 * k], y0 = A[3 * k + 1], z0 = A[3 * k + 2], y = M[1] * x0 + M[5] * y0 + M[9] * z0 + M[13]; if (y < iy) continue; const x = M[0] * x0 + M[4] * y0 + M[8] * z0 + M[12], z = M[2] * x0 + M[6] * y0 + M[10] * z0 + M[14]; if (x !== lx || z !== lz) { lx = x; lz = z; lb = who(x, z, far, tag) } if (lb >= 0) { if (!own) own = new Int16Array(n).fill(-1); own[k] = lb } }
       if (!own) continue;
@@ -280,7 +280,132 @@ const YRS = (() => {
     }
   }
 
+
+  /* 台北 101 專屬四階段建造模型（1999.5 → 2004.99）：精準對齊 TPELM.t101 竹節輪廓與座標 */
+  let t101St = null, t101Gl = null, t101Gd = null, t101Bm = null;
+  function ensure101Mats() {
+    if (t101St) return;
+    t101St = new T.MeshStandardMaterial({ color: new T.Color(0x7c4438).convertSRGBToLinear(), roughness: .75, metalness: .25, side: T.DoubleSide });
+    t101Gl = new T.MeshStandardMaterial({ color: new T.Color(0x558486).convertSRGBToLinear(), roughness: .28, metalness: .25, side: T.DoubleSide });
+    t101Gd = new T.MeshStandardMaterial({ color: new T.Color(0xc9a24a).convertSRGBToLinear(), roughness: .35, metalness: .65, side: T.DoubleSide });
+    t101Bm = new T.MeshStandardMaterial({ color: new T.Color(0xa9b3b1).convertSRGBToLinear(), roughness: .5, metalness: .35, side: T.DoubleSide });
+    for (const m of [t101St, t101Gl, t101Gd, t101Bm]) dimN(m, .45);
+  }
+  function t101Site(b, cap, sub) {
+    if (!net) mats(); ensure101Mats();
+    clearG(b); b.g = new T.Group();
+    const [X, Z] = window.T101 || GEO(25.03367, 121.56481);
+    const [JX, JZ] = GEO(25.03412, 121.56433);
+    const a = 1.2 * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+    const W = (u, y, v) => [X + sa * u + ca * v, y, Z - ca * u + sa * v];
+    const plan = aw => {
+      const r = [], s = aw * .09;
+      for (let q = 0; q < 4; q++) {
+        const c = Math.cos(q * Math.PI / 2), d = Math.sin(q * Math.PI / 2);
+        for (const [x, z] of [[aw, -aw + 2 * s], [aw, aw - 2 * s], [aw - s, aw - 2 * s], [aw - s, aw - s], [aw - 2 * s, aw - s]]) {
+          r.push([x * c - z * d, x * d + z * c]);
+        }
+      }
+      return r;
+    };
+    const addBand = (a0, a1, y0, y1, m, pf = plan) => {
+      const p = pf(a0), q = pf(a1), n = p.length, P = [], N = [];
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        const A = W(p[i][0], y0, p[i][1]), B = W(p[j][0], y0, p[j][1]), D = W(q[i][0], y1, q[i][1]), E = W(q[j][0], y1, q[j][1]);
+        const ex = B[0] - A[0], ey = B[1] - A[1], ez = B[2] - A[2], fx = D[0] - A[0], fy = D[1] - A[1], fz = D[2] - A[2];
+        let nx = ey * fz - ez * fy, ny = ez * fx - ex * fz, nz = ex * fy - ey * fx;
+        const L = Math.hypot(nx, ny, nz) || 1; nx /= L; ny /= L; nz /= L;
+        for (const v of [A, B, E, A, E, D]) { P.push(...v); N.push(nx, ny, nz) }
+      }
+      b.g.add(new T.Mesh(geo(P, N), m));
+    };
+    const addCap = (aw, y, m) => {
+      const mesh = new T.Mesh(new T.BoxGeometry(aw * 2, 1.4, aw * 2), m);
+      mesh.position.set(X, y, Z); mesh.rotation.y = -a; b.g.add(mesh);
+    };
+    const circ = r => Array.from({ length: 10 }, (_, i) => [Math.cos(i * .6283) * r, Math.sin(i * .6283) * r]);
+    const crO = { p: [], n: [] };
+    if (sub === 't101-1') {
+      const fw = 148, fd = 140;
+      for (const [du, dv, sv, su] of [[-fw / 2, 0, fd, 1.2], [fw / 2, 0, fd, 1.2], [0, -fd / 2, 1.2, fw], [0, fd / 2, 1.2, fw]]) {
+        const w = new T.Mesh(new T.BoxGeometry(sv, 3.6, su), fence);
+        const p = W(du, 1.8, dv); w.position.set(p[0], p[1], p[2]); w.rotation.y = -a; b.g.add(w);
+      }
+      const pt = new T.Mesh(new T.BoxGeometry(fd - 4, .2, fw - 4), pit);
+      pt.position.set(X, .35, Z); pt.rotation.y = -a; b.g.add(pt);
+      const so = { p: [], n: [] };
+      for (let i = -3; i <= 3; i++) {
+        beam(so, W(i * 19, 1.1, -60), W(i * 19, 1.1, 60), 1.1);
+        beam(so, W(-64, 1.1, i * 17), W(64, 1.1, i * 17), 1.1);
+      }
+      b.g.add(new T.Mesh(geo(so.p, so.n), slab));
+      for (const [u, v, ang] of [[-32, -20, .4], [28, -14, 2.1], [4, 26, -1.2]]) {
+        const cp = W(u, 0, v); luff(crO, cp[0], 0, cp[2], .95, ang);
+      }
+    } else if (sub === 't101-2') {
+      const mall = new T.Mesh(new T.BoxGeometry(96, 22, 92), slab); mall.position.set(JX, 11, JZ); mall.rotation.y = -a; b.g.add(mall);
+      for (let i = 0; i < 3; i++) addBand(32.5 - i * 2.5, 30 - i * 2.5, i ? 16 + i * 32.6 : 0, 16 + (i + 1) * 32.6, i === 0 ? t101Gl : t101St);
+      addCap(26.5, 114, t101Bm);
+      const nT = cap > 152 ? 2 : 1;
+      for (let i = 0; i < nT; i++) {
+        const y = 118 + i * 33.6;
+        addBand(23.2, 26.9, y, y + 32.6, t101St);
+        addCap(26.5, y + 32.6, slab);
+      }
+      const cy = 118 + nT * 33.6;
+      for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        const cp = W(su * 18, 0, sv * 18); luff(crO, cp[0], cy - 3, cp[2], 1.1, Math.atan2(sv, su) + .8);
+      }
+    } else if (sub === 't101-3') {
+      const mall = new T.Mesh(new T.BoxGeometry(98, 28, 94), t101Bm); mall.position.set(JX, 14, JZ); mall.rotation.y = -a; b.g.add(mall);
+      for (let i = 0; i < 3; i++) addBand(32.5 - i * 2.5, 30 - i * 2.5, i ? 16 + i * 32.6 : 0, 16 + (i + 1) * 32.6, t101Gl);
+      addCap(26.5, 114, t101Bm);
+      const totalT = Math.max(3, Math.min(8, Math.round((cap - 118) / 33.6)));
+      const glassT = Math.max(1, totalT - 2);
+      for (let i = 0; i < totalT; i++) {
+        const y = 118 + i * 33.6;
+        addBand(23.2, 26.9, y, y + 32.6, i < glassT ? t101Gl : (i === glassT ? net : t101St));
+        if (i < glassT) addCap(27.5, y + 32.8, t101Bm);
+      }
+      for (const [du, dv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const p = W(du * 27.4, 117, dv * 27.4), cn = new T.Mesh(new T.TorusGeometry(5.6, 1.3, 8, 20), t101Gd);
+        cn.position.set(p[0], p[1], p[2]); cn.rotation.y = -a + (du ? Math.PI / 2 : 0); b.g.add(cn);
+      }
+      const cy = 118 + totalT * 33.6;
+      addCap(26.5, cy, slab);
+      for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        const cp = W(su * 17, 0, sv * 17); luff(crO, cp[0], cy - 3, cp[2], 1.15, Math.atan2(sv, su) + .6);
+      }
+    } else {
+      const mall = new T.Mesh(new T.BoxGeometry(100, 28, 96), t101Bm); mall.position.set(JX, 14, JZ); mall.rotation.y = -a; b.g.add(mall);
+      for (let i = 0; i < 3; i++) addBand(32.5 - i * 2.5, 30 - i * 2.5, i ? 16 + i * 32.6 : 0, 16 + (i + 1) * 32.6, t101Gl);
+      addCap(26.5, 114, t101Bm);
+      for (let i = 0; i < 8; i++) {
+        const y = 118 + i * 33.6;
+        addBand(23.2, 26.9, y, y + 32.6, t101Gl);
+        addCap(27.5, y + 32.8, t101Bm);
+      }
+      for (const [du, dv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const p = W(du * 27.4, 117, dv * 27.4), cn = new T.Mesh(new T.TorusGeometry(5.6, 1.3, 8, 20), t101Gd);
+        cn.position.set(p[0], p[1], p[2]); cn.rotation.y = -a + (du ? Math.PI / 2 : 0); b.g.add(cn);
+      }
+      addCap(24.5, 389, t101Bm);
+      addBand(13, 9, 390, 405, t101St);
+      if (cap > 410) addBand(9, 11.4, 405, Math.min(430, cap), t101Gl);
+      if (cap > 432) addCap(12, 431, t101Bm);
+      if (cap > 445) addBand(2.8, 1.7, 438, Math.min(508, cap), t101St, circ);
+      for (const [su, sv] of [[-1, -1], [1, 1]]) {
+        const cp = W(su * 12, 0, sv * 12); luff(crO, cp[0], 390, cp[2], 1.25, Math.atan2(sv, su));
+      }
+    }
+    if (crO.p.length) b.g.add(new T.Mesh(geo(crO.p, crO.n), crane));
+    b.g.traverse(m => { m.__yr = 1; if (m.isMesh) m.castShadow = m.receiveShadow = true });
+    site.add(b.g); b.g.visible = true; b.sub = sub;
+  }
+
   function work(b, cap, sub) {
+    if (sub && sub.startsWith('t101-')) return t101Site(b, cap, sub);
     if (sub === 'start') {
       if (b.sub === 'start' && b.g) { b.g.visible = true; return }
       return startSite(b);
@@ -293,6 +418,14 @@ const YRS = (() => {
   /* 狀態：[k, cap, sub]
      k=0 還沒開工、k=1 施工中（sub='start' 開工圍籬基坑 | 'build' 施工長高）、k=2 完工 */
   const stage = (b, Y) => {
+    if (b.n === '台北 101') {
+      if (Y >= 2004.99) return [2, 0, ''];
+      if (Y < 1999.5) return [0, 0, ''];
+      if (Y < 2000.9) return [1, 1, 't101-1'];
+      if (Y < 2002.2) return [1, Math.round(118 + 68 * ((Y - 2000.9) / 1.3)), 't101-2'];
+      if (Y < 2003.8) return [1, Math.round(186 + 202 * ((Y - 2002.2) / 1.6)), 't101-3'];
+      return [1, Math.round(388 + 120 * ((Y - 2003.8) / 1.19)), 't101-4'];
+    }
     if (Y >= b.e || b.n === '僑蓮雄鋒' && !st.real && Y > NOW - .05) return [2, 0, ''];
     if (Y < b.s) return [0, 0, ''];
     if (b.ob) {
@@ -330,13 +463,14 @@ const YRS = (() => {
       const [k, , sub] = Y === null ? [2, 0, ''] : stage(b, Y);
       for (const l of ls) {
         l.d.classList.toggle('yr-off', k === 0);
+        const subTxt101 = { 't101-1': '開工基坑', 't101-2': '鋼骨興建', 't101-3': '竹節上樑', 't101-4': '尖塔吊裝' }[sub];
         if (l.__b && l.__i) {
           let subTxt;
           if (isNow) {
             subTxt = l.__it;
           } else {
-            const parts = l.__it.split('・').filter(s => s && !/(開工|興建|預售|規劃|完工|改建|施工中)/.test(s));
-            if (k === 1) parts.push(sub === 'start' ? '開工' : '施工中');
+            const parts = l.__it.split('・').filter(s => s && !/(開工|興建|預售|規劃|完工|改建|施工中|開工基坑|鋼骨興建|竹節上樑|尖塔吊裝)/.test(s));
+            if (k === 1) parts.push(subTxt101 || (sub === 'start' ? '開工' : '施工中'));
             subTxt = parts.join('・');
           }
           if (l.__i.textContent !== subTxt || l.__i.hidden !== !subTxt) {
@@ -347,7 +481,7 @@ const YRS = (() => {
           }
         } else {
           const bare = l.__t.replace(/（[^（）]*(開工|興建|預售|規劃|完工|改建|施工中)[^（）]*）/, '');
-          const t = isNow ? l.__t : k === 2 ? bare : sub === 'start' ? `${bare}（開工）` : `${bare}（施工中）`;
+          const t = isNow ? l.__t : k === 2 ? bare : subTxt101 ? `${bare}（${subTxt101}）` : sub === 'start' ? `${bare}（開工）` : `${bare}（施工中）`;
           if (l.d.textContent !== t) { l.d.textContent = t; l.W = l.H = 0; l.wm = 0 }
         }
       }
@@ -363,10 +497,11 @@ const YRS = (() => {
       if (b.on !== on || b.dirty) { vis(b, on); ch = true }
       setOld(b, Y !== null && Y < b.s);
       if (k === 1 && cap > 0) {
-        const keySub = sub === 'start' ? 'start' : b.ob ? 'frame' : b.h >= 120 ? 'tall' : 'build';
+        const keySub = (sub && sub.startsWith('t101-')) ? sub : sub === 'start' ? 'start' : b.ob ? 'frame' : b.h >= 120 ? 'tall' : 'build';
         if (b.cap !== cap || b.sub !== keySub || !b.g || !b.g.visible) { work(b, cap, sub); b.cap = cap; ch = true }
       } else if (b.g && b.g.visible) { b.g.visible = false; ch = true }
     }
+    if (typeof CITYNEAR !== 'undefined' && CITYNEAR.setYear) CITYNEAR.setYear(Y);
     if (YROLD.set(Y !== null && Y < NOW - .05 ? Y : null, () => { markShadow(true, true); if (typeof MM !== 'undefined') MM.dirty = true })) ch = true;
     TWGRN.visible = !list.some(b => /雙星/.test(b.n) && !b.on);
     st.start = start_; st.work = work_; st.plan = plan; site.visible = Y !== null;
@@ -392,7 +527,7 @@ const YRS = (() => {
   let raf = 0; $('yr-r').addEventListener('input', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; set(+$('yr-r').value) }) });
   pan.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'yr-x') return open(false); if (b.id === 'yr-r1') { st.real = !st.real; apply(st.Y); return sync() } const v = b.dataset.y; set(v === 'all' ? null : v === 'now' ? NOW : +v) }); btn.addEventListener('click', () => { closeTogM(); open(true) });
   function want(i) { const b = list.find(q => q.i === i); if (!b || st.want === null || i === items[0]) return; const [k] = stage(b, st.want); if (k === 2) return; const y = Math.floor(b.e); set(null); if (window.__share) __share.toast(`${b.n}${b.f & 2 ? `預計 ${y} 年完工（${b.s > NOW ? '還沒開工，' : ''}時程為預計或推估）` : ` ${y} 年完工`}，先切到完工模擬。工具選單「年份」可回今天`) }
-  let tlOn = false; { const f = TL.frame; TL.frame = (dt, now) => { const e = TL.st.e; tlOn = true; if (e > 3.55) apply(Math.abs(e - 4) < .004 ? NOW : TL.year ? TL.year() : GY.year(e)); f(dt, now) } }
+  let tlOn = false; { const f = TL.frame; TL.frame = (dt, now) => { const e = TL.st.e; tlOn = true; const ty = Math.abs(e - 4) < .004 ? NOW : TL.year ? TL.year() : GY.year(e); if (typeof CITYNEAR !== 'undefined' && CITYNEAR.setYear) CITYNEAR.setYear(ty); if (e > 3.55) apply(ty); f(dt, now) } }
   setInterval(() => { if (tlOn && !TL.on) { tlOn = false; apply(st.want); sync() } }, 200);
   setInterval(() => { if (st.Y === null || TL.on && TL.st.tw || !cell || document.hidden) return; if (st.Y < NOW - .05 && YROLD.set(st.Y)) markShadow(true, true); if (scan()) { for (const b of list) { if (!b.on) b.dirty = true; if (!b.oldOn) b.oldDirty = true } apply(st.Y) } }, 2500);
   { const a = JN.d8.apply; JN.d8.apply = () => { a(); if (st.Y !== null) apply(st.Y) }; for (const id of ['v-d8', 'v-jn']) $(id).addEventListener('click', () => { if (st.Y !== null) apply(st.Y) }) }

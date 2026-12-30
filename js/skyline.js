@@ -105,10 +105,59 @@ const LMK=[];
   /* 夜間上半部漸層暖金投光 */
   {const u={value:0};for(const m of[S1,ST,S2]){const a=m.onBeforeCompile,q=Object.prototype.hasOwnProperty.call(m,'customProgramCacheKey')?m.customProgramCacheKey():'';m.onBeforeCompile=(s,r)=>{if(a)a.call(m,s,r);s.uniforms.uFl=u;s.vertexShader='varying float vWy;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vWy=(modelMatrix*vec4(position,1.)).y;');s.fragmentShader='uniform float uFl;varying float vWy;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=vec3(1.,.58,.22)*uFl*(.18*smoothstep(115.,202.,vWy)+.42*smoothstep(202.,234.,vWy));')};m.customProgramCacheKey=()=>q+'skfl'}
    let e=0;const en={get emissiveIntensity(){return e},set emissiveIntensity(v){e=v;u.value=v/.75}};nightMats.push(en);NP.dim(en,[1,.8,0])}
-  // 1–13F 新光三越百貨裙樓（帶切角與階梯退縮，實心頂蓋）
+  // 1–13F 新光三越站前店裙樓：花崗岩站前廣場大階梯、挑高圓柱門廊、暖光精品櫥窗、「新光三越」經典紅底招牌、13F 退縮露台
+  const mkSign=(isNight)=>{
+    const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');
+    g.fillStyle=isNight?'#9e1717':'#b72020';g.fillRect(0,0,256,64);
+    g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=3;g.strokeRect(3,3,250,58);
+    g.fillStyle='#ffffff';g.textAlign='center';g.textBaseline='middle';
+    g.font='bold 31px "Noto Sans TC","PingFang TC",sans-serif';g.fillText('新光三越',128,26);
+    g.font='bold 10.5px sans-serif';g.fillText('SHIN KONG MITSUKOSHI',128,50);
+    const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t;
+  };
+  const mkShop=(isNight)=>{
+    const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');
+    g.fillStyle=isNight?'#111013':'#2a3036';g.fillRect(0,0,256,64);
+    for(let i=0;i<4;i++){
+      const x=i*64+6;
+      const gr=g.createLinearGradient(0,10,0,58);
+      if(isNight){gr.addColorStop(0,'#fff0cc');gr.addColorStop(1,'#c98c44')}
+      else{gr.addColorStop(0,'#7c8d9c');gr.addColorStop(.55,'#455159');gr.addColorStop(1,'#8c7a62')}
+      g.fillStyle=gr;g.fillRect(x,10,52,46);
+      g.fillStyle=isNight?'rgba(255,255,255,.45)':'rgba(255,255,255,.22)';g.fillRect(x+4,12,8,42);
+      g.fillStyle='#9e826e';g.fillRect(x-6,0,6,64);
+    }
+    const t=new T.CanvasTexture(c);t.wrapS=T.RepeatWrapping;t.encoding=T.sRGBEncoding;t.anisotropy=8;return t;
+  };
+  const signM=new T.MeshStandardMaterial({map:mkSign(0),roughness:.4,emissive:0xffffff,emissiveMap:mkSign(1),emissiveIntensity:0});
+  const shopM=new T.MeshStandardMaterial({map:mkShop(0),roughness:.25,metalness:.2,emissive:0xffffff,emissiveMap:mkShop(1),emissiveIntensity:0});
+  const GOLD=new T.MeshStandardMaterial({color:0xc9a86a,roughness:.35,metalness:.65});
+  const PLZ=new T.MeshStandardMaterial({color:0xc9c1b4,roughness:.92});
+  const GRN=new T.MeshStandardMaterial({color:0x5f7f48,roughness:.9});
+  nightMats.push(signM,shopM);NP.dim(signM,[1,.88,.35]);NP.dim(shopM,[1,.9,.2]);dimN(PLZ,.5);dimN(GRN,.45);dimN(GOLD,.6);
+  // 站前廣場花崗岩鋪面、三階大台階與東西景觀花台
+  B(x,z-36,80,18,.42,PLZ,0);
+  B(x,z-31.2,40,3.2,.55,ST,0);B(x,z-29.8,38,2.2,1.1,ST,0);B(x,z-28.8,36,1.4,1.65,ST,0);
+  for(const sx of[-1,1]){
+    B(x+sx*29,z-37,14,6,1.0,ST,0.3);B(x+sx*29,z-37,12.4,4.4,.3,GRN,1.25);
+    add(new T.CylinderGeometry(.25,.35,2.8,6),S2,x+sx*29,2.8,z-37);
+    add(new T.DodecahedronGeometry(2.3),GRN,x+sx*29,5.0,z-37);
+  }
+  // 裙樓本體＋1–2F 四周暖光精品櫥窗
   B(x,z,70,56,42,S1,0);B(x,z,72,58,3,ST,0);B(x,z,71.4,57.4,1.2,S2,41.6);
   for(const sx of[-1,1])for(const sz of[-1,1])B(x+sx*33.5,z+sz*26.5,5,5,42.5,ST,0);
+  B(x,z-28.25,64,.4,7.6,shopM,1.6);B(x,z+28.25,64,.4,7.6,shopM,1.6);
+  B(x-35.25,z,.4,50,7.6,shopM,1.6);B(x+35.25,z,.4,50,7.6,shopM,1.6);
+  // 忠孝西路北側正門挑高玻璃門廳、粉米石材圓柱與雙層金屬雨遮
+  B(x,z-28.6,26,1.4,12.8,GL,1.6);
+  for(const cx of[-10.5,-3.8,3.8,10.5])add(new T.CylinderGeometry(.72,.82,11.6,12),ST,x+cx,7.4,z-30.2);
+  B(x,z-31.2,30,6.2,.95,S2,9.2);B(x,z-31.4,30.6,6.6,.38,GOLD,9.7);
+  // 「新光三越」經典紅底白字看板（北面正門上方＋西面側牆）
+  B(x,z-28.55,23.5,.55,5.8,signM,18.2);
+  const wSign=add(new T.BoxGeometry(.55,5.2,20),signM,x-35.55,20.8,z-12);wSign.name='sk-sign-w';
+  // 13F 退縮空中露台與矮綠化帶
   B(x,z,62,48,8,S1,42);B(x,z,63.2,49.2,1.2,ST,49.5);
+  for(const sz of[-1,1])B(x,z+sz*27.4,67,1.4,1.1,GRN,42.7);
   // 14–45F 主塔身（46×38 m）＋四隅雙階切角花崗石柱肋＋16F 空中大廳深玻璃帶
   B(x,z,46,38,162,S1,50);
   B(x,z,46.6,38.6,7,GL,63);B(x,z,47.2,39.2,1.1,ST,62.4);B(x,z,47.2,39.2,1.1,ST,69.8);
@@ -123,15 +172,16 @@ const LMK=[];
     B(x,z+s*19.1,18.5,.55,160,GL,50);
     B(x-9.8,z+s*19.45,1.8,1.1,162,ST,50);B(x+9.8,z+s*19.45,1.8,1.1,162,ST,50);
   }
-  // 46F 觀景層連續深色玻璃帶與挑出簷口
+  // 46F 觀景層連續深色玻璃帶＋金屬框柱＋挑出簷口
   B(x,z,47.6,39.6,1.6,ST,211.2);
   B(x,z,45.6,37.6,7.2,GL,212.8);
+  for(let i=-3;i<=3;i++)for(const s of[-1,1]){B(x+i*6.5,z+s*18.95,.7,.5,7.2,GOLD,212.8);B(x+s*22.95,z+i*5.2,.5,.7,7.2,GOLD,212.8)}
   B(x,z,48.2,40.2,1.6,ST,219.6);
-  // 頂部兩層階梯退縮機房＋斜頂金屬四坡冠＋頂針（全實心封頂）
-  B(x,z,40,32,9,ST,221);B(x,z,40.8,32.8,1.1,S2,229.6);
+  // 頂部兩層階梯退縮機房＋金色飾帶＋斜頂四坡冠＋頂針（全實心封頂）
+  B(x,z,40,32,9,ST,221);B(x,z,40.8,32.8,1.1,GOLD,229.4);
   B(x,z,31,24,6.5,S2,230);B(x,z,31.8,24.8,.9,ST,236);
   FR(x,236.5,z,27,20,10,7,6.5,ST);
-  FR(x,243,z,10,7,3,2,1.8,S2);
+  FR(x,243,z,10,7,3,2,1.8,GOLD);
   add(new T.CylinderGeometry(.32,1.1,4.8,8),S2,x,247,z);
   return 249});
  /* 總統府、中正紀念堂、兩廳院：細緻模型在 js/tpelm.js，位置與尺寸照 OSM 輪廓 */
@@ -143,6 +193,7 @@ const LMK=[];
     ['東門（景福門）',4138,-527,16,'台北城 城門 臺北府城東門 東門圓環',{y0:.01,r:32,vd:105,va:-2.3,ch:48}],
     ['南門（麗正門）',3871,-93,16,'台北城 城門 臺北府城南門 南門圓環',{y0:.01,r:32,vd:105,va:-2.8,ch:48}],
     ['小南門（重熙門）',3171,-292,14,'台北城 城門 臺北府城小南門',{y0:.01,r:28,vd:95,va:-2.5,ch:45}],
+    ['臺北車站',4071,-1504,48,'北車 台北車站 台北火車站 站前廣場',{y0:.01,r:95,vd:240,va:-2.4,ch:95}],
     ['鐵道部',3490,-1612,16,'臺灣總督府鐵道部 鐵道部園區 臺灣博物館'],
     ['臺北郵局',3520,-1440,25,'北門郵局 台北郵局'],
     ['國家攝影文化中心',3813,-1371,22,'大阪商船 忠孝西路 古蹟 西區門戶',{y0:.01,r:26,vd:88,va:-2.7,ch:42}],
@@ -201,7 +252,7 @@ const LMK=[];
   const led=add(new T.BoxGeometry(36,11,1.6),G.blueR,x,14,z-51.5);led.rotation.y=a;
   return 38});
  /* 國父紀念館：翹起的黃瓦大屋頂 */
- {const[x,z]=[8437,-638],Y=G.yellow;B(x,z,92,92,16,G.cream);FR(x,16,z,104,104,60,60,8,Y);FR(x,24,z,60,60,34,8,7,Y)}
+ LX('國父紀念館',8437,-638,0,(x,z)=>{const Y=G.yellow;B(x,z,92,92,16,G.cream);FR(x,16,z,104,104,60,60,8,Y);FR(x,24,z,60,60,34,8,7,Y);return 33});
 }
 {const city=[];for(let i=0;i<900;i++){const a=-1.1+rnd()*2.1,r=1800+rnd()*8200,x=Math.cos(a)*r,z=Math.sin(a)*r*.9;if(x<5300&&z>-7700||x<1500||x<14000&&z>-6100&&z<5400)continue;   // 101 周邊用 data/cityxy.js 的實際輪廓
    
