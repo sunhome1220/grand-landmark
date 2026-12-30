@@ -21,7 +21,7 @@ const HFIND = (() => {
   const yearNow = () => { const e = TL.st.e; return e > 3.99 && e < 4.01 ? YRS.NOW : TL.G.year(e) };
   function stateL(l) {
     const e = l.X.G.e(TL.G.year(TL.st.e)), m = l.lm;
-    if (m) return e > m.E[1] ? GONE : yearNow() < m.y ? NO : '';
+    if (m) return e > m.E[1] ? m.to || GONE : yearNow() < m.y ? m.pre && yearNow() >= m.pre[0] ? m.pre[1] : NO : '';
     return e < l.a - .005 ? NO : e > l.b ? GONE : ''
   }
   function state(o, l) {
