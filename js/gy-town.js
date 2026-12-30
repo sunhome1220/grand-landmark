@@ -33,6 +33,14 @@ GY.town = () => {
   const lane = (xc, z0, z1, off, s0) => { for (const s of [-1, 1]) lots(z0, z1, (z, w) => { const f = GY.frame(xc + s * off, z, Math.PI / 2, s > 0), t = r() * .2; B.E = [s0 - t, 3.2 + t]; shop(f, w, r() < .3 + s0 * .1 ? 2 : 1) }) };
   lane(2, 30, 235, 2.7, 1); lane(78, 24, 150, 2.5, 1.95); lane(78, -190, -34, 2.5, 1.95); lane(-143.5, 38, 130, 2.3, 1.95); lane(-62, 38, 150, 2.3, 2.95); lane(127, 24, 130, 2.3, 2.95);
   for (const [x0, x1, z, side] of [[199, 262, -41, -1], [199, 268, 14, 1]]) lots(x0, x1, (x, w) => { const f = GY.frame(x, z, 0, side < 0), t = r() * .15; B.E = [1 - t, 3.2 + t]; shop(f, w, r() < .4 ? 2 : 1) });
+  /* 祖師廟後街（1787–1908）：廟後土路與面向後殿的清代低矮街屋、橫街南側延伸 */
+  {
+    const e87 = GY.e(1787);
+    B.E = [e87, 2.92 + 40];
+    B.box(GY.frame(340, -8, 0), 0, 0, -.05, 8.2, 54, .19, C('#b09a76'));
+    lots(-32, 16, (z, w) => { const f = GY.frame(344, z, Math.PI / 2, true), t = r() * .14; B.E = [e87 - t, 3.12 + t]; shop(f, w, 1) });
+    lots(268, 342, (x, w) => { const a0 = GY.zc(x), a1 = GY.zc(x + w), a = Math.atan2(a1 - a0, w), f = GY.frame(x, a0 + 2.75, a, false), t = r() * .14; B.E = [e87 - t, 3.12 + t]; shop(f, w / Math.cos(a), r() < .35 ? 2 : 1) });
+  }
 
   /* ---------- 地標 ---------- */
   const LM = Object.fromEntries(GY.LM.map(l => [l.n.slice(0, 3), l]));
@@ -159,8 +167,90 @@ GY.town = () => {
   B.E = [-9, .45]; for (const [x, z, a] of [[-186, -9, .1], [-172, 24, 3], [-160, -7, .2], [-148, 25, 3.1], [-134, -5, 0], [-118, 24, 3.2], [-104, -6, .1], [-82, 20, 3], [-66, -9, .3], [-40, 16, 3.1], [-14, -13, 0], [18, 10, 3], [50, -17, .2], [-176, 52, 1.5], [-150, 58, 1.4], [-120, 60, 1.6], [-168, -34, .4]]) hut(GY.frame(x, z, a + (r() - .5) * .2), 5.5 + r() * 2.5, 4.4 + r() * 1.2);
   const YAM = pal(['#a5644a', '#94533f']), BK = pal(['#b08a54', '#9c7a48']); for (let i = 0; i < 34; i++) { const x = -204 + r() * 74, z = GY.zo(x) + (r() < .5 ? -1 : 1) * (2 + r() * 2.4), f = GY.frame(x, z, r() * 3); B.E = [-9, x < -150 ? 2.35 : .5]; if (r() < .2) { for (const u of [-1.1, 1.1]) for (const v of [-.8, .8]) B.box(f, u, v, 0, .1, .1, 2, WOOD[1]); B.quad(f(-1.4, 2, -1.1), f(1.4, 2, -1.1), f(1.4, 2.4, 1.1), f(-1.4, 2.4, 1.1), pick(THATCH)) } B.cyl(f, 0, 0, 0, .28, .4, .36, pick(BK), 6); B.cyl(f, 0, 0, .36, .36, .1, .2, pick(YAM), 6); B.cyl(f, .9, .2, 0, .26, .36, .34, pick(BK), 6) }
 
+  /* ---------- 清領時期祖師廟周邊水文地貌：蓮花池沼澤、西門外水田水塘與荒塚（1709–1908 前） ---------- */
+  const tr = [], QEND = 2.92 + 40;
+  /* 保證朝上 (+y) 法線的多邊形水面／泥岸，避免背面受光變暗或被吃掉 */
+  const cap = (pts, y, col) => {
+    for (const t of T.ShapeUtils.triangulateShape(pts.map(p => new T.Vector2(p[0], p[1])), [])) {
+      const a = pts[t[0]], b = pts[t[1]], c = pts[t[2]];
+      const ey = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      if (ey > 0) B.tri([a[0], y, a[1]], [c[0], y, c[1]], [b[0], y, b[1]], col);
+      else B.tri([a[0], y, a[1]], [b[0], y, b[1]], [c[0], y, c[1]], col);
+    }
+  };
+  const pond = (cx, cz, rx, rz, seed, E, lotus) => {
+    const pr = GY.rand(seed), n = 14, bank = [], wat = [];
+    for (let i = 0; i < n; i++) {
+      const th = i / n * Math.PI * 2, k = .82 + .22 * Math.sin(th * 3 + seed) + .12 * (pr() - .5);
+      bank.push([cx + Math.cos(th) * rx * k, cz + Math.sin(th) * rz * k]);
+      wat.push([cx + Math.cos(th) * rx * k * .84, cz + Math.sin(th) * rz * k * .84]);
+    }
+    B.E = E;
+    cap(bank, .15, C('#7d7154'));
+    cap(wat, .22, C(lotus ? '#426f72' : '#4b7a82'));
+    /* 岸邊蘆葦與沼澤草叢 */
+    const REED = pal(['#566f3d', '#687d44', '#4a6234']);
+    for (let i = 0; i < n; i++) {
+      if (pr() < .3) continue;
+      const p = bank[i], q = wat[i], mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2;
+      const rf = GY.frame(mx, mz, pr() * 3.14);
+      B.box(rf, 0, 0, .15, 1.4 + pr() * 1.4, 1.1 + pr(), .5 + pr() * .6, GY.pick(pr, REED));
+    }
+    if (lotus) {
+      const PAD = C('#3f7339'), FLW = C('#e6a3b0');
+      for (let i = 0; i < Math.round(rx * rz / 38); i++) {
+        const th = pr() * Math.PI * 2, rr = Math.sqrt(pr()) * .68;
+        const lx = cx + Math.cos(th) * rx * rr, lz = cz + Math.sin(th) * rz * rr;
+        const lf = GY.frame(lx, lz, 0);
+        B.cyl(lf, 0, 0, .24, .85 + pr() * .45, .85 + pr() * .45, .04, PAD, 6);
+        if (pr() < .32) B.cyl(lf, (pr() - .5) * .6, (pr() - .5) * .6, .28, .24, .09, .24, FLW, 5);
+      }
+    }
+  };
+  /* 蓮花池與低濕沼澤（祖師廟南側，龍山寺東北與八甲庄之間） */
+  pond(186, 212, 34, 23, 1853, [-9, QEND], true);
+  pond(152, 248, 22, 16, 1854, [-9, QEND], true);
+  pond(224, 182, 15, 11, 1855, [-9, QEND], false);
+
+  /* 西門外水田（含田埂）與水塘（1709–1908 前） */
+  {
+    const PADDY = pal(['#5e826c', '#698a5b', '#527874', '#748f56']), BUND = C('#7c864b');
+    const paddyBlock = (x0, z0, x1, z1, cw, cd) => {
+      B.E = [-9, QEND];
+      for (let px = x0; px < x1 - 4; px += cw) for (let pz = z0; pz < z1 - 4; pz += cd) {
+        const w = Math.min(cw, x1 - px), d = Math.min(cd, z1 - pz), cx = px + w / 2, cz = pz + d / 2;
+        if (Math.hypot(cx - 318, cz + 88) < 19 || Math.hypot(cx - 405, cz + 62) < 21 || Math.hypot(cx - 412, cz - 34) < 18) continue;
+        if (cx > 390 && cz < -90) continue;
+        const pf = GY.frame(cx, cz, 0);
+        B.box(pf, 0, 0, -.04, w - 1.2, d - 1.2, .2, pick(PADDY));
+        B.box(pf, 0, -d / 2 + .5, 0, w, 1, .38, BUND);
+        B.box(pf, -w / 2 + .5, 0, 0, 1, d, .38, BUND);
+      }
+    };
+    paddyBlock(290, -142, 455, -52, 26, 22);
+    paddyBlock(372, 12, 448, 62, 24, 22);
+    pond(318, -88, 16, 11, 1871, [-9, QEND], false);
+    pond(405, -62, 18, 13, 1872, [-9, QEND], false);
+    pond(412, 34, 15, 11, 1873, [-9, QEND], false);
+  }
+
+  /* 外圍荒塚／墓埔（東北側低地邊緣，1908 市區改正前遷葬） */
+  {
+    const gr = GY.rand(1895), MOUND = pal(['#7a874f', '#8f7e62']), STONE = C('#8f908a');
+    B.E = [-9, QEND];
+    for (let i = 0; i < 10; i++) {
+      const gx = 394 + (i % 5) * 13 + (gr() - .5) * 6, gz = -128 + Math.floor(i / 5) * 18 + (gr() - .5) * 7;
+      const gf = GY.frame(gx, gz, (gr() - .5) * .3);
+      B.cyl(gf, 0, 0, 0, 2.4 + gr() * .8, 1, .85 + gr() * .3, GY.pick(gr, MOUND), 7);
+      B.box(gf, 0, 1.75, 0, .42, .14, .72, STONE);
+    }
+  }
+
+  /* 祖師廟北側巷弄與後院竹榕樹 */
+  for (const [x, z, h] of [[282, -46, 7.5], [306, -46, 8.2], [328, -45, 7], [360, -24, 8], [362, -6, 7.5], [359, 10, 8.5]]) tr.push({ x, z, s: h, a: r() * 6, E: [-9, QEND] });
+
   /* ---------- 其他街區（只求疏密） ---------- */
-  const used = [[-220, 276, -32, 42], [195, 330, -74, 48], [-26, 30, 20, 240], [50, 106, -194, 152], [-170, -116, 30, 134], [-88, -36, 26, 154], [100, 154, 14, 134], [-16, 26, -54, 0], [-34, 34, 284, 378], [170, 282, 352, 388], [206, 258, 450, 505]], tr = [];
+  const used = [[-220, 276, -32, 42], [195, 334, -48, 22], [330, 368, -42, 26], [120, 252, 160, 276], [285, 465, -148, -46], [368, 456, 8, 66], [-26, 30, 20, 240], [50, 106, -194, 152], [-170, -116, 30, 134], [-88, -36, 26, 154], [100, 154, 14, 134], [-16, 26, -54, 0], [-34, 34, 284, 378], [170, 282, 352, 388], [206, 258, 450, 505]];
   for (let gx = -560; gx < 760; gx += 17) for (let gz = -760; gz < 760; gz += 15) {
     const x = gx + r() * 6, z = gz + r() * 5; if (GY.bankD(x, z) > -14 || FC.off(x + GY.OX, z + GY.OZ) < 58 || FC.railD(x + GY.OX - FC.OX, z + GY.OZ - FC.OZ) < 20 || used.some(b => x > b[0] - 7 && x < b[1] + 7 && z > b[2] - 6 && z < b[3] + 6)) continue;
     /* 市街擴張（示意）：先沿貴陽街與往龍山寺的舊街，1853 填滿兩者之間，1908 往外 */

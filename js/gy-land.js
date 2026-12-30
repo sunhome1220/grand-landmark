@@ -19,8 +19,8 @@ GY.land = () => {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U); s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vW=(modelMatrix*vec4(transformed,1.)).xyz;');
     s.fragmentShader = 'varying vec3 vW;uniform float uR,uC,uTn,uDd;uniform vec3 uG,uS;\n' + GY.NOI + s.fragmentShader.replace('#include <color_fragment>', `vec2 q=vW.xz-vec2(${OX}.,${OZ}.),p=vW.xz-vec2(${FC.OX}.,${FC.OZ}.),w=vec2(p.x*${n(Math.cos(FC.A))}+p.y*${n(Math.sin(FC.A))},-p.x*${n(Math.sin(FC.A))}+p.y*${n(Math.cos(FC.A))});float gn=gN(q*.03)*.65+gN(q*.13)*.35;
- float d1=length(vec2(max(0.,abs(q.x-20.)-205.),q.y)),d2=length(vec2(q.x,max(0.,abs(q.y-165.)-165.)));
- vec3 g=mix(uS,uG*(.8+.4*gn),smoothstep(uR*.75,uR*1.15+14.,min(d1,d2+(uR<40.?60.-uR*1.5:0.))+(gn-.5)*30.)),ea=vec3(.42,.33,.2)*(.9+.2*gn);
+ float d1=length(vec2(max(0.,abs(q.x-20.)-205.),q.y)),d2=length(vec2(q.x,max(0.,abs(q.y-165.)-165.))),d3=length((q-vec2(288.,-12.))*vec2(.85,1.45))+(uR<30.?65.-uR*2.:0.);
+ vec3 g=mix(uS,uG*(.8+.4*gn),smoothstep(uR*.75,uR*1.15+14.,min(min(d1,d3),d2+(uR<40.?60.-uR*1.5:0.))+(gn-.5)*30.)),ea=vec3(.42,.33,.2)*(.9+.2*gn);
  float tw=(1.-smoothstep(120.,330.,length((p-vec2(-90.,-250.))*vec2(1.,1.15))+(gn-.5)*120.))*uTn,mk=(1.-smoothstep(.85,1.15,length((p-vec2(-640.,-1330.))/vec2(210.,420.))+(gn-.5)*.3))*uDd,ins=step(max(abs(w.x)-${FC.HU.toFixed(1)},abs(w.y)-${FC.HV.toFixed(1)}),0.);
  diffuseColor.rgb=mix(mix(g,ea,max(tw*(.35+.65*ins),mk*.85)),vec3(.40,.39,.36)*(.95+.1*gn),uC);
 #include <color_fragment>`) }; m.customProgramCacheKey = () => 'gyland';
