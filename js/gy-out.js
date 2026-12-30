@@ -23,7 +23,7 @@ GY.out = async () => {
   /* 逐棟上色的網格不能和其他網格共用材質（r128 會拿錯著色器），所以另開一份 */
   const n = Q.length, g = GY.geo((B, f) => { B.box(f, 0, 0, 0, 1, 1, 1, new T.Color(1, 1, 1), new T.Color(.82, .82, .82)) }), E = new Float32Array(n * 3), m = new T.InstancedMesh(g, GY.patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: T.DoubleSide })), n), o = new T.Object3D();
   Q.forEach((q, i) => { E[i * 3] = q[6]; E[i * 3 + 1] = q[7]; o.position.set(q[0], 0, q[1]); o.rotation.set(0, -q[4], 0); o.scale.set(q[2], q[5], q[3]); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, GY.col(q[8] === LOW && q[2] * q[3] > 700 ? '#a39c8e' : GY.pick(r, q[8]))) });
-  g.setAttribute('aE', new T.InstancedBufferAttribute(E, 3)); m.frustumCulled = false; m.receiveShadow = false; m.name = 'gy-out'; N.root.add(m); GY.outM = m; GY.outN = n   /* 不能叫 GY.out，會蓋掉這個函式 */
+  g.setAttribute('aE', new T.InstancedBufferAttribute(E, 3)); m.frustumCulled = false; m.receiveShadow = false; m.name = 'gy-out'; FC.skBox(m.material, 'out', { hist: 'out' }); N.root.add(m); GY.outM = m; GY.outN = n   /* 不能叫 GY.out，會蓋掉這個函式 */
 };
 /* 更遠的地方（東區、信義、松山、內湖、文山、三重、新莊、板橋外圍）：先有低矮房子，再依完工年長高（Sean 2026/12/30：「要，照年份出現」）。
    位置、大小用今天的輪廓（data/cityfar.js、cityxy.js），年份和今天的畫面共用 CITYNEAR.est。一棟只用一個方塊：aE＝[低矮房子出現, 現在這棟完工, 低矮房子佔幾成高]。
@@ -43,7 +43,7 @@ GY.far = async () => {
   { const v = bin(CITYXY.B); CITYNEAR.list().forEach((m, i) => { if (m) add(m.x, m.z, v.getUint8(i * 8 + 4), v.getUint8(i * 8 + 5), ang(v.getUint8(i * 8 + 6)), m.h, YROLD.year(m.x, m.z)) }) }
   const n = Q.length, g = GY.geo((B, f) => { B.box(f, 0, 0, 0, 1, 1, 1, new T.Color(1, 1, 1), new T.Color(.82, .82, .82)) }), E = new Float32Array(n * 3), mt = new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: T.DoubleSide }), R = GY.RAMP.toFixed(2);
   mt.onBeforeCompile = s => { s.uniforms.uE = GY.uE; s.vertexShader = 'attribute vec3 aE;uniform float uE;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
- {float a=smoothstep(0.,1.,(uE-aE.x+.06)/.06),b=smoothstep(0.,1.,(uE-aE.y+.08)/.08),k=max(a*aE.z,b);transformed.y*=k;if(k<.003)transformed=vec3(0.,-60.,0.);}`) }; mt.customProgramCacheKey = () => 'gyfar';
+ {float a=smoothstep(0.,1.,(uE-aE.x+.06)/.06),b=smoothstep(0.,1.,(uE-aE.y+.08)/.08),k=max(a*aE.z,b);transformed.y*=k;if(k<.003)transformed=vec3(0.,-60.,0.);}`) }; mt.customProgramCacheKey = () => 'gyfar'; FC.skBox(mt, 'far', { hist: 'far' });
   const m = new T.InstancedMesh(g, mt, n), A = m.instanceMatrix.array, C = ['#cdc8be', '#bfbbb2', '#b3b1ab', '#c4baac', '#adb0b1', '#bda791', '#a89d93', '#a39c8e'].map(c => GY.col(c)), r = GY.rand(1976);
   Q.forEach((q, i) => { const k = i * 16, c = Math.cos(q[4]), s = Math.sin(q[4]); A[k] = c * q[2]; A[k + 2] = s * q[2]; A[k + 5] = q[5]; A[k + 8] = -s * q[3]; A[k + 10] = c * q[3]; A[k + 12] = q[0]; A[k + 14] = q[1]; A[k + 15] = 1; E[i * 3] = q[6]; E[i * 3 + 1] = q[7]; E[i * 3 + 2] = q[8]; m.setColorAt(i, C[r() * C.length | 0]) });
   g.setAttribute('aE', new T.InstancedBufferAttribute(E, 3)); m.frustumCulled = false; m.name = 'gy-far'; if (GY.farM && GY.farM.parent) GY.farM.parent.remove(GY.farM); m.visible = false; N.H.add(m); GY.farM = m; GY.farN = n
