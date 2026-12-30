@@ -36,14 +36,29 @@ const TL = (() => {
     [2026, '2026 年底：收回廟前土地開拆店面（貴陽街側剩鋼骨圍籬）'],
     [2028, '完工後（模擬）：廟口店面拆除、廟埕重新打開']
   ];
+  /* 手機上只放得下約 22 個字 */
+  const XIE_EV = [
+    [1709, '謝宅還沒有蓋'],
+    [1890, '約 1890：歐陽長庚蓋三落大厝，開建發船頭行'],
+    [1920, '約 1920：拓寬道路，門廳改成騎樓街屋'],
+    [1945, '1945：歐陽家因債務，賣給布商謝溪圳'],
+    [1952, '1952：前落改星光旅社，後落改月光浴室'],
+    [1971, '1971：浴室因煤煙停業，改建四層公寓'],
+    [1999, '1999：指定為市定古蹟，旅社同年歇業'],
+    [2022, '2022：文資審議會通過修復計畫'],
+    [2026, '今天：罩著鷹架與鋼棚（照 2022 年照片）'],
+    [2027, '修復何時動工、完工，沒查到公布時程']
+  ];
+  /* 有自己年表的視角：刻度、年代按鈕、事件 */
+  const FOC = { zs: { M: ZUSHI_M, YR: ZUSHI_YR, EV: ZUSHI_EV }, xz: { M: [1890, 1920, 1952, 1971, 1999, 2026], YR: [1890, 1920, 1952, 1971, 1999, 2026], EV: XIE_EV } };
   /* 標籤：[文字, 位置, 從 e, 到 e, 優先（小的先放）] */
-  const LB = [['祖師廟廟埕（推估）', [236, 7, -12], 4.21, 9, 1], ['祖師廟後殿（乾隆原建）', [318, 13, -9], 0.94, 2.0, 2, 0, 'zs'], ['祖師廟後殿（1940 焚毀）', [318, 13, -9], 2.26, 3.27, 2, 0, 'zs'], ['祖師廟焚毀殘垣', [290, 10, -14], 2.0, 2.25, 1, 0, 'zs'], ['北側右護龍（1971 拓寬切除）', [292, 11, -34], 2.26, 3.53, 2, 0, 'zs'], ['祖師廟後街', [342, 9, -8], 0.94, 2.96, 3, 0, 'zs'], ['蓮花池（清代沼澤）', [186, 7, 212], -1, 2.96, 3], ['西門外水田・水塘', [388, 8, -88], -1, 2.96, 4, 0, 'zs'], ['番薯市街', [-75, 12, 8], -1, 2.96, 0], ['歡慈市街', [-75, 13, 7], 2.96, 3.33, 0], ['貴陽街二段', [-75, 24, 7], 3.33, 9, 0], ['大溪口', [-222, 7, 34], -1, .75, 1], ['艋舺碼頭', [-222, 9, 14], .75, 2.35, 1], ['淤積的泥灘', [-345, 5, 30], 2.2, 3.3, 1], ['淡水河', [-640, 4, -30], -1, 3.3, 3, 1], ['堤防', [-315, 9, 48], 3.4, 9, 1], ['華江河濱公園', [-440, 8, 30], 3.5, 9, 1], ['淡水河', [-1450, 6, -80], 3.5, 9, 3, 1], ['台北城', [1340, 40, -142], 2.6, 2.93, 2, 1], ['大稻埕', [820, 14, -1472], 2.1, 3.3, 3, 1], ['往龍山寺的舊街', [2, 9, 150], .8, 3.1, 4], ['西園路', [2, 12, 90], 3.5, 9, 4], ['華西街', [-145, 14, 60], 3.5, 9, 5], ['康定路', [212, 14, -70], 3.5, 9, 5]];
+  const LB = [['建發船頭行', [73, 9, -84], 2.68, 3.1, 1, 0, 'xz'], ['正廳', [46, 11, -90], 2.68, 9, 2, 0, 'xz'], ['轉角騎樓街屋', [70, 14, -88], 3.1, 3.37, 1, 0, 'xz'], ['星光旅社', [70, 14, -88], 3.37, 3.772, 1, 0, 'xz'], ['月光浴室', [29, 13, -95], 3.37, 3.533, 1, 0, 'xz'], ['四層公寓（原月光浴室）', [25, 17, -96], 3.535, 9, 2, 0, 'xz'], ['祖師廟廟埕（推估）', [236, 7, -12], 4.21, 9, 1], ['祖師廟後殿（乾隆原建）', [318, 13, -9], 0.94, 2.0, 2, 0, 'zs'], ['祖師廟後殿（1940 焚毀）', [318, 13, -9], 2.26, 3.27, 2, 0, 'zs'], ['祖師廟焚毀殘垣', [290, 10, -14], 2.0, 2.25, 1, 0, 'zs'], ['北側右護龍（1971 拓寬切除）', [292, 11, -34], 2.26, 3.53, 2, 0, 'zs'], ['祖師廟後街', [342, 9, -8], 0.94, 2.96, 3, 0, 'zs'], ['蓮花池（清代沼澤）', [186, 7, 212], -1, 2.96, 3], ['西門外水田・水塘', [388, 8, -88], -1, 2.96, 4, 0, 'zs'], ['番薯市街', [-75, 12, 8], -1, 2.96, 0], ['歡慈市街', [-75, 13, 7], 2.96, 3.33, 0], ['貴陽街二段', [-75, 24, 7], 3.33, 9, 0], ['大溪口', [-222, 7, 34], -1, .75, 1], ['艋舺碼頭', [-222, 9, 14], .75, 2.35, 1], ['淤積的泥灘', [-345, 5, 30], 2.2, 3.3, 1], ['淡水河', [-640, 4, -30], -1, 3.3, 3, 1], ['堤防', [-315, 9, 48], 3.4, 9, 1], ['華江河濱公園', [-440, 8, 30], 3.5, 9, 1], ['淡水河', [-1450, 6, -80], 3.5, 9, 3, 1], ['台北城', [1340, 40, -142], 2.6, 2.93, 2, 1], ['大稻埕', [820, 14, -1472], 2.1, 3.3, 3, 1], ['往龍山寺的舊街', [2, 9, 150], .8, 3.1, 4], ['西園路', [2, 12, 90], 3.5, 9, 4], ['華西街', [-145, 14, 60], 3.5, 9, 5], ['康定路', [212, 14, -70], 3.5, 9, 5]];
   /* 視角：鏡頭、注視點（以貴陽街／西園路口為原點） */
-  const VW = { all: ['全景', [-430, 235, 300], [-50, 0, 20]], dock: ['碼頭', [-395, 34, 96], [-190, 4, 2]], st: ['街上', [-153, 4.3, 11], [-88, 3.9, 7.2]], qs: ['青山宮', [-48, 4.7, -.3], [-35, 5.4, 13]], zs: ['祖師廟', [228, 32, -40], [292, 5, -14]], ls: ['龍山寺', [-14, 34, 432], [0, 6, 330]] };
+  const VW = { all: ['全景', [-430, 235, 300], [-50, 0, 20]], dock: ['碼頭', [-395, 34, 96], [-190, 4, 2]], st: ['街上', [-153, 4.3, 11], [-88, 3.9, 7.2]], qs: ['青山宮', [-48, 4.7, -.3], [-35, 5.4, 13]], zs: ['祖師廟', [228, 32, -40], [292, 5, -14]], xz: ['謝宅', [106, 27, -113], [57, -6, -87]], ls: ['龍山寺', [-14, 34, 432], [0, 6, 330]] };
 
   /* 地點 */
   const PLS = {
-    gy: { k: 'gy', n: '貴陽街', t: '貴陽街二段時間軸', gate: '🕰 貴陽街時間軸 1709 → 今天', c: [2345, -650, 700], YR: [1709, 1792, 1853, 1908, 2026], e0: 1, far: { all: 1.35, ls: 1.3, zs: 1.3 }, EV, LB, VW, get G() { return GY }, sun: { x: 20, z: 60, r: 290, far: 1400, nb: .25, m: 1 } },
+    gy: { k: 'gy', n: '貴陽街', t: '貴陽街二段時間軸', gate: '🕰 貴陽街時間軸 1709 → 今天', c: [2345, -650, 700], YR: [1709, 1792, 1853, 1908, 2026], e0: 1, far: { all: 1.35, ls: 1.3, zs: 1.3, xz: 1.35 }, EV, LB, VW, get G() { return GY }, sun: { x: 20, z: 60, r: 290, far: 1400, nb: .25, m: 1 } },
     fc: { ...FCPL, get G() { return FC } }
   }; let X = PLS.gy;
 
@@ -52,6 +67,7 @@ const TL = (() => {
   pan.innerHTML = `<div class="tl-pl" role="group" aria-label="地點">${Object.keys(PLS).map(k => `<button type="button" data-p="${k}">${PLS[k].n}</button>`).join('')}</div><div class="tl-hd"><b id="tl-y"></b><span id="tl-ev"></span><button id="tl-min" type="button" aria-label="收合控制列">▾</button></div><div class="tl-ax"><div class="tl-rw"><div id="tl-ticks" aria-hidden="true"></div><input id="tl-r" type="range" min="0" max="5" step="0.01" aria-label="年代滑桿"></div><div class="tl-ys" role="group" aria-label="年代"></div></div><div class="tl-vw" role="group" aria-label="視角"></div><div class="tl-ch"><button type="button" data-t="lab">🏷 標籤</button><button type="button" data-l="1" id="tl-lt">☀️ 上午</button><button type="button" data-fw="1" id="tl-fw" title="台北 101、大稻埕煙火（示意）" hidden>🎆 煙火</button><button type="button" data-cn="1" id="tl-cn">💧 舊水圳</button><button type="button" data-t="ghost">👻 未到地標</button></div>`;
   const note = $('div', { id: 'tl-note' }, '歷史場景為示意，非精確復原'), wait = $('div', { id: 'tl-wait', hidden: '' }, '時間軸場景載入中…'), fade = $('div', { id: 'tl-fade' }); ui.append(lay, note, pan, wait, fade); view.appendChild(ui);
   { const b = $('button', { type: 'button', 'data-m': 'time', 'aria-pressed': 'false', title: '貴陽街二段、台北城的歷史時間軸' }, '🕰 時間軸'); document.getElementById('modesw').appendChild(b) }
+  const foc = () => X.k === 'gy' && FOC[st.focus] || null;   /* 目前視角自己的年表，沒有就是 null */
   const now = e => e > 3.97 && e < 4.03;   /* 4 今天、5 2036；4 之後是未來（年份由 js/years.js 接手） */
   const q = s => ui.querySelector(s), rng = q('#tl-r'), ticksEl = q('#tl-ticks');
   /* 滑桿里程碑刻度點 */
@@ -61,7 +77,7 @@ const TL = (() => {
     let g = null;
     try { g = X.G } catch (_) { }
     if (!g || !g.e) return;
-    const isZushi = () => X.k === 'gy' && st.focus === 'zs'; const ys = isZushi() ? ZUSHI_M : (MILESTONES[X.k] || []), kept = [];
+    const fo = foc(), ys = fo ? fo.M : (MILESTONES[X.k] || []), kept = [];
     for (const y of ys) {
       const ev = Math.max(0, Math.min(5, g.e(y)));
       if (!kept.some(o => Math.abs(o.e - ev) < .032)) kept.push({ y, e: ev });
@@ -82,9 +98,8 @@ const TL = (() => {
     m._t = setTimeout(() => m.el.classList.remove('hit'), 320);
   };
   /* 年代與視角的按鈕跟著地點換 */
-  const isZushiMode = () => X.k === 'gy' && st.focus === 'zs';
-  const face = () => { const zm = isZushiMode() && typeof GY !== 'undefined' && GY.e; q('.tl-ys').innerHTML = zm ? ZUSHI_YR.map(y => `<button type="button" data-e="${y === 2026 ? 4 : GY.e(y).toFixed(4)}">${y === 2026 ? '今天' : y}</button>`).join('') : X.YR.map((y, i) => `<button type="button" data-e="${i}">${i < 4 ? y : '今天'}</button>`).join('') + '<button type="button" data-e="5">2036</button>'; q('.tl-vw').innerHTML = Object.keys(X.VW).map(k => `<button type="button" data-v="${k}">${X.VW[k][0]}</button>`).join(''); q('.tl-vw').style.gridTemplateColumns = `repeat(${Object.keys(X.VW).length > 7 ? 4 : Object.keys(X.VW).length},1fr)`; ui.querySelectorAll('[data-p]').forEach(b => { const o = b.dataset.p === X.k; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o) }); buildTicks() }; face();
-  const sync = () => { const e = st.e, y = Math.round(X.G.year(e)), zm = isZushiMode(), evList = zm ? ZUSHI_EV : X.EV; q('#tl-y').textContent = now(e) ? '今天' : y; let t = evList[0][1]; for (const v of evList) if (y >= v[0]) t = v[1]; if (e > 4.03 && !zm) t = '未來：依公布時程，多為預計或推估'; if (q('#tl-ev').textContent !== t) q('#tl-ev').textContent = t; if (document.activeElement !== rng || st.tw) rng.value = e; ui.querySelectorAll('[data-e]').forEach(b => { const o = Math.abs(e - b.dataset.e) < .02; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o) }); note.hidden = e > 3.9 && e < 4.03; note.textContent = e > 4 ? '未來時程為預計或推估，樣子為示意' : '歷史場景為示意，非精確復原'; fwUi() };
+  const face = () => { const zm = typeof GY !== 'undefined' && GY.e && foc(); q('.tl-ys').innerHTML = zm ? zm.YR.map(y => `<button type="button" data-e="${y === 2026 ? 4 : GY.e(y).toFixed(4)}">${y === 2026 ? '今天' : y}</button>`).join('') : X.YR.map((y, i) => `<button type="button" data-e="${i}">${i < 4 ? y : '今天'}</button>`).join('') + '<button type="button" data-e="5">2036</button>'; q('.tl-vw').innerHTML = Object.keys(X.VW).map(k => `<button type="button" data-v="${k}">${X.VW[k][0]}</button>`).join(''); q('.tl-vw').style.gridTemplateColumns = `repeat(${Object.keys(X.VW).length > 6 ? 4 : Object.keys(X.VW).length},1fr)`; ui.querySelectorAll('[data-p]').forEach(b => { const o = b.dataset.p === X.k; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o) }); buildTicks() }; face();
+  const sync = () => { const e = st.e, y = Math.round(X.G.year(e)), zm = foc(), evList = zm ? zm.EV : X.EV; q('#tl-y').textContent = now(e) ? '今天' : y; let t = evList[0][1]; for (const v of evList) if (y >= v[0]) t = v[1]; if (e > 4.03 && !zm) t = '未來：依公布時程，多為預計或推估'; if (q('#tl-ev').textContent !== t) q('#tl-ev').textContent = t; if (document.activeElement !== rng || st.tw) rng.value = e; ui.querySelectorAll('[data-e]').forEach(b => { const o = Math.abs(e - b.dataset.e) < .02; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o) }); note.hidden = e > 3.9 && e < 4.03; note.textContent = e > 4 ? '未來時程為預計或推估，樣子為示意' : '歷史場景為示意，非精確復原'; fwUi() };
   const LT = { am: '☀️ 上午', dusk: '🌇 黃昏', night: '🌙 夜間' }, LK = Object.keys(LT);
   const syncMenuBtn = (id, on, lbl) => { const b = document.getElementById(id); if (!b) return; b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = lbl };
   const flags = () => {
@@ -132,7 +147,7 @@ const TL = (() => {
   /* 換年代：1.8 秒連續過渡，不跳換 */
   function to(e, ms = 1800) { st.tw = ms ? { a: st.e, b: e, t0: performance.now(), ms } : null; if (!ms) st.e = e }
   const pose = k => { const v = X.VW[k] || X.VW.all, nw = v[3] && (st.tw ? st.tw.b : st.e) > 3.7, p = V3(v[nw ? 3 : 1]), t = V3(v[nw ? 4 : 2]); if (view.clientWidth < view.clientHeight && X.far[k]) p.sub(t).multiplyScalar(X.far[k]).add(t); const o = V3([X.G.OX, 0, X.G.OZ]); return { p: p.add(o), t: t.add(o) } };
-  function look(k, ms = 1800) { const w = pose(k), pf = st.focus; st.view = k; st.focus = (X.k === 'gy' && k === 'zs') ? 'zs' : ''; if (ms) st.cam = { t0: performance.now(), p0: cam.position.clone(), g0: ctl.target.clone(), p1: w.p, g1: w.t, ms }; else { st.cam = null; cam.position.copy(w.p); ctl.target.copy(w.t) } if (st.focus !== pf) { face(); sync() } flags() }
+  function look(k, ms = 1800) { const w = pose(k), pf = st.focus; st.view = k; st.focus = X.k === 'gy' && FOC[k] ? k : ''; if (ms) st.cam = { t0: performance.now(), p0: cam.position.clone(), g0: ctl.target.clone(), p1: w.p, g1: w.t, ms }; else { st.cam = null; cam.position.copy(w.p); ctl.target.copy(w.t) } if (st.focus !== pf) { face(); sync() } flags() }
   ui.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.p) swap(b.dataset.p); else if (b.dataset.e) to(+b.dataset.e); else if (b.dataset.v) look(b.dataset.v); else if (b.dataset.l) { light(LK[(LK.indexOf(TLSUN.k) + 1) % 3]); flags() } else if (b.dataset.fw) toggleFw(); else if (b.dataset.cn) { st.canalGhost = !st.canalGhost; put('canal-ghost', st.canalGhost ? '1' : '0'); flags() } else if (b.dataset.t) { st[b.dataset.t] = !st[b.dataset.t]; put(b.dataset.t, st[b.dataset.t] ? '1' : '0'); flags() } else if (b.id === 'tl-min') { st.min = !st.min; pan.classList.toggle('min', st.min); b.textContent = st.min ? '▴' : '▾'; b.setAttribute('aria-label', st.min ? '展開控制列' : '收合控制列') } });
   rng.addEventListener('input', () => {
     st.tw = null;
@@ -164,7 +179,7 @@ const TL = (() => {
   const ver = (document.querySelector('script[src*="js/timeline.js"]') || { src: '' }).src.split('?')[1] || '', need = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + (ver ? '?' + ver : ''); s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)) }; document.head.appendChild(s) }), tick = () => new Promise(k => setTimeout(k, 30));
   const REC_SRC = ['js/mp4-muxer.js', 'js/director.js', 'js/timeline-out.js', 'js/timeline-fly.js', 'data/shots.js', 'js/timeline-shot.js', 'js/timeline-rec.js'];
   const CANAL_SRC = ['data/canals.js', 'js/canals.js'];
-  const HIST_SRC = ['data/canals.js', 'js/canals.js', 'data/cityyr.js', 'data/cityfc.js', 'data/fcnorth.js', 'data/qingland.js', 'js/gy-core.js', 'js/gy-temple.js', 'js/gy-light.js', 'js/timeline-fw.js', 'js/fc-core.js', 'js/fc-skin.js', 'js/fc-west.js', 'js/fc-north.js', 'js/fc-ximen.js', 'js/fc-zhongshan.js', 'js/gy-land.js', 'js/gy-town.js', 'js/gy-river.js', 'js/gy-today.js', 'js/fc-town.js', 'js/fc-life.js', 'js/fc-today.js', 'js/fc-rec.js', 'js/gy-out.js'];
+  const HIST_SRC = ['data/canals.js', 'js/canals.js', 'data/cityyr.js', 'data/cityfc.js', 'data/fcnorth.js', 'data/qingland.js', 'js/gy-core.js', 'js/gy-temple.js', 'js/gy-light.js', 'js/timeline-fw.js', 'js/fc-core.js', 'js/fc-skin.js', 'js/fc-west.js', 'js/fc-north.js', 'js/fc-ximen.js', 'js/fc-zhongshan.js', 'js/gy-land.js', 'js/gy-town.js', 'js/gy-xie.js', 'js/gy-river.js', 'js/gy-today.js', 'js/fc-town.js', 'js/fc-life.js', 'js/fc-today.js', 'js/fc-rec.js', 'js/gy-out.js'];
   const got = {}, once = s => got[s] = got[s] || need(s).catch(e => { delete got[s]; throw e }), ALL = Object.values(PLS); let sv = null, rtA, mixS, mixC, mixM, M = null, loading = null, recLoading = null, canalLoading = null, LABS = [];   /* M＝建好的歷史場景與光；LABS＝兩個地點的標籤 */
   async function loadCanals() {
     if (canalLoading) return canalLoading;
@@ -185,7 +200,7 @@ const TL = (() => {
     await loadRec();
     for (const s of HIST_SRC) await once(s);
     /* 兩個地點一起建。夜燈是共用的清單，換地點前要清空 */
-    for (const f of [() => { GY.LAMP.length = 0 }, GY.land, GY.town, GY.river, GY.now, () => { GY.LAMP.length = 0 }, FC.walls, FC.town, FC.west, FC.north, () => { FC.ximen(); FC.ximenSigns([FC.root, FC.today], true) }, FC.zhongshan, FC.now, FC.lamps, FC.life, GY.out]) { await tick(); await f() } GY.far(); await tick();
+    for (const f of [() => { GY.LAMP.length = 0 }, GY.land, GY.town, GY.xie, GY.river, GY.now, () => { GY.LAMP.length = 0 }, FC.walls, FC.town, FC.west, FC.north, () => { FC.ximen(); FC.ximenSigns([FC.root, FC.today], true) }, FC.zhongshan, FC.now, FC.lamps, FC.life, GY.out]) { await tick(); await f() } GY.far(); await tick();
     /* 歷史場景的光：和主頁同一組天光、太陽方向；陰影範圍跟著地點換（attach） */
     const H = GY.H; H.background = new T.Color(DAY.sky); CLOUD.add(H); H.fog = new T.Fog(DAY.fog, 900, 3200); const hemiH = new T.HemisphereLight(0xdfefff, 0x8a8070, .75); const sunH = new T.DirectionalLight(0xfff3df, 1.35); sunH.castShadow = true; sunH.shadow.mapSize.set(2048, 2048); sunH.shadow.bias = -.0006; H.add(hemiH, sunH, sunH.target);
     LABS = []; for (const X of ALL) {
