@@ -45,7 +45,7 @@ const files = [
   'js/tpelm.js',
   'js/nanhai.js', 'js/pier.js',
   'js/mvp.js', 'js/kangding.js', 'js/jingqi.js', 'js/zhonghe.js', 'js/dinghe.js', 'js/nanhaiduan.js', 'js/jzc-renew.js', 'js/wanhua-renew.js', 'js/wanhua-street.js', 'js/xiezhai.js', 'js/xie-future.js', 'js/wanhua-towers.js', 'js/yijiazi.js', 'data/zushi-text.js', 'js/zushi-text.js', 'js/kangding-row.js', 'js/zushi-front.js', 'js/zushi.js', 'js/xining.js', 'js/dadaocheng.js', 'js/yuquan.js', 'js/infopark.js', 'js/zhmrt.js', 'js/streetside.js',
-  'js/roofs.js',
+  'js/wenhua-towers.js', 'js/roofs.js',
   'js/surroundings.js',
   'js/skyline.js',
   'js/terrain.js',

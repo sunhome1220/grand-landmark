@@ -43,6 +43,7 @@ const YROLD = (() => {
   }
   function apply(Y) {
     if (!ok) return false; const t = performance.now(), late = t - tS > 1500; if (Y === tY && !late) return false; tY = Y; let ch = false; if (Y !== null && late) { scan(); tS = performance.now() }   /* 時間軸每一格都會呼叫，掃描隔 1.5 秒才做 */
+    if (typeof WENHUA !== 'undefined' && WENHUA.year(Y)) ch = true;   /* 文化路二段舊大樓整棟收起來 */
     const T0 = new Map(); for (const e of L) { const on = Y === null || Y >= e.y; if (e.on !== on) { show(e, on, T0); ch = true } }
     for (const [P, [a, b]] of T0) { const r = P.updateRange; if (r.count > 0) { const z = Math.max(r.offset + r.count, 3 * b); r.offset = Math.min(r.offset, 3 * a); r.count = z - r.offset } else { r.offset = 3 * a; r.count = 3 * (b - a) } P.needsUpdate = true } return ch
   }
