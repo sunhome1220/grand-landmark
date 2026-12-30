@@ -1,5 +1,7 @@
 /* 上線前檢查：每個可搜尋的建案
    1. 頂樓有沒有蓋屋頂（從上往下打點，打不到屋頂就是空心）
+      網頁預設顯示「今天」，沒開工的建案本來就沒有樓，所以先切到「全部完工」（YRS.set(null)）再查；
+      施工中的建案另外在「今天」查一次：蓋到的那一層有沒有封頂
    2. 外觀與頂樓俯視有沒有雜點：和加倍取樣的畫面比，平整的面上不該有顏色不同的單點
    用法：在專案資料夾開 8123 測試伺服器後，NODE_PATH=$(npm root -g) THREE_DIR=<three@0.128.0 資料夾> node tools/check-render.js [第幾份/共幾份]
    ONLY=建案名,高度 只看一棟；DUMP=資料夾 另存圖，雜點位置寫在同名 .json
@@ -11,6 +13,16 @@ const { chromium } = require('playwright'), N = (process.env.THREE_DIR || '/tmp/
   for (const [g, f] of [['three.min.js', 'build/three.min.js'], ['OrbitControls.js', 'examples/js/controls/OrbitControls.js'], ['RoundedBoxGeometry.js', 'examples/js/geometries/RoundedBoxGeometry.js'], ['RoomEnvironment.js', 'examples/js/environments/RoomEnvironment.js']]) await p.route('**/' + g, r => r.fulfill({ path: N + f }));
   await p.route(/fonts\.g/, r => r.abort()); await p.addInitScript(() => localStorage.setItem('qiaolian-a2hs', '1'));
   await p.goto('http://localhost:' + (process.env.PORT || 8123) + '/', { timeout: 90000 }); await p.waitForFunction(() => !document.getElementById('load'), null, { timeout: 120000 }); await p.waitForTimeout(800);
+  /* 今天：施工中的建案，照年份功能蓋到的高度查頂面 */
+  const now = await p.evaluate(({ PART, PARTS, ONLY }) => {
+    const names = new Set(SWB.map(i => i.n)), only = ONLY.split(';').map(q => q.split(',')[0]), rc = new T.Raycaster(), dn = new T.Vector3(0, -1, 0), out = []; rc.layers.mask = -1; S.updateMatrixWorld(true);
+    YRS.list.filter(b => names.has(b.n)).forEach((b, k) => {
+      if (ONLY ? !only.includes(b.n) : k % PARTS !== PART) return; const [st, cap, sub] = YRS.stage(b, YRS.st.Y); if (st !== 1 || !(cap > 0)) return; let hole = 0, tot = 0; const top = Math.max(...b.H);
+      b.P.forEach((f, i) => { const X = f.filter((_, j) => j % 2 === 0), Z = f.filter((_, j) => j % 2), g = JNF.scale(f, .85), x0 = Math.min(...X), z0 = Math.min(...Z), w = Math.max(...X) - x0, d = Math.max(...Z) - z0, min = sub === 'start' ? .1 : cap * b.H[i] / top * .7;
+        for (let u = 1; u < 5; u++) for (let v = 1; v < 5; v++) { const x = x0 + w * u / 5 + .13, z = z0 + d * v / 5 + .17; if (!JNF.within(g, x, z)) continue; tot++; rc.set(new T.Vector3(x, 600, z), dn); const q = b.g && rc.intersectObject(b.g, true)[0]; if (!q || q.point.y < min) hole++ } });
+      out.push({ n: b.n, cap: Math.round(cap), sub, hole, tot }) });
+    YRS.set(null); return out
+  }, { PART, PARTS, ONLY }); await p.waitForTimeout(1500);
   const res = await p.evaluate(({ PART, PARTS, ONLY, DUMP }) => {
     window.requestAnimationFrame = () => 1;
     const L = []; for (const i of SWB) { if (i.alt && i.alt.win) continue; for (const b of i.B || (i.f ? [[i.f, i.h]] : [])) if (Array.isArray(b[0]) && b[0].length > 5) L.push({ n: i.n, f: b[0], h: b[1], y0: i.y0 || 0 }) }
@@ -33,6 +45,7 @@ const { chromium } = require('playwright'), N = (process.env.THREE_DIR || '/tmp/
   }, { PART, PARTS, ONLY, DUMP });
   for (const r of res) for (const [t, u, at] of r.pics) { const f = require('path').join(DUMP, t); require('fs').writeFileSync(f + '.png', Buffer.from(u.split(',')[1], 'base64')); require('fs').writeFileSync(f + '.json', JSON.stringify(at)) }
   for (const r of res) { const bad = r.hole > 2 || r.out > LIMIT || r.roof > LIMIT; if (bad) process.exitCode = 1; console.log([bad ? '要修' : 'OK', r.n, r.h + ' m', '屋頂沒蓋 ' + r.hole + '/' + r.tot, '外觀雜點 ' + r.out, '頂樓雜點 ' + r.roof].join('｜')) }
+  for (const r of now) { const bad = r.hole > 2; if (bad) process.exitCode = 1; console.log([bad ? '要修' : 'OK', '今天', r.n, r.sub === 'start' ? '剛開工' : '蓋到 ' + r.cap + ' m', '頂面沒封 ' + r.hole + '/' + r.tot].join('｜')) }
   console.log('共 ' + res.length + ' 棟');
   await b.close()
 })();
