@@ -31,7 +31,7 @@ const ZUSHI = (() => {
           : '2026 年 12 月底實景：貴陽街側店面拆除剩鋼骨門架與塗鴉白浪板圍籬，老闆不在家前設藍白雲朵護欄；旁為建德單車、115巷紅磚榕樹老宅，北側對面為萬華區史展示中心'
   };
   const old = (x, z) => GX.some(p => Math.hypot(x - p[0], z - p[1]) < 3.6);
-  const SHOP = [
+  const SHOP = [   /* 第一塊是一甲子餐飲，見 js/yijiazi.js */
     [5.1, '#6d5148', 2578.5, -686.9, 2590.6, -686, 2588.8, -675.7, 2573.5, -678.3, 2574.1, -683.4],
     [5.45, '#a9b08e', 2590.4, -685.9, 2609.1, -684.5, 2607.2, -673, 2597.7, -673.8, 2588.7, -675.6],
     [3.18, '#8b8a80', 2582.5, -669.8, 2605.3, -665.6, 2603.8, -656.9, 2580.8, -661.2],
@@ -319,15 +319,12 @@ const ZUSHI = (() => {
 
     /* 1. 廟口北側既有店家（now） */
     {
-      const [h, rc, ...f] = SHOP[0];
-      pr(A, f, 0, h, C('#c7c4bc')); pr(A, JNF.scale(f, 1.03), h, h + .25, C(rc));
+      YIJIAZI.build(now);   /* 一甲子餐飲：js/yijiazi.js */
       const eN = edgeDir(2578.5, -686.9, 2590.6, -686.0, 0, -1);
-      JNF.obox(A.o, eN.mx + eN.nx * .25, 1.5, eN.mz + eN.nz * .25, eN.ux, eN.uz, eN.L - .8, 2.8, .3, DK);
-      JNF.obox(A.o, eN.mx + eN.nx * .9, 2.95, eN.mz + eN.nz * .9, eN.ux, eN.uz, eN.L + .2, .16, 1.4, C('#5d6268'));
+      JNF.obox(A.o, eN.mx + eN.ux * 1.6 + eN.nx * .15, 1.5, eN.mz + eN.uz * 1.6 + eN.nz * .15, eN.ux, eN.uz, eN.L - 3.8, 2.8, .3, DK);
+      JNF.obox(A.o, eN.mx + eN.ux * 1.75 + eN.nx * .7, 2.95, eN.mz + eN.uz * 1.75 + eN.nz * .7, eN.ux, eN.uz, eN.L - 3.5, .16, 1.4, C('#5d6268'));
       onEdge(now, eN, eN.L * .48, 4.15, eN.L * .88, 2.15, .14, .18, mkMat(texCornerBill()), 0x4b4e52);
       onEdge(now, eN, eN.L * .14, 3.6, .85, 2.8, .18, .9, mkMat(texVertSign('清粥小菜', '#ebe1c4', '#a83424')), 0x5c5346);
-      const eW = edgeDir(2573.5, -678.3, 2578.5, -686.9, -1, 0);
-      for (const [t, c] of [[.25, '#c43a2e'], [.55, '#2b7a4b'], [.82, '#e3e0d6']]) onEdge(now, eW, eW.L * t, 3.7, 1.5, 2.2, .16, .45, new T.MeshStandardMaterial({ color: c, roughness: .7 }), 0x484846);
       at(A, 2583.8, -687.7, 0, 2.3, 1.15, 1.55, C('#8c9298'));
       at(A, 2583.8, -687.7, 1.55, 2.42, 1.25, .12, C('#6c7176'));
       at(A, 2586.0, -687.6, 0, .9, .85, 1.15, C('#9aa0a6'));
