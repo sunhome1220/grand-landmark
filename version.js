@@ -1,4 +1,4 @@
 // 由 tools/sync.sh（tools/bump_version.js）產生，請勿手動修改
-const VERSION = '2026-12-30.2325';
-const HASH = '9d162cc2';
-const NOTE = "新增空拍機：把左上角的小空拍機拖到畫面上，就能飛到那裡用空中視角看，飛行中也能換年代";
+const VERSION = '2026-12-30.2328';
+const HASH = 'e40e58d3';
+const NOTE = "艋舺謝宅的時間軸多了 2036 年：想像修復後的樣子（非官方設計），有恢復的天井、石條牆展示和草坪屋頂店面；也修好喜福匯和對面公寓在「今天」外牆不見的問題。";
