@@ -40,8 +40,113 @@ GY.town = () => {
     const f = GY.frame(0, 352, 0, true), g = k => (u, y, v) => f(u, y, v + k); W.E = LM['龍山寺'].E; W.box(f, 0, -12, 0, 44, 22, .14, C('#b5ab99')); GY.incense(W, f, 0, -9); GY.hall(W, f, { w: 32, d: 10, eave: 4.8, H: 3, lift: 1 }); W.box(f, 0, 22, 0, 40, 40, .12, C('#b5ab99')); GY.hall(W, g(24), { w: 23, d: 20, eave: 7.2, H: 5, hip: true, stairs: false }); GY.incense(W, f, 0, 17); GY.hall(W, g(52), { w: 32, d: 10, eave: 6, H: 3.2, stairs: false }); for (const s of [-1, 1]) GY.wing(W, f, s * 20.5, 1, 58, 7, 3.8) }
   { /* 新興宮：1746 年創建、1825 年重建，建坪 127 坪；1943 年為防空道路拆除。座向沒有直接記載，依「路衝、廟門正對舊街」畫成朝南 */
     const f = GY.frame(4.6, -11.2, 0, true); B.E = LM['新興宮'].E; B.box(f, 0, 14, 0, 16, 36, .12, C('#b5ab99')); GY.hall(B, f, { w: 14, d: 9, eave: 4.4, H: 2.7 }); GY.hall(B, (u, y, v) => f(u, y, v + 16), { w: 14, d: 11, eave: 5.2, H: 3.2, stairs: false, step: 0 }); GY.incense(B, f, 0, -4.6) }
-  { /* 清水巖祖師廟：1787 年創建，1853 年頂下郊拚時被燒，1867 年重建；座東朝西。前埕大小是示意。今天的場景用主頁 js/zushi.js 的模型 */
-    const a = 9.5 * Math.PI / 180, f = GY.frame(276.8, -15.9, a - Math.PI / 2); B.E = LM['清水巖'].E; { const e = [3.8, 9]; for (const z of [-6.2, -2.1, 2.1, 6.2]) GY.lamp([274.9, 3.6, -15.9 + z], 1.8, e); GY.lamp([269, .3, -15], 14, e, 1) } B.box(f, 0, 14, 0, 33, 42, .12, C('#b5ab99')); GY.hall(B, f, { w: 16, d: 9.5, eave: 4.5, H: 2.8, lift: 1 }); GY.hall(B, (u, y, v) => f(u, y, v + 19), { w: 16, d: 14, eave: 5.4, H: 3.6, lift: 1.1, stairs: false, step: 0 }); for (const s of [-1, 1]) GY.wing(B, f, s * 12.4, -4, 32, 7, 3.6); GY.incense(B, f, 0, -9) }
+  { /* 清水巖祖師廟六大歷史時期重建（依文獻與老照片考證）：
+       +v＝東（往殿內）、+u＝北（長沙街二段側，右護龍）、-u＝南（貴陽街二段側，左護龍）。
+       1) 1787–1853 乾隆初建三殿原貌（三川殿、正殿、後殿＋左右護龍與後側二層閣樓）
+       2) 1853–1867 頂下郊拚焚毀焦黑殘垣與瓦礫
+       3) 1867–1940 同治重建三進全盛期（含日治國語學校／圖書館／成功高中借用時期）
+       4) 1940–1952 後殿大火焚毀留焦土石基
+       5) 1952–1995 戰後違建佔據後殿空地與廟口；1971 長沙街拓寬切除北側右護龍 3/10，改補白灰泥／紅磚北牆
+       6) 1995–2026 後殿清整空地與康定路牌樓；3.62–3.95 淡接主頁 js/zushi.js 實景 */
+    const a = 9.5 * Math.PI / 180, f = GY.frame(276.8, -15.9, a - Math.PI / 2);
+    const e1787 = GY.e(1787), e1853 = GY.e(1853), e1867 = GY.e(1867), e1940 = GY.e(1940), e1952 = GY.e(1952), e1971 = GY.e(1971), e1975 = GY.e(1975), e1995 = GY.e(1995);
+    const PL = C('#b5ab99'), PL2 = C('#9c9588'), ASH = C('#4a443e'), CH = C('#2d2723'), BK1 = C('#7d4332'), BK2 = C('#a45138'), WH = C('#dad6cc'), RF1 = '#a6513a', RF2 = '#8e4532', TIN = C('#7f8a82'), TIN2 = C('#6a706d'), RD = C('#8d2f22');
+    const offV = d => (u, y, v) => f(u, y, v + d);
+    const loft2 = (u, v0, v1, w, h1 = 3.5, h2 = 6.2, rf = RF2) => {
+      GY.wing(B, f, u, v0, v1, w, h1, rf);
+      const mv = (v0 + v1) / 2, L = Math.min(11, v1 - v0);
+      B.box(f, u, mv, h1 - .1, w - .6, L - .6, h2 - h1, BK1);
+      const k = (x, y, z) => f(u + z, y, mv + x);
+      GY.gable(B, k, -L / 2, L / 2, -w / 2, 0, w / 2, h2 - .1, h2 + w * .24, C(rf), { n: 4, lift: .22 });
+    };
+    const corr = (u, v0, v1, w = 2.2, h = 3.1) => {
+      B.box(f, u, (v0 + v1) / 2, 0, w, v1 - v0, h, C('#6e3628'));
+      const k = (x, y, z) => f(u + z, y, (v0 + v1) / 2 + x);
+      GY.gable(B, k, -(v1 - v0) / 2, (v1 - v0) / 2, -w / 2 - .2, 0, w / 2 + .2, h, h + .85, C(RF2), { n: 3 });
+    };
+
+    /* 時期 1：1787–1853 乾隆初建・三殿原貌 */
+    B.E = [e1787, e1853 + 80];
+    B.box(f, 1.2, 19.5, 0, 38.5, 71, .14, PL);
+    GY.incense(B, f, 0, -10);
+    GY.hall(B, f, { w: 15.5, d: 9.2, eave: 4.3, H: 2.7, lift: .95 });
+    for (const s of [-1, 1]) corr(s * 6.7, 9, 18.5);
+    GY.hall(B, offV(19), { w: 15.5, d: 13.5, eave: 5.2, H: 3.4, lift: 1.05, stairs: false, step: 0 });
+    for (const s of [-1, 1]) corr(s * 6.7, 33, 40.5);
+    GY.hall(B, offV(41), { w: 15.5, d: 9.8, eave: 4.6, H: 2.8, lift: .95, stairs: false, step: 0 });
+    GY.wing(B, f, -12.4, -4, 36, 6.8, 3.5, RF1); loft2(-12.4, 36, 48, 6.8, 3.5, 6.1, RF1);
+    GY.wing(B, f, 14.2, -4, 36, 9.6, 3.5, RF1); loft2(14.2, 36, 48, 9.6, 3.5, 6.1, RF1);
+
+    /* 時期 2：1853–1867 頂下郊拚焚毀・焦黑殘垣與瓦礫 */
+    B.E = [e1853, e1867 + 80];
+    B.box(f, 1.2, 19.5, 0, 37, 68, .18, ASH);
+    for (const [u, v, w, d, h] of [
+      [-5.5, 0, 4.2, .9, 2.3], [5.8, 0, 3.8, .9, 1.9], [0, 19, 13.5, .9, 2.6],
+      [-7.2, 24, .9, 9.2, 2.1], [7.2, 22, .9, 7.6, 1.7], [0, 41, 12.2, .9, 2.2],
+      [-12.6, 14, 1.1, 20, 1.5], [14.5, 16, 1.1, 24, 1.6], [14.5, 42, 6.2, .9, 2.8], [-12.6, 42, 5.8, .9, 2.5]
+    ]) B.box(f, u, v, .18, w, d, h, u % 2 ? CH : C('#5d4136'));
+    for (const [u, v, l, d, ang] of [
+      [-1, 5, 6.5, .45, .4], [2.4, 21, 7.2, .5, -.5], [-3.2, 39, 5.8, .42, .8],
+      [4.5, 12, 4.8, .4, -.3], [9.5, 29, 5.2, .45, .6], [-8.5, 31, 4.6, .4, -.7]
+    ]) B.box(GY.frame(...f(u, 0, v).filter((_, i) => i !== 1), ang), 0, 0, .2, l, d, .38, CH);
+    for (let i = 0; i < 24; i++) {
+      const ru = -13 + ((i * 7.3) % 29), rv = -2 + ((i * 11.7) % 48);
+      B.box(f, ru, rv, .18, .9 + (i % 3) * .5, .7 + (i % 2) * .6, .35 + (i % 4) * .22, i % 3 ? C('#6b483a') : ASH);
+    }
+
+    /* 時期 3–6 主體（1867 同治重建留存至今） */
+    B.E = [e1867, 9 + 40];
+    { const e = [3.8, 9]; for (const z of [-6.2, -2.1, 2.1, 6.2]) GY.lamp([274.9, 3.6, -15.9 + z], 1.8, e); GY.lamp([269, .3, -15], 14, e, 1) }
+    B.box(f, -.5, 10.5, 0, 34, 53, .14, PL);
+    GY.hall(B, f, { w: 16, d: 9.5, eave: 4.5, H: 2.8, lift: 1.05 });
+    for (const s of [-1, 1]) corr(s * 6.8, 9.5, 18.5);
+    GY.hall(B, offV(19), { w: 16, d: 14, eave: 5.4, H: 3.6, lift: 1.1, stairs: false, step: 0 });
+    GY.wing(B, f, -12.4, -4, 26, 7, 3.6, RF1); loft2(-12.4, 26, 34, 7, 3.6, 6.2, RF1);
+    GY.wing(B, f, 12.4, -4, 26, 7, 3.6, RF1); loft2(12.4, 26, 34, 7, 3.6, 6.2, RF1);
+    GY.incense(B, f, 0, -9);
+
+    /* 右護龍北側外段（1867–1971：長沙街拓寬前寬度，1971 年切除 3/10） */
+    B.E = [e1867, e1971 + 80];
+    B.box(f, 17.8, 16, 0, 4.4, 40, .14, PL);
+    GY.wing(B, f, 17.7, -3, 35, 4.2, 3.5, RF1);
+
+    /* 1971 切除後之白灰泥／紅磚修補北牆面 */
+    B.E = [e1971, 9 + 80];
+    B.box(f, 15.85, 5, .14, .28, 18, 3.45, WH);
+    B.box(f, 15.85, 24, .14, .28, 20, 3.45, BK2);
+
+    /* 後殿（1867 同治重建 → 1940 大火焚毀消失） */
+    B.E = [e1867, e1940 + 80];
+    B.box(f, 1.0, 46, 0, 37, 18, .14, PL);
+    for (const s of [-1, 1]) corr(s * 7.0, 33, 41);
+    GY.hall(B, offV(41), { w: 16, d: 10.2, eave: 4.8, H: 3.1, lift: 1.0, stairs: false, step: 0 });
+    GY.wing(B, f, -12.4, 34, 49, 7, 3.6, RF1);
+    GY.wing(B, f, 14.2, 34, 49, 9.2, 3.6, RF1);
+
+    /* 時期 4：1940–1952 後殿火毀後焦土與石基 */
+    B.E = [e1940, e1952 + 80];
+    B.box(f, 0.5, 45.5, 0, 32, 15, .16, ASH);
+    for (const [u, v, w, d, h] of [[-5, 42, 6, .7, 1.4], [4.5, 46, 7.5, .7, 1.2], [0, 50, 14, .8, 1.1]]) B.box(f, u, v, .16, w, d, h, CH);
+
+    /* 時期 5：1952–1995 戰後違建佔據後殿空地與廟口前緣 */
+    B.E = [e1952, e1995 + 40];
+    for (const [u, v, w, d, h, c] of [
+      [-8, 46, 11, 8, 3.3, TIN], [4, 47, 12, 7.5, 3.6, TIN2], [11.5, 45, 5.5, 9, 3.2, TIN],
+      [-10, -28, 13, 12, 3.9, TIN2], [10, -29, 13, 11, 3.8, TIN], [-11, -41, 10, 8, 4.1, C('#b9b1a1')], [11, -41, 10, 8, 4.0, C('#aba8a0')]
+    ]) B.box(f, u, v, 0, w, d, h, c, c.clone().multiplyScalar(.9));
+
+    /* 時期 6：1995–2026 後殿清整碎石空地與考古基座輪廓 */
+    B.E = [e1995, 9 + 40];
+    B.box(f, 0.5, 45.5, 0, 32, 15, .12, PL2);
+    B.box(f, 0.5, 52.8, .12, 32, .45, 1.3, PL2);
+    for (const [u, v, w, d] of [[0, 41.5, 16, .55], [0, 49.5, 16, .55], [-8, 45.5, .55, 8], [8, 45.5, .55, 8]]) B.box(f, u, v, .12, w, d, .22, C('#7e776c'));
+
+    /* 戰後康定路口牌樓剪影（1975 起） */
+    B.E = [e1975, 9 + 40];
+    for (const u of [-4.0, -2.0, 2.0, 4.0]) B.box(f, u, -52, 0, .52, .52, Math.abs(u) > 3 ? 3.8 : 4.6, C('#b4afa5'));
+    B.box(f, 0, -52, 3.5, 4.1, .6, .95, RD);
+    GY.gable(B, offV(-52), -4.5, 4.5, -1.2, 0, 1.2, 4.6, 5.8, C(RF1), { lift: .6, tail: 1.0 });
+  }
   { /* 青山宮：1856 年動工、1859 年落成，三開間、座南朝北；1938 年前殿改重簷歇山、1979 年後殿改三層樓 */
     const a = GY.frame(-36.1, 11.4, Math.PI + .06, true), b = GY.frame(-36.1, 7.6, Math.PI + .06, true), f0 = a; B.E = [LM['青山宮'].E[0], 3.02]; GY.hall(B, f0, { w: 12.6, d: 9, eave: 4.3, H: 2.6 }); GY.hall(B, (u, y, v) => f0(u, y, v + 15), { w: 12.4, d: 11, eave: 5, H: 3.1, stairs: false, step: 0 }); GY.incense(B, f0, 0, -3.6);
     W.E = [3.3, 9]; GY.hall(W, b, { w: 12.8, d: 9.5, eave: 5.6, H: 3.4, hip: true, roof: '#a3583c' }); const g = (u, y, v) => b(u, y, v + 27); W.box(g, 0, 0, 0, 13, 16, 15.5, C('#b98d6c')); W.g = .35; for (const y of [2, 6.6, 11.2]) W.box(g, 0, -8.1, y, 10, .3, 2.6, C('#6d3428')); W.g = 0; GY.hip(W, g, 0, 0, 15.6, 7.8, 9.4, 5.6, .6, 3.6, .8, C('#a3583c')) }
@@ -68,6 +173,6 @@ GY.town = () => {
   { const k = tr.filter((_, i) => i % 3), m = tr.filter((_, i) => i % 3 === 0); GY.inst(GY.TREE('#5d7a42'), k, [GY.root]); GY.inst(GY.TREE('#6f8a45', true), m, [GY.root]) }
 
   /* ---------- 1908 → 今天：官方實測的量體長高 ---------- */
-  { const FC = pal(['#cdc8be', '#bfbbb2', '#b3b1ab', '#c4baac', '#adb0b1', '#bda791', '#a89d93']), D = CITYWH.N, YR = GY.yrs('wh'); let qi = -1; for (const b of D) { qi++; if (GYG.old(b.slice(2))) continue; const p = []; for (let i = 2; i < b.length; i += 2) p.push([b[i] - GY.OX, b[i + 1] - GY.OZ]); if (p.length < 3) continue; const c = pick(FC); const m = p.reduce((s, v) => [s[0] + v[0] / p.length, s[1] + v[1] / p.length], [0, 0]); B.E = GY.built(GY, 'wh', YR(qi), b[0], r, B, y => B.prism(p.map(v => [m[0] + (v[0] - m[0]) * .97, m[1] + (v[1] - m[1]) * .97]), 0, y, c, c.clone().multiplyScalar(1.08))); B.prism(p, 0, b[0], c, c.clone().multiplyScalar(1.08)) } }
+  { const FC = pal(['#cdc8be', '#bfbbb2', '#b3b1ab', '#c4baac', '#adb0b1', '#bda791', '#a89d93']), D = CITYWH.N, YR = GY.yrs('wh'); let qi = -1; for (const b of D) { qi++; if (GYG.old(b.slice(2))) continue; const [zmx, zmz] = JNF.cent(b.slice(2)); if (zmx > 2619 && zmx < 2678 && zmz > -686 && zmz < -645) continue; const p = []; for (let i = 2; i < b.length; i += 2) p.push([b[i] - GY.OX, b[i + 1] - GY.OZ]); if (p.length < 3) continue; const c = pick(FC); const m = p.reduce((s, v) => [s[0] + v[0] / p.length, s[1] + v[1] / p.length], [0, 0]); B.E = GY.built(GY, 'wh', YR(qi), b[0], r, B, y => B.prism(p.map(v => [m[0] + (v[0] - m[0]) * .97, m[1] + (v[1] - m[1]) * .97]), 0, y, c, c.clone().multiplyScalar(1.08))); B.prism(p, 0, b[0], c, c.clone().multiplyScalar(1.08)) } }
   B.done([GY.root]); W.done([GY.root, GY.today])
 };

@@ -7,7 +7,7 @@
 const TL = (() => {
   const $ = (t, a = {}, h) => { const e = document.createElement(t); for (const k in a) k === 'on' ? e.addEventListener('click', a[k]) : e.setAttribute(k, a[k]); if (h != null) e.innerHTML = h; return e }, V3 = a => new T.Vector3(...a);
   const get = (k, d) => { try { return localStorage.getItem('qiaolian-tl-' + k) || d } catch (_) { return d } }, put = (k, v) => { try { localStorage.setItem('qiaolian-tl-' + k, v) } catch (_) { } };
-  const st = { on: false, ready: false, e: 1, tw: null, lab: get('lab', '1') === '1', ghost: get('ghost', '0') === '1', canalGhost: get('canal-ghost', '0') === '1', sunFlow: get('sunflow', '1') === '1', view: 'all', cam: null, min: false, snaps: [], lastSnap: null, gps: null }, D0 = 3.62, D1 = 3.95;
+  const st = { on: false, ready: false, e: 1, tw: null, lab: get('lab', '1') === '1', ghost: get('ghost', '0') === '1', canalGhost: get('canal-ghost', '0') === '1', sunFlow: get('sunflow', '1') === '1', view: 'all', focus: '', cam: null, min: false, snaps: [], lastSnap: null, gps: null }, D0 = 3.62, D1 = 3.95;
   /* 里程碑刻度年份（滑桿上的阻尼吸附點） */
   const MILESTONES = {
     fc: [1884, 1895, 1904, 1909, 1919, 1966, 1978, 1989, 2016, 2017.6, 2026, 2029.9, 2036],
@@ -15,10 +15,31 @@ const TL = (() => {
   };
   /* 事件文字：史實依 Sean 提供的影片腳本 */
   const EV = [[1709, '漢人與平埔族交易番薯，形成番薯市街'], [1738, '龍山寺創建'], [1787, '清水巖祖師廟創建'], [1792, '一府二鹿三艋舺，八里坌開港後帆船雲集'], [1853, '頂下郊拚，祖師廟被燒'], [1856, '青山宮動工'], [1860, '河道淤積，大船難進，商業移往大稻埕'], [1908, '市區改正，番薯市街拓寬，改名歡慈市街'], [1920, '艋舺改名萬華'], [1947, '改名貴陽街，港口成為堤防與河濱公園'], [1968, '華江橋通車'], [2000, '貴陽街二段現況']];
+  const ZUSHI_M = [1787, 1817, 1853, 1867, 1896, 1922, 1940, 1952, 1971, 1985, 1995, 2024, 2026, 2028.9];
+  const ZUSHI_YR = [1787, 1853, 1867, 1940, 1971, 2026];
+  const ZUSHI_EV = [
+    [1709, '祖師廟創建前：艋舺番薯市街尚未建廟'],
+    [1787, '乾隆 52 年：安溪移民動工創建清水巖（1790 落成，三進兩護龍）'],
+    [1817, '嘉慶 22 年：遭颱風侵襲，募資五千銀元首度大修'],
+    [1853, '咸豐 3 年：頂下郊拚戰火焚毀，僅存焦黑殘垣'],
+    [1867, '同治 6 年：白其祥發起重建三殿兩護龍（1875 光緒元年完工）'],
+    [1884, '光緒 10 年：清法戰爭淡水之役，光緒帝御賜「功資拯濟」匾'],
+    [1896, '日治初期：廟宇借作國語學校附屬學校（老松國小前身）'],
+    [1915, '1915 年：總督府圖書館臨時事務所設於後殿'],
+    [1922, '1922 年：臺北州立二中（今成功高中）於清水巖創校'],
+    [1940, '1940 年：後殿遭大火焚毀未再重建，格局縮為兩殿兩護龍'],
+    [1952, '戰後 1950 年代：違建與店面陸續佔據後殿空地及廟口'],
+    [1971, '1971 年：長沙街拓寬，北側右護龍被切除約十分之三'],
+    [1985, '1985 年：公告指定為三級古蹟（今市定古蹟）'],
+    [1995, '1990s–2013：清拆後殿違建為空地，考古試掘重現後殿基址'],
+    [2024, '2024 年：北側右護龍修復啟用文昌殿與地藏殿'],
+    [2026, '2026 年底：收回廟前土地開拆店面（貴陽街側剩鋼骨圍籬）'],
+    [2028, '完工後（模擬）：廟口店面拆除、廟埕重新打開']
+  ];
   /* 標籤：[文字, 位置, 從 e, 到 e, 優先（小的先放）] */
-  const LB = [['祖師廟廟埕（推估）', [236, 7, -12], 4.21, 9, 1], ['番薯市街', [-75, 12, 8], -1, 2.96, 0], ['歡慈市街', [-75, 13, 7], 2.96, 3.33, 0], ['貴陽街二段', [-75, 24, 7], 3.33, 9, 0], ['大溪口', [-222, 7, 34], -1, .75, 1], ['艋舺碼頭', [-222, 9, 14], .75, 2.35, 1], ['淤積的泥灘', [-345, 5, 30], 2.2, 3.3, 1], ['淡水河', [-640, 4, -30], -1, 3.3, 3, 1], ['堤防', [-315, 9, 48], 3.4, 9, 1], ['華江河濱公園', [-440, 8, 30], 3.5, 9, 1], ['淡水河', [-1450, 6, -80], 3.5, 9, 3, 1], ['台北城', [1340, 40, -142], 2.6, 2.93, 2, 1], ['大稻埕', [820, 14, -1472], 2.1, 3.3, 3, 1], ['往龍山寺的舊街', [2, 9, 150], .8, 3.1, 4], ['西園路', [2, 12, 90], 3.5, 9, 4], ['華西街', [-145, 14, 60], 3.5, 9, 5], ['康定路', [212, 14, -70], 3.5, 9, 5]];
+  const LB = [['祖師廟廟埕（推估）', [236, 7, -12], 4.21, 9, 1], ['祖師廟後殿（乾隆原建）', [318, 13, -9], 0.94, 2.0, 2, 0, 'zs'], ['祖師廟後殿（1940 焚毀）', [318, 13, -9], 2.26, 3.27, 2, 0, 'zs'], ['祖師廟焚毀殘垣', [290, 10, -14], 2.0, 2.25, 1, 0, 'zs'], ['北側右護龍（1971 拓寬切除）', [292, 11, -34], 2.26, 3.53, 2, 0, 'zs'], ['番薯市街', [-75, 12, 8], -1, 2.96, 0], ['歡慈市街', [-75, 13, 7], 2.96, 3.33, 0], ['貴陽街二段', [-75, 24, 7], 3.33, 9, 0], ['大溪口', [-222, 7, 34], -1, .75, 1], ['艋舺碼頭', [-222, 9, 14], .75, 2.35, 1], ['淤積的泥灘', [-345, 5, 30], 2.2, 3.3, 1], ['淡水河', [-640, 4, -30], -1, 3.3, 3, 1], ['堤防', [-315, 9, 48], 3.4, 9, 1], ['華江河濱公園', [-440, 8, 30], 3.5, 9, 1], ['淡水河', [-1450, 6, -80], 3.5, 9, 3, 1], ['台北城', [1340, 40, -142], 2.6, 2.93, 2, 1], ['大稻埕', [820, 14, -1472], 2.1, 3.3, 3, 1], ['往龍山寺的舊街', [2, 9, 150], .8, 3.1, 4], ['西園路', [2, 12, 90], 3.5, 9, 4], ['華西街', [-145, 14, 60], 3.5, 9, 5], ['康定路', [212, 14, -70], 3.5, 9, 5]];
   /* 視角：鏡頭、注視點（以貴陽街／西園路口為原點） */
-  const VW = { all: ['全景', [-430, 235, 300], [-50, 0, 20]], dock: ['碼頭', [-395, 34, 96], [-190, 4, 2]], st: ['街上', [-153, 4.3, 11], [-88, 3.9, 7.2]], qs: ['青山宮', [-48, 4.7, -.3], [-35, 5.4, 13]], zs: ['祖師廟', [214, 17, -10], [280, 5, -15]], ls: ['龍山寺', [-14, 34, 432], [0, 6, 330]] };
+  const VW = { all: ['全景', [-430, 235, 300], [-50, 0, 20]], dock: ['碼頭', [-395, 34, 96], [-190, 4, 2]], st: ['街上', [-153, 4.3, 11], [-88, 3.9, 7.2]], qs: ['青山宮', [-48, 4.7, -.3], [-35, 5.4, 13]], zs: ['祖師廟', [228, 32, -40], [292, 5, -14]], ls: ['龍山寺', [-14, 34, 432], [0, 6, 330]] };
 
   /* 地點 */
   const PLS = {
@@ -40,7 +61,7 @@ const TL = (() => {
     let g = null;
     try { g = X.G } catch (_) { }
     if (!g || !g.e) return;
-    const ys = MILESTONES[X.k] || [], kept = [];
+    const isZushi = () => X.k === 'gy' && st.focus === 'zs'; const ys = isZushi() ? ZUSHI_M : (MILESTONES[X.k] || []), kept = [];
     for (const y of ys) {
       const ev = Math.max(0, Math.min(5, g.e(y)));
       if (!kept.some(o => Math.abs(o.e - ev) < .032)) kept.push({ y, e: ev });
@@ -61,8 +82,9 @@ const TL = (() => {
     m._t = setTimeout(() => m.el.classList.remove('hit'), 320);
   };
   /* 年代與視角的按鈕跟著地點換 */
-  const face = () => { q('.tl-ys').innerHTML = X.YR.map((y, i) => `<button type="button" data-e="${i}">${i < 4 ? y : '今天'}</button>`).join('') + '<button type="button" data-e="5">2036</button>'; q('.tl-vw').innerHTML = Object.keys(X.VW).map(k => `<button type="button" data-v="${k}">${X.VW[k][0]}</button>`).join(''); q('.tl-vw').style.gridTemplateColumns = `repeat(${Object.keys(X.VW).length > 7 ? 4 : Object.keys(X.VW).length},1fr)`; ui.querySelectorAll('[data-p]').forEach(b => { const o = b.dataset.p === X.k; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o) }); buildTicks() }; face();
-  const sync = () => { const e = st.e, y = Math.round(X.G.year(e)); q('#tl-y').textContent = now(e) ? '今天' : y; let t = X.EV[0][1]; for (const v of X.EV) if (y >= v[0]) t = v[1]; if (e > 4.03) t = '未來：依公布時程，多為預計或推估'; if (q('#tl-ev').textContent !== t) q('#tl-ev').textContent = t; if (document.activeElement !== rng || st.tw) rng.value = e; ui.querySelectorAll('[data-e]').forEach(b => { const o = Math.abs(e - b.dataset.e) < .02; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o) }); note.hidden = e > 3.9 && e < 4.03; note.textContent = e > 4 ? '未來時程為預計或推估，樣子為示意' : '歷史場景為示意，非精確復原' };
+  const isZushiMode = () => X.k === 'gy' && st.focus === 'zs';
+  const face = () => { const zm = isZushiMode() && typeof GY !== 'undefined' && GY.e; q('.tl-ys').innerHTML = zm ? ZUSHI_YR.map(y => `<button type="button" data-e="${y === 2026 ? 4 : GY.e(y).toFixed(4)}">${y === 2026 ? '今天' : y}</button>`).join('') : X.YR.map((y, i) => `<button type="button" data-e="${i}">${i < 4 ? y : '今天'}</button>`).join('') + '<button type="button" data-e="5">2036</button>'; q('.tl-vw').innerHTML = Object.keys(X.VW).map(k => `<button type="button" data-v="${k}">${X.VW[k][0]}</button>`).join(''); q('.tl-vw').style.gridTemplateColumns = `repeat(${Object.keys(X.VW).length > 7 ? 4 : Object.keys(X.VW).length},1fr)`; ui.querySelectorAll('[data-p]').forEach(b => { const o = b.dataset.p === X.k; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o) }); buildTicks() }; face();
+  const sync = () => { const e = st.e, y = Math.round(X.G.year(e)), zm = isZushiMode(), evList = zm ? ZUSHI_EV : X.EV; q('#tl-y').textContent = now(e) ? '今天' : y; let t = evList[0][1]; for (const v of evList) if (y >= v[0]) t = v[1]; if (e > 4.03 && !zm) t = '未來：依公布時程，多為預計或推估'; if (q('#tl-ev').textContent !== t) q('#tl-ev').textContent = t; if (document.activeElement !== rng || st.tw) rng.value = e; ui.querySelectorAll('[data-e]').forEach(b => { const o = Math.abs(e - b.dataset.e) < .02; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o) }); note.hidden = e > 3.9 && e < 4.03; note.textContent = e > 4 ? '未來時程為預計或推估，樣子為示意' : '歷史場景為示意，非精確復原' };
   const LT = { am: '☀️ 上午', dusk: '🌇 黃昏', night: '🌙 夜間' }, LK = Object.keys(LT);
   const syncMenuBtn = (id, on, lbl) => { const b = document.getElementById(id); if (!b) return; b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = lbl };
   const flags = () => {
@@ -97,7 +119,7 @@ const TL = (() => {
   /* 換年代：1.8 秒連續過渡，不跳換 */
   function to(e, ms = 1800) { st.tw = ms ? { a: st.e, b: e, t0: performance.now(), ms } : null; if (!ms) st.e = e }
   const pose = k => { const v = X.VW[k] || X.VW.all, nw = v[3] && (st.tw ? st.tw.b : st.e) > 3.7, p = V3(v[nw ? 3 : 1]), t = V3(v[nw ? 4 : 2]); if (view.clientWidth < view.clientHeight && X.far[k]) p.sub(t).multiplyScalar(X.far[k]).add(t); const o = V3([X.G.OX, 0, X.G.OZ]); return { p: p.add(o), t: t.add(o) } };
-  function look(k, ms = 1800) { const w = pose(k); st.view = k; if (ms) st.cam = { t0: performance.now(), p0: cam.position.clone(), g0: ctl.target.clone(), p1: w.p, g1: w.t, ms }; else { st.cam = null; cam.position.copy(w.p); ctl.target.copy(w.t) } flags() }
+  function look(k, ms = 1800) { const w = pose(k), pf = st.focus; st.view = k; st.focus = (X.k === 'gy' && k === 'zs') ? 'zs' : ''; if (ms) st.cam = { t0: performance.now(), p0: cam.position.clone(), g0: ctl.target.clone(), p1: w.p, g1: w.t, ms }; else { st.cam = null; cam.position.copy(w.p); ctl.target.copy(w.t) } if (st.focus !== pf) { face(); sync() } flags() }
   ui.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.p) swap(b.dataset.p); else if (b.dataset.e) to(+b.dataset.e); else if (b.dataset.v) look(b.dataset.v); else if (b.dataset.l) { light(LK[(LK.indexOf(TLSUN.k) + 1) % 3]); flags() } else if (b.dataset.cn) { st.canalGhost = !st.canalGhost; put('canal-ghost', st.canalGhost ? '1' : '0'); flags() } else if (b.dataset.t) { st[b.dataset.t] = !st[b.dataset.t]; put(b.dataset.t, st[b.dataset.t] ? '1' : '0'); flags() } else if (b.id === 'tl-min') { st.min = !st.min; pan.classList.toggle('min', st.min); b.textContent = st.min ? '▴' : '▾'; b.setAttribute('aria-label', st.min ? '展開控制列' : '收合控制列') } });
   rng.addEventListener('input', () => {
     st.tw = null;
@@ -158,7 +180,7 @@ const TL = (() => {
       const N = X.G;
       /* 半透明量體 */
       X.ghosts = N.LM.map(l => { if (!l.box) return null; const [x, z, w, d, h] = l.box, g = new T.Group(), bx = new T.BoxGeometry(w, h, d), m = new T.Mesh(bx, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .2, depthWrite: false })), ln = new T.LineSegments(new T.EdgesGeometry(bx), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .75 })); g.add(m, ln); g.position.set(x, h / 2 + .1, z); g.visible = false; N.root.add(g); return g });
-      LABS.push(...[...X.LB.map(l => ({ t: l[0], at: l[1], a: l[2], b: l[3], p: l[4], own: l[5] })), ...N.LM.map(l => ({ t: l.n, lm: l, at: l.at, a: l.E[0] - (l.f ? .01 : .14), b: l.E[1] + (l.f ? 0 : .14), p: /車站|高架橋|商場/.test(l.n) ? 1.1 : /門（/.test(l.n) ? 1.2 : /宮|廟|寺/.test(l.n) ? 1.5 : 4 }))].map(l => { l.X = X; l.d = $('span', l.lm ? { class: 'lm' } : {}); l.d.textContent = l.t; l.v = V3(l.at).add(V3([N.OX, 0, N.OZ])); return l })); S.add(N.today); N.today.visible = false
+      LABS.push(...[...X.LB.map(l => ({ t: l[0], at: l[1], a: l[2], b: l[3], p: l[4], own: l[5], onlyView: l[6] || '' })), ...N.LM.map(l => ({ t: l.n, lm: l, at: l.at, a: l.E[0] - (l.f ? .01 : .14), b: l.E[1] + (l.f ? 0 : .14), p: /車站|高架橋|商場/.test(l.n) ? 1.1 : /門（/.test(l.n) ? 1.2 : /宮|廟|寺/.test(l.n) ? 1.5 : 4 }))].map(l => { l.X = X; l.d = $('span', l.lm ? { class: 'lm' } : {}); l.d.textContent = l.t; l.v = V3(l.at).add(V3([N.OX, 0, N.OZ])); return l })); S.add(N.today); N.today.visible = false
     }
     if (typeof CANAL !== 'undefined') { CANAL.initHist(); CANAL.initNow(); for (const c of CANAL.labelDefs()) { const d = $('span', { class: 'cn' }); d.textContent = c.text; LABS.push({ t: c.text, d, X: PLS.gy, canal: true, own: false, p: 2.2, a: GY.e(c.openYr), b: GY.e(c.closeYr), v: new T.Vector3(c.x, c.y, c.z) }) } }
     lay.replaceChildren(...LABS.map(l => l.d)); mixM = new T.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false }); mixS = new T.Scene(); mixC = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); { const m = new T.Mesh(new T.PlaneGeometry(2, 2), mixM); m.frustumCulled = false; mixS.add(m) }
@@ -177,7 +199,7 @@ const TL = (() => {
   const eOf = P => P === X ? st.e : P.G.e(X.G.year(st.e));
   /* 換地點：同一個場景，年代不變，鏡頭飛過去。1875 年以前台北城還沒有刻度，切過去時年代走到 1875 */
   function swap(k, keep) {
-    if (!PLS[k] || k === X.k || !st.on) return; const y = st.tw ? X.G.year(st.tw.b) : X.G.year(st.e), e = PLS[k].G.e(X.G.year(st.e)), lt = TLSUN.k; TREC.leave(); X = PLS[k]; st.tw = st.cam = null; attach(); light(lt); st.e = e; const b = Math.max(0, X.G.e(y)); if (Math.abs(b - e) > 1e-6) to(b); if (!keep) look('all', 2000); url(true); sync(); flags()
+    if (!PLS[k] || k === X.k || !st.on) return; const y = st.tw ? X.G.year(st.tw.b) : X.G.year(st.e), e = PLS[k].G.e(X.G.year(st.e)), lt = TLSUN.k; TREC.leave(); X = PLS[k]; st.tw = st.cam = null; st.focus = ''; attach(); light(lt); st.e = e; const b = Math.max(0, X.G.e(y)); if (Math.abs(b - e) > 1e-6) to(b); if (!keep) look('all', 2000); url(true); sync(); flags()
   }
   async function enter(o = {}) {
     if (st.on) { if (o.place && o.place !== X.k) swap(o.place, true); if (o.code) code(o.code); if (o.cam) at(o.cam); if (o.code) TREC.unpack(o.code); return } if (st.ent) return; st.ent = true; if (PLS[o.place]) X = PLS[o.place]; else if (o.code) X = PLS.gy; face(); wait.hidden = false; ui.hidden = false; document.body.classList.add('tlload');   /* 載入中只留畫面和提示，主頁和時間軸的底部面板都先收起來，不會疊在一起 */
@@ -190,7 +212,7 @@ const TL = (() => {
     attach(); size(); light(); cam.zoom = 1; cam.updateProjectionMatrix(); st.e = X.e0; if (o.code) code(o.code); if (o.cam) at(o.cam); else look(X.VW[st.view] ? st.view : 'all', 0); st.was = -9; sync(); flags(); if (o.code) TREC.unpack(o.code); SHOT.boot()
   }
   function leave() {
-    if (!st.on) return; TREC.leave(); TLSUN.off(two()); st.on = false; st.tw = st.cam = null; ui.hidden = true; document.body.classList.remove('timeline'); hud.style.display = sv.hd; detach(); sun.position.copy(sv.sp); sun.target.position.copy(sv.st); sun.intensity = sv.si; hemi.intensity = sv.hi; sun.color.copy(sv.sc); S.background = sv.bg; ctl.maxDistance = sv.md; markShadow(true, true); if (sv.nt && !night) document.getElementById('v-night').click(); if (rtA) { rtA.dispose(); rtA = null } free(M.H); OUT.cold(); if (M.sunH.shadow.map) { M.sunH.shadow.map.dispose(); M.sunH.shadow.map = null } url(false); go('hero'); if (anim) { cam.position.copy(anim.p1); ctl.target.copy(anim.t1); anim = null } modeUI(); requestAnimationFrame(() => size())
+    if (!st.on) return; TREC.leave(); TLSUN.off(two()); st.on = false; st.tw = st.cam = null; st.focus = ''; ui.hidden = true; document.body.classList.remove('timeline'); hud.style.display = sv.hd; detach(); sun.position.copy(sv.sp); sun.target.position.copy(sv.st); sun.intensity = sv.si; hemi.intensity = sv.hi; sun.color.copy(sv.sc); S.background = sv.bg; ctl.maxDistance = sv.md; markShadow(true, true); if (sv.nt && !night) document.getElementById('v-night').click(); if (rtA) { rtA.dispose(); rtA = null } free(M.H); OUT.cold(); if (M.sunH.shadow.map) { M.sunH.shadow.map.dispose(); M.sunH.shadow.map = null } url(false); go('hero'); if (anim) { cam.position.copy(anim.p1); ctl.target.copy(anim.t1); anim = null } modeUI(); requestAnimationFrame(() => size())
   }
   const url = on => { try { const u = new URL(location.href); on ? u.searchParams.set('mode', 'time') : u.searchParams.delete('mode'); on && X.k !== 'gy' ? u.searchParams.set('place', X.k) : u.searchParams.delete('place'); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash) } catch (_) { } };
   /* 光：上午沿用主頁白天（春秋分上午 9:00）的方向與強度；開啟日照流動時隨年代平滑走動 */
@@ -292,7 +314,7 @@ const TL = (() => {
   function labels3() {
     if (!st.lab) return; if (st.fr) return TREC.labels(LABS, X, eOf); const W = view.clientWidth, Hh = view.clientHeight, eo = new Map(ALL.map(P => [P, eOf(P)])), pr = l => l.X === X ? l.p : l.p + 10, used = [], F = st.fr || { x: 0, y: 0, w: W, h: Hh }, X0 = F.x, X1 = F.x + F.w, Y0 = F.y + 20, Y1 = st.fr ? F.y + F.h * (TREC.s.card === '0' ? .84 : .74) : Hh - pan.offsetHeight - 6; LABS.sort((a, b) => pr(a) - pr(b));   /* 目前地點的先放；另一個地點的靠近才出現 */
     for (const l of LABS) {
-      const e = l.canal ? eo.get(PLS.gy) : (l.gps ? st.e : (l.X === X || !l.own && cam.position.distanceTo(l.v) < 900 ? eo.get(l.X) : -99)), gh = l.lm && st.ghost && e > -99 && e < l.a && l.lm.box, cnKeep = l.canal && st.canalGhost && st.e > 3.92, on = l.gps || gh || cnKeep || e >= l.a && e < l.b; let x = 0, y = 0, py = 0, stem = 0, ok = on; if (on) { const t = gh ? `${l.t}（${l.lm.ys || l.lm.y + ' 年'}才有）` : l.t; if (l.s !== t) { l.s = l.d.textContent = t; l.w = 0; l.d.classList.toggle('gh', !!gh) } if (!l.w) { l.w = l.d.offsetWidth || 64; l.h = l.d.offsetHeight || 20 }
+      const e = (l.onlyView && st.focus !== l.onlyView) ? -99 : l.canal ? eo.get(PLS.gy) : (l.gps ? st.e : (l.X === X || !l.own && cam.position.distanceTo(l.v) < 900 ? eo.get(l.X) : -99)), gh = l.lm && st.ghost && e > -99 && e < l.a && l.lm.box, cnKeep = l.canal && st.canalGhost && st.e > 3.92, on = l.gps || gh || cnKeep || e >= l.a && e < l.b; let x = 0, y = 0, py = 0, stem = 0, ok = on; if (on) { const t = gh ? `${l.t}（${l.lm.ys || l.lm.y + ' 年'}才有）` : l.t; if (l.s !== t) { l.s = l.d.textContent = t; l.w = 0; l.d.classList.toggle('gh', !!gh) } if (!l.w) { l.w = l.d.offsetWidth || 64; l.h = l.d.offsetHeight || 20 }
         v.copy(l.v).project(cam); x = F.x + (v.x + 1) / 2 * F.w; y = F.y + (1 - v.y) / 2 * F.h; const lift = l.lm ? 16 : l.gps ? 12 : 8; py = Math.max(Y0 + l.h, y - lift); const cy = py - l.h / 2; stem = l.lm ? Math.max(0, Math.min(32, y - py)) : 0; ok = v.z < 1 && x > X0 + l.w / 2 + 4 && x < X1 - l.w / 2 - 4 && y > Y0 && y < Y1 && !used.some(u => Math.abs(u[0] - x) < (u[2] + l.w) / 2 + 4 && Math.abs(u[1] - cy) < (u[3] + l.h) / 2 + 2) }
       if (ok) { l.px = x; l.py = py; l.anc = 'b'; l.stem = stem; l.sx = l.w / 2; l.d.classList.toggle('pin', stem >= 6); if (stem >= 6) { l.d.style.setProperty('--stem', stem.toFixed(1) + 'px'); l.d.style.setProperty('--sx', (l.w / 2).toFixed(1) + 'px') } used.push([x, py - l.h / 2, l.w, l.h]); l.d.style.transform = `translate(${(x - l.w / 2).toFixed(1)}px,${(py - l.h).toFixed(1)}px)` } if (l.on !== ok) { l.on = ok; l.d.style.opacity = ok ? 1 : 0 }
     }
