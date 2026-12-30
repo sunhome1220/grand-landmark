@@ -7,7 +7,7 @@ const ZUSHI = (() => {
   const X = 2638.2, Z = -663.1, AZ = 9.5;
   /* 排除 CITYWH.N 素面方塊，避免與重建之祖師廟與實景街屋重疊閃爍 */
   const GX = [
-    [2643, -676], [2634, -651], [2636, -664],
+    [2643, -676], [2634, -651], [2636, -664], [2635, -658],
     [2582, -682], [2599, -680], [2618, -676], [2600.5, -657.2],
     [2625.1, -644.0], /* i:1515 建德單車＋115巷西角小麵店 */
     [2651.1, -640.9], /* i:1557 115巷口紅磚騎樓老宅＋老榕樹 */
@@ -17,7 +17,7 @@ const ZUSHI = (() => {
   ];
   const T2 = 2027.7, T3 = 2028.9; let ph = 1, base = 1;
   const phase = p => { ph = p; mode = p === 3 ? 1 : 0; now.visible = p < 2; pre.visible = p === 0; dem.visible = p === 1; clr.visible = p === 2; fut.visible = p === 3 };
-  const year = Y => { const p = Y === null ? 1 : Y >= T3 ? 3 : Y >= T2 ? 2 : Y < 2026.96 ? 0 : 1, yj = YIJIAZI.year(Y, p < 2); if (p === base) return yj; base = p; phase(p); return true };
+  const year = Y => { const p = Y === null ? 1 : Y >= T3 ? 3 : Y >= T2 ? 2 : Y < 2026.96 ? 0 : 1, yk = KDROW.year(Y), yj = YIJIAZI.year(Y, p < 2) || yk; if (p === base) return yj; base = p; phase(p); return true };
   const alt = {
     names: ['現況（拆除中）', '完工後（模擬）'],
     get: () => mode,
@@ -247,7 +247,7 @@ const ZUSHI = (() => {
 
   function gate(ll) {
     const C = TPELM.C, K = TPELM.kit(...ll, AZ), V = -68.9, ST = C('#b4afa5'), S2 = C('#9d988f'), GO = C('#c9972f'), G2 = C('#8f5f1f'), RT = C('#b0563c'), R2 = C('#8f3f2b'), DR = C('#7a2a20'), BL = C('#2c5f9e'), GR = C('#3f8f5a'), YL = C('#d8b13f'), rd = RD;
-    for (const u of [-4.05, -2.15, 2.15, 4.05]) { const o = Math.abs(u) > 3, h = o ? 3.7 : 4.4; K.box(u, V, .16, .78, .78, .42, S2); K.box(u, V, .5, o ? .44 : .5, o ? .44 : .5, h - .34, ST); for (let k = 0; k < 9; k++) for (const s of [-1, 1]) K.box(u, V + s * (o ? .225 : .255), 1.05 + k * .24, .13, .02, .15, GO) }
+    for (const u of [-4.05, -2.15, 2.15, 4.05]) { const o = Math.abs(u) > 3, h = o ? 3.7 : 4.4; K.box(u, V, .16, .78, .78, .42, S2); K.box(u, V, .5, o ? .44 : .5, o ? .44 : .5, h - .34, ST) }
     K.box(0, V, 3.35, 3.85, .42, 1, ST); for (const s of [-1, 1]) { K.box(s * 3.1, V, 3, 1.5, .24, .16, GO); K.box(s * 3.1, V, 3.62, 1.6, .36, .3, ST); for (const [d, h] of [[.5, .3], [.95, .18]]) K.box(s * (2.15 - d + .1), V, 3.35 - h, .5, .2, h, GO) }
     for (const [c, w, y, n] of [[0, 5.2, 4.42, 6], [-3.55, 2.6, 3.92, 3], [3.55, 2.6, 3.92, 3]]) { K.box(c, V, y, w, .5, .22, G2); K.box(c, V, y + .22, w + .3, .95, .2, DR); K.box(c, V, y + .42, w + .5, 1.35, .16, GO); for (let k = 0; k < n; k++) for (const s of [-1, 1]) { const u = c - w / 2 + w * (k + .5) / n; K.box(u, V + s * .62, y - .16, .2, .2, .42, GO); K.box(u, V + s * .36, y + .1, .14, .5, .16, GO) } }
     RD = BL; gable(K, -3.95, V, 4.5, 1.75, 1.15, .8, RT, R2, GR, true, .55); gable(K, 3.95, V, 4.5, 1.75, 1.15, .8, RT, R2, GR, true, .55); gable(K, 0, V, 5.02, 3.15, 1.35, 1, RT, R2, GR, true, .75); RD = rd;
@@ -257,11 +257,7 @@ const ZUSHI = (() => {
     { const u = 3.45, v = V + 2.7, D1 = C('#5d6365'), D2 = C('#4c5254'), D3 = C('#6d7375'); K.box(u, v, .16, 1.5, .95, .26, D3); K.box(u, v, .42, 1.25, .75, .24, D1); K.box(u, v, .66, 1.05, .55, .16, D3); K.box(u, v, .82, .92, .36, 1.35, D2); K.box(u, v, 2.17, 1.08, .5, .14, D1); K.box(u, v, 2.31, .8, .36, .12, D3); for (let i = 0; i < 5; i++) K.box(u - .3 + i * .15, v + .185, 1, .05, .02, .98, C('#8f9698')) }
     const [o0, , o2] = K.W(0, 0, 0), [q0, , q2] = K.W(1, 0, 0), ux = q0 - o0, uz = q2 - o2, fit = p => { for (let i = 0; i < p.length; i += 3) { const u = (p[i] - o0) * ux + (p[i + 2] - o2) * uz, d = .35 - .12 * u; p[i] += ux * d; p[i + 2] += uz * d } return p }; fit(K.o.pos);
     const m = TPELM.glowMat(K, (a, y, v, c) => y > 3.3 && y < 5.1 && v < V + 1.6 ? .5 : 0, 0xffc070); m.material.side = T.DoubleSide; m.castShadow = m.receiveShadow = true;
-    for (const [t, s] of [['艋舺清水巖祖師廟', -1], ['清水祖師', 1]]) {
-      const c = document.createElement('canvas'); c.width = 1024; c.height = 240; const g = c.getContext('2d'); g.fillStyle = '#b4afa5'; g.fillRect(0, 0, 1024, 240); g.fillStyle = '#b98a22'; g.font = '700 ' + (t.length > 5 ? 104 : 116) + 'px "Noto Serif TC","Songti TC","PMingLiU",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const n = t.length, w = t.length > 5 ? 116 : 190; [...t].forEach((k, i) => g.fillText(k, 512 + (n - 1) / 2 * w - i * w, 124));
-      const x = new T.CanvasTexture(c); x.anisotropy = 4; x.encoding = T.sRGBEncoding; const mt = new T.MeshStandardMaterial({ map: x, roughness: .8 }); dimN(mt, .9); const G = new T.BufferGeometry(), P = [], v = V + s * .222, uu = s < 0 ? 1.85 : -1.85;
-      for (const [a, y] of [[uu, 3.42], [-uu, 3.42], [-uu, 4.28], [uu, 4.28]]) P.push(...fit(K.W(a, y, v))); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); G.setIndex([0, 1, 2, 0, 2, 3]); G.computeVertexNormals(); S.add(new T.Mesh(G, mt));
-    }
+    ZSTX.build((u0, u1, y0, y1, v) => [[u0, y0], [u1, y0], [u1, y1], [u0, y1]].flatMap(([a, y]) => fit(K.W(a, y, v))), V);   /* 題字：js/zushi-text.js */
   }
 
   function build() {
@@ -273,7 +269,6 @@ const ZUSHI = (() => {
     K.box(0, -.5, 0, 34, 41, .3, FL);
     K.box(13, 4, .3, 7.6, 39, 3.3, BR2);
     K.box(13, -15.6, .3, 7.8, .35, 3.3, WL);
-    K.box(13, -15.82, 1.45, 2.0, .14, 1.5, WD);
     K.box(16.82, -11.5, .3, .14, 8.2, 3.3, WL);
     for (let k = -1; k <= 1; k++) K.box(16.92, -11.5 + k * 2.2, 1.45, .1, 1.1, 1.45, C('#4a433d'));
     K.box(16.82, -2.5, .3, .18, 9.6, 3.3, BR2);
@@ -283,22 +278,20 @@ const ZUSHI = (() => {
     K.box(-11.6, -1.5, .3, 7, 32, 3.3, BR);
     gable(K, -11.6, -1.5, 3.4, 16.5, 4, 2.2, R1, R2, WL, false);
     K.box(0, -12, .3, 15.4, 5.6, 4, WD); K.box(0, -14.85, .3, 15.4, .25, 1.4, ST);
-    for (const u of [-5.2, 0, 5.2]) { K.box(u, -14.95, .3, 2.2, .3, 3, DR); for (const d of [-.95, .95]) K.box(u + d, -15.1, 1.6, .5, .1, .5, GO) }
-    for (const u of [-7.4, -2.6, 2.6, 7.4]) K.box(u, -16.6, .3, .55, .55, 4.1, ST);
-    K.box(0, -15.7, 3.7, 15.6, 2.2, .5, GO); K.box(0, -16.6, 4, 15.6, .3, .5, DR);
+    ZSF.build(ll, AZ, now);   /* 三川殿正面、燈籠、柵門、廟埕欄杆：js/zushi-front.js */
     gable(K, 0, -13, 4.5, 8.3, 4.9, 2.8, R1, R2, WL, true);
     for (const s of [-1, 1]) { K.box(s * 6.4, -4.6, .3, 2.4, 7.4, 3, WD); K.box(s * 6.3, -4.6, 3.3, 3.2, 7.6, .35, R2) }
     K.box(0, 7.6, .3, 15.4, 13.6, 4.6, BR);
     for (const u of [-5.6, -1.9, 1.9, 5.6]) K.box(u, -.2, .3, .6, .6, 4.6, ST);
     K.box(0, .7, .3, 13, .2, 3.8, DR); K.box(0, .1, 4.3, 15.4, .3, .6, GO);
     gable(K, 0, 7.4, 4.9, 8.6, 8.8, 4.2, R1, R2, WL, true);
-    const gT = TPELM.glowMat(K, (u, y, v) => v < -14 && v > -17.5 && Math.abs(u) < 8.5 && y < 4.6 ? .75 : v > -9 && v < 1.2 && Math.abs(u) < 8 && y < 4.9 ? .5 : 0, 0xffb060);
+    const gT = TPELM.glowMat(K, (u, y, v) => v > -9 && v < 1.2 && Math.abs(u) < 8 && y < 4.9 ? .5 : 0, 0xffb060);
     gT.material.side = T.DoubleSide; gT.castShadow = gT.receiveShadow = true;
 
     // 清水巖古蹟解說牌
     {
       const pMat = mkMat(texPlaque(), { roughness: .55, metalness: .3 });
-      const wp = K.W(10.6, 1.75, -15.86), q = K.W(10.6, 1.75, -16.86);
+      const wp = K.W(15.6, 1.75, -16.02), q = K.W(15.6, 1.75, -17.02);
       addBoard(perm, wp[0], wp[1], wp[2], .95, 1.32, .08, q[0] - wp[0], q[2] - wp[2], pMat, 0x3a3632);
     }
 
@@ -487,7 +480,7 @@ const ZUSHI = (() => {
       rLog.rotation.z = Math.PI / 2; perm.add(rLog);
     }
 
-    gate(ll);
+    gate(ll); KDROW.build();   /* 山門旁整排店面、YouBike：js/kangding-row.js */
 
     /* 4. 廟埕打開（fut）＆ 整地（clr） */
     const PV = C('#c4beb2'), P2 = C('#b1aa9d'), P3 = C('#8f887d'), GN = [C('#5d7f46'), C('#6f9152'), C('#547440')], TK = C('#6a5644'), LP = C('#e9dcc0');
