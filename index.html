@@ -674,6 +674,7 @@
   <script src="js/parking.js?v=2026-12-30.1056"></script>
   <script src="js/fc-place.js?v=2026-12-30.1056"></script>
   <script src="js/timeline.js?v=2026-12-30.1056"></script>
+  <script src="js/refresh.js?v=2026-12-30.1056"></script>
   <script src="js/app.js?v=2026-12-30.1056"></script>
   <script src="js/sunset.js?v=2026-12-30.1056"></script>
   <script src="js/moon.js?v=2026-12-30.1056"></script>
@@ -715,8 +716,10 @@
           const t = await (await fetch('version.js?check=' + Date.now(), { cache: 'no-store' })).text();
           const v = (t.match(/const VERSION = '([^']+)'/) || [])[1];
           if (v && v !== VERSION && window.__markNewVer) window.__markNewVer(v);   /* 有新版只在「重新整理」鈕上提示，不跳出來打斷 */
-        } catch (_) { }
+          return v || null;
+        } catch (_) { return null }
       }
+      window.__checkVer = check;   /* js/refresh.js 的重新整理鈕 */
       if (location.protocol.startsWith('http')) {
         check(); setInterval(check, 60 * 1000);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });

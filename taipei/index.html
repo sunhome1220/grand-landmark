@@ -147,6 +147,7 @@
   <script src="js/years.js?v=2026-12-30.1056"></script>
   <script src="js/river-streaks.js?v=2026-12-30.1056"></script>
   <script src="js/river.js?v=2026-12-30.1056"></script>
+  <script src="js/refresh.js?v=2026-12-30.1056"></script>
   <script src="js/history-app.js?v=2026-12-30.1056"></script>
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版時「重新整理」鈕變紅（sync.sh 產生）
@@ -169,8 +170,10 @@
               window.__share.toast('發現新版，請點右上角「有新版，點我更新」');
             }
           }
-        } catch (_) { }
+          return v || null;
+        } catch (_) { return null }
       }
+      window.__checkVer = check;   /* js/refresh.js 的重新整理鈕 */
       if (location.protocol.startsWith('http')) {
         check(); setInterval(check, 60 * 1000);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
