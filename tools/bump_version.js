@@ -99,7 +99,7 @@ const files = [
   'js/find-items.js',
   'js/find-sight.js',
   'js/find-view.js',
-  'js/find.js',
+  'js/find.js', 'js/history-find.js',
   'js/share-boot.js',
   'js/river-streaks.js', 'js/river.js', 'js/caption.js', 'js/share.js', 'js/back.js',
   'js/amenity.js',
