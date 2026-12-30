@@ -4,6 +4,7 @@
    推估：每一格的寬度與層高、照片沒拍到的面（維持素面） */
 const WHST2 = (() => {
   function build() {
+    const n0 = S.children.length;
     const G = ZHONGHE.group(2490, -770), { C, K, prism, on, lamp, done } = G, c = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, C(v)]));
     const Q = c({ bk: '#756b63', gn: '#67645f', sl: '#8b8781', dk: '#24262a', gl: '#43525d', lg: '#a9b8bd', rl: '#35363a', lp: '#e2c56e', mt: '#979da3', m2: '#5c6167', wh: '#e2e1dc', gr: '#1f7a4a', cm: '#8d857b', c2: '#9c948a', cg: '#c9ccc8', rs: '#b08a4e', st: '#8c949b', tn: '#d8d7c2', tr: '#7f705f', rd: '#8a4b3e', wb: '#dad6ca', sn: '#6b675f', br: '#5d5550', b2: '#8a7f76', ts: '#aaa69f', wn: '#7fa3c4', dg: '#3f5a4e', rr: '#5a2a25', ws: '#6f6b64', wd: '#4a3a32' });
     const edge = (x0, z0, x1, z1, nx, nz) => { const L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L, s = -uz * nx + ux * nz < 0 ? -1 : 1; return { x0, z0, L, ux, uz, nx: -uz * s, nz: ux * s } };   /* 從 (x0,z0) 起算的牆，外側朝 (nx,nz) */
@@ -68,7 +69,7 @@ const WHST2 = (() => {
         const n = Math.max(1, Math.round((e.L - s) / 3.4)), w = (e.L - s) / n; for (let k = 0; k < n; k++) { const m = s + w * (k + .5); for (let i = 1; i < nf; i++) { const y = fh * i + 1.6; if (j) { on(e, m, y + .2, w * .78, 2.1, .26, Q.dk); on(e, m, y - 1.35, w * .9, .5, .7, Q.b2) } else { on(e, m, y, w * .6, 1.7, .3, Q.wh); on(e, m, y, w * .52, 1.45, .36, Q.wn); on(e, m + w / 2, y, w * .22, fh, .26, Q.rl) } lamp(e, m, y, .3) } if (j) on(e, m + w / 2, h / 2, .5, h, .7, Q.b2) }
       })
     }
-    done()
+    done(); for (const o of S.children.slice(n0)) o.userData.mix = true   /* 好幾棟既有大樓畫在同一片，js/years.js 不要整片算成植心町（會害今天看不到外牆） */
   }
   return { build }
 })();

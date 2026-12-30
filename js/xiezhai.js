@@ -1,5 +1,5 @@
 /* ---------- 艋舺謝宅（西昌街 88 號，長沙街口；1999 年指定的市定古蹟）。Sean 2026/12/30：「謝宅命運剛好相反」「要」 ----------
-   這支放位置、兩個場景共用的零件，和「今天」的樣子；1890 年以來的變化在 js/gy-xie.js。
+   這支放位置、兩個場景共用的零件，和「今天」的樣子；1890 年以來的變化在 js/gy-xie.js，2036 年的想像在 js/xie-future.js。
    位置：文化資產局公告座標 25.0408777, 121.5006071，正好落在 data/citywh.js 的轉角老屋；原本 js/wanhua-street.js 那棟「不知名的老屋」就是它。
    外觀依據：2022 年走訪照（eisei86.pixnet.net/blog/posts/15335504745）：轉角兩層騎樓街屋外搭鷹架、鐵皮圍邊與頂棚；正廳紅磚山牆、綠色花磚通氣窗，上面蓋藍綠色鋼棚；長沙街側一排拉下鐵門的矮店面。
    正廳、鋼棚的位置照國土測繪中心 2025 年空拍圖量，扣掉照片裡高處往東偏的量。
@@ -10,17 +10,18 @@ const XIE = (() => {
   const site = (ox = 0, oz = 0) => {
     const f = (u, y, v) => [O[0] - ox - E[1] * u - E[0] * v, y, O[1] - oz + E[0] * u - E[1] * v];
     /* 牆面：t 沿牆、v 往外 */
-    const wall = (x0, z0, x1, z1, nx, nz) => { const L = Math.hypot(x1 - x0, z1 - z0), a = (x1 - x0) / L, b = (z1 - z0) / L, s = -b * nx + a * nz < 0 ? -1 : 1, g = (t, y, v) => [x0 - ox + a * t - b * s * v, y, z0 - oz + b * t + a * s * v]; g.L = L; return g };
+    const wall = (x0, z0, x1, z1, nx, nz) => { const L = Math.hypot(x1 - x0, z1 - z0), a = (x1 - x0) / L, b = (z1 - z0) / L, s = -b * nx + a * nz < 0 ? -1 : 1, g = (t, y, v) => [x0 - ox + a * t - b * s * v, y, z0 - oz + b * t + a * s * v]; return Object.assign(g, { L, x0: x0 - ox, z0: z0 - oz, ux: a, uz: b, nx: -b * s, nz: a * s }) };
     const N = wall(2420.5, -741.9, 2411, -746.2, .4, -.9), C = wall(2422.1, -738.3, 2420.5, -741.9, .9, -.4), X = wall(2420, -728.7, 2422.1, -738.3, .9, -.2);
     const poly = []; for (let i = 0; i < CN.length; i += 2) poly.push([CN[i] - ox, CN[i + 1] - oz]);
     return { f, wall, N, C, X, poly, at: (k, v) => (u, y, w) => f(u + k, y, w + v) }
   };
   const hx = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, new T.Color(v).convertSRGBToLinear()]));
-  const Q = hx({ bk: '#9a5846', b2: '#a96a54', tl: '#7f5748', t2: '#6d4a3e', rg: '#a9988a', st: '#a39c8f', wh: '#d5cdbd', dk: '#262422', dr: '#5b3a2a', gn: '#3f8a78', ws: '#7d7972', w2: '#8f8a81', rr: '#6b2c27', dg: '#6fae9c', wd: '#4a3a32', pv: '#a79d8e', fl: '#a9a59b', gl: '#53626a', cm: '#8d857b' });
+  const Q = hx({ bk: '#9a5846', b2: '#a96a54', tl: '#7f5748', t2: '#6d4a3e', rg: '#a9988a', st: '#a39c8f', wh: '#d5cdbd', dk: '#262422', dr: '#5b3a2a', gn: '#3f8a78', ws: '#7d7972', w2: '#8f8a81', rr: '#6b2c27', dg: '#6fae9c', wd: '#4a3a32', pv: '#a79d8e', fl: '#a9a59b', gl: '#53626a', cm: '#8d857b' }), QA = Q;
   const quad4 = (B, f, a, y0, b, y1, v, c) => B.quad(f(a, y0, v), f(b, y0, v), f(b, y1, v), f(a, y1, v), c);
 
   /* 硬山紅磚屋：u 沿屋脊、v 進深 0..d；三開間、火形山牆頭、花磚通氣窗 */
-  function hall(B, f, { w, d, e, r, body = Q.bk, front = Q.wh, vent = true, door = true }) {
+  function hall(B, f, { w, d, e, r, pal = QA, body = pal.bk, front = pal.wh, vent = true, door = true }) {
+    const Q = pal;
     const h = w / 2, m = d / 2, P = t => e + (r - e) * (t * .82 + t * t * .18), S = 3;
     B.box(f, 0, m, 0, w, d, .35, Q.st); B.box(f, 0, m, .35, w, d - .5, e - .35, body); B.box(f, 0, .2, .35, w - .1, .12, e - .5, front);
     for (const s of [-1, 1]) {
@@ -35,7 +36,7 @@ const XIE = (() => {
   }
 
   /* 日治時期的轉角街屋：兩層，一樓弧拱騎樓、二樓弧拱窗與暗紅欄杆，外牆洗石子。n＝夜裡亮不亮 */
-  function corner(B, s, g = 0) {
+  function corner(B, s, g = 0, Q = QA) {
     const top = 8.5, arch = (f, m, w, y0, ys, v, c) => { quad4(B, f, m - w / 2, y0, m + w / 2, ys, v, c); const k = 8; for (let i = 0; i < k; i++) { const a = i / k * Math.PI, b = (i + 1) / k * Math.PI, R = w / 2, H = Math.min(R, .75); B.tri(f(m, ys, v), f(m - Math.cos(a) * R, ys + Math.sin(a) * H, v), f(m - Math.cos(b) * R, ys + Math.sin(b) * H, v), c) } };
     for (const [f, n] of [[s.N, 3], [s.C, 1], [s.X, 3]]) {
       const w = f.L / n; B.box(f, f.L / 2, .02, .1, f.L, .16, top - .1, Q.ws);
@@ -50,14 +51,24 @@ const XIE = (() => {
     }
   }
   /* 街屋的瓦頂：從簷口收到南北向的屋脊 */
-  function cornerRoof(B, s) { const R = [[2417, -742.6], [2414.4, -731.2]].map(p => [p[0] - 2411 + s.poly[0][0], 10.7, p[1] + 746.2 + s.poly[0][1]]), p = i => [s.poly[i][0], 8.7, s.poly[i][1]]; B.quad(p(0), p(1), R[1], R[0], Q.tl); B.tri(p(1), p(2), R[1], Q.t2); B.quad(p(2), p(3), R[0], R[1], Q.tl); B.tri(p(3), p(4), R[0], Q.t2); B.tri(p(4), p(0), R[0], Q.t2) }
+  function cornerRoof(B, s, Q = QA) { const R = [[2417, -742.6], [2414.4, -731.2]].map(p => [p[0] - 2411 + s.poly[0][0], 10.7, p[1] + 746.2 + s.poly[0][1]]), p = i => [s.poly[i][0], 8.7, s.poly[i][1]]; B.quad(p(0), p(1), R[1], R[0], Q.tl); B.tri(p(1), p(2), R[1], Q.t2); B.quad(p(2), p(3), R[0], R[1], Q.tl); B.tri(p(3), p(4), R[0], Q.t2); B.tri(p(4), p(0), R[0], Q.t2) }
 
-  /* ---------- 今天 ---------- */
-  function build() {
-    const G = ZHONGHE.group(2405, -738), { C, K, done, lamp } = G, o = K.o, s = site(), c = C;
+  /* 往 ZHONGHE.group 的材料裡加面：B 和 js/gy-core.js 的 GY.Batch 用法相同；bar＝細桿 */
+  function kit(o) {
     const put = (P, col) => { const [a, b, d] = P, e = b.map((v, i) => v - a[i]), g = d.map((v, i) => v - a[i]), n = [e[1] * g[2] - e[2] * g[1], e[2] * g[0] - e[0] * g[2], e[0] * g[1] - e[1] * g[0]], L = Math.hypot(...n); if (L < 1e-7) return; for (const p of P) { o.pos.push(...p); o.nor.push(n[0] / L, n[1] / L, n[2] / L); o.col.push(col.r, col.g, col.b) } };
     const B = { g: 0, tri: (a, b, d, col) => put([a, b, d], col), quad: (a, b, d, e, col) => { put([a, b, d], col); put([a, d, e], col) }, box(f, u, v, y, lu, lv, h, col) { const P = (a, b, e) => f(u + a * lu / 2, y + e * h, v + b * lv / 2), p = [P(-1, -1, 0), P(1, -1, 0), P(1, 1, 0), P(-1, 1, 0), P(-1, -1, 1), P(1, -1, 1), P(1, 1, 1), P(-1, 1, 1)]; for (const [i, j] of [[0, 1], [1, 2], [2, 3], [3, 0]]) this.quad(p[i], p[j], p[j + 4], p[i + 4], col); this.quad(p[4], p[5], p[6], p[7], col); this.quad(p[0], p[1], p[2], p[3], col) } };
     const bar = (p, q, w, col) => { const d = q.map((v, i) => v - p[i]), L = Math.hypot(...d), t = d.map(v => v / L), a = Math.abs(t[1]) > .9 ? [1, 0, 0] : [0, 1, 0], n = [t[1] * a[2] - t[2] * a[1], t[2] * a[0] - t[0] * a[2], t[0] * a[1] - t[1] * a[0]], l = Math.hypot(...n), u = n.map(v => v / l * w), v = [t[1] * u[2] - t[2] * u[1], t[2] * u[0] - t[0] * u[2], t[0] * u[1] - t[1] * u[0]], P = (e, i, j) => e.map((x, k) => x + u[k] * i + v[k] * j); for (const [i, j, k, m] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) B.quad(P(p, i, j), P(q, i, j), P(q, k, m), P(p, k, m), col) };
+    return { B, bar, put }
+  }
+  /* 今天／修復後兩組，依年份切換（js/years.js 呼叫）。2035 年只是假設：2022 年 12 月通過修復計畫後，沒有查到公布的完工時程 */
+  const FY = 2035, now = new T.Group(), fut = new T.Group(); fut.visible = false; let base = 0;
+  const year = Y => { const p = Y !== null && Y >= FY ? 1 : 0; if (p === base) return false; base = p; now.visible = !p; fut.visible = !!p; return true };
+  /* 正廳前面和長沙街側的三塊矮房子：修復後會換掉，所以從周邊的大網格拿出來自己畫（js/surroundings.js 呼叫，顏色沿用那邊抽到的） */
+  const LOW = [], low = (q, w, r) => { const k = q[2] + ',' + q[3]; if (k !== '2386.3,-754.4' && k !== '2385.9,-752.8' && k !== '2399.1,-745.5') return false; LOW.push([q, w, r]); return true };
+
+  /* ---------- 今天 ---------- */
+  function build() {
+    const G = ZHONGHE.group(2405, -738, now), { C, K, done } = G, s = site(), c = C, { B, bar } = kit(K.o);
     const TN = c('#d8d7c2'), RB = c('#c3c2b0'), ST = c('#7f8b94'), RS = c('#86694a'), CG = c('#b9bdb8'), TR = c('#cfc6b4'), T2 = c('#b7af9f'), BL = c('#3d7c8c'), B3 = c('#6fae9f'), CN2 = c('#c4cdb8'), C3 = c('#a9b5a4'), SH = c('#6f716e'), S2 = c('#5a6468'), S3 = c('#7a6a5c'), IR = c('#8f8676'), I2 = c('#7a7264'), VN = c('#5f7a3c');
 
     /* 前棟街屋、鷹架與鐵皮圍邊 */
@@ -82,10 +93,11 @@ const XIE = (() => {
     { const e = s.wall(2409, -744.3, 2386.3, -754.4, .4, -.9), n = 7, w = e.L / n; for (let k = 0; k < n; k++) { const t = w * (k + .5), q = [SH, S2, S3, S2][k % 4]; B.box(e, t, .05, .1, w - .35, .14, 2.45, q); for (let y = .3; y < 2.5; y += .2) B.box(e, t, .13, y, w - .4, .03, .04, IR); B.box(e, t, .1, 2.55, w - .3, .1, .45, S2); B.box(e, t - w / 2, .1, 0, .28, .24, 3.05, IR) }
       const m = 22; for (let k = 0; k < m; k++) { const a = e.L * k / m, b = e.L * (k + 1) / m; B.quad(e(a, 2.95, 1), e(b, 2.95, 1), e(b, 3.75, -2.2), e(a, 3.75, -2.2), k & 1 ? IR : I2) } bar(e(0, 2.92, 1.03), e(e.L, 2.92, 1.03), .06, CG); for (const t of [2, 9.4, 12, 17.5, 20.6]) B.box(e, t, .95, 2.95, .9, .35, .12, VN), B.box(e, t + .2, 1.04, 2.4, .14, .06, .6, VN);
       bar(e(11.2, 2.9, .3), e(11.2, 7.4, .3), .06, S3); for (let k = 0; k < 6; k++) bar(e(10.4 + k * .3, 7 + k * .06, -.35 + k * .02), e(10.4 + k * .3, 7 + k * .06, .95 - k * .02), .015, CG); bar(e(10.2, 6.98, .3), e(12.1, 7.32, .3), .015, CG) }
-    done();
+    for (const [q, w, r] of LOW) { const p = []; for (let i = 2; i < q.length; i += 2) p.push([q[i], q[i + 1]]); p.forEach((a, i) => { const b = p[(i + 1) % p.length]; B.quad([a[0], 0, a[1]], [b[0], 0, b[1]], [b[0], q[0], b[1]], [a[0], q[0], a[1]], w) }); for (const t of T.ShapeUtils.triangulateShape(p.map(v => new T.Vector2(...v)), [])) B.tri(...t.map(i => [p[i][0], q[0], p[i][1]]), r) }
+    done(); XIEF.build(fut); for (const g of [now, fut]) g.traverse(o => { o.userData.mix = true }); S.add(now, fut);
     LMK.push({ name: '艋舺謝宅', x: 2414, z: -737.5, top: 12.5, y0: .01, r: 16, a: '市定古蹟 星光旅社 月光浴室 建發船頭行 西昌街 88 號 長沙街二段 歐陽長庚 謝溪圳 萬華', va: .75, vd: 34, ch: 6 })
   }
   /* 官方輪廓裡屬於謝宅、歷史場景另外畫的兩塊：轉角街屋、後面的四層公寓（在中軸線上，推估就是第三進改建的那棟） */
   const BATH = [2362.6, -752.8, 2360, -742, 2377.2, -738.3, 2379.4, -748.9], own = b => b[2] === CN[0] && b[3] === CN[1] || b[2] === BATH[0] && b[3] === BATH[1] && b[0] < 14;
-  return { site, hall, corner, cornerRoof, quad4, own, BATH, VH, Q, build }
+  return { site, hall, corner, cornerRoof, quad4, own, BATH, CN, VH, Q, hx, kit, year, low, build }
 })();
