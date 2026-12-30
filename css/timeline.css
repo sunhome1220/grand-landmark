@@ -1,5 +1,5 @@
 /* 時間軸模式（js/timeline.js）：直式手機為準 */
-body.timeline #view>*:not(canvas):not(#tlui):not(#tog):not(#modesw):not(#toast):not(#findp):not(#lens-p):not(#lens-pill),body.timeline #v-hq,body.timeline:not(.his-entry) #v-more,body.timeline:not(.his-entry) #togm,body.timeline #bldp,body.timeline #homep,body.timeline #a2hs,body.timeline main,body.timeline #deco{display:none!important}
+body.timeline #view>*:not(canvas):not(#tlui):not(#tog):not(#modesw):not(#toast):not(#findp):not(#hfp):not(#lens-p):not(#lens-pill),body.timeline #v-hq,body.timeline:not(.his-entry) #v-more,body.timeline:not(.his-entry) #togm,body.timeline #bldp,body.timeline #homep,body.timeline #a2hs,body.timeline main,body.timeline #deco{display:none!important}
 body.tlload #a2hs,body.tlload #view>*:not(canvas):not(#tlui):not(#toast):not(#load),#tlui #tlp,#tlui #tl-note{display:none!important}body.timeline #tlui #tlp,body.timeline #tlui #tl-note:not([hidden]){display:block!important}
 body.timeline{overflow:hidden}body.timeline #view{height:100vh!important;height:var(--vh,100dvh)!important}
 #modesw button[data-m=time].on{background:#c8794a;color:#1b0f08}
@@ -121,7 +121,7 @@ body.timeline{overflow:hidden}body.timeline #view{height:100vh!important;height:
 body.timeline.tlrec #tlui #tlp,body.timeline.tlrec #tlui #tl-note:not([hidden]),body.tlrec #tog,body.tlrec #modesw,body.tlrec #newver,body.timeline #tlui.recs #tlp,body.timeline #tlui.recs #tl-note:not([hidden]){display:none!important}
 body.tlrec{overflow:hidden}
 body.tlrec #view{height:100vh!important;height:var(--vh,100dvh)!important}
-body.tlrec #top,body.tlrec #tabs,body.tlrec #btns,body.tlrec #compass,body.tlrec #hud,body.tlrec #bldp,body.tlrec #homep,body.tlrec #a2hs,body.tlrec #yrp,body.tlrec main,body.tlrec #deco,body.tlrec #tl-gate,body.tlrec #findp{display:none!important}
+body.tlrec #top,body.tlrec #tabs,body.tlrec #btns,body.tlrec #compass,body.tlrec #hud,body.tlrec #bldp,body.tlrec #homep,body.tlrec #a2hs,body.tlrec #yrp,body.tlrec main,body.tlrec #deco,body.tlrec #tl-gate,body.tlrec #findp,body.tlrec #hfp{display:none!important}
 @media (max-height:500px) and (orientation:landscape){#tr-bar{left:auto;right:0;width:250px;padding-right:calc(12px + env(safe-area-inset-right,0px));top:0;display:flex;flex-direction:column;justify-content:flex-end}.tr-bt{grid-template-columns:1fr 1fr}#tr-set{font-size:12.5px}#tr-set b{font-size:13.5px}#tr-set em{margin-left:5px}#tl-rec{left:auto;right:250px;bottom:0;max-height:calc(100% - env(safe-area-inset-top,0px));width:min(520px,60vw);border-radius:14px 0 0 0}.tr-row{margin-top:5px}.tr-row button{height:34px}#tr-live{left:auto;width:250px}}
 #tl-geo{position:absolute;right:4%;top:3%;display:flex;flex-direction:column;align-items:flex-end;gap:5px;color:#fff;font-size:13px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.8);filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
 #tl-geo svg{width:42px;height:42px}
@@ -303,3 +303,21 @@ body.timeline #lens-pill{top:calc(86px + env(safe-area-inset-top,0px) + var(--st
  #tr-res>div{font-size:15px}#tr-res video{max-height:calc(100vh - 190px);margin:6px auto}#tr-res p{margin-bottom:8px}#tr-res button,#tr-res a{height:44px;line-height:42px}
 }
 @media (max-width:420px){#tlui.rfs #tr-home{display:none}}   /* 直拿時一排放不下，結束全螢幕後再按 */
+/* 歷史頁的搜尋（js/history-find.js） */
+#hfp{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + var(--st,0px) + 10px);z-index:40;max-width:460px;margin:0 auto;max-height:min(58%,460px);display:flex;flex-direction:column;background:rgba(20,17,15,.95);color:#f4eee4;border:1px solid rgba(255,255,255,.14);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.45);overflow:hidden;font-family:"Noto Sans TC",sans-serif}
+#hfp[hidden],#hfp [hidden]{display:none}
+#hf-q{flex:1;min-width:0;min-height:42px;font:500 16px "Noto Sans TC",sans-serif;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff}
+#hf-q::placeholder{color:rgba(255,255,255,.62)}
+#hf-x{flex:none;width:44px;border:0;background:none;color:#f4eee4;font-size:17px;cursor:pointer}
+#hf-a{display:flex;flex:none;gap:6px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none}
+#hf-a button{flex:none;min-height:36px;padding:0 13px;border:1px solid rgba(255,255,255,.22);border-radius:18px;background:none;color:#f4eee4;font:500 13px/1 "Noto Sans TC",sans-serif;cursor:pointer}
+#hf-a button.on{background:#ffd9a8;border-color:#ffd9a8;color:#1b0f08}
+#hf-l{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 8px 8px}
+#hf-l>button{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:10px;min-height:44px;padding:9px 8px;border:0;border-top:1px solid rgba(255,255,255,.09);background:none;color:#fff;text-align:left;font:500 14.5px/1.4 "Noto Sans TC",sans-serif;cursor:pointer}
+#hf-l>button span{flex:0 1 auto;text-align:right;font-size:12px;font-weight:400;color:#c9c0b4}
+#hf-l>button b{font-weight:500}
+#hf-l p{margin:6px 8px 10px;font-size:13.5px;color:#d8cfc2}
+#hf-l .hf-s{display:flex;justify-content:space-between;align-items:center;min-height:32px;padding:4px 8px 0;font-size:12px;color:#ffd9a8}
+#hf-l .hf-s button{min-height:32px;border:0;padding:0 6px;background:none;font:500 12.5px "Noto Sans TC",sans-serif;color:#c9c0b4;cursor:pointer}
+#tl-lab span.hit{background:linear-gradient(#ffd674,#ffc23d);border-color:#fff3cf;color:#1a1608;font-weight:700}
+@media (orientation:landscape) and (max-height:500px){#hfp{left:calc(10px + var(--sl,0px));right:auto;width:min(420px,70%);max-height:calc(100% - 20px)}}
