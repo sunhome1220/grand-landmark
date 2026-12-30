@@ -33,6 +33,9 @@ const CITYNEAR = (() => {
       g.setAttribute('color', new T.Float32BufferAttribute(out.c, 3));
       const m = new T.Mesh(g, mkVMat()); m.castShadow = cast; m.receiveShadow = true; return m;
     };
+    /* 水圳中線（data/canals.js）：農舍和樹讓開，不要蓋在水上 */
+    const CN = typeof CANALS === 'undefined' ? [] : CANALS.map(c => c.pts.map(q => GEO(q[0], q[1])));
+    const nearCanal = (x, z, d) => CN.some(L => { for (let i = 1; i < L.length; i++) { const [ax, az] = L[i - 1], dx = L[i][0] - ax, dz = L[i][1] - az, k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(x - ax - k * dx, z - az - k * dz) < d) return true } return false });
     const buildPaddy = (x0, x1, z0, z1, y, step, skipFn) => {
       const g = new T.Group(), o = { p: [], n: [], c: [] }, h = { p: [], n: [], c: [] };
       const PADDY = ['#829e50', '#96ad5a', '#6d8a45', '#a9b366', '#728d5c', '#b7a96f'].map(col);
@@ -49,17 +52,17 @@ const CITYNEAR = (() => {
           else pushQuad(o, x, z, x + step, z + 2.8, y + .02, BUND);
           if (sd() < .16) {
             // 紅瓦農家三合院 / 農舍
-            const fx = x + 16 + sd() * (step - 32), fz = z + 16 + sd() * (step - 32);
-            pushBox(h, fx, fz, y, 16, 8, 3.6, WALL);
-            pushBox(h, fx, fz, y + 3.6, 17.5, 9.5, 1.4, ROOF);
-            if (sd() < .6) {
+            const fx = x + 16 + sd() * (step - 32), fz = z + 16 + sd() * (step - 32), wet = nearCanal(fx, fz, 26);
+            if (!wet) pushBox(h, fx, fz, y, 16, 8, 3.6, WALL);
+            if (!wet) pushBox(h, fx, fz, y + 3.6, 17.5, 9.5, 1.4, ROOF);
+            if (sd() < .6 && !wet) {
               pushBox(h, fx - 7, fz + 8, y, 6, 10, 3.2, WALL);
               pushBox(h, fx - 7, fz + 8, y + 3.2, 7.2, 11, 1.2, ROOF);
             }
           }
           if (sd() < .42) {
             const tx = x + 8 + sd() * (step - 16), tz = z + 8 + sd() * (step - 16), s = 3 + sd() * 3;
-            pushBox(h, tx, tz, y + 1.5, s, s, s * 1.1, TR);
+            if (!nearCanal(tx, tz, 14)) pushBox(h, tx, tz, y + 1.5, s, s, s * 1.1, TR);
           }
         }
       }

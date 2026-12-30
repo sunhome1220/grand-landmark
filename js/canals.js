@@ -172,7 +172,7 @@ void main() {
     const { mat, uniforms } = makeMat();
     uHist = uniforms;
     histMesh = new T.Mesh(g, mat);
-    histMesh.position.y = 0.30;
+    histMesh.position.y = 0.62;   /* 要高過東區、信義區農田（js/cityxy.js，0.42–0.46），否則水圳會斷斷續續 */
     histMesh.renderOrder = 2;
     histMesh.frustumCulled = false;
     histMesh.visible = false;
