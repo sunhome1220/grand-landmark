@@ -3,6 +3,26 @@
 const CITYNEAR = (() => {
   const st = { ready: null, on: false }; let near = [], im = null, tall = 0, all = 0;
 
+  /* 遠處房子的年份（Sean 2026/12/30：「1990左右，信義區附近才突然冒出大樓，正常嗎？」）。這裡和歷史場景（js/gy-out.js 的 GY.far）共用同一套，兩邊淡接時才對得起來。
+     有依據：信義計畫 1976 年公告；1990 年後的完工年另外查 js/years-old.js。
+     示意：農田一格一格變少的先後、查不到完工年的房子。座標決定亂數，每次結果都一樣 */
+  const hash = (x, z, k) => { let h = Math.imul(Math.round(x) + 40007, 374761393) ^ Math.imul(Math.round(z) + 20011, 668265263) ^ Math.imul(k, 1442695041); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296 };
+  /* 農田：[西, 東, 北, 南, 格寬, 最西邊開始變少的年, 往東多幾年, 前後差幾年] */
+  const FARMS = { w: [5200, 6900, -1950, 650, 76, 1955, 6, 12], e: [6900, 8450, -1950, 650, 76, 1961, 5, 11], x: [8450, 10350, -1250, 650, 72, 1974, 0, 12] };
+  const isArsenal = (x, z) => (x > 8900 && x < 9390 && z > -240 && z < 230) || (x > 9010 && x < 9270 && z > 220 && z < 400);
+  /* 這一格農田哪一年變成建地；不在農田裡回傳 0 */
+  const farmEnd = (x, z) => { for (const k in FARMS) { const [x0, x1, z0, z1, s, y, dx, r] = FARMS[k]; if (x < x0 || x >= x1 || z < z0 || z >= z1) continue; const i = Math.floor((x - x0) / s), j = Math.floor((z - z0) / s); return y + dx * i * s / (x1 - x0) + r * (.45 * hash(i, j, 3) + .55 * hash(i >> 2, j >> 2, 4)) } return 0 };
+  /* 老街區：中心、半徑、往外擴得多慢（艋舺、大稻埕、城內；新莊、板橋、士林、松山、景美） */
+  const OLD = [[2520, -600, 420], [3090, -2040, 420], [3500, -950, 480], [-2487, -190, 200, 2.4], [-1882, 2293, 200, 2.4], [4777, -5980, 200, 2.4], [10175, -1861, 200, 2.4], [6491, 4878, 200, 2.4]];
+  const YQ = [[22, 1965, 1970, 1976, 1983], [30, 1972, 1978, 1982, 1988], [45, 1973, 1977, 1984, 1990], [70, 1981, 1985, 1990, 1996], [999, 1986, 1990, 1994, 2000]];
+  /* 推估 [第一批低矮房子, 現在這棟]；known＝查得到的完工年 */
+  st.est = (x, z, h, known) => {
+    const r = k => hash(x, z, k), f = farmEnd(x, z), far = Math.max(0, Math.min(...OLD.map(o => (Math.hypot(x - o[0], z - o[1]) - o[2]) * (o[3] || 1))));
+    let a = isArsenal(x, z) ? (z > 230 ? 1999 : 1981) + r(1) * 4 : f ? f + .5 + r(1) * 5 : 1916 + Math.min(1, far / 1900) * 40 + Math.min(1, Math.max(0, far - 1900) / 4000) * 8 + r(1) * 22;
+    let b = known; if (!b) { if (h <= 9) return [a, a]; const xy = x >= 8450 && x <= 10150 && z >= -1200 && z <= 580; if (xy) b = h > 65 ? 1997 + r(2) * 19 : 1984 + r(2) * 16; else { const q = YQ.find(q => h <= q[0]), u = r(2) * 3, i = Math.min(2, Math.floor(u)); b = q[1 + i] + (q[2 + i] - q[1 + i]) * (u - i) } b = Math.max(b, a) }
+    return [Math.min(a, b), b]
+  };
+
   /* 歷史農田／四四兵工廠／四四南村（隨年份自動出現與退場，支援 S 與歷史場景 GY.H 同步） */
   function makeFarmSet() {
     const grp = new T.Group();
@@ -37,13 +57,21 @@ const CITYNEAR = (() => {
     const CN = typeof CANALS === 'undefined' ? [] : CANALS.map(c => c.pts.map(q => GEO(q[0], q[1])));
     const nearCanal = (x, z, d) => CN.some(L => { for (let i = 1; i < L.length; i++) { const [ax, az] = L[i - 1], dx = L[i][0] - ax, dz = L[i][1] - az, k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(x - ax - k * dx, z - az - k * dz) < d) return true } return false });
     const buildPaddy = (x0, x1, z0, z1, y, step, skipFn) => {
-      const g = new T.Group(), o = { p: [], n: [], c: [] }, h = { p: [], n: [], c: [] };
+      const g = new T.Group(), o = { p: [], n: [], c: [] }, h = { p: [], n: [], c: [] }, cells = [], cut = [];
       const PADDY = ['#829e50', '#96ad5a', '#6d8a45', '#a9b366', '#728d5c', '#b7a96f'].map(col);
       const DITCH = col('#6c8982'), BUND = col('#786c52'), WALL = col('#c8bda6'), ROOF = col('#9c4c34'), TR = col('#4c6b39');
       for (let x = x0; x < x1; x += step) {
         for (let z = z0; z < z1; z += step) {
           const cx = x + step / 2, cz = z + step / 2;
           if (skipFn && skipFn(cx, cz)) continue;
+          cells.push([x, z, cx, cz, farmEnd(cx, cz)])
+        }
+      }
+      /* 晚消失的排前面：年份往後走時只要少畫後面的，不必重建 */
+      cells.sort((a, b) => b[4] - a[4]);
+      {
+        for (const [x, z, cx, cz, end] of cells) {
+          cut.push([end, o.p.length / 3, h.p.length / 3]);
           const pc = PADDY[(sd() * PADDY.length) | 0];
           const gap = 3.5;
           pushQuad(o, x + gap, z + gap, x + step - gap, z + step - gap, y, pc);
@@ -66,10 +94,10 @@ const CITYNEAR = (() => {
           }
         }
       }
-      g.add(toMesh(o, false), toMesh(h, false));
+      const mo = toMesh(o, false), mh = toMesh(h, false); g.add(mo, mh);
+      g.userData.year = Y => { let i = cut.findIndex(c => c[0] <= Y); const q = i < 0 ? [0, 1e9, 1e9] : cut[i]; mo.geometry.setDrawRange(0, q[1]); mh.geometry.setDrawRange(0, q[2]) };
       return g;
     };
-    const isArsenal = (x, z) => (x > 8900 && x < 9390 && z > -240 && z < 230) || (x > 9010 && x < 9270 && z > 220 && z < 400);
     const farmEastW = buildPaddy(5200, 6900, -1950, 650, .42, 76);
     const farmEastE = buildPaddy(6900, 8450, -1950, 650, .42, 76);
     const farmXinyi = buildPaddy(8450, 10350, -1250, 650, .42, 72, isArsenal);
@@ -115,10 +143,18 @@ const CITYNEAR = (() => {
     fs.farmEastW.visible = isHist && Y < 1973;
     fs.farmEastE.visible = isHist && Y < 1977;
     fs.farmXinyi.visible = isHist && Y < 1986;
+    if (isHist) for (const f of [fs.farmEastW, fs.farmEastE, fs.farmXinyi]) f.userData.year(Y);   /* 一格一格變少 */
     fs.arsenal44.visible = isHist && Y >= 1948 && Y < 1981;
     fs.sisiVillage.visible = !isHist ? false : (Y >= 1948 && Y < 1999); // 現代實景由 CITYXY/信義區覆蓋
   }
+  /* 完工年資料載到後，查得到年份的房子交給 js/years-old.js 收放，這裡只管推估的 */
+  let synced = false;
+  function sync() {
+    if (synced || !im || typeof YROLD === 'undefined' || !YROLD.ready) return; synced = true;
+    meta.forEach((m, i) => { if (!m) return; const y = YROLD.year(m.x, m.z); if (!y) return; m.yr = y; m.own = true; if (!m.on) { m.on = true; im.instanceMatrix.array.set(m.m16, i * 16); im.instanceMatrix.needsUpdate = true } });
+  }
   function setYear(Y) {
+    sync();
     const qY = Y === null ? null : Math.round(Y * 2) / 2;
     if (qY === lastY) return;
     lastY = qY; curYr = qY;
@@ -135,7 +171,7 @@ const CITYNEAR = (() => {
     let changed = false;
     for (let i = 0; i < meta.length; i++) {
       const m = meta[i];
-      if (!m) continue;
+      if (!m || m.own) continue;
       const want = qY === null || qY >= m.yr;
       if (want !== m.on) {
         m.on = want;
@@ -176,12 +212,7 @@ const CITYNEAR = (() => {
       const x = v.getInt16(i * 8, true), z = v.getInt16(i * 8 + 2, true), w = v.getUint8(i * 8 + 4), d = v.getUint8(i * 8 + 5), a = -v.getUint8(i * 8 + 6) * Math.PI / 180, h = v.getUint8(i * 8 + 7), c = Math.cos(a), s = Math.sin(a), k = i * 16; if (h >= 25) tall = i + 1;
       if (inRep(x, z)) { A.fill(0, k, k + 15); A[k + 15] = 1; im.setColorAt(i, FC[0]); continue }
       A[k] = c * w; A[k + 2] = -s * w; A[k + 5] = h + 2.5; A[k + 8] = s * d; A[k + 10] = c * d; A[k + 12] = x; A[k + 13] = -2.5; A[k + 14] = z; A[k + 15] = 1; const F = h > 60 && w * d > 700 ? GC : FC; im.setColorAt(i, F[(rn() * F.length) | 0]);
-      { const ry = (typeof YROLD !== "undefined" && YROLD.ready && YROLD.year) ? YROLD.year(x, z) : 0;
-        let yr;
-        if (ry) yr = ry;
-        else if (x >= 8450 && x <= 10150 && z >= -1200 && z <= 580) yr = h > 65 ? 1997 + rn() * 19 : 1984 + rn() * 16;
-        else if (x >= 5200 && x < 8450 && z >= -2200 && z <= 900) yr = h > 55 ? 1980 + rn() * 18 : 1967 + (x - 5200) / 3250 * 7 + rn() * 4;
-        else yr = 1974 + rn() * 22;
+      { const yr = st.est(x, z, h, 0)[1];
         meta[i] = { x, z, h, yr, on: true, m16: Float32Array.from(A.subarray(k, k + 16)) }; }
       for (let q = Math.min(LITE ? 2 : 14, Math.ceil((w + d) * h / 700)); q--;) { const e = (rn() * 4) | 0, u = rn() - .5, lx = e < 2 ? u * w : (e === 2 ? .5 : -.5) * w + (e === 2 ? .5 : -.5), lz = e < 2 ? (e ? .5 : -.5) * d + (e ? .5 : -.5) : u * d, b = .35 + rn() * .5, l = LC[(rn() * 3) | 0]; pts.push(x + lx * c + lz * s, 2 + rn() * Math.max(1, h - 3), z - lx * s + lz * c); pc.push(l[0] * b, l[1] * b, l[2] * b) }
     }
@@ -194,7 +225,7 @@ const CITYNEAR = (() => {
   /* 夜間燈點 */
   function lamps(P, C, size, rgb) { const win = !!C; if (!C) { C = []; for (let i = 0; i < P.length; i += 3) C.push(...rgb) } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); const m = new T.PointsMaterial({ size, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false }), o = new T.Points(g, m); o.visible = false; if (win) NP.pts(o); S.add(o); let e = 0; nightMats.push({ get emissiveIntensity() { return e }, set emissiveIntensity(q) { e = q; o.visible = q > .03; m.opacity = Math.min(1, q * 1.3) } }); if (typeof night !== 'undefined' && night) { o.visible = true; m.opacity = .9 } }
   function tick() { if (!im) return; const on = cam.position.x > 2200 || (typeof TL !== 'undefined' && TL.on); if (on === st.on) return; st.on = on; im.count = on ? all : tall; near.forEach((o, idx) => { o.visible = on && !(idx === 2 && hiddenRoads) }) }
-  st.tick = tick; st.setYear = setYear; st.mountHist = mountHist; st.getStats = () => ({ metaN: meta.length, curYr, hiddenRoads, farmEast: !!(farmS && (farmS.farmEastW.visible || farmS.farmEastE.visible)), farmEastW: !!(farmS && farmS.farmEastW.visible), farmEastE: !!(farmS && farmS.farmEastE.visible), farmXinyi: !!(farmS && farmS.farmXinyi.visible), arsenal44: !!(farmS && farmS.arsenal44.visible), visibleCount: meta.filter(m => m && m.on).length });
+  st.tick = tick; st.setYear = setYear; st.mountHist = mountHist; st.list = () => (sync(), meta); st.getStats = () => ({ metaN: meta.length, curYr, hiddenRoads, farmEast: !!(farmS && (farmS.farmEastW.visible || farmS.farmEastE.visible)), farmEastW: !!(farmS && farmS.farmEastW.visible), farmEastE: !!(farmS && farmS.farmEastE.visible), farmXinyi: !!(farmS && farmS.farmXinyi.visible), arsenal44: !!(farmS && farmS.arsenal44.visible), visibleCount: meta.filter(m => m && m.on).length });
   st.load = () => st.ready || (st.ready = new Promise((ok, no) => { const s = document.createElement('script'), q = (document.querySelector('script[src*="js/cityxy.js"]') || { src: '' }).src.split('?')[1]; s.src = 'data/cityxy.js' + (q ? '?' + q : ''); s.onload = () => { try { build(); ok() } catch (e) { console.error(e); no(e) } }; s.onerror = () => { st.ready = null; no(new Error('cityxy')) }; document.head.appendChild(s) }));
   return st
 })();
