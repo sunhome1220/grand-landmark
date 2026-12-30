@@ -3,7 +3,7 @@
    更遠的約 170 案只做屋頂造型，牆面的窗、直柱、橫線由材質依「沿牆幾公尺、離地幾公尺」算出來：
    一次繪製、不用貼圖，也依畫面大小平均顏色，遠看不會閃 */
 const FACN = (() => {
-  const { STY, build, edges, cent, col } = JNF, GUESS = '沒查到外觀圖，窗、直柱和顏色是常見樣子的示意', hx = h => '#' + h, NEAR = 760;
+  const { STY, build, edges, cent, col } = JNF, GUESS = '沒查到外觀圖，畫的是示意', hx = h => '#' + h, NEAR = 760;
   for (const l of FACNB.trim().split('\n')) {
     const [n, c, g, pier, band, base, crown, fl, note] = l.split('|'), s = { src: note ? '示意' : '591 社區頁外觀圖、實景照目測', c: hx(c), g: hx(g), sp: hx(c), nb: 1, wide: fl === 'h' };
     if (pier) { const [q, sp, w, up] = pier.split(','); s.pier = [hx(q), +sp, +w, .5, +up || 0] }

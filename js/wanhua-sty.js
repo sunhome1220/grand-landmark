@@ -1,6 +1,6 @@
 /* ---------- 萬華興建中、預售四案的外觀（Sean 2026/12/30「完工建案不要是素色的，找一下完工的樣子」），由 js/wanhua-renew.js 呼叫 ----------
    aj 安家秀、hj 貴暘御景豪景樓、as ASTER ONE、ok 橡樹貴麗：照 591 社區頁的建商外觀示意圖，圖上只看得到一兩面，其他面用同一種做法。
-   gz：外觀還沒公布的規劃案（京旺、仁化街 64 巷、江寧路三段），畫常見樣子並註明示意 */
+   還沒公布外觀的規劃案不用公版（Sean 2026/12/30「找個同建商的類似外觀」）：京旺案 kw 照京旺協奏曲、江寧路三段案 jz 照江之翠、仁化街 64 巷案照和暘建設的豪景樓用 hj */
 const WHS = (() => {
   const rail = (f, k) => JNF.scale(f, k);
   return {
@@ -52,14 +52,23 @@ const WHS = (() => {
         for (let j = 0; j <= m; j++) if (j % 2 === 0) on(e, Math.max(.3, Math.min(L - .3, w * j)), (Y(10) + h + 2.6) / 2, .55, h + 2.6 - Y(10), .9, W2)
       })
     },
-    /* 外觀還沒公布：淺灰直柱、深色窗帶、裙樓（示意） */
-    gz({ C, prism, on, lamp }, f, h, fl, L1, fh, Y) {
-      const WA = C('#6b6a68'), P = C('#cfcac0'), GL = C('#333c45'), BS = C('#b5aea2'), b = Y(2); prism(f, 0, h, WA);
-      for (const e of JNF.edges(f)) { const L = e.L, m = Math.max(3, Math.round(L / 5)), w = L / m; on(e, L / 2, b / 2, L + .6, b, .4, BS); on(e, L / 2, b, L + 1.2, .6, .8, P); for (let j = 0; j < m; j++) { on(e, w * (j + .5), L1 / 2, w * .66, L1 - 1.2, .5, GL); lamp(e, w * (j + .5), L1 / 2, .5) }
-        for (let j = 0; j <= m; j++) on(e, Math.max(.5, Math.min(L - .5, w * j)), (b + h) / 2, 1, h - b, .7, P);
-        for (let i = 2; i < fl; i++) { const y = Y(i); on(e, L / 2, y + .15, L, .5, .5, P); for (let j = 0; j < m; j++) { on(e, w * (j + .5), y + 1.95, w * .6, 1.7, .12, GL); lamp(e, w * (j + .5), y + 2, .28) } }
-        on(e, L / 2, h + .6, L + .4, 1.2, .7, P) }
-      prism(rail(f, .45), h, h + 6, P)
+    /* 外觀還沒公布，照同建商的「京旺協奏曲」：深褐磚牆，中段整排白色陽台，兩側淺灰直框與方窗 */
+    kw({ C, prism, on, lamp }, f, h, fl, L1, fh, Y) {
+      const BR = C('#4a3f3a'), WH = C('#e6e5e0'), GY = C('#c9c6c0'), GL = C('#2e3539'), b = Y(1); prism(f, 0, h, BR);
+      for (const e of JNF.edges(f)) { const L = e.L, a = L * .3, w = L * .4; on(e, L / 2, b / 2, L + .5, b, .4, GY); on(e, L / 2, b * .42, L * .8, b * .62, .5, GL); on(e, L / 2, b, L + .8, .5, .8, WH);
+        for (const t of [.6, L - .6]) on(e, t, (b + h) / 2, 1.2, h - b, .6, GY); for (const t of [a, L - a]) on(e, t, (b + h) / 2, .5, h - b, .8, WH);
+        for (let i = 1; i < fl; i++) { const y = Y(i); on(e, L / 2, y + 2.05, w - .8, 1.9, .12, GL); on(e, L / 2, y + .6, w, 1.1, 1.3, WH); lamp(e, L / 2, y + 2.1, .3); for (const t of [a * .55, L - a * .55]) { on(e, t, y + 1.9, a * .5, 1.7, .12, GL); on(e, t, y + .9, a * .56, .2, .3, GY); lamp(e, t, y + 1.9, .3) } }
+        on(e, L / 2, h + .5, L + .3, 1, .5, GY) }
+      prism(rail(f, .4), h, h + 4.5, BR)
+    },
+    /* 外觀還沒公布，照家勝建設在同一帶的「江之翠」：米白牆、綠色玻璃陽台，轉角深灰方窗，頂部深色格架 */
+    jz({ C, prism, on, lamp }, f, h, fl, L1, fh, Y) {
+      const CR = C('#ddd6c8'), LB = C('#eeeae0'), GN = C('#3f625d'), GL = C('#33403f'), DK = C('#3d4043'), b = Y(1); prism(f, 0, h, CR); prism(rail(f, .5), h, h + 4, CR);
+      for (const e of JNF.edges(f)) { const L = e.L, m = Math.max(3, Math.round(L / 6) | 1), w = L / m; on(e, L / 2, b * .45, L * .86, b * .66, .3, GL); on(e, L / 2, b, L + .6, .5, .8, LB);
+        for (let j = 1; j < m; j++) on(e, w * j, (b + h) / 2, .6, h - b, .5, CR);
+        for (let i = 1; i < fl; i++) { const y = Y(i); for (let j = 0; j < m; j++) { const t = w * (j + .5); if (j % 2) { on(e, t, y + 1.9, w - 1, 2.3, .12, GL); on(e, t, y + .25, w - .5, .5, 1.5, LB); on(e, t, y + .95, w - .8, .9, 1.3, GN) } else { on(e, t - w * .2, y + 1.8, w * .28, 1.7, .12, GL); on(e, t + w * .2, y + 1.8, w * .28, 1.7, .12, GL) } lamp(e, t, y + 2, .3) } }
+        on(e, L / 2, h + .5, L + .3, 1, .5, LB); for (let t = L * .22; t < L * .8; t += 1.6) on(e, t, h + 2.8, .35, 4, .35, DK); on(e, L / 2, h + 5, L * .62, .6, .6, DK) }
+      prism(rail(f, .62), h + 4.4, h + 5, DK)
     }
   }
 })();
