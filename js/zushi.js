@@ -17,7 +17,7 @@ const ZUSHI = (() => {
   ];
   const T2 = 2027.7, T3 = 2028.9; let ph = 1, base = 1;
   const phase = p => { ph = p; mode = p === 3 ? 1 : 0; now.visible = p < 2; pre.visible = p === 0; dem.visible = p === 1; clr.visible = p === 2; fut.visible = p === 3 };
-  const year = Y => { const p = Y === null ? 1 : Y >= T3 ? 3 : Y >= T2 ? 2 : Y < 2026.96 ? 0 : 1; if (p === base) return false; base = p; phase(p); return true };
+  const year = Y => { const p = Y === null ? 1 : Y >= T3 ? 3 : Y >= T2 ? 2 : Y < 2026.96 ? 0 : 1, yj = YIJIAZI.year(Y, p < 2); if (p === base) return yj; base = p; phase(p); return true };
   const alt = {
     names: ['現況（拆除中）', '完工後（模擬）'],
     get: () => mode,

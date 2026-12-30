@@ -1,7 +1,8 @@
 /* ---------- 一甲子餐飲（康定路 79 號、長沙街口，祖師廟牌樓旁） ----------
    Sean 2026/12/30 傳夜景實景照：「一甲子餐飲也很經典」「即將搬家，也先建模，排隊人龍也加入」。
    照片可見：兩面白底藍字燈箱、上方兩面棕紅色看板（照片裡是當期宣傳廣告，這裡只留素面）、直式燈箱、棕黃色布條、開放式廚房與轉角座位。
-   示意：排隊的人數與動線、室內深度、桌椅位置。跟著祖師廟廟口的年份一起消失（預計 2027 年夏天搬到長沙街二段 111 號）。 */
+   示意：排隊的人數與動線、室內深度、桌椅位置。跟著祖師廟廟口的年份一起消失（預計 2027 年夏天搬到長沙街二段 111 號）。
+   2008 年起才出現（Sean 2026/12/30：「那就讓它2008年時出現」；年份依中時 2026/12/19 引述在地人說法，不是店家證實）。在那之前原址是什麼店沒查到，畫成沒有招牌的一般店面（示意）。 */
 const YIJIAZI = (() => {
   /* A 長沙街東端、B 內側、C 牌樓旁、D 轉角、E 長沙街口：和 zushi.js 的 SHOP[0] 同一塊 */
   const A = [2590.6, -686], B = [2588.8, -675.7], CC = [2573.5, -678.3], D = [2574.1, -683.4], E = [2578.5, -686.9];
@@ -19,7 +20,26 @@ const YIJIAZI = (() => {
   const menu = () => cv(512, 256, (g, W, H) => { g.fillStyle = '#d9dcd2'; g.fillRect(0, 0, W, H); const q = ['#f7f3e2', '#f4d548', '#fbfbf6', '#f0e6bd']; for (let r = 0; r < 3; r++) for (let c = 0; c < 9; c++) { const x = 12 + c * 55, y = 12 + r * 78; g.fillStyle = q[(r * 2 + c) % 4]; g.fillRect(x, y, 48, 68); g.fillStyle = (r + c) % 3 ? '#55504a' : '#b8332b'; for (let k = 0; k < 4; k++) g.fillRect(x + 7, y + 10 + k * 14, 34 - (k * 7) % 15, 5) } });
   const plain = () => cv(512, 224, (g, W, H) => { g.fillStyle = '#93402b'; g.fillRect(0, 0, W, H); for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? 'rgba(255,220,190,.05)' : 'rgba(40,10,0,.07)'; g.fillRect(i * 60, 0, 34, H) } g.strokeStyle = '#6a2c1d'; g.lineWidth = 6; g.strokeRect(3, 3, W - 6, H - 6) });
 
-  function build(now) {
+  const Y0 = 2008, shop = new T.Group(), old = new T.Group(); old.visible = false; let lb;
+  /* Y＝年份（null＝全部完工）；there＝廟口店面還在。有變動才回傳 true */
+  const year = (Y, there) => {
+    const on = Y === null || Y >= Y0, ch = on !== shop.visible; shop.visible = on; old.visible = !on;
+    if (lb === undefined && typeof L !== 'undefined') lb = L.find(l => l.d.textContent === '一甲子餐飲') || null; if (lb) lb.mx = on && there ? 400 : 0;
+    return ch;
+  };
+
+  /* 2008 年以前：同一棟房子，一樓是拉下鐵門的一般店面 */
+  function before(ll) {
+    const C = TPELM.C, K = TPELM.kit(...ll, 0), pr = (f, a, b, c) => { const g = y => { const r = []; for (let i = 0; i < f.length; i += 2) r.push([K.Z - f[i + 1], y, f[i] - K.X]); return r }; K.loft([g(a), g(b)], c, true) };
+    pr(F, 0, 5.1, C('#c7c4bc')); pr(JNF.scale(F, 1.03), 5.1, 5.35, C('#6d5148'));
+    for (const [p, q, n] of [[CC, D, 2], [D, E, 2]]) { const L = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / L, uz = (q[1] - p[1]) / L, nx = uz, nz = -ux, s = nx * (p[0] - 2582) + nz * (p[1] + 681) < 0 ? -1 : 1, put = (t, off, y, w, h, d, c) => JNF.obox(K.o, p[0] + ux * t + nx * s * off, y + h / 2, p[1] + uz * t + nz * s * off, ux, uz, w, h, d, c);
+      for (let i = 0; i < n; i++) { const t = L * (i + .5) / n, w = L / n - .5; put(t, .04, .1, w, 2.7, .1, C('#8d959a')); for (let k = 0; k < 8; k++) put(t, .1, .28 + k * .32, w - .1, .04, .04, C('#747c81')); put(t, .04, 3.5, w * .6, .95, .1, C('#4b5057')) }
+      put(L / 2, .5, 2.95, L, .1, 1, C('#5d6268')) }
+    const m = K.mesh(new T.MeshStandardMaterial({ vertexColors: true, roughness: .85, side: T.DoubleSide })); dimN(m.material, .5); m.castShadow = m.receiveShadow = true; old.add(m);
+  }
+
+  function build(parent) {
+    const now = shop; parent.add(shop, old); before([25.0342874 + 682 / 111320, 121.4766518 + 2579 / 100890]);
     const C = TPELM.C, cx = 2579, cz = -682, K = TPELM.kit(25.0342874 - cz / 111320, 121.4766518 + cx / 100890, 0), o = K.o;
     const ring = (f, y) => { const r = []; for (let i = 0; i < f.length; i += 2) r.push([K.Z - f[i + 1], y, f[i] - K.X]); return r }, pr = (f, a, b, c) => K.loft([ring(f, a), ring(f, b)], c, true);
     const edge = (p, q, ox, oz) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / L, uz = (q[1] - p[1]) / L, s = -uz * ox + ux * oz < 0 ? -1 : 1; return { p, L, ux, uz, nx: -uz * s, nz: ux * s } };
@@ -99,5 +119,5 @@ const YIJIAZI = (() => {
     LMK.push({ name: '一甲子餐飲', x: 2574.6, z: -682.4, top: 6.5, y0: .01, r: 5, a: '焢肉飯 刈包 碗粿 祖師廟 康定路79號 長沙街二段 萬華小吃 排隊', va: -1.2, vd: 17, ch: 2.6, mx: 400 });
     return nq;
   }
-  return { build };
+  return { build, year };
 })();
