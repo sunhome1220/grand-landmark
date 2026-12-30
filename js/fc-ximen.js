@@ -23,6 +23,8 @@ FC.ximen = Q => {
     const WT = C('#e3e5e4'), W2 = C('#c3c8c8'), GL = C('#48676a'), GL2 = C('#35504f'), RL = C('#aebbbb'), G2 = C('#b6babb'); B.E = F(1995);
     B.prism(X.tower, 9, 56, WT, G2); B.prism(inset(X.tower, .9), 0, 9, C('#59686b')); B.prism(inset(X.tower, .5), 65, 5, G2);
     walls(X.tower, f => { if (f.L < 4) return; for (let y = 12; y < 64; y += 3.5) B.box(f, f.L / 2, .05, y, f.L - .1, .1, .12, W2); for (let u = 1.6; u < f.L - .6; u += 2.4) B.box(f, u, .05, 9.2, .1, .1, 55.6, W2) });
+    /* 朝中山堂的北面、東面：每層一扇小窗，中間一道內凹的窗（2023 年中山堂正面照片左後方看得到；每層高度與位置是示意） */
+    walls(X.tower, f => { const a = f(0, 0, 0), b = f(0, 0, 1); if (f.L < 9 || b[0] - a[0] < .3 && b[2] - a[2] > -.3) return; B.g = .3; for (let y = 12.4; y < 62; y += 3.5) { for (const u of f.L > 20 ? [1.9, f.L - 1.9] : [1.9]) B.box(f, u, .16, y, 1.5, .3, 1.1, C('#4b5b62')); for (const k of f.L > 20 ? [.36, .66] : [.62]) { B.box(f, f.L * k, .16, y - .5, 2.6, .3, 2.2, C('#39464b')); B.box(f, f.L * k, .24, y - .75, 2.8, .46, .3, C('#cfd2d1')) } } B.g = 0 });
     /* 圓筒玻璃：每層一圈淺色樓板與欄杆 */
     const o = GY.world, cy = (y, r, h, c) => B.cyl((u, yy, v) => o(-438.4 + u, yy, -119.6 + v), 0, 0, y, r, r, h, c, 24); B.g = .35; cy(9, 7, 61, GL); B.g = 0; for (let y = 9; y < 71; y += 4.1) { cy(y, 7.35, .55, RL); cy(y + 1.35, 7.2, .1, RL) } cy(70, 7.4, 1.6, W2);
     for (let i = 0; i < 12; i++) { const A = i / 12 * 6.283; B.box(o, -438.4 + Math.cos(A) * 7.1, -119.6 + Math.sin(A) * 7.1, 9.2, .22, .22, 61, GL2) }
