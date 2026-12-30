@@ -101,7 +101,7 @@ const files = [
   'js/find-view.js',
   'js/find.js', 'js/history-find.js',
   'js/share-boot.js',
-  'js/river-streaks.js', 'js/river.js', 'js/caption.js', 'js/share.js', 'js/back.js',
+  'js/river-streaks.js', 'js/river.js', 'js/caption.js', 'js/share.js', 'js/back.js', 'js/drone.js', 'css/drone.css',
   'js/amenity.js',
   'js/history-stub.js',
   'js/history-app.js',

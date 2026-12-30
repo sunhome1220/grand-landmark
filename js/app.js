@@ -55,6 +55,7 @@ function loop(now) {
     }
   }
   if (anim) { const t = Math.min(1, (now - anim.t0) / (reduce ? 1 : (anim.dur || 1800))), e = ease(t); cam.position.lerpVectors(anim.p0, anim.p1, e); ctl.target.lerpVectors(anim.t0v, anim.t1, e); if (t >= 1) anim = null }
+  if (typeof DRONE !== 'undefined') DRONE.tick(dt);   // 空拍機飛行中由 js/drone.js 決定鏡頭
   if (TL.on) { anim = null; TL.frame(dt, now); requestAnimationFrame(loop); return }   // 時間軸模式：畫面由 js/timeline.js 接手
   CITYNEAR.tick(); WHST.tick(); WC.tick(dt); if (!WC.on) carTick(dt);
   GLASSU.sync(); if (!WC.on) FW.tick(dt); if (IG.visible) SCR.tick(now); if (IG.visible && (isI(curK) || curK === 'unit') && !HQ.on && !HQ.pano && typeof AIRFLOW !== 'undefined') AIRFLOW.tick(dt); if (night) { const h = (now / 6000) % 1; NB.cab.material.color.setHSL(h, .9, .6); NB.pyM.emissive.setHSL((h + .5) % 1, .8, .5) }
