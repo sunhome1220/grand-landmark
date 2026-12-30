@@ -17,7 +17,7 @@
   - 室內：`interior-plans`（格局）、`interior-mep`（管線）、`interior-core`（材質與設定）、`interior-furniture／fixtures／storage／doors／lobby`（各步驟），`interior-build` 依序呼叫，共用物件是 `ROOM`
   - 氣流：`vent`、`airflow-base／field／cook／smoke／legend`、`airflow`，共用物件是 `AIRX`
   - 操作：`labels`、`views`、`panels`、`lighting`、`hq`、`install`、`stage`、`walk`、`airflow-ui`、`app`（主迴圈）
-  - 搜尋建案：`find-items`、`find-sight`、`find-view`、`find`，共用物件是 `FINDX`
+  - 搜尋建案：`find-items`、`find-sight`、`find-view`、`find`，共用物件是 `FINDX`；歷史頁（`taipei/` 與時間軸模式）的搜尋是 `history-find`
 
 建築的開工、完工時間寫在 `data/dates.js`（來源與推估規則在檔頭），`js/years.js` 依年份顯示未開工、施工中、完工；四張實景照量到的工地進度在同檔的 `YRO`。一般房子的完工年在 `data/years-old.js`（內政部實價登錄、新北市使用執照），由 `js/years-old.js` 在第一次看過去的年份時載入；查不到的照現況顯示。
 
