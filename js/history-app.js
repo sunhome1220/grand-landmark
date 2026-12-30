@@ -27,6 +27,7 @@
     if (typeof CLOUD !== 'undefined') CLOUD.tick();
     if (typeof TREC !== 'undefined' && TREC.mainOn) { TREC.mainFrame(dt, now); requestAnimationFrame(loop); return }
     if (typeof CITYNEAR !== 'undefined') CITYNEAR.tick();
+    if (typeof DRONE !== 'undefined') DRONE.tick(dt);
     if (typeof TL !== 'undefined' && TL.on) { TL.frame(dt, now); requestAnimationFrame(loop); return }
     if (document.body.classList.contains('tlload')) { requestAnimationFrame(loop); return }
     if (typeof RIVER !== 'undefined') RIVER.tick(dt);

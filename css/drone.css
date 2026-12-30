@@ -1,0 +1,47 @@
+/* 可拖曳的空拍機（js/drone.js） */
+#drn{position:absolute;inset:0;z-index:11;pointer-events:none;font-family:"Noto Sans TC",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.droning #drn{z-index:30}
+#drn [hidden]{display:none!important}
+#drn button{font:600 14px "Noto Sans TC",sans-serif;color:#fff;border:1px solid rgba(255,255,255,.28);background:rgba(14,18,24,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;pointer-events:auto;touch-action:none}
+#drn button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#drn-b{position:absolute;left:calc(10px + var(--sl,0px));top:132px;margin-top:calc(env(safe-area-inset-top,0px) + var(--st,0px));width:48px;height:48px;padding:6px;border-radius:50%;color:#ffd57a!important;cursor:grab!important}
+#drn-b svg,#drn-g svg{display:block;width:100%;height:100%}
+#drn-b.out{opacity:.35}
+#drn-g{position:absolute;left:-29px;top:-29px;width:58px;height:58px;color:#ffc23d;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
+#drn-g.no{color:#fff;opacity:.55}
+#drn-f{position:absolute;inset:0}
+#drn-pad{position:absolute;inset:0;pointer-events:auto;touch-action:none;cursor:grab}
+#drn-x{position:absolute;left:calc(12px + var(--sl,0px));top:calc(10px + env(safe-area-inset-top,0px) + var(--st,0px));height:44px;padding:0 18px;border-radius:22px;background:#c8794a!important;color:#1b0f08!important}
+#drn-v{position:absolute;right:calc(12px + var(--sr,0px));top:calc(10px + env(safe-area-inset-top,0px) + var(--st,0px));height:44px;padding:0 16px;border-radius:22px}
+#drn-y{position:absolute;right:calc(12px + var(--sr,0px));top:calc(62px + env(safe-area-inset-top,0px) + var(--st,0px));height:44px;padding:0 16px;border-radius:22px}
+#drn-s{position:absolute;left:50%;top:calc(62px + env(safe-area-inset-top,0px) + var(--st,0px));transform:translateX(-50%);padding:4px 13px;border-radius:12px;background:rgba(14,18,24,.6);color:#fff;font-size:14px;line-height:1.5;white-space:nowrap;font-variant-numeric:tabular-nums}
+#drn-j{position:absolute;left:calc(22px + var(--sl,0px));bottom:calc(max(var(--yb,0px),env(safe-area-inset-bottom,0px)) + 26px);width:126px;height:126px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(14,18,24,.42);pointer-events:auto;touch-action:none;display:none}
+#drn-j i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(255,255,255,.82);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#drn-l{position:absolute;right:calc(22px + var(--sr,0px));bottom:calc(max(var(--yb,0px),env(safe-area-inset-bottom,0px)) + 26px);display:flex;flex-direction:column;gap:12px}
+#drn-l button{width:58px;height:58px;border-radius:50%;font-size:20px}
+#drn-l button:active{background:#b8955a;color:#1a1408}
+#drn-h{position:absolute;left:50%;bottom:calc(max(var(--yb,0px),env(safe-area-inset-bottom,0px)) + 176px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 40px);padding:7px 14px;border-radius:12px;background:rgba(14,18,24,.72);color:#fff;font-size:13.5px;line-height:1.5;text-align:center;transition:opacity .6s}
+#drn-h.gone{opacity:0}
+@media (any-pointer:coarse){#drn-j{display:block}}
+@media (any-pointer:fine) and (min-height:501px){#drn-h{bottom:calc(var(--yb,0px) + 28px)}}
+@media (max-height:500px) and (orientation:landscape){
+ #drn-b{top:104px;width:44px;height:44px}
+ #drn-s{top:calc(16px + env(safe-area-inset-top,0px))}
+ #drn-j,#drn-l{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+ #drn-h{bottom:calc(var(--yb,0px) + 14px);max-width:calc(100% - 340px)}
+}
+/* 飛行中只留 3D 畫面、標籤和飛行按鈕 */
+body.droning #view>*:not(canvas):not(#hud):not(#tlui):not(#toast):not(#drn):not(#yrp){display:none!important}
+body.droning #tlui#tlui>*:not(#tl-lab):not(#tlp){display:none!important}
+/* 年代面板留著，只剩年份、滑桿、年代按鈕；疊在拖曳轉向的那一層上面，標籤在它下面 */
+body.droning #tlui{z-index:auto}body.droning #tlp,body.droning #yrp{z-index:31}
+body.droning #tlp .tl-pl,body.droning #tlp .tl-vw,body.droning #tlp .tl-ch,body.droning #tlp #tl-go,body.droning #yrp small,body.droning #yr-r1{display:none}
+@media (max-height:500px) and (orientation:landscape){
+ body.droning #tlp,body.droning #yrp{left:0;right:0;width:calc(100% - 340px);margin:0 auto;border-radius:14px 14px 0 0;padding:4px 12px 6px}
+ body.droning #tlp .tl-ys,body.droning #yrp .yr-b{display:none}
+ body.droning #tlp .tl-rw{width:100%}body.droning #tl-min{display:none}
+}
+body.droning #a2hs{display:none!important}
+/* 拖曳時下方面板變淡，面板後面的地面也能當落點 */
+#bar,#tlui #tlp{transition:opacity .2s}
+body.dronedrag #bar,body.dronedrag #tlui>*:not(#tl-lab),body.dronedrag #bldp,body.dronedrag #homep{opacity:.1}
