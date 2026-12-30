@@ -308,7 +308,7 @@ const TL = (() => {
   }
   function draw(dt, now) {
     CLOUD.tick();   /* 換光影的那一格就要換好，錄影才不會閃一下 */
-    const e = st.e, mv = Math.abs(e - st.was) > 1e-5, h = e < D1, s = e > D0; const eg = GY.uE.value = eOf(PLS.gy), ef = FC.uE.value = eOf(PLS.fc), H = M.H; GY.outM.visible = eg > 2.95; if (GY.farM) GY.farM.visible = eg > 2.95; if (h) { if (typeof CITYNEAR !== 'undefined' && CITYNEAR.mountHist) CITYNEAR.mountHist(H); GY.setRiver(eg); FC.set(ef); GY.tickRiver(now / 1000) } FC.tick(now / 1000); if (e > 3.5) GY.tickNow(now / 1000);
+    const e = st.e, mv = Math.abs(e - st.was) > 1e-5, h = e < D1, s = e > D0; const eg = GY.uE.value = eOf(PLS.gy), ef = FC.uE.value = eOf(PLS.fc), H = M.H; if (st.was === -9) GY.uE.was = FC.uE.was = null;   /* 剛進來或換地點：直接到位，不播蓋房過程 */ if (GY.fade(GY.uE, dt) | GY.fade(FC.uE, dt)) st.sh = true; GY.outM.visible = eg > 2.95; if (GY.farM) GY.farM.visible = eg > 2.95; if (h) { if (typeof CITYNEAR !== 'undefined' && CITYNEAR.mountHist) CITYNEAR.mountHist(H); GY.setRiver(eg); FC.set(ef); GY.tickRiver(now / 1000) } FC.tick(now / 1000); if (e > 3.5) GY.tickNow(now / 1000);
     if ((mv || st.sh) && st.sunFlow && typeof TLSUN !== 'undefined' && TLSUN.k === 'am') { TLSUN.flow(e, two()); st.sh = true }
     if (st.gps) {
       const ph = (now / 1600) % 1, r = st.gps.rAcc * (.75 + .65 * ph), op = .48 * (1 - ph);

@@ -75,7 +75,7 @@ FC.skMat = N => N.skin = N.skin || (() => { const m = GY.patch(new T.MeshStandar
 /* 方塊（InstancedMesh）：直接用實例的長寬高算公尺，不用多帶資料。b＝方塊底面的 y、low＝埋進地面多少 */
 FC.skBox = (m, key, { b = 0, low = 0, hist = '', gate = false } = {}) => { if (m.userData.sk) return; m.userData.sk = 1; const was = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { if (was) was.call(m, s, r); if (!s.uniforms.uE) s.uniforms.uE = GY.uE; FC.skFrag(s, gate);
   s.vertexShader = 'varying vec4 vSa;varying vec4 vSb;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
- {float skK=1.;${hist === 'far' ? 'skK=max(.02,max(smoothstep(0.,1.,(uE-aE.x+.06)/.06)*aE.z,smoothstep(0.,1.,(uE-aE.y+.08)/.08)));' : ''}
+ {float skK=1.;${hist === 'far' ? 'skK=vGk.y>.003?1.:aE.z;' : ''}
  vec3 q=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz)*skK,length(instanceMatrix[2].xyz)),o=floor((modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz+.5);float H=q.y-${low.toFixed(1)},y=(position.y-(${b.toFixed(1)}))*q.y-${low.toFixed(1)},s=floor(fract(sin(dot(o.xz,vec2(12.9898,78.233)))*4375.5453)*255.)/255.,
  st=H<6.6?0.:H>45.||fract(s*3.7)>.72&&H>20.?3.:${hist === 'out' ? `aE.x<${GY.e(1958).toFixed(3)}?1.:` : ''}2.;
  vSb=vec4(s,st,0.,0.);if(abs(normal.y)>.5){vSa=vec4((position.x+.5)*q.x,(position.z+.5)*q.z,q.x,q.z);vSb.z=1.;}else if(abs(normal.z)>.5)vSa=vec4((position.x+.5)*q.x,y,q.x,H);else vSa=vec4((position.z+.5)*q.z,y,q.z,H);}`) }; m.customProgramCacheKey = () => 'fcsk' + key; m.needsUpdate = true };

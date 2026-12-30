@@ -1,8 +1,8 @@
 /* ---------- 貴陽街二段時間軸（Sean 2026/12/28：從「現代城市模型」升級成「時間軸模型」） ----------
    共用工具：年代換算、材質、合併網格、街道中心線、屋頂、重複物件。進入時間軸模式才由 js/timeline.js 載入。
    座標：原點＝貴陽街二段與西園路口（主頁 2345, -650），x 東、z 南、y 高，單位公尺。
-   年代：e＝0 1709、1 1792、2 1853、3 1908、4 今天，中間連續。每個頂點帶「出現、消失」兩個 e，長高與縮回由著色器做，換年代不用重建網格 */
-const GY = { OX: 2345, OZ: -650, YR: [1709, 1792, 1853, 1908, 2026], RAMP: .28, uE: { value: 0 }, H: new T.Scene(), root: new T.Group(), today: new T.Group() };
+   年代：e＝0 1709、1 1792、2 1853、3 1908、4 今天，中間連續。每個頂點帶「出現、消失」兩個 e，分段出現與消失由著色器做，換年代不用重建網格 */
+const GY = { OX: 2345, OZ: -650, YR: [1709, 1792, 1853, 1908, 2026], RAMP: .28, uE: { value: 0, w: { value: 0 } }, H: new T.Scene(), root: new T.Group(), today: new T.Group() };
 GY.root.position.set(GY.OX, 0, GY.OZ); GY.today.position.copy(GY.root.position); GY.H.add(GY.root);
 GY.e = y => { if (y > 2027) return Math.min(5, 4 + (y - 2027) / 9); const q = GY.YR; for (let i = 0; i < 4; i++) if (y <= q[i + 1]) return i + Math.max(0, (y - q[i]) / (q[i + 1] - q[i])); return 4 };
 GY.year = e => { if (e > 4) return 2027 + (e - 4) * 9; const q = GY.YR, i = Math.min(3, Math.max(0, Math.floor(e))); return q[i] + (q[i + 1] - q[i]) * (e - i) };
@@ -13,8 +13,18 @@ GY.col = h => new T.Color(h).convertSRGBToLinear();
 GY.pick = (r, a) => a[Math.floor(r() * a.length)];
 /* 材質：單一低多邊形材質，顏色放在頂點。uN＝夜燈亮度，頂點第三個值 g 是這個面夜裡有多亮 */
 GY.uN = { value: 0 };
-GY.patch = (m, uE = GY.uE) => { m.onBeforeCompile = s => { s.uniforms.uE = uE; s.uniforms.uN = GY.uN; s.vertexShader = 'attribute vec3 aE;uniform float uE;varying float vGy;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
- {float ss=step(60.,aE.y),fs=step(20.,aE.y)*(1.-ss),ye=aE.y-fs*40.-ss*80.,rp=ss>.5?.002:fs>.5?.012:abs(ye-8.)<.1?.05:${GY.RAMP},rq=ss>.5?.002:fs>.5?.012:${GY.RAMP},k=clamp((uE-aE.x+rp)/rp,0.,1.)*clamp((ye+rq-uE)/rq,0.,1.);k=k*k*(3.-2.*k);transformed.y*=k;vGy=aE.z;if(k<.003)transformed=vec3(0.,-60.,0.);}`); if (s.fragmentShader.includes('#include <emissivemap_fragment>')) s.fragmentShader = 'uniform float uN;varying float vGy;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vGy*uN*vec3(1.,.6,.26)*(.35+vColor.rgb);') }; m.customProgramCacheKey = () => 'gy' + m.type; return m };
+/* 換年代時房子在原位由下往上一段一段蓋出來，不從地底升起（Sean 2026/12/30：「時代切換時房子不要拔地而起」「看房子大小分成幾段出現，像蓋房一樣」）；拆除反過來，由上往下。
+   分段線在 2.5、6、11、18、28、42、62、90、130、186、265 m：平房 1–2 段、五層樓 4 段、百米大樓 9 段。每段直接出現，不用半透明，錄影才不會有雜點，前後遮擋也不會錯。
+   uE.w＝整個過程佔多少 e，GY.fade 依年代走多快換算成約 1.6 秒；年代停下來就收成 0，畫面上只會有完整的房子。
+   gyF(離出現或消失中點多遠) → 進度 0–1；vGk＝(出現, 還在) 的進度；vGh＝離地幾公尺；gyS(進度)＝這個高度的那一段蓋好了沒 */
+GY.FV = 'uniform float uW;varying vec2 vGk;varying float vGh;float gyF(float d){return clamp((d+1e-5)/clamp(uW,1e-5,.28)+.5,0.,1.);}\n';
+GY.FF = 'varying vec2 vGk;varying float vGh;bool gyS(float t){return t>=.05+min(floor(log2(1.+max(vGh-.02,0.)/6.)*2.),12.)*.075;}\n';
+GY.VH = '\n vGh=transformed.y;\n#ifdef USE_INSTANCING\n vGh=vGh*length(instanceMatrix[1].xyz)+instanceMatrix[3].y;\n#endif\n';
+GY.dis = (s, uE, cut = 'if(!gyS(min(vGk.x,vGk.y)))discard;') => { s.uniforms.uE = uE; s.uniforms.uW = uE.w; s.vertexShader = GY.FV + s.vertexShader; s.fragmentShader = GY.FF + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n {${cut}}`) };
+/* 每格更新一次；回傳 true＝還在蓋，陰影要跟著重算 */
+GY.fade = (uE, dt) => { const w = uE.w, e = uE.value, d = uE.was == null ? 0 : Math.abs(e - uE.was); uE.was = e; if (!(dt > 0)) return false; const g = Math.min(GY.RAMP, d / dt * 1.6), a = w.value; w.value = a + (g - a) * Math.min(1, dt * (g > a ? 14 : 6)); if (w.value < 5e-4 && g < w.value) w.value = 0; return w.value !== a };
+GY.patch = (m, uE = GY.uE) => { m.onBeforeCompile = s => { GY.dis(s, uE); s.uniforms.uN = GY.uN; s.vertexShader = 'attribute vec3 aE;uniform float uE;varying float vGy;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+ {float ss=step(60.,aE.y),fs=step(20.,aE.y)*(1.-ss),ye=aE.y-fs*40.-ss*80.,rp=ss>.5?.002:fs>.5?.012:abs(ye-8.)<.1?.05:${GY.RAMP},rq=ss>.5?.002:fs>.5?.012:${GY.RAMP};vGk=vec2(gyF(uE-aE.x+rp*.5),1.-gyF(uE-ye-rq*.5));vGy=aE.z;${GY.VH}if(min(vGk.x,vGk.y)<.003)transformed=vec3(0.,-60.,0.);}`); if (s.fragmentShader.includes('#include <emissivemap_fragment>')) s.fragmentShader = 'uniform float uN;varying float vGy;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vGy*uN*vec3(1.,.6,.26)*(.35+vColor.rgb);') }; m.customProgramCacheKey = () => 'gy' + m.type; return m };
 /* 每個地點有自己的年代刻度（GY.uE、FC.uE），所以材質各一份；網格放進哪個地點的 root 或 today，就用那個地點的材質 */
 GY.kit = N => { N.mat = GY.patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: T.DoubleSide }), N.uE); N.depth = GY.patch(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide }), N.uE); N.root.userData.N = N.today.userData.N = N }; GY.kit(GY);
 
@@ -29,7 +39,7 @@ GY.BANK = [[-1100, 1500], [-820, 880], [-660, 632], [-363, 262], [-291, 180], [-
 GY.bankD = (x, z) => { const b = GY.BANK; let d = 1e9, g = 1; for (let i = 0; i < b.length - 1; i++) { const [ax, az] = b[i], [bx, bz] = b[i + 1], dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))), q = Math.hypot(x - ax - dx * t, z - az - dz * t); if (q < d) { d = q; g = dx * (z - az) - dz * (x - ax) < 0 ? 1 : -1 } } return d * g };
 
 /* 近代大樓：每塊輪廓先是低矮房子，到完工年換成實際高度。完工年查得到的照 data/cityyr.js；查不到的，16 m 以下當 1950–70 年代陸續蓋的，更高的照同一帶同高度房子的完工年分布抽（示意）。
-   low(高)＝畫低矮房子；回傳實際高度那一塊的 E。消失值 8＝約 6 年內長高（其他東西約 33 年）；消失值加 40＝出現和消失都在約 1.5 年內（js/fc-west.js） */
+   low(高)＝畫低矮房子；回傳實際高度那一塊的 E。消失值 8＝完工前約 3 年換成大樓（其他東西約 16 年）；消失值加 40＝出現和消失都在約 1.5 年內（js/fc-west.js） */
 GY.YQ = { fc: [[22, 1965, 1970, 1976, 1983], [30, 1972, 1978, 1982, 1988], [45, 1973, 1977, 1984, 1994], [70, 1981, 1997, 2003, 2012], [999, 1990, 1994, 1995, 2000]], wh: [[22, 1971, 1974, 1978, 1984], [30, 1979, 1982, 1985, 1989], [45, 1983, 1987, 1993, 2007], [70, 2004, 2007, 2012, 2017], [999, 2014, 2017, 2017, 2020]] };
 GY.yrs = k => { const s = typeof CITYYR !== 'undefined' && CITYYR[k] ? atob(CITYYR[k]) : ''; return i => { const v = s.charCodeAt(i) || 0; return v ? 1900 + v : 0 } };
 GY.built = (N, k, y, h, r, B, low) => { const a = 3.36 + r() * .22, u = r() * 3, w = r(); if (!y) { if (h <= 16) return [a, 9]; const q = GY.YQ[k].find(q => h <= q[0]), i = Math.min(2, Math.floor(u)); y = q[1 + i] + (q[2 + i] - q[1 + i]) * (u - i) } const b = N.e(y); if (y > 1955 && h > 9) { B.E = [Math.min(a, b), b]; low(4 + w * 5) } return [b, 8] };
