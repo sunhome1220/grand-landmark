@@ -50,16 +50,64 @@ const TL = (() => {
     [2027, '修復何時動工、完工，沒查到公布時程'],
     [2035, '想像圖，非官方設計']
   ];
+  /* 四處老屋（js/oldhouses-a.js、oldhouses-b.js）：出處寫在那兩支的開頭 */
+  const LIN_EV = [
+    [1709, '萬華林宅還沒有蓋（早年的矮房為示意）'],
+    [1931, '1931：林家買下這塊地，準備蓋新家'],
+    [1935, '1935：落成（另一說 1932），林家大家族同住'],
+    [1965, '戰後：房子變舊，頂樓加了雨遮（示意）'],
+    [2000, '2000：指定為市定古蹟'],
+    [2009, '2009：雨遮掉落砸車，62 位產權人談修復'],
+    [2010, '2010：家族整合產權，籌備並進行修復'],
+    [2013, '2013：修復完成'],
+    [2016, '2016：星巴克進駐，用租金養古蹟'],
+    [2026, '今天：樓下喝咖啡，樓上仍是林家公媽廳']
+  ];
+  const JIN_EV = [
+    [1709, '金義合行還沒有蓋（早年的矮房為示意）'],
+    [1884, '1884：陳義塗創立玻璃工場'],
+    [1927, '1927：蓋起三開間的三層洋樓'],
+    [1936, '1936：南側增建一間'],
+    [1958, '1958：登記為股份有限公司，經營陶瓷'],
+    [1984, '1984：結束陶瓷工廠，改做進口經銷'],
+    [2021, '2021：列市定古蹟，不蓋 14 層商辦'],
+    [2026, '今天：等待修復，動工時程沒查到']
+  ];
+  const CI_EV = [
+    [1709, '慈惠醫院還沒有蓋（早年的街屋為示意）'],
+    [1930, '約 1930 年代：醫師王式玉開設慈惠醫院'],
+    [1944, '1944：王式玉被徵召當軍醫'],
+    [1945, '1945：神靖丸沉沒罹難，醫院關閉'],
+    [1955, '戰後：一樓租給小吃店，二樓長年關著'],
+    [2023, '2023：登錄歷史建築'],
+    [2025, '2025：修復計畫進行中，還沒查到動工'],
+    [2026, '今天：紅磚二樓還在，樓下是臭豆腐店']
+  ];
+  const BP_EV = [
+    [1709, '剝皮寮還沒有成街'],
+    [1799, '1799：地契上已有這條街，窄巷平房'],
+    [1908, '1908：市區改正，廣州街側蓋起牌樓厝'],
+    [1941, '1941：劃為老松公學校用地，從此限建'],
+    [1955, '戰後：限建讓老房子意外留下來'],
+    [1988, '1988：決定徵收'],
+    [1997, '1997 底：接到拆除通知，居民組自救會'],
+    [1999, '1999/6：居民強制遷離，街區圍起來'],
+    [2004, '2004–2009：分區整修（先後為示意）'],
+    [2009, '2009：整修驗收，開放參觀'],
+    [2010, '2010：登錄歷史建築群'],
+    [2026, '今天：藝文街區與鄉土教育中心']
+  ];
+  const fo = (EV, ...Y) => ({ M: Y, YR: Y, EV });
   /* 有自己年表的視角：刻度、年代按鈕、事件 */
-  const FOC = { zs: { M: ZUSHI_M, YR: ZUSHI_YR, EV: ZUSHI_EV }, xz: { M: [1890, 1920, 1952, 1971, 1999, 2026, 2036], YR: [1890, 1920, 1952, 1971, 1999, 2026, 2036], EV: XIE_EV } };
+  const FOC = { zs: { M: ZUSHI_M, YR: ZUSHI_YR, EV: ZUSHI_EV }, xz: { M: [1890, 1920, 1952, 1971, 1999, 2026, 2036], YR: [1890, 1920, 1952, 1971, 1999, 2026, 2036], EV: XIE_EV }, bp: fo(BP_EV, 1799, 1908, 1941, 1998, 2001, 2005, 2026), ci: fo(CI_EV, 1900, 1930, 1945, 1970, 2026), lin: fo(LIN_EV, 1900, 1935, 1980, 2012, 2016, 2026), jin: fo(JIN_EV, 1900, 1927, 1936, 1970, 2026) };
   /* 標籤：[文字, 位置, 從 e, 到 e, 優先（小的先放）] */
-  const LB = [/* 謝宅的標籤有引線，座標就是引線要點到的屋頂或招牌 */ ['建發船頭行', [70.1, 5.8, -85.4], 2.68, 3.1, 1, 0, 'xz', 1], ['正廳', [46.2, 7.4, -90.6], 2.68, 3.95, 2, 0, 'xz', 1], ['正廳（鋼棚下）', [46.2, 8.9, -90.6], 3.95, 4.88, 2, 0, 'xz', 1], ['正廳', [46.2, 7.4, -90.6], 4.88, 9, 2, 0, 'xz', 1], ['轉角騎樓街屋', [70.7, 10.7, -87], 3.1, 3.37, 1, 0, 'xz', 1], ['星光旅社', [70.5, 8.4, -94.6], 3.37, 3.95, 1, 0, 'xz', 1], ['星光旅社舊招牌', [70.2, 8.1, -95.4], 3.95, 4.88, 1, 0, 'xz', 1], ['月光浴室', [23.2, 8.7, -95.6], 3.37, 3.533, 1, 0, 'xz', 1], ['修復後的謝宅（想像）', [70.7, 10.7, -87], 4.88, 9, 1, 0, 'xz', 1], ['天井・石條牆展示（想像）', [57, 1, -88], 4.88, 9, 2, 0, 'xz', 1], ['四層公寓（原月光浴室）', [24.8, 13.6, -95.5], 3.535, 9, 2, 0, 'xz', 1], ['祖師廟廟埕（推估）', [236, 7, -12], 4.21, 9, 1], ['祖師廟後殿（乾隆原建）', [318, 13, -9], 0.94, 2.0, 2, 0, 'zs'], ['祖師廟後殿（1940 焚毀）', [318, 13, -9], 2.26, 3.27, 2, 0, 'zs'], ['祖師廟焚毀殘垣', [290, 10, -14], 2.0, 2.25, 1, 0, 'zs'], ['北側右護龍（1971 拓寬切除）', [292, 11, -34], 2.26, 3.53, 2, 0, 'zs'], ['祖師廟後街', [342, 9, -8], 0.94, 2.96, 3, 0, 'zs'], ['蓮花池（清代沼澤）', [186, 7, 212], -1, 2.96, 3], ['西門外水田・水塘', [388, 8, -88], -1, 2.96, 4, 0, 'zs'], ['番薯市街', [-75, 12, 8], -1, 2.96, 0], ['歡慈市街', [-75, 13, 7], 2.96, 3.33, 0], ['貴陽街二段', [-75, 24, 7], 3.33, 9, 0], ['大溪口', [-222, 7, 34], -1, .75, 1], ['艋舺碼頭', [-222, 9, 14], .75, 2.35, 1], ['淤積的泥灘', [-345, 5, 30], 2.2, 3.3, 1], ['淡水河', [-640, 4, -30], -1, 3.3, 3, 1], ['堤防', [-315, 9, 48], 3.4, 9, 1], ['華江河濱公園', [-440, 8, 30], 3.5, 9, 1], ['淡水河', [-1450, 6, -80], 3.5, 9, 3, 1], ['台北城', [1340, 40, -142], 2.6, 2.93, 2, 1], ['大稻埕', [820, 14, -1472], 2.1, 3.3, 3, 1], ['往龍山寺的舊街', [2, 9, 150], .8, 3.1, 4], ['西園路', [2, 12, 90], 3.5, 9, 4], ['華西街', [-145, 14, 60], 3.5, 9, 5], ['康定路', [212, 14, -70], 3.5, 9, 5]];
+  const LB = [['剝皮寮（窄巷平房）', [235, 9, 357], 1.115, 3.0, 1, 0, 'bp'], ['廣州街牌樓厝', [215, 12, 383], 3.0, 9, 1, 0, 'bp'], ['173 巷（清代老街）', [250, 8, 356], 3.0, 9, 2, 0, 'bp'], ['剝皮寮歷史街區', [285, 11, 372], 3.863, 9, 1, 0, 'bp'], ['原慈惠醫院（店面）', [226, 11.5, -4], 3.314, 9, 1, 0, 'ci'], ['星巴克', [-154, 14.5, 736], 3.915, 9, 1, 0, 'lin'], ['公媽廳', [-143, 18.5, 734], 3.229, 9, 2, 0, 'lin'], ['1936 增建', [126.5, 12, 662], 3.237, 9, 2, 0, 'jin'], /* 謝宅的標籤有引線，座標就是引線要點到的屋頂或招牌 */ ['建發船頭行', [70.1, 5.8, -85.4], 2.68, 3.1, 1, 0, 'xz', 1], ['正廳', [46.2, 7.4, -90.6], 2.68, 3.95, 2, 0, 'xz', 1], ['正廳（鋼棚下）', [46.2, 8.9, -90.6], 3.95, 4.88, 2, 0, 'xz', 1], ['正廳', [46.2, 7.4, -90.6], 4.88, 9, 2, 0, 'xz', 1], ['轉角騎樓街屋', [70.7, 10.7, -87], 3.1, 3.37, 1, 0, 'xz', 1], ['星光旅社', [70.5, 8.4, -94.6], 3.37, 3.95, 1, 0, 'xz', 1], ['星光旅社舊招牌', [70.2, 8.1, -95.4], 3.95, 4.88, 1, 0, 'xz', 1], ['月光浴室', [23.2, 8.7, -95.6], 3.37, 3.533, 1, 0, 'xz', 1], ['修復後的謝宅（想像）', [70.7, 10.7, -87], 4.88, 9, 1, 0, 'xz', 1], ['天井・石條牆展示（想像）', [57, 1, -88], 4.88, 9, 2, 0, 'xz', 1], ['四層公寓（原月光浴室）', [24.8, 13.6, -95.5], 3.535, 9, 2, 0, 'xz', 1], ['祖師廟廟埕（推估）', [236, 7, -12], 4.21, 9, 1], ['祖師廟後殿（乾隆原建）', [318, 13, -9], 0.94, 2.0, 2, 0, 'zs'], ['祖師廟後殿（1940 焚毀）', [318, 13, -9], 2.26, 3.27, 2, 0, 'zs'], ['祖師廟焚毀殘垣', [290, 10, -14], 2.0, 2.25, 1, 0, 'zs'], ['北側右護龍（1971 拓寬切除）', [292, 11, -34], 2.26, 3.53, 2, 0, 'zs'], ['祖師廟後街', [342, 9, -8], 0.94, 2.96, 3, 0, 'zs'], ['蓮花池（清代沼澤）', [186, 7, 212], -1, 2.96, 3], ['西門外水田・水塘', [388, 8, -88], -1, 2.96, 4, 0, 'zs'], ['番薯市街', [-75, 12, 8], -1, 2.96, 0], ['歡慈市街', [-75, 13, 7], 2.96, 3.33, 0], ['貴陽街二段', [-75, 24, 7], 3.33, 9, 0], ['大溪口', [-222, 7, 34], -1, .75, 1], ['艋舺碼頭', [-222, 9, 14], .75, 2.35, 1], ['淤積的泥灘', [-345, 5, 30], 2.2, 3.3, 1], ['淡水河', [-640, 4, -30], -1, 3.3, 3, 1], ['堤防', [-315, 9, 48], 3.4, 9, 1], ['華江河濱公園', [-440, 8, 30], 3.5, 9, 1], ['淡水河', [-1450, 6, -80], 3.5, 9, 3, 1], ['台北城', [1340, 40, -142], 2.6, 2.93, 2, 1], ['大稻埕', [820, 14, -1472], 2.1, 3.3, 3, 1], ['往龍山寺的舊街', [2, 9, 150], .8, 3.1, 4], ['西園路', [2, 12, 90], 3.5, 9, 4], ['華西街', [-145, 14, 60], 3.5, 9, 5], ['康定路', [212, 14, -70], 3.5, 9, 5]];
   /* 視角：鏡頭、注視點（以貴陽街／西園路口為原點） */
-  const VW = { all: ['全景', [-430, 235, 300], [-50, 0, 20]], dock: ['碼頭', [-395, 34, 96], [-190, 4, 2]], st: ['街上', [-153, 4.3, 11], [-88, 3.9, 7.2]], qs: ['青山宮', [-48, 4.7, -.3], [-35, 5.4, 13]], zs: ['祖師廟', [228, 32, -40], [292, 5, -14]], xz: ['謝宅', [95, 23, -106], [62, -3, -87]], ls: ['龍山寺', [-14, 34, 432], [0, 6, 330]] };
+  const VW = { all: ['全景', [-430, 235, 300], [-50, 0, 20]], dock: ['碼頭', [-395, 34, 96], [-190, 4, 2]], st: ['街上', [-153, 4.3, 11], [-88, 3.9, 7.2]], qs: ['青山宮', [-48, 4.7, -.3], [-35, 5.4, 13]], zs: ['祖師廟', [228, 32, -40], [292, 5, -14]], xz: ['謝宅', [95, 23, -106], [62, -3, -87]], bp: ['剝皮寮', [124, 36, 402], [212, -12, 372]], ci: ['慈惠醫院', [205, 10, 13], [227, .5, -6]], lin: ['林宅', [-186, 13, 722], [-147, -1, 735]], jin: ['金義合行', [96, 9, 656], [130, -1, 656]], ls: ['龍山寺', [-14, 34, 432], [0, 6, 330]] };
 
   /* 地點 */
   const PLS = {
-    gy: { k: 'gy', n: '貴陽街', t: '貴陽街二段時間軸', gate: '🕰 貴陽街時間軸 1709 → 今天', c: [2345, -650, 700], YR: [1709, 1792, 1853, 1908, 2026], e0: 1, far: { all: 1.35, ls: 1.3, zs: 1.3, xz: 1.35 }, EV, LB, VW, get G() { return GY }, sun: { x: 20, z: 60, r: 290, far: 1400, nb: .25, m: 1 } },
+    gy: { k: 'gy', n: '貴陽街', t: '貴陽街二段時間軸', gate: '🕰 貴陽街時間軸 1709 → 今天', c: [2345, -650, 700], YR: [1709, 1792, 1853, 1908, 2026], e0: 1, far: { all: 1.35, ls: 1.3, zs: 1.3, xz: 1.35, bp: 1.4, ci: 1.35, lin: 1.35, jin: 1.4 }, EV, LB, VW, get G() { return GY }, sun: { x: 20, z: 60, r: 290, far: 1400, nb: .25, m: 1 } },
     fc: { ...FCPL, get G() { return FC } }
   }; let X = PLS.gy;
 
@@ -180,7 +228,7 @@ const TL = (() => {
   const ver = (document.querySelector('script[src*="js/timeline.js"]') || { src: '' }).src.split('?')[1] || '', need = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + (ver ? '?' + ver : ''); s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)) }; document.head.appendChild(s) }), tick = () => new Promise(k => setTimeout(k, 30));
   const REC_SRC = ['js/mp4-muxer.js', 'js/director.js', 'js/timeline-out.js', 'js/timeline-fly.js', 'data/shots.js', 'js/timeline-shot.js', 'js/timeline-rec.js'];
   const CANAL_SRC = ['data/canals.js', 'js/canals.js'];
-  const HIST_SRC = ['data/canals.js', 'js/canals.js', 'data/cityyr.js', 'data/cityfc.js', 'data/fcnorth.js', 'data/qingland.js', 'js/gy-core.js', 'js/gy-temple.js', 'js/gy-light.js', 'js/timeline-fw.js', 'js/fc-core.js', 'js/fc-skin.js', 'js/fc-west.js', 'js/fc-north.js', 'js/fc-ximen.js', 'js/fc-zhongshan.js', 'js/gy-land.js', 'js/gy-town.js', 'js/gy-xie.js', 'js/gy-river.js', 'js/gy-today.js', 'js/fc-town.js', 'js/fc-life.js', 'js/fc-today.js', 'js/fc-rec.js', 'js/gy-out.js'];
+  const HIST_SRC = ['data/canals.js', 'js/canals.js', 'data/cityyr.js', 'data/cityfc.js', 'data/fcnorth.js', 'data/qingland.js', 'js/gy-core.js', 'js/gy-temple.js', 'js/gy-light.js', 'js/timeline-fw.js', 'js/fc-core.js', 'js/fc-skin.js', 'js/fc-west.js', 'js/fc-north.js', 'js/fc-ximen.js', 'js/fc-zhongshan.js', 'js/gy-land.js', 'js/gy-town.js', 'js/gy-xie.js', 'js/gy-oldhouses.js', 'js/gy-river.js', 'js/gy-today.js', 'js/fc-town.js', 'js/fc-life.js', 'js/fc-today.js', 'js/fc-rec.js', 'js/gy-out.js'];
   const got = {}, once = s => got[s] = got[s] || need(s).catch(e => { delete got[s]; throw e }), ALL = Object.values(PLS); let sv = null, rtA, mixS, mixC, mixM, M = null, loading = null, recLoading = null, canalLoading = null, LABS = [];   /* M＝建好的歷史場景與光；LABS＝兩個地點的標籤 */
   async function loadCanals() {
     if (canalLoading) return canalLoading;
@@ -201,7 +249,7 @@ const TL = (() => {
     await loadRec();
     for (const s of HIST_SRC) await once(s);
     /* 兩個地點一起建。夜燈是共用的清單，換地點前要清空 */
-    for (const f of [() => { GY.LAMP.length = 0 }, GY.land, GY.town, GY.xie, GY.river, GY.now, () => { GY.LAMP.length = 0 }, FC.walls, FC.town, FC.west, FC.north, () => { FC.ximen(); FC.ximenSigns([FC.root, FC.today], true) }, FC.zhongshan, FC.now, FC.lamps, FC.life, GY.out]) { await tick(); await f() } GY.far(); await tick();
+    for (const f of [() => { GY.LAMP.length = 0 }, GY.land, GY.town, GY.xie, GY.oldh, GY.river, GY.now, () => { GY.LAMP.length = 0 }, FC.walls, FC.town, FC.west, FC.north, () => { FC.ximen(); FC.ximenSigns([FC.root, FC.today], true) }, FC.zhongshan, FC.now, FC.lamps, FC.life, GY.out]) { await tick(); await f() } GY.far(); await tick();
     /* 歷史場景的光：和主頁同一組天光、太陽方向；陰影範圍跟著地點換（attach） */
     const H = GY.H; H.background = new T.Color(DAY.sky); CLOUD.add(H); H.fog = new T.Fog(DAY.fog, 900, 3200); const hemiH = new T.HemisphereLight(0xdfefff, 0x8a8070, .75); const sunH = new T.DirectionalLight(0xfff3df, 1.35); sunH.castShadow = true; sunH.shadow.mapSize.set(2048, 2048); sunH.shadow.bias = -.0006; H.add(hemiH, sunH, sunH.target);
     LABS = []; for (const X of ALL) {
@@ -219,10 +267,10 @@ const TL = (() => {
   /* 已經載過就直接用 */
   const load = async () => { if (!M) try { await (loading = loading || build()) } catch (e) { console.warn('時間軸載入失敗', e); loading = null; try { for (const N of [GY, FC]) for (const g of [N.root, N.today]) { free(g); g.clear() } GY.H.clear(); GY.H.add(GY.root, FC.root) } catch (_) { }   /* 蓋到一半的要清掉，不然每重試一次就多佔一份記憶體，手機會當掉 */ window.__share && __share.toast('時間軸沒有載入成功，請檢查網路後再按一次'); return false } return true };
   /* 接上目前地點：光和陰影對準那裡、滑桿刻度、錄影鏡頭 */
-  const attach = () => { if (FC.homeG) FC.homeG.visible = false; const U = X.sun, h = M.sunH.shadow; Object.assign(h.camera, { left: -U.r, right: U.r, top: U.r, bottom: -U.r, near: 50, far: U.far }); h.camera.updateProjectionMatrix(); h.normalBias = U.nb; M.sunH.target.position.set(X.G.OX + U.x, 0, X.G.OZ + U.z); TLSUN.at(M.sunH.target.position, U.m); sun.target.position.copy(M.sunH.target.position); for (const P of ALL) P.G.today.visible = true; ctl.maxDistance = 3600; TREC.place(X.k, X.G.REC); face(); st.was = -9; st.shown = null };
+  const attach = () => { if (FC.homeG) FC.homeG.visible = false; const U = X.sun, h = M.sunH.shadow; Object.assign(h.camera, { left: -U.r, right: U.r, top: U.r, bottom: -U.r, near: 50, far: U.far }); h.camera.updateProjectionMatrix(); h.normalBias = U.nb; M.sunH.target.position.set(X.G.OX + U.x, 0, X.G.OZ + U.z); TLSUN.at(M.sunH.target.position, U.m); sun.target.position.copy(M.sunH.target.position); for (const P of ALL) P.G.today.visible = true; OLDH.now.visible = false; ctl.maxDistance = 3600; TREC.place(X.k, X.G.REC); face(); st.was = -9; st.shown = null };
   /* 一般模式：看到台北城附近才載入城門和北門一帶的房子（js/fc-north.js FC.home） */
   let hm = 0; const home = async () => { hm = 1; try { for (const s of ['data/fcnorth.js', 'js/gy-core.js', 'js/fc-core.js', 'js/fc-north.js', 'js/fc-ximen.js']) await once(s); FC.home(); FC.homeG.visible = !st.on } catch (e) { console.warn('城門載入失敗', e); setTimeout(() => { hm = 0 }, 60000) } };
-  const detach = () => { if (FC.homeG) FC.homeG.visible = true; for (const P of ALL) P.G.today.visible = false; FC.hide(false); if (st.gps) { st.gps.pinS.visible = st.gps.pinH.visible = false } if (typeof CANAL !== 'undefined') CANAL.update({ showHist: false, showNow: CANAL.mainGhost, ghost: true }) };
+  const detach = () => { if (FC.homeG) FC.homeG.visible = true; for (const P of ALL) P.G.today.visible = false; OLDH.now.visible = true; FC.hide(false); if (st.gps) { st.gps.pinS.visible = st.gps.pinH.visible = false } if (typeof CANAL !== 'undefined') CANAL.update({ showHist: false, showNow: CANAL.mainGhost, ghost: true }) };
   /* 某個地點現在的 e */
   const eOf = P => P === X ? st.e : P.G.e(X.G.year(st.e));
   /* 換地點：同一個場景，年代不變，鏡頭飛過去。1875 年以前台北城還沒有刻度，切過去時年代走到 1875 */
