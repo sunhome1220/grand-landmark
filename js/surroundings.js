@@ -11,7 +11,7 @@ const blocked=(x,z,r)=>{
   return nearRoad(x,z,r*.8);
 };
 /* ---------- 江翠北側重劃區建案（data/jiangcui.js）：分兩級
-   ① 有外觀圖的（js/facades.js）：照真實顏色、直柱、陽台、頂部造型；② 沒查到圖的：只畫實心輪廓，不畫窗。
+   ① 有外觀圖的（js/facades.js）：照真實顏色、直柱、陽台、頂部造型；② data/facades-nb.js 逐案目測的（js/facades-nb.js）。
    未完工的可在工具選單關掉；沒有外觀圖的未完工案維持半透明淺藍 ---------- */
 const JN=(()=>{const D=typeof JNDATA!=='undefined'?JNDATA:{P:[],B:[]},out={labels:[],done:new T.Group(),todo:new T.Group()};S.add(out.done,out.todo);
  const D8=D.P.findIndex(p=>p[0]==='帝景8號都更案');out.d8={solid:new T.Group(),dash:new T.Group(),old:new T.Group()};out.d8.dash.visible=false;S.add(out.d8.solid,out.d8.dash);out.plan=out.d8.solid;   /* 規劃中的案（含帝景 8）自成一組，開關和「興建中・預售」分開（Sean 2026/12/23） */
@@ -40,16 +40,18 @@ const JN=(()=>{const D=typeof JNDATA!=='undefined'?JNDATA:{P:[],B:[]},out={label
  const d8dash=(f,h)=>{const n=f.length/2,v=[],seg=(a,b)=>v.push(...a,...b),ring=(q,y)=>{for(let i=0;i<n;i++){const j=(i+1)%n;seg([q[2*i],y,q[2*i+1]],[q[2*j],y,q[2*j+1]])}},post=(q,a,b)=>{for(let i=0;i<n;i++)seg([q[2*i],a,q[2*i+1]],[q[2*i],b,q[2*i+1]])},g=JNF.scale(f,.45);
    post(f,.2,h);ring(f,.2);for(let k=1;k<5;k++)ring(f,h*k/5);ring(f,h);post(g,h,h+9);ring(g,h+9);
    const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(v,3));const l=new T.LineSegments(G,new T.LineDashedMaterial({color:0xc8452e,dashSize:1.6,gapSize:1.2}));l.computeLineDistances();out.d8.dash.add(l)};
- D.B.forEach(([pi,h,fh,f])=>{const p=D.P[pi],[name,st,yr,lod,cols]=p,td=isTodo(st),g=isPlan(st)?'plan':td?'todo':'done',[cx,cz]=JNF.cent(f),d=Math.hypot(cx-SITE.x,cz-SITE.z),k=kth[pi]=(kth[pi]===undefined?0:kth[pi]+1),sty=d<760?JNF.get(name,k):null;
+ D.B.forEach(([pi,h,fh,f])=>{const p=D.P[pi],[name,st,yr,lod,cols]=p,td=isTodo(st),g=isPlan(st)?'plan':td?'todo':'done',[cx,cz]=JNF.cent(f),d=Math.hypot(cx-SITE.x,cz-SITE.z),k=kth[pi]=(kth[pi]===undefined?0:kth[pi]+1),sty=d<760?JNF.get(name,k):null,nb=FACN.get(name);
    if(!tall[pi]||tall[pi][1]<h)tall[pi]=[cx,h,cz];
    if(isPlan(st))d8dash(f,h);if(pi===D8){out.seen[pi]=1;return}   /* 實體模型在 js/dijing8.js */
-   if(sty){const pos=[],nor=[],uv=[],hb=h-(sty.cut||0);prism(f,hb,fh,pos,nor,uv);JNF.build(det[g],f,hb,fh,sty);   /* cut：官方樓高已含的屋頂造型高度 */
+   if(nb){FACN.add(g,f,h,fh,nb,d<FACN.NEAR);out.seen[pi]=1}
+   else if(sty){const pos=[],nor=[],uv=[],hb=h-(sty.cut||0);prism(f,hb,fh,pos,nor,uv);JNF.build(det[g],f,hb,fh,sty);   /* cut：官方樓高已含的屋頂造型高度 */
     
      const o=new T.Mesh(mk(pos,nor,uv),winMat(sty.c,sty.sp,sty.g));o.castShadow=o.receiveShadow=true;out[g].add(o);out.seen[pi]=1}
    else if(td&&!cols){prism(f,h,fh,glassy[g][0],glassy[g][1],null)}
    else{const c=new T.Color(cols?cols[0]:'#b9b5ad').convertSRGBToLinear();if(!td)for(const e of JNF.edges(f))if(e.L>3)for(let n=Math.min(8,Math.ceil(e.L*h/420));n--;){const t=1+jr()*(e.L-2);out.npt.push([e.x0+e.ux*t+e.nx*.4,3+jr()*(h-5),e.z0+e.uz*t+e.nz*.4])}prism(f,h,fh,simple[g][0],simple[g][1],null,simple[g][2],c)}});
  for(const g of['done','todo','plan']){const s=simple[g],q=det[g],vm=new T.MeshStandardMaterial({vertexColors:true,roughness:.8});if(s[0].length){const sm=new T.MeshStandardMaterial({vertexColors:true,roughness:.9});out.sm.push(sm);const o=new T.Mesh(mk(s[0],s[1],null,s[2]),sm);o.castShadow=o.receiveShadow=true;out[g].add(o)}
    if(q.pos.length){const o=new T.Mesh(mk(q.pos,q.nor,null,q.col),vm);o.castShadow=o.receiveShadow=true;out[g].add(o)}}
+ for(const g of['done','todo','plan'])FACN.flush(g,out[g]);out.sm.push(...FACN.mats);
  for(const g of['todo','plan'])if(glassy[g][0].length)out[g].add(new T.Mesh(mk(glassy[g][0],glassy[g][1],null),todoMat));
  const ALIAS={'久泰宸品':'久泰宸品（即將完工）'};   /* Sean 2026/12/23 現場所見；建商進度頁 2026/5 為 75% */
  /* 標籤：細緻的已完工建案標名稱；未完工全部標「名稱（狀態 年）」 */
@@ -71,8 +73,8 @@ JN.sm.forEach(m=>dimN(m,.42));dimN(M.grass,.5);dimN(LEAFV,.5);   /* 草地、樹
  const b=atob(CITYFAR.B),v=new DataView(Uint8Array.from(b,c=>c.charCodeAt(0)).buffer);let q='';for(let i=0;i<b.length;i+=8)if(out(v.getInt16(i,true),v.getInt16(i+2,true))&&!ZHONGHE.old(v.getInt16(i,true),v.getInt16(i+2,true))&&!NHD.old(v.getInt16(i,true),v.getInt16(i+2,true))&&!WHR.old(v.getInt16(i,true),v.getInt16(i+2,true))&&!XINING.old(v.getInt16(i,true),v.getInt16(i+2,true))&&!DDC.old(v.getInt16(i,true),v.getInt16(i+2,true))&&!OLDH.old(v.getInt16(i,true),v.getInt16(i+2,true))&&!BKPARK.old(v.getInt16(i,true),v.getInt16(i+2,true)))q+=b.substr(i,8);CITYFAR.B=btoa(q);CITYDATA.N.push(...CITYWH.N.filter(q=>!KANGD.old(q)&&!GYG.old(q.slice(2))&&!NHD.old(...JNF.cent(q.slice(2)))&&!ZUSHI.old(...JNF.cent(q.slice(2)))&&!WHR.old(...JNF.cent(q.slice(2)),q)&&!XINING.old(...JNF.cent(q.slice(2)))&&!OLDH.old(...JNF.cent(q.slice(2)))),...CITYBQ.N)}
 WENHUA.init();
 {const inS=(x,z)=>CITYFAR.C.some(c=>{const r=c.g[0],q=[];if(Math.hypot(x-c.c[0],z-c.c[1])>260)return false;for(let i=0;i<r.length;i+=2)q.push([r[i],r[i+1]]);return inPoly(x,z,q)}),D={N:CITYDATA.N.filter(q=>!inS(...JNF.cent(q.slice(2)))),F:CITYDATA.F.filter(q=>!inS(q[0],q[1]))};
- /* 四區新成屋（data/newbuild.js，Sean 2026/12/23）：同樣只畫實心輪廓 */
- D.N.push(...NEWB.F);for(const b of NEWB.B)for(const f of b[6])D.N.push([b[4],b[3],...f]);
+ /* 四區新成屋（data/newbuild.js，Sean 2026/12/23）：外觀照 data/facades-nb.js（Sean 2026/12/30） */
+ {D.N.push(...NEWB.F);for(const b of NEWB.B)for(const f of b[6]){const s=FACN.get(b[0]);if(s){const[x,z]=JNF.cent(f);FACN.add('nb',f,b[4],b[4]/b[3],s,Math.hypot(x-SITE.x,z-SITE.z)<FACN.NEAR)}else D.N.push([b[4],b[3],...f])}FACN.flush('nb',JN.done)}
    /* 校園範圍改由 js/campus.js 畫 */
  let cs=5;const cr=()=>(cs=(cs*16807)%2147483647)/2147483647,lin=h=>new T.Color(h).convertSRGBToLinear();
  const WALL=['#e3ddd1','#d8d2c7','#cfc7ba','#c9c9c6','#dcd6cc','#c8b6a4','#b9a79a','#d3cfc9','#bfc3c4','#cdbfae'].map(c=>lin(c).multiplyScalar(.66)),ROOF=['#a9a69f','#9d9b96','#b3afa6','#8f9a92','#a08f86'].map(c=>lin(c).multiplyScalar(1.15));   /* 牆比地面深、屋頂比牆亮，素面量體才分得出邊 */
