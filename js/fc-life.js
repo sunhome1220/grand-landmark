@@ -26,7 +26,7 @@ FC.life = () => {
       s.vertexShader = 'attribute vec3 aE;attribute float aLimb;uniform float uE,uWalkT;varying float vGy;\n'
         + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
  {
-  float ss=step(60.,aE.y),fs=step(20.,aE.y)*(1.-ss),ye=aE.y-fs*40.-ss*80.,rp=ss>.5?.002:fs>.5?.012:abs(ye-8.)<.1?.05:${GY.RAMP},rq=ss>.5?.002:fs>.5?.012:${GY.RAMP};vGk=vec2(gyF(uE-aE.x+rp*.5),1.-gyF(uE-ye-rq*.5));
+  float ss=step(60.,aE.y),fs=step(20.,aE.y)*(1.-ss),ye=aE.y-fs*40.-ss*80.,rp=ss>.5?.002:fs>.5?.012:abs(ye-8.)<.1?.05:${GY.RAMP},rq=ss>.5?.002:fs>.5?.012:${GY.RAMP},wm=ss>.5?.002:fs>.5?.012:.28;vGk=vec2(gyF(uE-aE.x+rp*.5,wm),1.-gyF(uE-ye-rq*.5,wm));
   if (abs(aLimb) > 0.5) {
     float ph = uWalkT * 5.2;
     #ifdef USE_INSTANCING

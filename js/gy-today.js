@@ -5,8 +5,9 @@ GY.now = () => {
   const B = new GY.Batch(), H = new GY.Batch(), C = GY.col, r = GY.rand(2026), pick = a => GY.pick(r, a), pal = a => a.map(C), E1 = [3.78, 9];
   const DK = C('#3a3f42'), GL = C('#5d6d75'), CO = C('#a8a49b'), SG = pal(['#8c5a50', '#5f7480', '#7c8468', '#a08a5c', '#75667c', '#9a9a94', '#5d7a74']), WT = C('#c9c6bd');
   /* 沿街的樓：每一面朝貴陽街的牆補上騎樓開口、柱子、樓層窗帶、招牌色塊 */
-  B.E = E1; const st = [];
+  B.E = E1; const st = [], KP = B, NIL = new GY.Batch();
   for (const b of CITYWH.N) {
+    const B = OLDH.own(b) ? NIL : KP;   /* 慈惠醫院與隔壁有自己的立面（js/oldhouses-b.js）；亂數照抽 */
     const p = []; for (let i = 2; i < b.length; i += 2) p.push([b[i] - GY.OX, b[i + 1] - GY.OZ]); if (p.length < 3) continue; B.E = [Math.min(4.1, Math.max(E1[0], (GY.bE && GY.bE.get(b) || 0) + .2)), 9];   /* 牆蓋好才有窗 */ let ar = 0; p.forEach((a, i) => { const c = p[(i + 1) % p.length]; ar += a[0] * c[1] - c[0] * a[1] });
     p.forEach((a, i) => {
       const c = p[(i + 1) % p.length], dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz), mx = (a[0] + c[0]) / 2, mz = (a[1] + c[1]) / 2; if (L < 3 || mx < -200 || mx > 400 || GYG.own(mx, mz)) return;
