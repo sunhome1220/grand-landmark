@@ -129,6 +129,7 @@ const WHST = { tick() { } }, SWB = [
     G.visible = false; WHT.push(() => { const on = Math.hypot(cam.position.x - HX, cam.position.z - HZ) < HR; if (on !== G.visible) G.visible = on })
   }
   WHT.push(ZHMRT.build().tick);   /* 中和捷運：js/zhmrt.js */
+  WHT.push(BKPARK.build().tick);   /* 艋舺公園：js/bangka-park.js */
   WHST.tick = () => WHT.forEach(f => f());
   JINGQI.build(pts, pc);   /* 台北晶麒：js/jingqi.js */
   XUMU.build();   /* 三輝序慕：js/xumu.js */
