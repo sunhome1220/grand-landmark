@@ -60,7 +60,7 @@ const DANJ = (() => {
     /* 夜間打光慢慢換色：白、冰藍、紫紅（實景照都拍到過，順序與速度是示意） */
     const HU = [[.6, .12, .86], [.58, .75, .62], [.86, .8, .55], [.72, .65, .62]], c2 = new T.Color();
     mast.onBeforeRender = () => { const t = performance.now() / 9000, i = Math.floor(t) % 4, f = Math.max(0, (t % 1 - .6) / .4); hue.setHSL(...HU[i]).lerp(c2.setHSL(...HU[(i + 1) % 4]), f); tower.emissive.copy(hue); if (night) cm.color.copy(hue).multiplyScalar(.3); else cm.color.setRGB(.62, .65, .68) };
-    G.add(dots(heads, 0xffd08a, 2), dots([70, 115, 160, 212].flatMap(y => { const r = y > 200 ? 2 : y > 100 ? 4.4 : 6; return [-1, 1].map(k => [MX - q0.dz * k * r, y, MZ + q0.dx * k * r]) }), 0xff3a2a, 2.6));
+    G.add(dots(heads, 0xffd08a, 2), dots([70, 115, 160, 212].flatMap(y => { const r = y > 200 ? 2 : y > 100 ? 4.4 : 6; return [-1, 1].map(k => [MX - q0.dz * k * r, y, MZ + q0.dx * k * r]) }), 0xff3a2a, 1.3));
     G.traverse(o => { o.receiveShadow = false }); S.add(G); return G
   }
 
