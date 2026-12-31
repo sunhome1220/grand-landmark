@@ -25,28 +25,40 @@ const CPK = (() => {
     for (let i = 0; i < 90; i++) { g.fillStyle = '#ffffff'; g.globalAlpha = .4 + rn() * .6; g.beginPath(); g.arc(40 + rn() * 2480, 34 + rn() * 170, 1 + rn() * 2.4, 0, TAU); g.fill() } g.globalAlpha = 1;
     /* 樓影與煤氣廠煙囪 */
     g.fillStyle = '#1a1440'; for (let x = 24; x < 2530;) { const w = 34 + rn() * 70, h = 70 + rn() * 130; g.fillRect(x, 512 - h, w, h); g.fillStyle = '#ffd86b'; for (let a = x + 9; a < x + w - 10; a += 15) for (let b = 512 - h + 12; b < 490; b += 20) if (rn() < .34) g.fillRect(a, b, 6, 8); g.fillStyle = '#1a1440'; x += w + 3 }
-    for (const [x, h] of [[640, 330], [716, 290]]) { g.beginPath(); g.moveTo(x - 20, 512); g.lineTo(x - 12, 512 - h); g.lineTo(x + 12, 512 - h); g.lineTo(x + 20, 512); g.fill(); g.fillStyle = '#ff5a4e'; g.fillRect(x - 14, 512 - h + 16, 28, 14); g.fillStyle = '#1a1440'; for (let k = 0; k < 5; k++) mist(x + 14 + k * 20, 512 - h - 14 - k * 20, 26 + k * 9, '#f3e9ff', .5) }
+    for (const [x, h] of [[400, 330], [462, 290]]) { g.beginPath(); g.moveTo(x - 20, 512); g.lineTo(x - 12, 512 - h); g.lineTo(x + 12, 512 - h); g.lineTo(x + 20, 512); g.fill(); g.fillStyle = '#ff5a4e'; g.fillRect(x - 14, 512 - h + 16, 28, 14); g.fillStyle = '#1a1440'; for (let k = 0; k < 5; k++) mist(x + 14 + k * 20, 512 - h - 14 - k * 20, 26 + k * 9, '#f3e9ff', .5) }
     /* 膠卷：橫過整面牆的一條波浪 */
     { const f = x => 408 + Math.sin(x / 210) * 34, run = (d, w, c, da) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'butt'; g.setLineDash(da || []); g.beginPath(); for (let x = 24; x <= 2536; x += 12) x === 24 ? g.moveTo(x, f(x) + d) : g.lineTo(x, f(x) + d); g.stroke(); g.setLineDash([]) }; run(0, 96, '#0d0c16'); run(0, 54, '#2ec4c9', [74, 10]); run(-38, 9, '#f4f0e4', [13, 13]); run(38, 9, '#f4f0e4', [13, 13]); g.lineCap = 'round' }
     /* 大字：立體邊、粗外框、漸層、反光 */
     {
-      const S = (w, c, dx = 0, dy = 0) => { g.strokeStyle = c; g.lineWidth = w; BIG.forEach((s, i) => { g.save(); g.translate(790 + BX[i] * 1.04 + dx, 100 + [6, -14, 8, -8, 10][i] + dy); g.rotate([-.05, .03, -.02, .04, -.03][i]); g.lineJoin = 'miter'; g.lineCap = 'square'; s.forEach(q => g.stroke(line(q))); g.restore() }) };
+      const S = (w, c, dx = 0, dy = 0) => { g.strokeStyle = c; g.lineWidth = w; BIG.forEach((s, i) => { g.save(); g.translate(500 + BX[i] * 1.04 + dx, 100 + [6, -14, 8, -8, 10][i] + dy); g.rotate([-.05, .03, -.02, .04, -.03][i]); g.lineJoin = 'miter'; g.lineCap = 'square'; s.forEach(q => g.stroke(line(q))); g.restore() }) };
       S(120, '#ffffff'); for (let k = 26; k >= 0; k -= 2) S(92, k > 20 ? '#0b0a18' : '#3b1080', k, k); S(92, '#0b0a18');
       const q = g.createLinearGradient(0, -30, 0, 330); [[0, '#eaff5a'], [.42, '#3df0a2'], [.72, '#18b9f2'], [1, '#3557ff']].forEach(([t, c]) => q.addColorStop(t, c)); S(68, q); g.globalAlpha = .9; S(7, '#ffffff', -19, -19); g.globalAlpha = 1;
-      for (let i = 0; i < 9; i++) drip(800 + rn() * 1030, 428 + rn() * 14, 16 + rn() * 44, i % 2 ? '#0b0a18' : '#3557ff', 5); for (const [x, y] of [[806, 84], [1290, 76], [1836, 92]]) { g.fillStyle = '#ffffff'; g.beginPath(); for (let k = 0; k < 8; k++) { const a = k * TAU / 8, r = k % 2 ? 7 : 40; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) } g.fill(); mist(x, y, 60, '#ffffff', .5) }
+      for (let i = 0; i < 9; i++) drip(510 + rn() * 1030, 428 + rn() * 14, 16 + rn() * 44, i % 2 ? '#0b0a18' : '#3557ff', 5); for (const [x, y] of [[516, 84], [1000, 76], [1546, 92]]) { g.fillStyle = '#ffffff'; g.beginPath(); for (let k = 0; k < 8; k++) { const a = k * TAU / 8, r = k % 2 ? 7 : 40; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) } g.fill(); mist(x, y, 60, '#ffffff', .5) }
     }
     /* 左邊：放映機角色 */
     {
+      g.save(); g.translate(22, 128); g.scale(.74, .74);
       const O = '#0b0a18', sh = (p, c, w = 11) => { g.fillStyle = c; g.fill(p); g.strokeStyle = O; g.lineWidth = w; g.stroke(p) }, circ = (x, y, r) => { const p = new P(); p.arc(x, y, r, 0, TAU); return p }, bx = (x, y, w, h) => { const p = new P(); p.rect(x, y, w, h); return p };
       const beam = g.createLinearGradient(430, 0, 800, 0); beam.addColorStop(0, '#fff6b8d0'); beam.addColorStop(1, '#fff6b800'); g.fillStyle = beam; g.beginPath(); g.moveTo(446, 268); g.lineTo(800, 130); g.lineTo(800, 420); g.lineTo(446, 312); g.fill();
       g.strokeStyle = O; g.lineWidth = 34; for (const q of [[220, 390, 196, 470, 158, 478], [320, 390, 346, 470, 386, 478], [150, 300, 96, 330, 92, 236]]) g.stroke(line(q)); g.strokeStyle = '#ff7a2f'; g.lineWidth = 14; for (const q of [[220, 390, 196, 470, 158, 478], [320, 390, 346, 470, 386, 478], [150, 300, 96, 330, 92, 236]]) g.stroke(line(q));
       sh(bx(70, 140, 44, 88), '#e8e8ee'); sh(bx(80, 118, 24, 20), '#ff3d6e'); mist(92, 84, 52, '#ff3d6e', .8); spit(92, 74, 50, '#ff3d6e', 40);
       sh(bx(150, 210, 236, 186), '#ff7a2f', 13); sh(bx(386, 256, 56, 68), '#ffd23f', 13); g.fillStyle = '#ffb06a'; g.fillRect(164, 222, 206, 16);
       for (const [x, r, e] of [[206, 84, 12], [342, 72, 10]]) { sh(circ(x, 142, r), '#f5f1e6', 13); for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + .3; g.fillStyle = '#29d3e6'; g.beginPath(); g.arc(x + Math.cos(a) * r * .68, 142 + Math.sin(a) * r * .68, r * .17, 0, TAU); g.fill() } sh(circ(x + e, 146, r * .34), O, 1); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x + e + 8, 136, r * .12, 0, TAU); g.fill() }
-      g.strokeStyle = O; g.lineWidth = 12; g.stroke(soft([196, 300, 230, 358, 300, 358, 340, 296])); g.fillStyle = '#ffffff'; g.fillRect(246, 330, 24, 20); g.fillRect(274, 330, 24, 20); g.lineWidth = 5; g.strokeRect(246, 330, 24, 20); g.strokeRect(274, 330, 24, 20)
+      g.strokeStyle = O; g.lineWidth = 12; g.stroke(soft([196, 300, 230, 358, 300, 358, 340, 296])); g.fillStyle = '#ffffff'; g.fillRect(246, 330, 24, 20); g.fillRect(274, 330, 24, 20); g.lineWidth = 5; g.strokeRect(246, 330, 24, 20); g.strokeRect(274, 330, 24, 20); g.restore()
     }
     /* 收尾的線條 */
     { const p = FIN.map((q, i) => i < 4 ? soft(q) : line(q)); g.save(); g.translate(1978, 178); g.rotate(-.06); g.scale(1.08, 1.4); mist(215, 60, 270, '#140a3a', .95); mist(215, 60, 200, '#140a3a', .8); for (const [w, c] of [[20, '#0b0a18'], [9, '#ffffff']]) { g.strokeStyle = c; g.lineWidth = w; p.forEach(q => g.stroke(q)); g.stroke(soft([20, 128, 160, 116, 300, 122, 440, 112, 380, 134, 300, 138])) } g.restore(); spit(2230, 250, 270, '#ffffff', 46) }
+    /* 中右的圖案 */
+    {
+      const O = '#0b0a18', X = 1782, Y0 = 186, poly = (q, c, w = 11) => { const p = line(q); p.closePath(); g.fillStyle = c; g.fill(p); if (w) { g.strokeStyle = O; g.lineWidth = w; g.stroke(p) } };
+      mist(X, Y0, 270, '#ffb03a', .95); const ray = []; for (let k = 0; k < 32; k++) { const a = k * TAU / 32 - .1, d = k % 2 ? 128 : k % 4 ? 160 : 182; ray.push(X + Math.cos(a) * d, Y0 + Math.sin(a) * d * .96) }
+      poly(ray, '#ff7a1f', 24); g.strokeStyle = '#ffffff'; g.lineWidth = 6; { const p = line(ray); p.closePath(); g.stroke(p) }
+      const q = g.createRadialGradient(X - 36, Y0 - 42, 8, X, Y0, 122); q.addColorStop(0, '#fffbd0'); q.addColorStop(.5, '#ffd92e'); q.addColorStop(1, '#ff9a1a'); g.fillStyle = q; g.beginPath(); g.arc(X, Y0, 116, 0, TAU); g.fill(); g.strokeStyle = O; g.lineWidth = 12; g.stroke();
+      g.strokeStyle = '#ffffff'; g.lineWidth = 11; g.beginPath(); g.arc(X, Y0, 92, 3.5, 4.5); g.stroke(); spit(X, Y0, 235, '#ffd92e', 60);
+      g.strokeStyle = '#ffffff'; g.lineWidth = 34; { const p = line([1686, 494, 1686, 372, 1658, 372, 1782, 268, 1906, 372, 1878, 372, 1878, 494]); p.closePath(); g.stroke(p) }
+      poly([1836, 350, 1836, 280, 1868, 280, 1868, 350], '#a8432f'); poly([1690, 366, 1874, 366, 1874, 494, 1690, 494], '#fff0cf', 13); poly([1690, 366, 1874, 366, 1874, 384, 1690, 384], '#e0b98a', 0); poly([1660, 372, 1782, 270, 1904, 372], '#ff3d5e', 13); g.strokeStyle = '#ffb3c0'; g.lineWidth = 8; g.stroke(line([1704, 352, 1780, 289]));
+      poly([1712, 404, 1766, 404, 1766, 452, 1712, 452], '#ffe14a', 9); g.stroke(line([1739, 404, 1739, 452])); g.stroke(line([1712, 428, 1766, 428])); poly([1800, 402, 1850, 402, 1850, 494, 1800, 494], '#18a7c9', 9); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(1838, 452, 5, 0, TAU); g.fill(); drip(1720, 500, 6, O, 5)
+    }
     /* 牆腳的髒污 */
     { const q = g.createLinearGradient(0, 470, 0, 512); q.addColorStop(0, '#3a383400'); q.addColorStop(1, '#3a3834b0'); g.fillStyle = q; g.fillRect(0, 470, 2560, 42) }
   }
