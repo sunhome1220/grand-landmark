@@ -42,7 +42,7 @@ GY.far = async () => {
   for (const q of CITYDATA.N) if (far(q[2], q[3])) add(...GY.boxOf(q), q[0], YROLD.ready ? YROLD.yearN(q) : 0);
   { const v = bin(CITYXY.B); CITYNEAR.list().forEach((m, i) => { if (m) add(m.x, m.z, v.getUint8(i * 8 + 4), v.getUint8(i * 8 + 5), ang(v.getUint8(i * 8 + 6)), m.h, YROLD.year(m.x, m.z)) }) }
   const n = Q.length, g = GY.geo((B, f) => { B.box(f, 0, 0, 0, 1, 1, 1, new T.Color(1, 1, 1), new T.Color(.82, .82, .82)) }), E = new Float32Array(n * 3), mt = new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: T.DoubleSide }), R = GY.RAMP.toFixed(2);
-  mt.onBeforeCompile = s => { GY.dis(s, GY.uE, 'if(!(vGh<=vGl&&(vGk.y>.003||gyS(vGk.x))||gyS(vGk.y)))discard;'); s.vertexShader = 'attribute vec3 aE;uniform float uE;varying float vGl;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  mt.onBeforeCompile = s => { GY.dis(s, GY.uE, '/*bld*/if(vGk.y>.003)bld(vGk.y,1.,vGl);else bld(vGk.x,1.,-1.);'); s.vertexShader = 'attribute vec3 aE;uniform float uE;varying float vGl;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
  /* 換成大樓時，低矮房子的高度（vGl）以下留著，上面的樓層一段一段加上去 */
  vGk=vec2(gyF(uE-aE.x+.03),gyF(uE-aE.y+.04));float b=step(.003,vGk.y);transformed.y*=mix(aE.z,1.,b);${GY.VH}vGl=aE.z*length(instanceMatrix[1].xyz)+.01;if(max(vGk.x,vGk.y)<.003)transformed=vec3(0.,-60.,0.);`); s.fragmentShader = 'varying float vGl;\n' + s.fragmentShader }; mt.customProgramCacheKey = () => 'gyfar'; FC.skBox(mt, 'far', { hist: 'far' });
   const m = new T.InstancedMesh(g, mt, n), A = m.instanceMatrix.array, C = ['#cdc8be', '#bfbbb2', '#b3b1ab', '#c4baac', '#adb0b1', '#bda791', '#a89d93', '#a39c8e'].map(c => GY.col(c)), r = GY.rand(1976);

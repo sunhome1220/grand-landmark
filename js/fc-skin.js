@@ -2,7 +2,7 @@
    窗、樓板線、屋瓦、面磚都由著色器依公尺算出來，不用貼圖，也不加面數；遠看時平均成一個顏色，不會閃（做法同 js/facades-nb.js）。
    示意：背景大樓的窗戶、屋頂、水塔都不是照片對照，只依年代和高度分四種樣子：0 矮瓦房、1 戰前與戰後初期、2 1960–80 年代、3 近代大樓。
    每個頂點多帶兩組資料：aS＝[沿牆, 高度, 牆長, 牆高]、aT＝[亂數, 樣式, 種類, 投光]。
-   種類：0 牆、1 屋頂、2 面磚、3 銅瓦、4 石板、5 玻璃窗、6 青銅、7 素面、8 紅色丸瓦、9 浮雕、10 花格。
+   種類：0 牆、1 屋頂、2 面磚、3 銅瓦、4 石板、5 玻璃窗、6 青銅、7 素面、8 紅色丸瓦、9 浮雕、10 花格、11 素色大樓的牆、12 素色大樓的屋頂（只為了換年代時照工法蓋，外觀不變）。
    投光：aT 第四個值大於 0 的牆，1999 年廣場整修後才亮（沒有查到中山堂外牆投光的資料，是示意） */
 FC.SKIN = `
 varying vec4 vSa;varying vec4 vSb;uniform float uE;vec3 skE=vec3(0.);float skR=-1.;
@@ -65,12 +65,38 @@ vec3 skMat(vec3 c,vec2 f){
  else{vec2 q=vec2(p.x+p.y,p.x-p.y);float a=max(skS(q.x,f.x+f.y,.36,0.,.13),skS(q.y,f.x+f.y,.36,0.,.13));c=mix(vec3(.012),c,a);}
  if(vSb.w>.01){float y=max(p.y-(k<4.5&&k>1.5?vSa.z:0.),0.),z=.5+.5*cos(p.x*1.5),b=exp(-y/7.)*(.45+.55*mix(1.,z,exp(-y/3.)));skE+=c*vec3(1.,.74,.44)*1.3*b*vSb.w*smoothstep(${FC.e(1998.8).toFixed(4)},${FC.e(2000).toFixed(4)},uE);}
  return c;}
-vec3 skin(vec3 c){vec2 f=max(fwidth(vSa.xy),vec2(1e-4));float k=vSb.z;return k<.5?skWall(c,f):k<1.5?skRoof(c,f):skMat(c,f);}
+vec3 skin(vec3 c){vec2 f=max(fwidth(vSa.xy),vec2(1e-4));float k=vSb.z;return k>10.5?c:k<.5?skWall(c,f):k<1.5?skRoof(c,f):skMat(c,f);}
+`;
+/* 背景大樓依工法有不同的蓋法（Sean 2026/12/31：「依不同類型建築有不同變化方式？」「或簡單用高度區分工法？」）。
+   資料裡沒有每棟的構造，用高度、年代推估，不是查證：
+     磚造＝18 m 以下（約五層樓）、1985 年以前：磚牆一皮一皮砌高，再抹成外牆
+     RC＝50 m 以下：樓板和柱子一層一層往上，外牆跟著貼
+     SRC＝50–100 m（50 m 起是法規的高層建築）：鋼骨先上，包混凝土，再貼外牆
+     SC＝100 m 以上：鋼骨先上，再掛帷幕牆
+   bld(進度, 還在, 年代, 舊屋高) 決定這一點現在畫什麼：gyB＝0 完工、1 磚、2 混凝土、3 鋼骨；還沒蓋到就不畫 */
+FC.BLD = `
+int gyB=0;float gyU=1.;varying float vGe;
+void bld(float t,float o,float ol){
+ float k=vSb.z;if(k>10.5)k-=11.;if(k>1.5){if(!gyS(min(t,o)))discard;return;}
+ if(t>.9999&&o>.9999)return;
+ bool rf=k>.5;float H=max(rf?vGh:vSa.w,.5),y=rf?H:clamp(vSa.y,0.,H),L=max(vSa.z,.1);
+ bool br=H<=18.&&vGe<3.65;float n=br?max(2.,floor(H/.9)):clamp(floor(H/3.3+.5),2.,40.),q=min(floor(y/H*n+1e-4),n-1.)/n;
+ if(o<.9999&&o<.04+.9*(rf?1.:q))discard;
+ if(t>.9999)return;
+ float a,b,c;if(br){a=b=.02+.55*q;c=.42+.53*q;}else if(H<=50.){a=b=.02+.6*q;c=.32+.63*q;}else if(H<=100.){a=.02+.45*q;b=.2+.52*q;c=.4+.55*q;}else{a=.02+.52*q;b=2.;c=.38+.57*q;}
+ if(t>=(rf?.95:c))return;
+ if(t<(rf?1.:a)){if(y<=ol)return;discard;}
+ gyB=t<b?3:br?1:2;if(br)return;
+ vec2 f=max(fwidth(vSa.xy),vec2(1e-4));float fh=H/n,p=L/max(1.,floor(L/6.+.5)),w=gyB==3?.32:.55,u=mod(vSa.x+w*.5,p),z=mod(y,fh);
+ if(f.x>p*.3||f.y>fh*.45)gyU=.35;else if(u>w&&z>w)discard;   /* 太遠、太斜看不清格子時不挖洞，只淡淡上色，免得閃 */
+}
+vec3 bldC(vec3 c){if(gyB==0)return c;skE=vec3(0.);skR=.9;float y=vSa.y;if(gyB==1){float r=floor(y/.3);return vec3(.30,.145,.095)*(.86+.28*skH(vec2(floor((vSa.x+.3*mod(r,2.))/.6),r)));}
+ return mix(c,gyB==2?vec3(.36,.35,.33)*(.9+.2*skN(vec2(vSa.x,y)*.7)):vec3(.27,.095,.06),gyU);}
 `;
 /* uSk＝主頁的方塊要不要畫窗（只有時間軸開） */
 FC.uSk = { value: 0 };
-FC.skFrag = (s, on) => { s.uniforms.uN = GY.uN; if (on) s.uniforms.uSk = FC.uSk; let f = s.fragmentShader; if (!/uniform float uN;/.test(f)) f = 'uniform float uN;\n' + f; const G = on ? 'if(uSk>.5)' : '';
-  s.fragmentShader = f.replace('#include <common>', '#include <common>\n' + (on ? 'uniform float uSk;' : '') + FC.SKIN).replace('#include <color_fragment>', `#include <color_fragment>\n ${G}diffuseColor.rgb=skin(diffuseColor.rgb);`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n if(skR>=0.)roughnessFactor=skR;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=skE*uN;') };
+FC.skFrag = (s, on) => { s.uniforms.uN = GY.uN; const GEB = s.fragmentShader.includes('/*bld*/'), bd = s.fragmentShader.includes(GY.CUT) || GEB; if (bd) { s.vertexShader = 'varying float vGe;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vGe=' + (GEB ? 'vGk.y>.003?aE.y:aE.x;' : 'aE.x;')); s.fragmentShader = s.fragmentShader.replace(GY.CUT, 'bld(vGk.x,vGk.y,-1.);') } if (on) s.uniforms.uSk = FC.uSk; let f = s.fragmentShader; if (!/uniform float uN;/.test(f)) f = 'uniform float uN;\n' + f; const G = on ? 'if(uSk>.5)' : '';
+  s.fragmentShader = f.replace('#include <common>', '#include <common>\n' + (on ? 'uniform float uSk;' : '') + FC.SKIN + (bd ? FC.BLD : '')).replace('#include <color_fragment>', `#include <color_fragment>\n ${G}diffuseColor.rgb=skin(diffuseColor.rgb);${bd ? 'diffuseColor.rgb=bldC(diffuseColor.rgb);' : ''}`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n if(skR>=0.)roughnessFactor=skR;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=skE*uN;') };
 FC.skMat = N => N.skin = N.skin || (() => { const m = GY.patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: T.DoubleSide }), N.uE), was = m.onBeforeCompile; m.onBeforeCompile = s => { was(s); FC.skFrag(s); s.vertexShader = 'attribute vec4 aS;attribute vec4 aT;varying vec4 vSa;varying vec4 vSb;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vSa=aS;vSb=vec4(aT.x/255.,aT.y,aT.z,aT.w/255.);') }; m.customProgramCacheKey = () => 'fcskin'; return m })();
 /* 方塊（InstancedMesh）：直接用實例的長寬高算公尺，不用多帶資料。b＝方塊底面的 y、low＝埋進地面多少 */
 FC.skBox = (m, key, { b = 0, low = 0, hist = '', gate = false } = {}) => { if (m.userData.sk) return; m.userData.sk = 1; const was = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { if (was) was.call(m, s, r); if (!s.uniforms.uE) s.uniforms.uE = GY.uE; FC.skFrag(s, gate);
@@ -82,6 +108,8 @@ FC.skBox = (m, key, { b = 0, low = 0, hist = '', gate = false } = {}) => { if (m
 /* 主頁「今天」的遠近方塊：進時間軸才加窗，離開就關，一般模式的畫面不變 */
 FC.skMain = on => { FC.uSk.value = on ? 1 : 0; if (on) S.traverse(m => { if (!m.isInstancedMesh || m.geometry.type !== 'BoxGeometry' || !m.material.isMeshStandardMaterial || m.material.userData.sk || m.material.map || m.material.transparent || !m.instanceColor || m.count < 60) return; const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); const y = g.boundingBox; if (Math.abs(y.max.y - y.min.y - 1) > .01 || Math.abs(y.max.x - .5) > .01) return; const c = y.min.y < -.4; FC.skBox(m.material, 'main' + (c ? 1 : 0), { b: c ? -.5 : 0, low: c ? 1.2 : 0, gate: true }) }) };
 
+/* 素色大樓：外觀和一般合併網格一樣，只多帶牆長、樓高 */
+FC.plain = () => { const B = new FC.SkBatch(); B.prism = (p, y0, h, col, top) => { p.forEach((a, i) => { const b = p[(i + 1) % p.length], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < .01) return; B.K = 11; B.loc = q => [((q[0] - a[0]) * dx + (q[2] - a[1]) * dz) / L, q[1] - y0, L, h]; B.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y0 + h, b[1]], [a[0], y0 + h, a[1]], col) }); B.K = 12; B.loc = null; B.poly(p, y0 + h, top || col) }; return B };
 /* 帶材質資料的合併網格。K＝種類、sd＝亂數、st＝樣式、fl＝投光、y0＝投光燈的高度；loc(點)＝自訂座標 */
 FC.SkBatch = class extends FC.Batch {
   constructor() { super(); this.s = []; this.t = []; this.K = 7; this.sd = 0; this.st = 0; this.fl = 0; this.y0 = 0; this.loc = null }

@@ -7,7 +7,7 @@ GY.now = () => {
   /* 沿街的樓：每一面朝貴陽街的牆補上騎樓開口、柱子、樓層窗帶、招牌色塊 */
   B.E = E1; const st = [];
   for (const b of CITYWH.N) {
-    const p = []; for (let i = 2; i < b.length; i += 2) p.push([b[i] - GY.OX, b[i + 1] - GY.OZ]); if (p.length < 3) continue; let ar = 0; p.forEach((a, i) => { const c = p[(i + 1) % p.length]; ar += a[0] * c[1] - c[0] * a[1] });
+    const p = []; for (let i = 2; i < b.length; i += 2) p.push([b[i] - GY.OX, b[i + 1] - GY.OZ]); if (p.length < 3) continue; B.E = [Math.min(4.1, Math.max(E1[0], (GY.bE && GY.bE.get(b) || 0) + .2)), 9];   /* 牆蓋好才有窗 */ let ar = 0; p.forEach((a, i) => { const c = p[(i + 1) % p.length]; ar += a[0] * c[1] - c[0] * a[1] });
     p.forEach((a, i) => {
       const c = p[(i + 1) % p.length], dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz), mx = (a[0] + c[0]) / 2, mz = (a[1] + c[1]) / 2; if (L < 3 || mx < -200 || mx > 400 || GYG.own(mx, mz)) return;
       { /* 不臨街的牆面也補窗，轉角和巷口才不會是一整片白牆 */
@@ -22,6 +22,7 @@ GY.now = () => {
       B.g = .3; for (let y = g1 + 1.1; y < hh - 1.6; y += 3.2) for (let k = 0; k < n; k++) { if (r() < .06) continue; B.g = r() < .5 ? .34 : .02; const q = r() < .2 ? 1.1 : .55; B.quad(f(k * w + q, y, .05), f((k + 1) * w - q, y, .05), f((k + 1) * w - q, y + 1.45, .05), f(k * w + q, y + 1.45, .05), r() < .5 ? GL : DK); if (r() < .25) { B.g = 0; B.box(f, k * w + w * .5, .3, y - .75, .8, .5, .55, WT); B.g = .3 } } B.g = 0
     })
   }
+  B.E = E1;
   /* 機車格：一列一列的小色塊；行道樹 */
   const sc = [], tr = [], SCT = GY.geo((B, f) => { B.box(f, 0, 0, .25, 1.35, .32, .42, C('#6f7a80')); B.box(f, -.15, 0, .67, .7, .28, .12, C('#2f3336')); B.box(f, .55, 0, .3, .16, .4, .75, C('#8f9aa0')); B.box(f, -.5, 0, 0, .42, .12, .42, C('#26282a')); B.box(f, .55, 0, 0, .42, .12, .42, C('#26282a')) });
   for (const s of [-1, 1]) for (let x = -196; x < 206; x += 1) { const zc = GY.zc(x), on = Math.sin(x * .11 + s) > .15 && !(x > -8 && x < 10) && !(x > 72 && x < 86) && Math.abs(x + 145) > 7 && !(x > -48 && x < -24 && s > 0); if (on && r() < .85) sc.push({ x, z: zc + s * 6.1, a: Math.PI / 2 + (r() - .5) * .2, s: 1, E: E1 }) }
