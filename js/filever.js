@@ -1,5 +1,5 @@
 // 由 tools/bump_version.js 產生，請勿手動修改。每個檔案最後修改的版本號和內容指紋
-const SITE_VER = '2026-12-31.2231';
+const SITE_VER = '2026-12-31.2250';
 const FILEV = {
   "css/dinghe.css": "2026-12-31.2144-9cec39f1",
   "css/drone.css": "2026-12-31.2151-7398115b",
@@ -11,7 +11,7 @@ const FILEV = {
   "css/timeline.css": "2026-12-31.2137-7a0c5675",
   "css/years.css": "2026-12-31.1856-268f1f0e",
   "data/canals.js": "2026-12-31.2027-b3abe6f4",
-  "data/changelog.js": "2026-12-31.2231-96fb1a6d",
+  "data/changelog.js": "2026-12-31.2250-5099864b",
   "data/city.js": "2026-12-31.9999-95e5330c",
   "data/citybq.js": "2026-12-31.9999-4b0ebacf",
   "data/cityfar.js": "2026-12-31.9999-1049e337",
@@ -78,7 +78,7 @@ const FILEV = {
   "js/dinghe-gate.js": "2026-12-31.2144-0e1d5031",
   "js/dinghe.js": "2026-12-31.2144-439d3246",
   "js/director.js": "2026-12-31.9999-15c7cc02",
-  "js/drone.js": "2026-12-31.2148-e1cbe195",
+  "js/drone.js": "2026-12-31.2250-27366152",
   "js/facades-nb.js": "2026-12-31.9999-ce5a90ee",
   "js/facades-one.js": "2026-12-31.9999-1b45394e",
   "js/facades-park.js": "2026-12-31.9999-a1c639df",
@@ -97,10 +97,10 @@ const FILEV = {
   "js/fc-west.js": "2026-12-31.9999-9c471a6a",
   "js/fc-ximen.js": "2026-12-31.9999-54a580d1",
   "js/fc-zhongshan.js": "2026-12-31.9999-b2bfeb53",
-  "js/find-items.js": "2026-12-31.9999-d07314d5",
+  "js/find-items.js": "2026-12-31.2250-f84fe67f",
   "js/find-sight.js": "2026-12-31.9999-fcd9088a",
   "js/find-view.js": "2026-12-31.2148-6b3342bd",
-  "js/find.js": "2026-12-31.2148-f71edcc2",
+  "js/find.js": "2026-12-31.2250-ede5cdec",
   "js/fireworks.js": "2026-12-31.2231-11144ff2",
   "js/futuretw.js": "2026-12-31.9999-0b2b3fe0",
   "js/greenery.js": "2026-12-31.9999-8da68694",
@@ -118,7 +118,7 @@ const FILEV = {
   "js/gy-town.js": "2026-12-31.9999-93c2f3b0",
   "js/gy-xie.js": "2026-12-31.9999-2c8954b9",
   "js/history-app.js": "2026-12-31.1719-3063c49a",
-  "js/history-find.js": "2026-12-31.2148-e67deacf",
+  "js/history-find.js": "2026-12-31.2250-d4331ba5",
   "js/history-stub.js": "2026-12-31.9999-238adc59",
   "js/hq.js": "2026-12-31.9999-aed3aab7",
   "js/infopark.js": "2026-12-31.9999-ce00b58e",
