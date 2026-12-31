@@ -35,11 +35,11 @@ body.droning #view>*:not(canvas):not(#hud):not(#tlui):not(#toast):not(#drn):not(
 body.droning #tlui#tlui>*:not(#tl-lab):not(#tlp){display:none!important}
 /* 年代面板留著，只剩年份、滑桿、年代按鈕；疊在拖曳轉向的那一層上面，標籤在它下面 */
 body.droning #tlui{z-index:auto}body.droning #tlp,body.droning #yrp{z-index:31}
-body.droning #tlp .tl-pl [data-p],body.droning #tlp .tl-vw,body.droning #tlp .tl-ch,body.droning #tlp #tl-go,body.droning #yrp small,body.droning #yr-r1{display:none}body.droning #tlp .tl-pl{grid-template-columns:1fr 1fr}
+body.droning #tlp .tl-pop,body.droning #tlp .tl-bar,body.droning #yrp small,body.droning #yr-r1{display:none}
 @media (max-height:500px) and (orientation:landscape){
  body.droning #tlp,body.droning #yrp{left:0;right:0;width:calc(100% - 340px);margin:0 auto;border-radius:14px 14px 0 0;padding:4px 12px 6px}
  body.droning #tlp .tl-ys,body.droning #yrp .yr-b{display:none}
- body.droning #tlp .tl-pl{position:static;width:auto;margin-bottom:2px}body.droning #tlp .tl-rw{width:100%}body.droning #tl-min{display:none}
+ body.droning #tlp .tl-rw{width:100%}body.droning #tl-min{display:none}
 }
 body.droning #a2hs{display:none!important}
 /* 拖曳時下方面板變淡，面板後面的地面也能當落點 */

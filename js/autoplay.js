@@ -2,6 +2,7 @@
    時間軸（js/timeline.js）和 3D 頁的年份面板（js/years.js）共用。速度是「每秒走幾年」，兩邊用同一個設定。
    AUTOP.add(按鈕要放的容器, o) 會放進「播放／暫停」和「速度」兩顆按鈕，傳回 { on, stop, sync }。
    o.get()＝目前年份；o.set(年)＝換年份；o.min()、o.max()＝起訖；o.ok()＝現在能不能播（切到別的模式就停）；o.hold()＝暫時等一下（正在拖滑桿、正在飛往某一年）；o.gap＝兩次換年份至少隔幾毫秒；o.start()＝按下播放時先做的事。
+   o.box2＝速度鈕另外放的地方；o.icon＝播放鈕只畫圖示。
    播到最後一年就停，再按一次從頭播。播放中手動換了年份，就從新的年份接著播。 */
 const AUTOP = (() => {
   const SPD = [2, 5, 10, 20], KEY = 'qiaolian-play-spd', all = []; let sp = 5;
@@ -9,9 +10,9 @@ const AUTOP = (() => {
   const mk = (box, c, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = c; b.addEventListener('click', f); box.appendChild(b); return b };
   function add(box, o) {
     let raf = 0, last = 0, acc = 0, y = 0, seen = NaN;
-    const bp = mk(box, 'ap-go', () => raf ? stop() : go()), bs = mk(box, 'ap-sp', () => { sp = SPD[(SPD.indexOf(sp) + 1) % SPD.length]; try { localStorage.setItem(KEY, sp) } catch (_) { } all.forEach(a => a.sync()) });
+    const bp = mk(box, 'ap-go', () => raf ? stop() : go()), bs = mk(o.box2 || box, 'ap-sp', () => { sp = SPD[(SPD.indexOf(sp) + 1) % SPD.length]; try { localStorage.setItem(KEY, sp) } catch (_) { } all.forEach(a => a.sync()) });
     const sync = () => {
-      bp.textContent = raf ? '⏸ 暫停' : '▶ 播放'; bp.classList.toggle('on', !!raf); bp.setAttribute('aria-label', raf ? '暫停年代播放' : '自動播放年代');
+      if (o.icon) bp.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="${raf ? 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z' : 'M8 4.8v14.4L19.5 12z'}"/></svg>`; else bp.textContent = raf ? '⏸ 暫停' : '▶ 播放'; bp.classList.toggle('on', !!raf); bp.setAttribute('aria-label', raf ? '暫停年代播放' : '自動播放年代');
       bs.textContent = `每秒 ${sp} 年`; bs.setAttribute('aria-label', `播放速度：每秒 ${sp} 年，按一下換速度`)
     };
     const stop = () => { if (!raf) return; cancelAnimationFrame(raf); raf = 0; sync() };

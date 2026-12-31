@@ -100,7 +100,7 @@ const TREC = (() => {
   const guide = $('div', { id: 'tr-guide', hidden: '' }, '<b class="g-v1"></b><b class="g-v2"></b><b class="g-h1"></b><b class="g-h2"></b><div class="g-safe"></div>');
   const sg = $('div', { id: 'tl-sig', hidden: '' }, '《台北第一街》© sunhome1220'), geo = $('div', { id: 'tl-geo', hidden: '' }, '<svg viewBox="-20 -20 40 40"><g><path d="M0-13 5 4 0 1-5 4Z" fill="#fff"/><text y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">北</text></g></svg><p><i></i><span></span></p>'), ndl = geo.querySelector('g'), gb = geo.querySelector('i'), bt = geo.querySelector('span');
   fr.append(dip, guide, cd, nt, geo, sg); ui.prepend(mk); ui.append(sh, bar, hint);
-  const open = $('button', { type: 'button', id: 'tl-go' }, '🎬 錄影'); ui.querySelector('#tl-min').before(open);
+  const open = $('button', { type: 'button', id: 'tl-go' }, '🎬 錄影'); ui.querySelector('.tl-ch').append(open);
   const q = x => bar.querySelector(x), rg = q('#tr-r');
   const fmtE = e => !TL.on ? '今天' : (e > 3.97 && e < 4.03 ? '今天' : String(Math.round(TL.G.year(e))));
   const btnYrLabel = i => !TL.on ? '' : (i < 4 ? TL.G.YR[i] : i === 4 ? '今天' : '2036');
