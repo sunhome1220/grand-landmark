@@ -15,7 +15,7 @@ const DRONE = (() => {
   const ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M13 15 21 21M35 15 27 21M13 33 21 27M35 33 27 27"/><ellipse cx="12" cy="13" rx="8" ry="3.4"/><ellipse cx="36" cy="13" rx="8" ry="3.4"/><ellipse cx="12" cy="34" rx="8" ry="3.4"/><ellipse cx="36" cy="34" rx="8" ry="3.4"/></g><rect x="17.5" y="17.5" width="13" height="13" rx="4.5" fill="currentColor"/><circle cx="24" cy="24.5" r="2.7" fill="#14181e"/></svg>';
   const el = document.createElement('div'); el.id = 'drn'; el.style.setProperty('display', 'block', 'important');   /* 時間軸會把其他元件都藏起來（css/timeline.css），這個要留著 */
   el.innerHTML = `<button type="button" id="drn-b" aria-label="空拍機：拖到畫面上起飛" title="拖到畫面上起飛" hidden>${ICON}</button><div id="drn-g" hidden>${ICON}</div>
-<div id="drn-f" hidden><div id="drn-pad"></div><button type="button" id="drn-x">✕ 降落</button><button type="button" id="drn-q">🔍 搜尋</button><div id="drn-s" role="status"></div><button type="button" id="drn-v"></button><button type="button" id="drn-o" aria-expanded="false" aria-controls="drn-m">⋯ 選項</button><div id="drn-m" hidden><button type="button" id="drn-y">🗓 年份</button><button type="button" id="drn-w" hidden>🎆 煙火</button><button type="button" id="drn-p" aria-pressed="false">🧱 穿牆：關</button><button type="button" id="drn-t"></button></div>
+<div id="drn-f" hidden><div id="drn-pad"></div><button type="button" id="drn-x">✕ 降落</button><button type="button" id="drn-q">🔍 搜尋</button><div id="drn-s" role="status"></div><button type="button" id="drn-v"></button><button type="button" id="drn-o" aria-expanded="false" aria-controls="drn-m">⋯ 選項</button><div id="drn-m" hidden><button type="button" id="drn-y">🗓 年份</button><button type="button" id="drn-w" hidden>🎆 煙火</button><button type="button" id="drn-p" aria-pressed="false">🧱 穿牆：關</button><button type="button" id="drn-k" hidden>🔒 司法大廈密碼</button><button type="button" id="drn-t"></button></div>
 <div id="drn-j" aria-label="搖桿：前後與左右平移"><i></i></div><div id="drn-l"><button type="button" data-u="1" aria-label="上升">▲</button><button type="button" data-u="-1" aria-label="下降">▼</button></div>
 <div id="drn-h"></div></div>`;
   view.appendChild(el);
@@ -33,6 +33,8 @@ const DRONE = (() => {
     for (let i = 0; i < 16; i++) { const k = (t0 + t1) / 2; if (dig(k)) t1 = k; else t0 = k } at(t1);
     const [X, Z, L] = lim(); return Math.hypot(q.x - X, q.z - Z) > L ? null : new T.Vector3(q.x, gy(q.x, q.z), q.z)
   }
+  /* 司法大廈沒有密碼進不去（js/court-lock.js），開著穿牆也一樣 */
+  const court = (P = p) => (tl() || typeof FC !== 'undefined' && FC.homeG) && COURT.hold(P, tl() ? TL.G.year(TL.st.e) : typeof YRS !== 'undefined' && YRS.st.Y != null ? YRS.st.Y : 2026);
   /* 落點正下方的屋頂：起飛點要高過它。只看今天的場景；歷史場景的房子矮，60 公尺就夠 */
   function roof(x, z) {
     if (tl() && TL.st.e < 3.95) return 0; const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true };
@@ -49,7 +51,7 @@ const DRONE = (() => {
     if (typeof FC === 'undefined' || !FC.GATES || !(tl() || FC.homeG)) return null; const Y = tl() ? TL.G.year(TL.st.e) : 2026; let r = null;
     for (const g of FC.GATES) { if (Y < 1884 || g.gone && Y > 1900) continue; const c = FC.w(g.u, 0, g.v), X = c[0] + FC.OX, Z = c[2] + FC.OZ, d = Math.hypot(x - X, z - Z); if (d > far || r && r.d < d) continue; const s = FC.side(g.face)(0, 0, 0), e = FC.side(g.face)(1, 0, 0), o = FC.side(g.face)(0, 0, 1), ux = e[0] - s[0], uz = e[2] - s[2]; r = { d, x: X, z: Z, yaw: Math.atan2(s[0] - o[0], o[2] - s[2]), up: (g.k === 'grand' ? 6 : 5.6) + 1.9, in: Math.abs((x - X) * ux + (z - Z) * uz) < g.w / 2 - .6 && Math.abs((z - Z) * ux - (x - X) * uz) < g.d / 2 - .6 } }
     /* 司法大廈的大廳（js/fc-court.js）：同樣放慢、停在室內 */
-    const h = FC.HALL && FC.HALL.at; if (h && Y >= h.y0) { const dx = x - h.x, dz = z - h.z, d = Math.hypot(dx, dz), c = Math.cos(h.yaw), s = Math.sin(h.yaw); if (d <= Math.min(far, 24) && !(r && r.d < d)) r = { d, x: h.x, z: h.z, yaw: h.yaw, up: h.up, in: Math.abs(dx * c + dz * s) < h.hu && Math.abs(dz * c - dx * s) < h.hv } }
+    const h = FC.HALL && FC.HALL.at; if (h && COURT.open && Y >= h.y0) { const dx = x - h.x, dz = z - h.z, d = Math.hypot(dx, dz), c = Math.cos(h.yaw), s = Math.sin(h.yaw); if (d <= Math.min(far, 24) && !(r && r.d < d)) r = { d, x: h.x, z: h.z, yaw: h.yaw, up: h.up, in: Math.abs(dx * c + dz * s) < h.hu && Math.abs(dz * c - dx * s) < h.hv } }
     return r
   }
 
@@ -73,11 +75,11 @@ const DRONE = (() => {
   function visit(P, G, end) {
     if (!on || tw && tw.end) return false; if (end) bye = end; const [X, Z, L] = lim(), d = Math.hypot(P.x - X, P.z - Z), out = d > L, k = out ? (L - 5) / d : 1, y0 = yawOf(), a0 = Math.asin(clamp(w.y, -1, 1));
     p.set(X + (P.x - X) * k, 0, Z + (P.z - Z) * k); p.y = clamp(P.y, gy(p.x, p.z) + 2, TOP); y = Math.atan2(G.x - p.x, p.z - G.z); a = clamp(Math.atan2(G.y - p.y, Math.hypot(G.x - p.x, G.z - p.z)), -1.5, .55);
-    v.set(0, 0, 0); vy = va = 0; keys.clear(); flat = lev = inn = false; document.body.classList.remove('indoors'); const D = cam.position.distanceTo(p), dy = Math.atan2(Math.sin(y - y0), Math.cos(y - y0));
+    court(); v.set(0, 0, 0); vy = va = 0; keys.clear(); flat = lev = inn = false; document.body.classList.remove('indoors'); const D = cam.position.distanceTo(p), dy = Math.atan2(Math.sin(y - y0), Math.cos(y - y0));
     go(p.clone(), aim(p, y, a), clamp(1200 + D * .6, 1400, 4500)); tw.turn = { y0, a0, dy, da: a - a0, up: clamp(D * .12, 0, 260) }; if (out) say('這裡在空拍機範圍外，停在最近的地方朝它看'); return out
   }
   /* 選項：年份、煙火、換 3D／歷史模式（Sean 2026/12/31：「選項裡可切換原3d與歷史模式」） */
-  function menu(o) { if ($('m').hidden === !o) return; $('m').hidden = !o; $('o').setAttribute('aria-expanded', o); if (o) $('t').textContent = tl() ? '🏙 換成 3D 模式' : '🕰 換成歷史模式' }
+  function menu(o) { if ($('m').hidden === !o) return; $('m').hidden = !o; $('o').setAttribute('aria-expanded', o); if (o) $('k').hidden = COURT.open || !COURT.near(p); if (o) $('t').textContent = tl() ? '🏙 換成 3D 模式' : '🕰 換成歷史模式' }
   /* 換模式後接著飛：同一個位置、同一個方向。歷史場景範圍較小，超出時從它的起始畫面起飛。獨立的歷史頁沒有 3D 場景，帶著位置開主頁 */
   async function swap() {
     if (!on || tw && tw.end) return; const s = { x: p.x, y: p.y, z: p.z, yaw: y, tilt: a }, h = tl(); menu(false);
@@ -108,7 +110,7 @@ const DRONE = (() => {
     w.set(Math.sin(y) * fw + Math.cos(y) * rt, 0, Math.sin(y) * rt - Math.cos(y) * fw); if (w.length() > 1) w.normalize(); const G = gate(p.x, p.z, 45), cap = G ? 3 + 107 * Math.max(clamp((G.d - 12) / 33, 0, 1), clamp((p.y - 18) / 40, 0, 1)) ** 1.5 : 999, sp = Math.min(LV[lv][1], cap); w.multiplyScalar(sp); w.y = up * Math.min(LV[lv][1] * .6, cap); v.lerp(w, 1 - Math.exp(-dt / .4)); if (v.lengthSq() < 1e-4) v.set(0, 0, 0); 
     /* 城門樓、司法大廈大廳附近照原本的方式飛進去，不擋 */
     if (!thru && !(G && G.d < 24) && DWALL.hold(home.tl && TL.st.e < 3.95 ? GY.H : S, p, v, dt) && !told) { told = true; say('碰到牆了。想穿過去，按「⋯ 選項」打開穿牆') }
-    p.addScaledVector(v, dt);
+    p.addScaledVector(v, dt); if (court()) v.multiplyScalar(.6);
     vy += (tn * .95 - vy) * f; va += (tl2 * .6 - va) * f; y += vy * dt; a = clamp(a + va * dt, -1.5, .55);
     const [X, Z, L] = lim(), dx = p.x - X, dz = p.z - Z, d = Math.hypot(dx, dz); if (d > L) { p.x = X + dx * L / d; p.z = Z + dz * L / d }
     const fl = G && G.in && p.y > G.up - 1.2, lo = fl ? G.up : gy(p.x, p.z) + 2; if (fl && !flat && p.y < G.up + .3) { flat = true; lev = true } else if (!fl) flat = false; if (flat !== inn) document.body.classList.toggle('indoors', inn = flat); if (lev) { a += (.02 - a) * f * .5; if (Math.abs(a - .02) < .01 || va || !fl) lev = false } if (p.y < lo) { p.y = lo; if (v.y < 0) v.y = 0 } if (p.y > TOP) { p.y = TOP; if (v.y > 0) v.y = 0 }
@@ -143,13 +145,14 @@ const DRONE = (() => {
     const end = e => { if (e.pointerId !== id) return; id = null; joy = [0, 0]; knob.style.transform = '' }; J.addEventListener('pointerup', end); J.addEventListener('pointercancel', end) }
   $('l').querySelectorAll('button').forEach(b => { b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); lift = +b.dataset.u }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { lift = 0 }) });
   $('q').addEventListener('click', e => { e.currentTarget.blur(); search() }); $('x').addEventListener('click', land); $('y').addEventListener('click', () => { menu(false); YRS.open(true); hud(true) }); $('o').addEventListener('click', e => { e.currentTarget.blur(); menu($('m').hidden) }); $('t').addEventListener('click', swap);
+  $('k').addEventListener('click', () => { menu(false); COURT.ask() });
   $('p').addEventListener('click', () => { thru = !thru; DWALL.reset(); const b = $('p'); b.textContent = '🧱 穿牆：' + (thru ? '開' : '關'); b.setAttribute('aria-pressed', thru); b.classList.toggle('on', thru); menu(false) });
   /* 在淡江大橋附近、煙火不在畫面裡：轉過去看 */
   $('w').addEventListener('click', () => { menu(false); fwBtn.click(); if (FW.on && FW.tk.near() && !FW.tk.seen()) { const q = V.tkf; visit(new T.Vector3(...q.p), new T.Vector3(...q.t)); FW.tk.start(2.5) } hud(true) });
   $('v').addEventListener('click', e => { speed(lv + 1); e.currentTarget.blur() }); el.addEventListener('contextmenu', e => e.preventDefault());
   $('h').textContent = matchMedia('(any-pointer:coarse)').matches ? '左邊搖桿前後平移，右邊按鈕升降，滑動畫面轉方向' : 'W A S D 移動・Q E 降升・拖曳畫面或 ← → 轉方向・F 換速度・Esc 降落' + (window.APP_ENTRY === 'history' ? '・Z X 換年代' : '');
   const MOVE = /^(Key[WASDQEZX]|Arrow(Up|Down|Left|Right)|Space)$/;
-  addEventListener('keydown', e => { if (!on || e.ctrlKey || e.metaKey || e.altKey) return; if (finding()) { if (e.isComposing || e.code !== 'Escape') return; unsearch(); e.preventDefault(); e.stopImmediatePropagation(); return }   /* 打字時 W A S D 不能拿去飛 */
+  addEventListener('keydown', e => { if (!on || e.ctrlKey || e.metaKey || e.altKey) return; if (COURT.asking) { if (e.code === 'Escape' && !e.isComposing) { COURT.close(); e.preventDefault(); e.stopImmediatePropagation() } return } if (finding()) { if (e.isComposing || e.code !== 'Escape') return; unsearch(); e.preventDefault(); e.stopImmediatePropagation(); return }   /* 打字時 W A S D 不能拿去飛 */
     if (MOVE.test(e.code)) keys.add(e.code); else if (e.code === 'Escape') { if ($('m').hidden) land(); else menu(false) } else if (e.code === 'KeyF') { if (!e.repeat) speed(lv + 1) } else return; e.preventDefault(); e.stopImmediatePropagation() }, true);
   addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); lift = 0; joy = [0, 0]; knob.style.transform = '' });
 
