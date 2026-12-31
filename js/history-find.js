@@ -81,10 +81,12 @@ const HFIND = (() => {
     let x, z, top, r; if (l) { const b = l.lm && l.lm.box; x = l.v.x; z = l.v.z; top = l.v.y; r = b ? Math.max(b[2], b[3]) / 2 : l.canal ? 260 : l.own ? 260 : 45 } else { const i = o.i; x = i.cx || i.x; z = i.cz || i.z; top = (i.y0 || 0) + i.h; r = Math.min(260, Math.max(20, ...i.b.map(q => { let m = 0; for (let k = 0; k < q[0].length; k += 2) m = Math.max(m, Math.hypot(q[0][k] - x, q[0][k + 1] - z)); return m }))) }
     const tall = view.clientWidth < view.clientHeight, D = Math.min(2600, Math.max(130, r * 3.2, top * 2.4) * (tall ? 1.3 : 1)), t = new T.Vector3(x, top * .42, z), v = cam.position.clone().sub(ctl.target); v.y = 0; if (v.lengthSq() < 1) v.set(-.6, 0, .8); v.normalize();
     const P = .62, pos = t.clone().add(new T.Vector3(v.x * Math.cos(P) * D, Math.sin(P) * D, v.z * Math.cos(P) * D));
-    TL.st.view = ''; TL.st.cam = { t0: performance.now(), p0: cam.position.clone(), g0: ctl.target.clone(), p1: pos, g1: t, ms: 1800 }; TL.flags();
+    /* 空拍機飛行中（js/drone.js）：空拍機飛過去，仍在空拍機模式 */
+    const fly = typeof DRONE !== 'undefined' && DRONE.on; let out = false;
+    TL.st.view = ''; if (fly) out = DRONE.visit(pos, t); else TL.st.cam = { t0: performance.now(), p0: cam.position.clone(), g0: ctl.target.clone(), p1: pos, g1: t, ms: 1800 }; TL.flags();
     if (!mark) { const d = document.createElement('span'); d.className = 'hit'; mark = TL.addLab({ get t() { const s = this.o ? state(this.o, this.l) : ''; return this.o ? '📍 ' + this.o.n + (s ? `・${s}` : '') : '' }, d, gps: true, own: false, p: -1, a: -9, b: 9, v: new T.Vector3() }) }
     mark.gps = true; mark.X = TL.places[TL.place]; mark.o = o; mark.l = l; mark.v.set(x, top + 2, z);
-    const w = state(o, l); if (w && window.__share) __share.toast(`${o.n}：${w}`)
+    const w = state(o, l); if (w && !out && window.__share) __share.toast(`${o.n}：${w}`)
   }
   const shut = () => { p.hidden = true; inp.blur() };
   function open() { if (typeof closeTogM === 'function') closeTogM(); if (window.closeTogM) window.closeTogM(); p.hidden = false; inp.value = ''; list(); inp.focus({ preventScroll: true }) }

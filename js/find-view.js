@@ -1,7 +1,7 @@
 // 搜尋：河景／市景／窗外／拍月亮夕陽／101 觀景台的視角
 (() => {
   const { st, cen, items, mine0, dist, key, gh, hidden, build, eye, spot, rmM, drop, railOn, roomOn, hideOwn, showOwn, indoor } = FINDX;
-  Object.assign(FINDX, { analyse, winInit, winInfo, winGo, mark, show });
+  Object.assign(FINDX, { outside, analyse, winInit, winInfo, winGo, mark, show });
   const WB = CITYFAR.W.map(p => { const r = p[0], q = []; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < r.length; i += 2) { q.push([r[i], r[i + 1]]); a = Math.min(a, r[i]); c = Math.max(c, r[i]); b = Math.min(b, r[i + 1]); d = Math.max(d, r[i + 1]) } return [a, b, c, d, q] });
   const wet = (x, z) => WB.some(w => x > w[0] && x < w[2] && z > w[1] && z < w[3] && inPoly(x, z, w[4]));
   /* 沿方位 a 往外走：回傳看得到的河面量（近處河面佔視角大，權重高） */
