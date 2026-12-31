@@ -86,7 +86,7 @@ const NANHAI = (() => {
     NB.forEach((b, k) => { const r = y => { const o = []; for (let i = 1; i < b.length; i += 2) o.push([b[i + 1], y, -b[i]]); return o }; K.loft([r(0), r(b[0])], F[k % 4], true) });
     const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .9 }); dimN(m, .42); K.mesh(m)
   }
-  /* 國語實小操場：跑道、草地與球場的位置照國土測繪中心空拍圖（2024），跑道略縮小以避開推估的校舍輪廓；場上擺設為示意，比例放大 */
+  /* 國語實小操場：跑道、草地與球場的位置照國土測繪中心空拍圖（2024），跑道略縮小 */
   function field() {
     const G = TPELM.kit(...ll(3429.5, 428.5), 165), Tr = C('#a4523f'), Gs = C('#7c9c55'), Ct = C('#4f8468'), Ln = C('#e9e4d8');
     const oval = (h, r, y) => Array.from({ length: 48 }, (_, k) => { const a = (k + .5) / 48 * 2 * Math.PI, c = Math.cos(a); return [Math.sin(a) * r, y, Math.sign(c) * h + c * r] });
@@ -94,16 +94,43 @@ const NANHAI = (() => {
     flat(oval(10, 13.6, .1), Tr); flat(oval(10, 10.4, .16), Gs); flat([[-10, .22, -10.5], [-10, .22, 10.5], [10, .22, 10.5], [10, .22, -10.5]], Ct); for (const r of [10.4, 11.4, 12.4, 13.4]) band(10, r, .14, .2, Ln);
     for (const t of [-1, 1]) { G.box(t * 9.6, 0, .2, .14, 20, .08, Ln); G.box(0, t * 10, .2, 19.3, .14, .08, Ln) }
     const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 }); dimN(m, .42); G.mesh(m).receiveShadow = true;
-    [[-1.5, -6.4, 14], [1.6, 0, 0], [-1.5, 6.4, -14]].forEach(([u, v, r]) => prop(G.W(u, 0, v), 165 + r))
   }
-  function prop([x, , z], az) {
-    const K = TPELM.kit(...ll(x, z), az), k = 3.2, Fr = C('#5a2418'), F2 = C('#7a3524'), Tp = C('#d9b078'), Br = C('#f0e6cf'), Bk = C('#33201a'), St = C('#b98f56'), Mt = C('#c9ccd0'), Bm = C('#e2c98e');
-    const b = (u, v, y, lu, lv, h, c) => K.box(u * k, v * k, y * k, lu * k, lv * k, h * k, c), hw = u => .53 + u * .36, q = (g, y) => [[.28 + g, y, -hw(.28) - g], [.28 + g, y, hw(.28) + g], [-.28 - g, y, hw(-.28) + g], [-.28 - g, y, -hw(-.28) - g]].map(p => p.map(n => n * k));
+  /* 國語實小校舍：輪廓 OpenStreetMap，樓高沿用原本的城市資料、樂學樓樓層照 OSM；窗、顏色照空拍圖示意。
+     取代 data/cityfar.js 在這裡的 6 個方塊（位置偏了約 10 m，會蓋到操場北側） */
+  const OLD = [[3472, 425], [3460, 469], [3458, 419], [3426, 400], [3376, 425], [3420, 465]], old = (x, z) => OLD.some(p => Math.hypot(x - p[0], z - p[1]) < 2.5);
+  const SCH = [   /* [樓高, 樓層, 屋頂, x,z…] */
+    [13, 4, '#cfc6b6', 3378.7,402.3,3382.6,415.8,3421.7,404.4,3431.2,401.7,3458.5,393.7,3466.5,391.4,3470.2,390.3,3466.2,376.8],
+    [13, 4, '#7ba0c4', 3459.7,402.6,3475.5,459.2,3479.8,458,3478.7,454,3485.3,452.2,3470.6,399.6,3468.9,400.1,3466.5,391.4,3458.5,393.7,3460.9,402.2],
+    [13, 4, '#9aa39a', 3405.6,450,3401.5,461,3425.8,475.2,3429.8,468.2,3434,470.7,3438.8,469.3],
+    [13, 4, '#cfc6b6', 3430.2,471.7,3434,470.7,3438.8,469.3,3475.5,459.2,3479.8,458,3486.5,456,3489.6,467.2,3436.8,481.9,3435.9,478.7,3432.5,479.7],
+    [19, 6, '#a9a49c', 3338.9,413.2,3375.9,403,3380.5,419.7,3384.8,421.9,3388.9,437.8,3393.5,440.3,3386.5,453,3336,424.8]];
+  function school() {
+    const K = TPELM.kit(...ll(3500, 250), 180), Wl = C('#e6d9b4'), Wb = C('#f1ead6'), Gl = C('#5f7680');
+    for (const [h, fl, rf, ...f] of SCH) {
+      const r = y => { const o = []; for (let i = 0; i < f.length; i += 2) o.push([f[i + 1] - 250, y, 3500 - f[i]]); return o }; K.loft([r(0), r(h - .05)], Wl); K.loft([r(h - .05), r(h)], C(rf), true);
+      const on = (e, t, y, w, hh, d, c) => JNF.obox(K.o, e.x0 + e.ux * t + e.nx * (d / 2 - .05), y, e.z0 + e.uz * t + e.nz * (d / 2 - .05), e.ux, e.uz, w, hh, d, c);
+      for (const e of JNF.edges(f)) { if (e.L < 6) continue; const n = Math.round(e.L / 4.2), fh = h / fl; for (let k = 0; k < fl; k++) { on(e, e.L / 2, (k + 1) * fh - .3, e.L, .5, .35, Wb); for (let i = 0; i < n; i++) on(e, e.L * (i + .5) / n, k * fh + 1.75, e.L / n * .7, 1.5, .12, Gl) } on(e, e.L / 2, h + .4, e.L, .9, .2, Wb) }
+    }
+    const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .85 }); dimN(m, .42); const g = K.mesh(m); g.castShadow = g.receiveShadow = true
+  }
+  /* 司令台：北棟朝操場凸出的那一塊（輪廓 OSM，空拍圖看得到正面是開口的柱列）；台高、挑高、細部為推估 */
+  function stand() {
+    const G = TPELM.kit(...ll(3428.6, 410.45), 165), Wl = C('#e6d9b4'), Wb = C('#f1ead6'), Gl = C('#5f7680'), Fr = C('#b9a88c'), Ed = C('#a4523f'), H = .9;
+    G.box(-3.35, 0, 0, 8.7, 9.78, H, Fr); G.box(.95, 0, H - .16, .14, 9.8, .17, Ed); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) G.box(.3, s * (5.05 + i * .3), 0, 1.4, .32, H - (i + 1) * .18, Fr);
+    G.box(-7.6, 0, H, .12, 9.6, 3.5, Wb); for (const s of [-1, 1]) { for (const u of [-.3, -3.9, -7.3]) G.box(u, s * 4.6, H, .5, .5, 3.6, Wb) }
+    G.box(-3.85, 0, 4.4, 7.7, 9.78, 8, Wl); G.box(-3.8, 0, 12.4, 7.9, 9.98, .5, Wb); G.box(.02, 0, 4.3, .3, 9.9, .8, Wb);
+    for (let k = 0; k < 2; k++) for (let i = 0; i < 3; i++) G.box(.04, -3.1 + i * 3.1, 6.1 + k * 3.1, .12, 2.3, 1.6, Gl);
+    const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .85 }); dimN(m, .5); const g = G.mesh(m); g.castShadow = g.receiveShadow = true;
+    [[-.75, -2.5, 12], [-.45, 0, 0], [-.75, 2.5, -12]].forEach(([u, v, r]) => prop(G.W(u, 0, v), 165 + r, H))
+  }
+  function prop([x, , z], az, y0) {
+    const K = TPELM.kit(...ll(x, z), az), Y = y => y0 + (y - .07) * 1.15, Fr = C('#5a2418'), F2 = C('#7a3524'), Tp = C('#d9b078'), Br = C('#f0e6cf'), Bk = C('#33201a'), St = C('#b98f56'), Mt = C('#c9ccd0'), Bm = C('#e2c98e');
+    const b = (u, v, y, lu, lv, h, c) => K.box(u, v, Y(y), lu, lv, h * 1.15, c), hw = u => .53 + u * .36, q = (g, y) => [[.28 + g, y, -hw(.28) - g], [.28 + g, y, hw(.28) + g], [-.28 - g, y, hw(-.28) + g], [-.28 - g, y, -hw(-.28) - g]].map(p => [p[0], Y(p[1]), p[2]]);
     /* 架子 */
     for (const s of [-1, 1]) { for (const t of [-1, 1]) b(t * .2, s * .36, .07, .045, .045, .5, Fr); b(0, s * .36, .07, .56, .06, .05, Fr); b(0, s * .36, .5, .44, .05, .06, Fr) } b(0, 0, .26, .04, .72, .05, Fr);
     /* 箱體與面板 */
     K.loft([q(0, .56), q(.012, .58), q(.012, .67), q(0, .69)], Fr, true); K.loft([q(-.03, .688), q(-.03, .697)], Tp, true); K.loft([q(.014, .615), q(.014, .63)], St);
-    const disc = (u, v, r, y, c) => { const n = 20, p = i => [(u + Math.cos(i / n * 2 * Math.PI) * r) * k, y * k, (v + Math.sin(i / n * 2 * Math.PI) * r) * k]; for (let i = 0; i < n; i++) K.tri([u * k, y * k, v * k], p(i), p(i + 1), c, [0, 1, 0]) };
+    const disc = (u, v, r, y, c) => { const n = 20, p = i => [u + Math.cos(i / n * 2 * Math.PI) * r, Y(y), v + Math.sin(i / n * 2 * Math.PI) * r]; for (let i = 0; i < n; i++) K.tri([u, Y(y), v], p(i), p(i + 1), c, [0, 1, 0]) };
     for (const s of [-1, 1]) { disc(.02, s * .27, .062, .699, Bk); disc(.02, s * .27, .046, .701, St); disc(.02, s * .27, .03, .703, Bk); disc(.02, s * .27, .014, .705, St) }
     /* 兩側斜木條與成排金屬小柱 */
     for (const s of [-1, 1]) for (let i = 0; i < 14; i++) { const u = -.235 + i * .036, v = s * (hw(u) - .075); b(u, v, .695, .038, .07, .022, F2); for (const d of [-.018, .018]) b(u, v + d, .717, .011, .011, .02, Mt) }
@@ -111,13 +138,13 @@ const NANHAI = (() => {
     for (const f of [-.74, -.4, 0, .4, .74]) for (let i = 0; i < 9; i++) { const u = -.22 + i * .055, v = f * (hw(u) - .1); b(u, v, .697, .02, .026, .034, Br); b(u, v, .731, .036, .014, .008, Bk) }
     for (let i = 0; i < 18; i++) { const u = -.23 + i * .0272; b(u, 0, .737, .0045, (hw(u) - .08) * 2, .003, i % 2 ? Mt : Bm) }
     /* 兩支細竹棒 */
-    for (const s of [-1, 1]) { const A = [.3, .752, s * .1], B = [-.06, .77, s * .19], w = .007; for (const [d, e] of [[w, 0], [0, w]]) { const p = [A[0], A[1] + d, A[2] + e], r = [A[0], A[1] - d, A[2] - e], o = [B[0], B[1] + d, B[2] + e], n = [B[0], B[1] - d, B[2] - e]; for (const g of [1, -1]) { const up = d ? [0, 0, g] : [0, g, 0], S3 = t => t.map(h => h * k); K.tri(S3(p), S3(r), S3(n), Bm, up); K.tri(S3(p), S3(n), S3(o), Bm, up) } } b(B[0] - .01, B[2], B[1] - .012, .045, .016, .022, Bk) }
+    for (const s of [-1, 1]) { const A = [.3, .752, s * .1], B = [-.06, .77, s * .19], w = .007; for (const [d, e] of [[w, 0], [0, w]]) { const p = [A[0], A[1] + d, A[2] + e], r = [A[0], A[1] - d, A[2] - e], o = [B[0], B[1] + d, B[2] + e], n = [B[0], B[1] - d, B[2] - e]; for (const g of [1, -1]) { const up = d ? [0, 0, g] : [0, g, 0], S3 = t => [t[0], Y(t[1]), t[2]]; K.tri(S3(p), S3(r), S3(n), Bm, up); K.tri(S3(p), S3(n), S3(o), Bm, up) } } b(B[0] - .01, B[2], B[1] - .012, .045, .016, .022, Bk) }
     const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .5 }); dimN(m, .5); const g = K.mesh(m); g.castShadow = g.receiveShadow = true
   }
   function build() {
-    around(); field();
+    around(); school(); field(); stand();
     const m = museum(), s = science(), t = theater();
     LMK.push({ name: '國立歷史博物館', x: m.x, z: m.z, top: m.top, r: 26, a: '史博館 南海學園 南海路', mx: 1500 }, { name: '舊科學館（臺北當代工藝設計分館）', x: s.x, z: s.z, top: s.top, r: 18, a: '科學教育館 工藝中心 南海學園 南海路', mx: 1500 }, { name: '南海劇場（藝術教育館）', x: t.x, z: t.z, top: t.top, r: 17, a: '藝教館 南海學園 南海路', mx: 700 })
   }
-  return { build }
+  return { build, old }
 })();
