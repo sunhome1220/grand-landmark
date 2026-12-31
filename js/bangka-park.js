@@ -190,7 +190,7 @@ ${dp}
     mode = v; if (v === 1 && !OG) OG = lazy(g => { OJ = BKOLD.build(g); trees(g, OT, 77) }); if (v === 2 && !ST) ST = lazy(BKOLD.site);
     H.visible = v === 0; if (OG) OG.visible = v === 1; if (ST) ST.visible = v === 2; EX.disc.visible = v < 2; EX.tree.visible = v < 2 || v === 2 && yr >= SHUT; EX.exit.visible = yr >= 1999.97; if (typeof MM !== 'undefined') MM.dirty = true; markShadow(true, true)
   }
-  const alt = { names: ['改造後（今天）', '改造前（2005–2025）'], get: () => mode === 1 ? 1 : 0, set(v) { apply(v ? 1 : 0) }, note: () => mode === 3 ? '這個年份公園還沒動工，當時的樣子沒有資料，所以留白' : mode === 2 ? '施工中：圍籬與整地是示意' : mode === 1 ? '2005 年 1 月啟用的樣子：黃瓦迴廊、下凹的美人照鏡池、星象誌廣場。位置照 2024 年空拍圖，屋頂高度、水池深度與圖案細節為推估' : '2026 年 10 月 17 日重新啟用：水池填平成鏡面水池，有定時水舞，黃瓦屋頂換成玻璃。屋頂高度與水舞時間為推估' };
+  const alt = { names: ['改造後（今天）', '改造前（2005–2025）'], get: () => mode === 1 ? 1 : 0, set(v) { apply(v ? 1 : 0) }, note: () => mode === 3 ? '這個年份是更早的公園或龍山商場（1968–1993），還沒畫，先留白' : mode === 2 ? '施工中：圍籬與整地是示意' : mode === 1 ? '2005 年 1 月啟用的樣子：黃瓦迴廊、下凹的美人照鏡池、星象誌廣場。位置照 2024 年空拍圖，屋頂高度、水池深度與圖案細節為推估' : '2026 年 10 月 17 日重新啟用：水池填平成鏡面水池，有定時水舞，黃瓦屋頂換成玻璃。屋頂高度與水舞時間為推估' };
 
   function build() {
     const G = G0 = new T.Group(), E = new T.Group(), D = new T.Group(), X = new T.Group(); H = new T.Group(); G.name = 'bangka-park';
