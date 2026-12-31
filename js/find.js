@@ -120,5 +120,14 @@ const FIND = (() => {
   $('v-obs').addEventListener('click', () => { pick(T101I); CITYNEAR.load(true).catch(() => { }); obs(91, 0) });
   setTimeout(() => CITYNEAR.load().catch(() => { }), 5000);
   Object.assign(FINDX, { ofLabel });
-  return { open, shut, leave, page, place, dump, roof, stroll, hidden, ofLabel, hasView, code, restore, title, items, search, pick, show, W, get state() { return st } }
+  /* 從歷史模式的搜尋切過來（js/history-find.js）：畫面好了就到那個地點；原本在飛就等空拍機接手後飛過去 */
+  function arrive(n, air) {
+    const i = items.find(q => q.n === n), t0 = Date.now(); if (!i) return;
+    const t = setInterval(() => {
+      if (Date.now() - t0 > 60000) { clearInterval(t); return } if (document.getElementById('load') || !window.__share || !__share.ready || TL.on) return;
+      if (air && !(DRONE.on && !DRONE.pose.busy) && Date.now() - t0 < 15000) return; clearInterval(t); pick(i)
+    }, 200)
+  }
+  { let s = null; try { s = JSON.parse(sessionStorage.getItem('find-at')); sessionStorage.removeItem('find-at') } catch (_) { } if (s && typeof s.n === 'string') arrive(s.n, !!s.fly) }
+  return { arrive, open, shut, leave, page, place, dump, roof, stroll, hidden, ofLabel, hasView, code, restore, title, items, search, pick, show, W, get state() { return st } }
 })();
