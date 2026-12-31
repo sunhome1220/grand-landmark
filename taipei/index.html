@@ -24,7 +24,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="taipei/icons/icon-192.png">
   <link rel="icon" type="image/svg+xml" href="taipei/icons/icon.svg">
   <link rel="stylesheet" href="css/style.css?v=2026-12-31.1642-46fc92ea">
-  <link rel="stylesheet" href="css/panels.css?v=2026-12-31.9999-ded57c47">
+  <link rel="stylesheet" href="css/panels.css?v=2026-12-31.1719-a2f761d5">
   <link rel="stylesheet" href="css/layout.css?v=2026-12-31.9999-b4cf4f0e">
   <link rel="stylesheet" href="css/timeline.css?v=2026-12-31.9999-913e7fbd">
   <link rel="stylesheet" href="css/years.css?v=2026-12-31.9999-55355a3e">
@@ -71,7 +71,7 @@
   <div id="cprt" hidden role="dialog" aria-labelledby="cprt-t">
     <div class="clog-h"><b id="cprt-t">版權與資料來源</b><button id="cprt-x" type="button" aria-label="關閉">✕</button></div>
     <div id="cprt-l">
-      <p>© 2026 sunhome1220，保留一切權利。未經同意請勿重製、改作程式與 3D 模型；地圖與政府開放資料依原授權條款，來源如下。</p>
+      <p>© 2026 Wang, Sean（<a href="mailto:sean77777@gmail.com">sean77777@gmail.com</a>），保留一切權利。未經同意請勿重製、改作程式與 3D 模型；地圖與政府開放資料依原授權條款，來源如下。</p>
       <p>歷史場景為示意，非精確復原。</p>
       <ul>
         <li>道路與部分建物輪廓：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL），經 Overture Maps 取得</li>
@@ -89,7 +89,7 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="js/filever.js?v=2026-12-31.1706-dc26162e"></script>
+  <script src="js/filever.js?v=2026-12-31.1719-f3a5d8b4"></script>
   <script src="js/boot-cache.js?v=2026-12-31.1646-36c4f30d"></script>
   <script src="js/share-boot.js?v=2026-12-31.9999-ab4f2518"></script>
   <script src="data/terrain.js?v=2026-12-31.9999-764bcf51"></script>
@@ -190,11 +190,11 @@
   <script src="js/refresh.js?v=2026-12-31.9999-75dd94be"></script>
   <script src="js/history-find.js?v=2026-12-31.9999-ac3ed22c"></script>
   <script src="js/drone.js?v=2026-12-31.1706-a7d976a5"></script>
-  <script src="js/history-app.js?v=2026-12-31.9999-ef10acaf"></script>
+  <script src="js/history-app.js?v=2026-12-31.1719-3063c49a"></script>
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版時「重新整理」鈕變紅（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-31.1706', NOTE = "", box = document.getElementById('newver');
+      const VERSION = '2026-12-31.1719', NOTE = "台北歷史頁的「選項」多了「© 版權與來源」，兩個頁面的版權聲明都加上作者署名和聯絡方式。", box = document.getElementById('newver');
       try {
         const seen = localStorage.getItem('taipei-seen-ver');
         if (seen && seen !== VERSION) window.__seenVer = seen;   /* js/changelog.js 依此列出最近幾次更新 */
@@ -225,7 +225,7 @@
       }
     })();
   </script>
-  <script src="data/changelog.js?v=2026-12-31.1646-cc3a178a"></script>
+  <script src="data/changelog.js?v=2026-12-31.1719-8c4a3aa4"></script>
   <script src="js/changelog.js?v=2026-12-31.9999-2a8c2355"></script>
 </body>
 

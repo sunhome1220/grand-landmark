@@ -1,6 +1,8 @@
 # 版權聲明
 
-© 2026 sunhome1220。保留一切權利（All rights reserved）。
+© 2026 Wang, Sean。保留一切權利（All rights reserved）。
+
+授權聯絡：sean77777@gmail.com
 
 本專案公開只是為了讓網站能夠上線，並不代表開放授權。沒有事先取得書面同意，請不要重製、改作、重新散布，或把下列內容用在其他網站、影片或商業用途：
 
