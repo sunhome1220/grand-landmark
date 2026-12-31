@@ -42,5 +42,5 @@ FC.HALL = (() => {
     if (timeline) { m.customProgramCacheKey = () => 'gyCourt'; g.setAttribute('color', new T.BufferAttribute(new Float32Array(12).fill(1), 3)); g.setAttribute('aE', new T.BufferAttribute(new Float32Array([0, 1, 2, 3].flatMap(() => [E[0], E[1], 0])), 3)) }
     const p = GY.frame(X - FC.OX, Z - FC.OZ, A)(BU, PY, BV + .085); for (const dst of targets) { const q = new T.Mesh(g, m); q.position.set(...p); q.rotation.y = -A; q.visible = false; inner.push(q); dst.add(q) }   /* 解鎖後才打開（js/court-lock.js） */
   }
-  return { at, build, sheet, inner }
+  return { at, board: { u: BU, y: PY, v: BV + .085 }, build, sheet, inner }
 })();

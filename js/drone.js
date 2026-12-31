@@ -15,7 +15,7 @@ const DRONE = (() => {
   const ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M13 15 21 21M35 15 27 21M13 33 21 27M35 33 27 27"/><ellipse cx="12" cy="13" rx="8" ry="3.4"/><ellipse cx="36" cy="13" rx="8" ry="3.4"/><ellipse cx="12" cy="34" rx="8" ry="3.4"/><ellipse cx="36" cy="34" rx="8" ry="3.4"/></g><rect x="17.5" y="17.5" width="13" height="13" rx="4.5" fill="currentColor"/><circle cx="24" cy="24.5" r="2.7" fill="#14181e"/></svg>';
   const el = document.createElement('div'); el.id = 'drn'; el.style.setProperty('display', 'block', 'important');   /* 時間軸會把其他元件都藏起來（css/timeline.css），這個要留著 */
   el.innerHTML = `<button type="button" id="drn-b" aria-label="空拍機：拖到畫面上起飛" title="拖到畫面上起飛" hidden>${ICON}</button><div id="drn-g" hidden>${ICON}</div>
-<div id="drn-f" hidden><div id="drn-pad"></div><button type="button" id="drn-x">✕ 降落</button><button type="button" id="drn-q">🔍 搜尋</button><div id="drn-s" role="status"></div><button type="button" id="drn-v"></button><button type="button" id="drn-o" aria-expanded="false" aria-controls="drn-m">⋯ 選項</button><div id="drn-m" hidden><button type="button" id="drn-y">🗓 年份</button><button type="button" id="drn-w" hidden>🎆 煙火</button><button type="button" id="drn-p" aria-pressed="false">🧱 穿牆：關</button><button type="button" id="drn-k" hidden>🔒 司法大廈密碼</button><button type="button" id="drn-t"></button></div>
+<div id="drn-f" hidden><div id="drn-pad"></div><button type="button" id="drn-x">✕ 降落</button><button type="button" id="drn-q">🔍 搜尋</button><div id="drn-s" role="status"></div><button type="button" id="drn-v"></button><button type="button" id="drn-o" aria-expanded="false" aria-controls="drn-m">⋯ 選項</button><div id="drn-m" hidden><button type="button" id="drn-y">🗓 年份</button><button type="button" id="drn-w" hidden>🎆 煙火</button><button type="button" id="drn-p" aria-pressed="false">🧱 穿牆：關</button><button type="button" id="drn-k" hidden>🔒 司法大廈密碼</button><button type="button" id="drn-n" hidden>🚶 走進去看公佈欄</button><button type="button" id="drn-t"></button></div>
 <div id="drn-j" aria-label="搖桿：前後與左右平移"><i></i></div><div id="drn-l"><button type="button" data-u="1" aria-label="上升">▲</button><button type="button" data-u="-1" aria-label="下降">▼</button></div>
 <div id="drn-h"></div></div>`;
   view.appendChild(el);
@@ -34,7 +34,7 @@ const DRONE = (() => {
     const [X, Z, L] = lim(); return Math.hypot(q.x - X, q.z - Z) > L ? null : new T.Vector3(q.x, gy(q.x, q.z), q.z)
   }
   /* 司法大廈沒有密碼進不去（js/court-lock.js），開著穿牆也一樣 */
-  const court = (P = p) => (tl() || typeof FC !== 'undefined' && FC.homeG) && COURT.hold(P, tl() ? TL.G.year(TL.st.e) : typeof YRS !== 'undefined' && YRS.st.Y != null ? YRS.st.Y : 2026);
+  const yr = () => tl() ? TL.G.year(TL.st.e) : typeof YRS !== 'undefined' && YRS.st.Y != null ? YRS.st.Y : 2026, court = () => (tl() || typeof FC !== 'undefined' && FC.homeG) && COURT.hold(p, yr());
   /* 落點正下方的屋頂：起飛點要高過它。只看今天的場景；歷史場景的房子矮，60 公尺就夠 */
   function roof(x, z) {
     if (tl() && TL.st.e < 3.95) return 0; const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true };
@@ -68,18 +68,25 @@ const DRONE = (() => {
     go(p.clone(), aim(p, y, a), clamp(900 + cam.position.distanceTo(p) * .6, 1200, 2600)); $('h').classList.remove('gone'); clearTimeout(off.t); off.t = setTimeout(() => $('h').classList.add('gone'), 7000)
   }
   let thru = false, told = false;   /* 穿牆：每次打開網頁都先擋住 */
-  function quit() { on = false; DWALL.reset(); tw = null; keys.clear(); joy = [0, 0]; lift = 0; knob.style.transform = ''; document.body.classList.remove('droning', 'indoors'); menu(false); flat = inn = false; fly.hidden = true; ctl.enabled = true; cam.zoom = home.z; cam.updateProjectionMatrix(); home = null; if (bye) { const f = bye; bye = null; f() } if (tl()) TL.flags() }
+  function quit() { on = false; rte = null; DWALL.reset(); tw = null; keys.clear(); joy = [0, 0]; lift = 0; knob.style.transform = ''; document.body.classList.remove('droning', 'indoors'); menu(false); flat = inn = false; fly.hidden = true; ctl.enabled = true; cam.zoom = home.z; cam.updateProjectionMatrix(); home = null; if (bye) { const f = bye; bye = null; f() } if (tl()) TL.flags() }
   function land() { if (!on || tw && tw.end) return; v.set(0, 0, 0); go(home.p, home.g, clamp(900 + cam.position.distanceTo(home.p) * .5, 1000, 2200), quit) }
   /* 飛到搜尋的地點：q＝{p 鏡頭位置, t 看的點}。方位和俯仰分開轉（走近的那一邊），遠的先拉高再下降；超出範圍就停在邊緣朝那裡看，傳回 true。end＝降落後要還原的事 */
   let bye = null;
   function visit(P, G, end) {
-    if (!on || tw && tw.end) return false; if (end) bye = end; const [X, Z, L] = lim(), d = Math.hypot(P.x - X, P.z - Z), out = d > L, k = out ? (L - 5) / d : 1, y0 = yawOf(), a0 = Math.asin(clamp(w.y, -1, 1));
+    if (!on || tw && tw.end) return false; rte = null; if (end) bye = end; const [X, Z, L] = lim(), d = Math.hypot(P.x - X, P.z - Z), out = d > L, k = out ? (L - 5) / d : 1, y0 = yawOf(), a0 = Math.asin(clamp(w.y, -1, 1));
     p.set(X + (P.x - X) * k, 0, Z + (P.z - Z) * k); p.y = clamp(P.y, gy(p.x, p.z) + 2, TOP); y = Math.atan2(G.x - p.x, p.z - G.z); a = clamp(Math.atan2(G.y - p.y, Math.hypot(G.x - p.x, G.z - p.z)), -1.5, .55);
     court(); v.set(0, 0, 0); vy = va = 0; keys.clear(); flat = lev = inn = false; document.body.classList.remove('indoors'); const D = cam.position.distanceTo(p), dy = Math.atan2(Math.sin(y - y0), Math.cos(y - y0));
     go(p.clone(), aim(p, y, a), clamp(1200 + D * .6, 1400, 4500)); tw.turn = { y0, a0, dy, da: a - a0, up: clamp(D * .12, 0, 260) }; if (out) say('這裡在空拍機範圍外，停在最近的地方朝它看'); return out
   }
+  /* 照路線走：先飛到起點，再用走路的速度沿著路線前進，最後面向 look。一動搖桿、鍵盤或畫面就交還操作 */
+  let rte = null;
+  function follow(c, look) { if (!on || tw && tw.end) return; const a = c.getPointAt(0), b = c.getPointAt(.1); visit(a, new T.Vector3(b.x, a.y, b.z)); rte = { c, look, L: c.getLength(), s: 0, sp: 0 } }
+  function step(dt) {
+    const r = rte; r.sp = Math.min(4.2, r.sp + dt * 3, Math.max(.35, (r.L - r.s) * .9)); r.s = Math.min(r.L, r.s + r.sp * dt); const k = r.s / r.L; r.c.getPointAt(k, p); r.c.getTangentAt(k, w); let g = Math.atan2(w.x, -w.z); const e = Math.atan2(r.look.x - p.x, p.z - r.look.z), t = clamp((k - .72) / .2, 0, 1); g += Math.atan2(Math.sin(e - g), Math.cos(e - g)) * t;
+    y += Math.atan2(Math.sin(g - y), Math.cos(g - y)) * (1 - Math.exp(-dt * 3)); a += (.02 - a) * (1 - Math.exp(-dt * 3)); v.set(0, 0, 0); if (k >= 1 && Math.abs(Math.atan2(Math.sin(e - y), Math.cos(e - y))) < .01) rte = null
+  }
   /* 選項：年份、煙火、換 3D／歷史模式（Sean 2026/12/31：「選項裡可切換原3d與歷史模式」） */
-  function menu(o) { if ($('m').hidden === !o) return; $('m').hidden = !o; $('o').setAttribute('aria-expanded', o); if (o) $('k').hidden = COURT.open || !COURT.near(p); if (o) $('t').textContent = tl() ? '🏙 換成 3D 模式' : '🕰 換成歷史模式' }
+  function menu(o) { if ($('m').hidden === !o) return; $('m').hidden = !o; $('o').setAttribute('aria-expanded', o); if (o) { $('k').hidden = COURT.open || !COURT.near(p); $('n').hidden = !COURT.has(yr()) || !COURT.near(p) } if (o) $('t').textContent = tl() ? '🏙 換成 3D 模式' : '🕰 換成歷史模式' }
   /* 換模式後接著飛：同一個位置、同一個方向。歷史場景範圍較小，超出時從它的起始畫面起飛。獨立的歷史頁沒有 3D 場景，帶著位置開主頁 */
   async function swap() {
     if (!on || tw && tw.end) return; const s = { x: p.x, y: p.y, z: p.z, yaw: y, tilt: a }, h = tl(); menu(false);
@@ -100,13 +107,14 @@ const DRONE = (() => {
   const kk = (n, ...m) => m.some(c => keys.has(c)) ? n : 0;
   let pad = null; const ax = n => { const k = pad ? pad.axes[n] || 0 : 0, m = Math.abs(k); return m < .1 ? 0 : Math.sign(k) * Math.min(1, (m - .1) / .88) ** 1.8 }, bv = n => pad && pad.buttons[n] ? pad.buttons[n].value : 0;
   function tick(dt) {
-    if (!on) return; if (home.tl !== tl()) { quit(); return }   /* 飛行中換了模式：交還鏡頭 */
+    COURT.tag(yr(), tl() && TL.st.e < 3.95 ? GY.H : S); if (!on) return; if (home.tl !== tl()) { quit(); return }   /* 飛行中換了模式：交還鏡頭 */
     anim = null; if (home.tl) TL.st.cam = null; if (cam.zoom !== 1) { cam.zoom = 1; cam.updateProjectionMatrix() }
     if (tw) { tw.t = Math.min(1, tw.t + dt * 1000 / tw.ms); const k = tw.t ** 3 * (tw.t * (tw.t * 6 - 15) + 10); cam.position.lerpVectors(tw.p0, tw.p1, k); ctl.target.lerpVectors(tw.g0, tw.g1, k); if (tw.turn) { const r = tw.turn; cam.position.y = Math.min(TOP, cam.position.y + Math.sin(Math.PI * k) * r.up); cam.position.y = Math.max(cam.position.y, gy(cam.position.x, cam.position.z) + 2); ctl.target.copy(aim(cam.position, r.y0 + r.dy * k, r.a0 + r.da * k)) } cam.lookAt(ctl.target); if (tw.t >= 1) { const e = tw.end; tw = null; if (e) e() } hud(); return }
     /* 手把和錄影模式的空拍機同一套配置（美國手）：左搖桿升降、轉向，右搖桿前後、平移，L2／R2 俯仰，○ 降落，□ 換速度 */
     pad = null; try { pad = [...navigator.getGamepads()].find(g => g && g.connected && g.mapping === 'standard') || null } catch (_) { }
     const now = pad ? pad.buttons.map(b => b.pressed) : [], hit = n => was.length && now[n] && !was[n], o = hit(1), s = hit(2); was = now; if (s) speed(lv + 1); if (o) { land(); return }
     const fw = clamp(joy[1] - ax(3) + kk(1, 'KeyW', 'ArrowUp') - kk(1, 'KeyS', 'ArrowDown'), -1, 1), rt = clamp(joy[0] + ax(2) + kk(1, 'KeyD') - kk(1, 'KeyA'), -1, 1), up = clamp(lift - ax(1) + kk(1, 'KeyE', 'Space') - kk(1, 'KeyQ'), -1, 1), tn = clamp(ax(0) + kk(1, 'ArrowRight') - kk(1, 'ArrowLeft'), -1, 1), tl2 = bv(7) - bv(6), f = 1 - Math.exp(-dt / .25);
+    if (rte) { if (fw || rt || up || tn || tl2) rte = null; else { step(dt); cam.position.copy(p); ctl.target.copy(aim(p, y, a)); cam.lookAt(ctl.target); hud(); return } }
     w.set(Math.sin(y) * fw + Math.cos(y) * rt, 0, Math.sin(y) * rt - Math.cos(y) * fw); if (w.length() > 1) w.normalize(); const G = gate(p.x, p.z, 45), cap = G ? 3 + 107 * Math.max(clamp((G.d - 12) / 33, 0, 1), clamp((p.y - 18) / 40, 0, 1)) ** 1.5 : 999, sp = Math.min(LV[lv][1], cap); w.multiplyScalar(sp); w.y = up * Math.min(LV[lv][1] * .6, cap); v.lerp(w, 1 - Math.exp(-dt / .4)); if (v.lengthSq() < 1e-4) v.set(0, 0, 0); 
     /* 城門樓、司法大廈大廳附近照原本的方式飛進去，不擋 */
     if (!thru && !(G && G.d < 24) && DWALL.hold(home.tl && TL.st.e < 3.95 ? GY.H : S, p, v, dt) && !told) { told = true; say('碰到牆了。想穿過去，按「⋯ 選項」打開穿牆') }
@@ -137,7 +145,7 @@ const DRONE = (() => {
   const tap = () => { const r = view.getBoundingClientRect(); off(ground(r.left + r.width / 2, r.top + r.height / 2, 2500)) };
 
   /* ---------- 飛行操作 ---------- */
-  { const P = $('pad'); let id = null, x0 = 0, y0 = 0; P.addEventListener('pointerdown', e => { menu(false); if (finding()) unsearch(); if (id !== null) return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; P.setPointerCapture(id) });
+  { const P = $('pad'); let id = null, x0 = 0, y0 = 0; P.addEventListener('pointerdown', e => { menu(false); if (!tw) rte = null; if (finding()) unsearch(); if (id !== null) return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; P.setPointerCapture(id) });
     P.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const k = cam.fov * Math.PI / 180 / view.clientHeight * 1.15; if (!tw) { y -= (e.clientX - x0) * k; a = clamp(a + (e.clientY - y0) * k, -1.5, .55) } x0 = e.clientX; y0 = e.clientY });
     const end = e => { if (e.pointerId === id) id = null }; P.addEventListener('pointerup', end); P.addEventListener('pointercancel', end); fly.addEventListener('wheel', e => e.preventDefault(), { passive: false }) }
   { const J = $('j'); let id = null; const set = e => { const r = J.getBoundingClientRect(), R = r.width / 2, x = (e.clientX - r.left - R) / (R * .7), z = (e.clientY - r.top - R) / (R * .7), l = Math.max(1, Math.hypot(x, z)), c = n => Math.abs(n) < .12 ? 0 : n; joy = [c(x / l), -c(z / l)]; knob.style.transform = `translate(${x / l * R * .6}px,${z / l * R * .6}px)` };
@@ -145,6 +153,7 @@ const DRONE = (() => {
     const end = e => { if (e.pointerId !== id) return; id = null; joy = [0, 0]; knob.style.transform = '' }; J.addEventListener('pointerup', end); J.addEventListener('pointercancel', end) }
   $('l').querySelectorAll('button').forEach(b => { b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); lift = +b.dataset.u }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { lift = 0 }) });
   $('q').addEventListener('click', e => { e.currentTarget.blur(); search() }); $('x').addEventListener('click', land); $('y').addEventListener('click', () => { menu(false); YRS.open(true); hud(true) }); $('o').addEventListener('click', e => { e.currentTarget.blur(); menu($('m').hidden) }); $('t').addEventListener('click', swap);
+  $('n').addEventListener('click', () => { menu(false); COURT.walk() });
   $('k').addEventListener('click', () => { menu(false); COURT.ask() });
   $('p').addEventListener('click', () => { thru = !thru; DWALL.reset(); const b = $('p'); b.textContent = '🧱 穿牆：' + (thru ? '開' : '關'); b.setAttribute('aria-pressed', thru); b.classList.toggle('on', thru); menu(false) });
   /* 在淡江大橋附近、煙火不在畫面裡：轉過去看 */
@@ -164,5 +173,5 @@ const DRONE = (() => {
     return MODE === 'full' && !B.contains('deco') && !IG.visible && tower.visible && curK !== 'lobby' && !(curK === 'bld' && /^(win|obs)$/.test(FIND.state.view))
   }
   setInterval(() => { if (on || dg) return; const h = !can(); if (btn.hidden !== h) btn.hidden = h }, 250);
-  return { tick, land, visit, swap, can, ground, gy, lim, get on() { return on }, get pose() { return { x: p.x, y: p.y, z: p.z, yaw: y, tilt: a, busy: !!tw } } }
+  return { get year() { return yr() }, get walking() { return !!rte }, tick, land, visit, follow, swap, can, ground, gy, lim, get on() { return on }, get pose() { return { x: p.x, y: p.y, z: p.z, yaw: y, tilt: a, busy: !!tw } } }
 })();
