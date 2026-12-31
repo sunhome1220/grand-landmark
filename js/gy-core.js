@@ -2,7 +2,7 @@
    共用工具：年代換算、材質、合併網格、街道中心線、屋頂、重複物件。進入時間軸模式才由 js/timeline.js 載入。
    座標：原點＝貴陽街二段與西園路口（主頁 2345, -650），x 東、z 南、y 高，單位公尺。
    年代：e＝0 1709、1 1792、2 1853、3 1908、4 今天，中間連續。每個頂點帶「出現、消失」兩個 e，分段出現與消失由著色器做，換年代不用重建網格 */
-const GY = { OX: 2345, OZ: -650, YR: [1709, 1792, 1853, 1908, 2026], RAMP: .28, uE: { value: 0, w: { value: 0 } }, H: new T.Scene(), root: new T.Group(), today: new T.Group() };
+const GY = { OX: 2345, OZ: -650, YR: [1709, 1792, 1853, 1908, 2026], RAMP: .28, uE: { value: 0, w: { value: 0 }, r: { value: 0 } }, H: new T.Scene(), root: new T.Group(), today: new T.Group() };
 GY.root.position.set(GY.OX, 0, GY.OZ); GY.today.position.copy(GY.root.position); GY.H.add(GY.root);
 GY.e = y => { if (y > 2027) return Math.min(5, 4 + (y - 2027) / 9); const q = GY.YR; for (let i = 0; i < 4; i++) if (y <= q[i + 1]) return i + Math.max(0, (y - q[i]) / (q[i + 1] - q[i])); return 4 };
 GY.year = e => { if (e > 4) return 2027 + (e - 4) * 9; const q = GY.YR, i = Math.min(3, Math.max(0, Math.floor(e))); return q[i] + (q[i + 1] - q[i]) * (e - i) };
@@ -17,14 +17,15 @@ GY.uN = { value: 0 };
    分段線在 2.5、6、11、18、28、42、62、90、130、186、265 m：平房 1–2 段、五層樓 4 段、百米大樓 9 段。每段直接出現，不用半透明，錄影才不會有雜點，前後遮擋也不會錯。
    uE.w＝整個過程佔多少 e，GY.fade 依年代走多快換算成約 2.6 秒；年代停下來就收成 0，畫面上只會有完整的房子。
    消失值加 80、加 40 的（同一棟換樣子、換招牌）維持原本很短的過渡，不會看起來像拆掉重蓋。
+   uE.r＝上次停下來的 e：那時已經蓋好或拆完的不會因為又開始走而重來一次，還沒開始的從那裡算起。
    gyF(離出現或消失中點多遠, 最長佔多少 e) → 進度 0–1；vGk＝(出現, 還在) 的進度；vGh＝離地幾公尺；gyS(進度)＝這個高度的那一段蓋好了沒 */
-GY.FV = 'uniform float uW;varying vec2 vGk;varying float vGh;float gyF(float d,float m){return clamp((d+1e-5)/clamp(uW,1e-5,m)+.5,0.,1.);}\n';
+GY.FV = 'uniform float uW,uR;varying vec2 vGk;varying float vGh;float gyF(float d,float m){d+=1e-5;float w=clamp(uW,1e-5,m),D=uE-uR;if(D>=0.)return d>=D?1.:clamp(min(d+w*.5,D)/w,0.,1.);return d<D?0.:1.-clamp(min(w*.5-d,-D)/w,0.,1.);}\n';
 GY.FF = 'varying vec2 vGk;varying float vGh;bool gyS(float t){return t>=.05+min(floor(log2(1.+max(vGh-.02,0.)/6.)*2.),12.)*.075;}\n';
 GY.VH = '\n vGh=transformed.y;\n#ifdef USE_INSTANCING\n vGh=vGh*length(instanceMatrix[1].xyz)+instanceMatrix[3].y;\n#endif\n';
 GY.CUT = 'if(!gyS(min(vGk.x,vGk.y)))discard;';   /* 背景大樓改用 js/fc-skin.js 的 bld()，依工法分階段 */
-GY.dis = (s, uE, cut = GY.CUT) => { s.uniforms.uE = uE; s.uniforms.uW = uE.w; s.vertexShader = GY.FV + s.vertexShader; s.fragmentShader = GY.FF + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n {${cut}}`) };
+GY.dis = (s, uE, cut = GY.CUT) => { s.uniforms.uE = uE; s.uniforms.uW = uE.w; s.uniforms.uR = uE.r; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + GY.FV); s.fragmentShader = GY.FF + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n {${cut}}`) };
 /* 每格更新一次；回傳 true＝還在蓋，陰影要跟著重算 */
-GY.fade = (uE, dt) => { const w = uE.w, e = uE.value, d = uE.was == null ? 0 : Math.abs(e - uE.was); uE.was = e; if (!(dt > 0)) return false; const g = Math.min(GY.RAMP, d / dt * 2.6), a = w.value; w.value = a + (g - a) * Math.min(1, dt * (g > a ? 14 : 6)); if (w.value < 5e-4 && g < w.value) w.value = 0; return w.value !== a };
+GY.fade = (uE, dt) => { const w = uE.w, e = uE.value, d = uE.was == null ? 0 : Math.abs(e - uE.was); if (uE.was == null) { w.value = 0; uE.r.value = e } uE.was = e; if (!(dt > 0)) return false; const g = Math.min(GY.RAMP, d / dt * 2.6), a = w.value; w.value = a + (g - a) * Math.min(1, dt * (g > a ? 14 : 6)); if (w.value < 5e-4 && g < w.value) w.value = 0; if (!w.value) uE.r.value = e; return w.value !== a };
 GY.patch = (m, uE = GY.uE) => { m.onBeforeCompile = s => { GY.dis(s, uE); s.uniforms.uN = GY.uN; s.vertexShader = 'attribute vec3 aE;uniform float uE;varying float vGy;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
  {float ss=step(60.,aE.y),fs=step(20.,aE.y)*(1.-ss),ye=aE.y-fs*40.-ss*80.,rp=ss>.5?.002:fs>.5?.012:abs(ye-8.)<.1?.05:${GY.RAMP},rq=ss>.5?.002:fs>.5?.012:${GY.RAMP},wm=ss>.5?.002:fs>.5?.012:.28;vGk=vec2(gyF(uE-aE.x+rp*.5,wm),1.-gyF(uE-ye-rq*.5,wm));vGy=aE.z;${GY.VH}if(min(vGk.x,vGk.y)<.003)transformed=vec3(0.,-60.,0.);}`); if (s.fragmentShader.includes('#include <emissivemap_fragment>')) s.fragmentShader = 'uniform float uN;varying float vGy;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vGy*uN*vec3(1.,.6,.26)*(.35+vColor.rgb);') }; m.customProgramCacheKey = () => 'gy' + m.type; return m };
 /* 每個地點有自己的年代刻度（GY.uE、FC.uE），所以材質各一份；網格放進哪個地點的 root 或 today，就用那個地點的材質 */
