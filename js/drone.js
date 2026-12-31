@@ -23,7 +23,7 @@ const DRONE = (() => {
 
   /* ---------- 地面 ---------- */
   const gy = (x, z) => Math.max(0, TER.mesh(x, z), TER.at(x, z));
-  const lim = () => tl() ? [TL.G.OX, TL.G.OZ, 5000] : [0, 0, 9000];   /* 場景做到的範圍 */
+  const lim = () => tl() ? [TL.G.OX, TL.G.OZ, 5000] : [0, 0, 17500];   /* 場景做到的範圍；3D 頁到淡江大橋、七星山（Sean 2026/12/31：「淡江大橋能飛去嗎？」） */
   const ray = new T.Raycaster(), m2 = new T.Vector2();
   /* 畫面上的一點打到地面哪裡；打到天空或範圍外傳回 null */
   function ground(cx, cy, far) {
