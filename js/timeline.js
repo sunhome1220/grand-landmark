@@ -15,14 +15,17 @@ const TL = (() => {
   };
   /* 事件文字：史實依 Sean 提供的影片腳本 */
   const EV = [[1709, '漢人與平埔族交易番薯，形成番薯市街'], [1738, '龍山寺動土'], [1740, '龍山寺中殿竣工'], [1787, '清水巖祖師廟創建'], [1792, '一府二鹿三艋舺，八里坌開港後帆船雲集'], [1853, '頂下郊拚，祖師廟被燒'], [1856, '青山宮動工'], [1860, '河道淤積，大船難進，商業移往大稻埕'], [1908, '市區改正，番薯市街拓寬，改名歡慈市街'], [1920, '艋舺改名萬華'], [1927, '龍山寺前的水池填平後，改成龍山寺公園'], [1945, '台北大空襲，龍山寺正殿燒毀'], [1947, '改名貴陽街，港口成為堤防與河濱公園'], [1968, '華江橋通車；龍山寺前蓋起龍山商場'], [1993, '捷運板南線施工，龍山商場拆除'], [2000, '貴陽街二段現況']];
-  const ZUSHI_M = [1787, 1817, 1853, 1867, 1896, 1922, 1940, 1952, 1971, 1985, 1995, 2024, 2026, 2028.9];
+  /* 廟的興建與增修（出處見 js/gy-temple.js） */ EV.push([1744, '新興宮（媽祖廟）創建'], [1790, '清水巖祖師廟落成，三進兩護龍'], [1813, '新興宮毀於火災，1825 年重修完成'], [1859, '青山宮落成'], [1867, '清水巖重建，1875 年完工'], [1935, '新富市場落成'], [1938, '青山宮前殿重修'], [1979, '青山宮後殿改建成高樓']); EV.sort((a, b) => a[0] - b[0]);
+  const ZUSHI_M = [1787, 1790, 1817, 1853, 1867, 1875, 1896, 1922, 1940, 1952, 1971, 1985, 1995, 2024, 2026, 2028.9];
   const ZUSHI_YR = [1787, 1853, 1867, 1940, 1971, 2026];
   const ZUSHI_EV = [
     [1709, '祖師廟創建前：艋舺番薯市街尚未建廟'],
-    [1787, '乾隆 52 年：安溪移民動工創建清水巖（1790 落成，三進兩護龍）'],
+    [1787, '乾隆 52 年：安溪移民動工創建清水巖'],
+    [1790, '乾隆 55 年：清水巖落成，三進兩護龍'],
     [1817, '嘉慶 22 年：遭颱風侵襲，募資五千銀元首度大修'],
     [1853, '咸豐 3 年：頂下郊拚戰火焚毀，僅存焦黑殘垣'],
-    [1867, '同治 6 年：白其祥發起重建三殿兩護龍（1875 光緒元年完工）'],
+    [1867, '同治 6 年：白其祥發起重建三殿兩護龍'],
+    [1875, '光緒元年：重建完工'],
     [1884, '光緒 10 年：清法戰爭淡水之役，光緒帝御賜「功資拯濟」匾'],
     [1896, '日治初期：廟宇借作國語學校附屬學校（老松國小前身）'],
     [1915, '1915 年：總督府圖書館臨時事務所設於後殿'],
@@ -233,7 +236,7 @@ const TL = (() => {
   const ver = (document.querySelector('script[src*="js/timeline.js"]') || { src: '' }).src.split('?')[1] || '', need = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + (ver ? '?' + ver : ''); s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)) }; document.head.appendChild(s) }), tick = () => new Promise(k => setTimeout(k, 30));
   const REC_SRC = ['js/mp4-muxer.js', 'js/director.js', 'js/timeline-out.js', 'js/timeline-fly.js', 'data/shots.js', 'js/timeline-shot.js', 'js/timeline-rec.js'];
   const CANAL_SRC = ['data/canals.js', 'js/canals.js'];
-  const HIST_SRC = ['data/canals.js', 'js/canals.js', 'data/cityyr.js', 'data/cityfc.js', 'data/fcnorth.js', 'data/qingland.js', 'js/gy-core.js', 'js/gy-temple.js', 'js/gy-light.js', 'js/timeline-fw.js', 'js/fc-core.js', 'js/fc-skin.js', 'js/fc-west.js', 'js/fc-north.js', 'js/fc-ximen.js', 'js/fc-zhongshan.js', 'js/fc-1945.js', 'js/gy-land.js', 'js/gy-lungshan.js', 'js/gy-town.js', 'js/gy-xie.js', 'js/gy-oldhouses.js', 'js/gy-river.js', 'js/gy-today.js', 'js/fc-town.js', 'js/fc-life.js', 'js/fc-today.js', 'js/fc-rec.js', 'js/gy-out.js', 'js/timeline-evt.js'];
+  const HIST_SRC = ['data/canals.js', 'js/canals.js', 'data/cityyr.js', 'data/cityfc.js', 'data/fcnorth.js', 'data/qingland.js', 'js/gy-core.js', 'js/gy-stages.js', 'js/gy-temple.js', 'js/gy-light.js', 'js/timeline-fw.js', 'js/fc-core.js', 'js/fc-skin.js', 'js/fc-west.js', 'js/fc-north.js', 'js/fc-ximen.js', 'js/fc-zhongshan.js', 'js/fc-1945.js', 'js/gy-land.js', 'js/gy-lungshan.js', 'js/gy-town.js', 'js/gy-xie.js', 'js/gy-oldhouses.js', 'js/gy-river.js', 'js/gy-today.js', 'js/fc-town.js', 'js/fc-life.js', 'js/fc-today.js', 'js/fc-rec.js', 'js/gy-out.js', 'js/timeline-evt.js'];
   const got = {}, once = s => got[s] = got[s] || need(s).catch(e => { delete got[s]; throw e }), ALL = Object.values(PLS); let sv = null, rtA, mixS, mixC, mixM, M = null, loading = null, recLoading = null, canalLoading = null, LABS = [];   /* M＝建好的歷史場景與光；LABS＝兩個地點的標籤 */
   async function loadCanals() {
     if (canalLoading) return canalLoading;
@@ -274,7 +277,7 @@ const TL = (() => {
   /* 接上目前地點：光和陰影對準那裡、滑桿刻度、錄影鏡頭 */
   const attach = () => { if (FC.homeG) FC.homeG.visible = false; const U = X.sun, h = M.sunH.shadow; Object.assign(h.camera, { left: -U.r, right: U.r, top: U.r, bottom: -U.r, near: 50, far: U.far }); h.camera.updateProjectionMatrix(); h.normalBias = U.nb; M.sunH.target.position.set(X.G.OX + U.x, 0, X.G.OZ + U.z); TLSUN.at(M.sunH.target.position, U.m); sun.target.position.copy(M.sunH.target.position); for (const P of ALL) P.G.today.visible = true; OLDH.now.visible = false; ctl.maxDistance = 3600; TREC.place(X.k, X.G.REC); face(); st.was = -9; st.shown = null };
   /* 一般模式：看到台北城附近才載入城門和北門一帶的房子（js/fc-north.js FC.home） */
-  let hm = 0; const home = async () => { hm = 1; try { for (const s of ['data/fcnorth.js', 'js/gy-core.js', 'js/fc-core.js', 'js/fc-north.js', 'js/fc-ximen.js']) await once(s); FC.home(); FC.homeG.visible = !st.on } catch (e) { console.warn('城門載入失敗', e); setTimeout(() => { hm = 0 }, 60000) } };
+  let hm = 0; const home = async () => { hm = 1; try { for (const s of ['data/fcnorth.js', 'js/gy-core.js', 'js/gy-stages.js', 'js/fc-core.js', 'js/fc-north.js', 'js/fc-ximen.js']) await once(s); FC.home(); FC.homeG.visible = !st.on } catch (e) { console.warn('城門載入失敗', e); setTimeout(() => { hm = 0 }, 60000) } };
   const detach = () => { if (FC.homeG) FC.homeG.visible = true; for (const P of ALL) P.G.today.visible = false; OLDH.now.visible = true; FC.hide(false); if (st.gps) { st.gps.pinS.visible = st.gps.pinH.visible = false } if (typeof CANAL !== 'undefined') CANAL.update({ showHist: false, showNow: CANAL.mainGhost, ghost: true }) };
   /* 某個地點現在的 e */
   const eOf = P => P === X ? st.e : P.G.e(X.G.year(st.e));
@@ -398,7 +401,7 @@ const TL = (() => {
   function labels3() {
     if (!st.lab) return; if (st.fr) return TREC.labels(LABS, X, eOf); const W = view.clientWidth, Hh = view.clientHeight, eo = new Map(ALL.map(P => [P, eOf(P)])), pr = l => l.X === X ? l.p : l.p + 10, used = [], F = st.fr || { x: 0, y: 0, w: W, h: Hh }, X0 = F.x, X1 = F.x + F.w, Y0 = F.y + 20, Y1 = st.fr ? F.y + F.h * (TREC.s.card === '0' ? .84 : .74) : Hh - pan.offsetHeight - 6; LABS.sort((a, b) => pr(a) - pr(b));   /* 目前地點的先放；另一個地點的靠近才出現 */
     for (const l of LABS) {
-      const e = (l.onlyView && st.focus !== l.onlyView) ? -99 : l.canal ? eo.get(PLS.gy) : (l.gps ? st.e : (l.X === X || !l.own && cam.position.distanceTo(l.v) < 900 ? eo.get(l.X) : -99)), gh = l.lm && st.ghost && e > -99 && e < l.a && l.lm.box, cnKeep = l.canal && st.canalGhost && st.e > 3.92, on = l.gps || gh || cnKeep || e >= l.a && e < l.b; let x = 0, y = 0, py = 0, stem = 0, ok = on; if (on) { const t = gh ? `${l.t}（${l.lm.ys || l.lm.y + ' 年'}才有）` : l.t; if (l.s !== t) { l.s = l.d.textContent = t; l.w = 0; l.d.classList.toggle('gh', !!gh) } if (!l.w) { l.w = l.d.offsetWidth || 64; l.h = l.d.offsetHeight || 20 }
+      const e = (l.onlyView && st.focus !== l.onlyView) ? -99 : l.canal ? eo.get(PLS.gy) : (l.gps ? st.e : (l.X === X || !l.own && cam.position.distanceTo(l.v) < 900 ? eo.get(l.X) : -99)), gh = l.lm && st.ghost && e > -99 && e < l.a && l.lm.box, cnKeep = l.canal && st.canalGhost && st.e > 3.92, on = l.gps || gh || cnKeep || e >= l.a && e < l.b; let x = 0, y = 0, py = 0, stem = 0, ok = on; if (on) { const t = gh ? `${l.t}（${l.lm.ys || l.lm.y + ' 年'}才有）` : l.lm && l.lm.ph ? l.t + GY.phase(l.lm, l.X.G.year(e)) : l.t; if (l.s !== t) { l.s = l.d.textContent = t; l.w = 0; l.d.classList.toggle('gh', !!gh) } if (!l.w) { l.w = l.d.offsetWidth || 64; l.h = l.d.offsetHeight || 20 }
         v.copy(l.v).project(cam); x = F.x + (v.x + 1) / 2 * F.w; y = F.y + (1 - v.y) / 2 * F.h; const lift = l.lead ? 24 : l.lm ? 16 : l.gps ? 12 : 8, hit = () => used.some(u => Math.abs(u[0] - x) < (u[2] + l.w) / 2 + 4 && Math.abs(u[1] - py + l.h / 2) < (u[3] + l.h) / 2 + 2); py = Math.max(Y0 + l.h, y - lift); if (l.lead) for (let k = 0; k < 3 && hit(); k++) py = Math.max(Y0 + l.h, py - l.h - 5); for (const b of block()) if (x + l.w / 2 > b[0] - 4 && x - l.w / 2 < b[2] + 4 && py > b[1] - 2 && py - l.h < b[3] + 4) py = b[3] + 6 + l.h; stem = l.lead ? Math.max(0, y - py) : l.lm ? Math.max(0, Math.min(32, y - py)) : 0;
         ok = v.z < 1 && x > X0 + l.w / 2 + 4 && x < X1 - l.w / 2 - 4 && y > Y0 && y < Y1 && !hit() }
       if (ok) { l.px = x; l.py = py; l.anc = 'b'; l.stem = stem; l.sx = l.w / 2; l.d.classList.toggle('pin', stem >= 6); if (stem >= 6) { l.d.style.setProperty('--stem', stem.toFixed(1) + 'px'); l.d.style.setProperty('--sx', (l.w / 2).toFixed(1) + 'px') } used.push([x, py - l.h / 2, l.w, l.h]); l.d.style.transform = `translate(${(x - l.w / 2).toFixed(1)}px,${(py - l.h).toFixed(1)}px)` } if (l.on !== ok) { l.on = ok; l.d.style.opacity = ok ? 1 : 0 }
