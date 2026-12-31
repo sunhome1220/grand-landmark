@@ -1,16 +1,16 @@
 // 由 tools/bump_version.js 產生，請勿手動修改。每個檔案最後修改的版本號和內容指紋
-const SITE_VER = '2026-12-31.1706';
+const SITE_VER = '2026-12-31.1720';
 const FILEV = {
   "css/drone.css": "2026-12-31.9999-f9390327",
   "css/layout.css": "2026-12-31.9999-b4cf4f0e",
   "css/light101.css": "2026-12-31.9999-e8b08b2c",
-  "css/panels.css": "2026-12-31.9999-ded57c47",
+  "css/panels.css": "2026-12-31.1719-a2f761d5",
   "css/parking.css": "2026-12-31.9999-a34b064a",
   "css/style.css": "2026-12-31.1642-46fc92ea",
   "css/timeline.css": "2026-12-31.9999-913e7fbd",
   "css/years.css": "2026-12-31.9999-55355a3e",
   "data/canals.js": "2026-12-31.9999-a1be8a6e",
-  "data/changelog.js": "2026-12-31.1646-cc3a178a",
+  "data/changelog.js": "2026-12-31.1720-68b333a1",
   "data/city.js": "2026-12-31.9999-95e5330c",
   "data/citybq.js": "2026-12-31.9999-4b0ebacf",
   "data/cityfar.js": "2026-12-31.9999-1049e337",
@@ -108,7 +108,7 @@ const FILEV = {
   "js/gy-today.js": "2026-12-31.9999-cc4969f0",
   "js/gy-town.js": "2026-12-31.9999-93c2f3b0",
   "js/gy-xie.js": "2026-12-31.9999-2c8954b9",
-  "js/history-app.js": "2026-12-31.9999-ef10acaf",
+  "js/history-app.js": "2026-12-31.1719-3063c49a",
   "js/history-find.js": "2026-12-31.9999-ac3ed22c",
   "js/history-stub.js": "2026-12-31.9999-238adc59",
   "js/hq.js": "2026-12-31.9999-aed3aab7",

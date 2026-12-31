@@ -1,6 +1,8 @@
 # 版權聲明
 
-© 2026 sunhome1220。保留一切權利（All rights reserved）。
+© 2026 Wang, Sean。保留一切權利（All rights reserved）。
+
+授權聯絡：sunhome77777@gmail.com
 
 本專案公開只是為了讓網站能夠上線，並不代表開放授權。沒有事先取得書面同意，請不要重製、改作、重新散布，或把下列內容用在其他網站、影片或商業用途：
 
@@ -17,6 +19,7 @@
 - 建物輪廓、道路等 OpenStreetMap 資料：© OpenStreetMap contributors，ODbL，經 Overture Maps 取得
 - 政府開放資料：政府資料開放授權條款第 1 版
 - 部分建物輪廓：Zenodo 8174931，CC BY 4.0
+- 山區地形：AWS Terrain Tiles
 - three.js：MIT License
 - 建案名稱、商標與外觀設計：各權利人所有
 

@@ -50,4 +50,4 @@ NOTE="更新說明" bash tools/sync.sh
 
 ## 版權
 
-© 2026 sunhome1220，保留一切權利。公開原始碼不代表開放授權，詳見 [COPYRIGHT.md](COPYRIGHT.md)。
+© 2026 Wang, Sean（sunhome77777@gmail.com），保留一切權利。公開原始碼不代表開放授權，詳見 [COPYRIGHT.md](COPYRIGHT.md)。

@@ -64,6 +64,13 @@
   bindTog('v-tl-fw', () => typeof TL !== 'undefined' && TL.toggleFw());
   bindTog('v-tl-cn', () => typeof TL !== 'undefined' && TL.toggleFlag('canalGhost'));
   bindTog('v-tl-gh', () => typeof TL !== 'undefined' && TL.toggleFlag('ghost'));
+  /* 版權與資料來源：文字在 taipei/index.html，與主頁「關於這個模型」和 COPYRIGHT.md 一致 */
+  const cprt = document.getElementById('cprt'), cprtX = document.getElementById('cprt-x');
+  if (cprt && cprtX) {
+    bindTog('v-cprt', () => { const cl = document.getElementById('clog'); if (cl) cl.hidden = true; cprt.hidden = false; cprtX.focus() });
+    cprtX.addEventListener('click', () => { cprt.hidden = true });
+    addEventListener('keydown', ev => { if (ev.key === 'Escape') cprt.hidden = true });
+  }
   if (gpsBtn) {
     gpsBtn.addEventListener('click', () => {
       if (!navigator.geolocation) { toast('此瀏覽器不支援 GPS 定位'); return }
