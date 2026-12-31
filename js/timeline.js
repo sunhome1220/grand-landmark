@@ -251,7 +251,7 @@ const TL = (() => {
   const need = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = fileUrl(src); s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)) }; document.head.appendChild(s) }), tick = () => new Promise(k => setTimeout(k, 30));
   const REC_SRC = ['js/mp4-muxer.js', 'js/director.js', 'js/timeline-out.js', 'js/timeline-fly.js', 'data/shots.js', 'js/timeline-shot.js', 'js/timeline-rec.js'];
   const CANAL_SRC = ['data/canals.js', 'js/canals.js'];
-  const HIST_SRC = ['data/canals.js', 'js/canals.js', 'data/cityyr.js', 'data/cityfc.js', 'data/fcnorth.js', 'data/qingland.js', 'data/keelung.js', 'js/gy-core.js', 'js/gy-stages.js', 'js/gy-temple.js', 'js/gy-light.js', 'js/timeline-fw.js', 'js/fc-core.js', 'js/fc-gatehouse.js', 'js/fc-court.js', 'js/fc-skin.js', 'js/fc-west.js', 'js/fc-north.js', 'js/fc-ximen.js', 'js/fc-zhongshan.js', 'js/fc-1945.js', 'js/gy-land.js', 'js/gy-lungshan.js', 'js/gy-town.js', 'js/gy-xie.js', 'js/gy-oldhouses.js', 'js/gy-river.js', 'js/gy-today.js', 'js/fc-town.js', 'js/fc-life.js', 'js/fc-today.js', 'js/fc-rec.js', 'js/gy-out.js', 'js/timeline-evt.js'];
+  const HIST_SRC = ['data/canals.js', 'js/canals.js', 'data/cityyr.js', 'data/cityfc.js', 'data/fcnorth.js', 'data/qingland.js', 'data/keelung.js', 'data/labtops.js', 'js/gy-core.js', 'js/gy-stages.js', 'js/gy-temple.js', 'js/gy-light.js', 'js/timeline-fw.js', 'js/fc-core.js', 'js/fc-gatehouse.js', 'js/fc-court.js', 'js/fc-skin.js', 'js/fc-west.js', 'js/fc-north.js', 'js/fc-ximen.js', 'js/fc-zhongshan.js', 'js/fc-1945.js', 'js/gy-land.js', 'js/gy-lungshan.js', 'js/gy-town.js', 'js/gy-xie.js', 'js/gy-oldhouses.js', 'js/gy-river.js', 'js/gy-today.js', 'js/fc-town.js', 'js/fc-life.js', 'js/fc-today.js', 'js/fc-rec.js', 'js/gy-out.js', 'js/timeline-evt.js'];
   const got = {}, once = s => got[s] = got[s] || need(s).catch(e => { delete got[s]; throw e }), ALL = Object.values(PLS); let sv = null, rtA, mixS, mixC, mixM, M = null, loading = null, recLoading = null, canalLoading = null, LABS = [];   /* M＝建好的歷史場景與光；LABS＝兩個地點的標籤 */
   async function loadCanals() {
     if (canalLoading) return canalLoading;
@@ -278,11 +278,11 @@ const TL = (() => {
     for (const [k, f] of STEP) { P.at(id(k)); await tick(); await f() } P.at(id('timeline')); GY.far(); await tick();
     /* 歷史場景的光：和主頁同一組天光、太陽方向；陰影範圍跟著地點換（attach） */
     const H = GY.H; H.background = new T.Color(DAY.sky); CLOUD.add(H); H.fog = new T.Fog(DAY.fog, 900, 3200); const hemiH = new T.HemisphereLight(0xdfefff, 0x8a8070, .75); const sunH = new T.DirectionalLight(0xfff3df, 1.35); sunH.castShadow = true; sunH.shadow.mapSize.set(2048, 2048); sunH.shadow.bias = -.0006; H.add(hemiH, sunH, sunH.target);
-    LABS = []; for (const X of ALL) {
+    LABS = []; tipE = null; for (const X of ALL) {
       const N = X.G;
       /* 半透明量體 */
       X.ghosts = N.LM.map(l => { if (!l.box) return null; const [x, z, w, d, h] = l.box, g = new T.Group(), bx = new T.BoxGeometry(w, h, d), m = new T.Mesh(bx, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .2, depthWrite: false })), ln = new T.LineSegments(new T.EdgesGeometry(bx), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .75 })); g.add(m, ln); g.position.set(x, h / 2 + .1, z); g.visible = false; N.root.add(g); return g });
-      LABS.push(...[...X.LB.map(l => ({ t: l[0], at: l[1], a: l[2], b: l[3], p: l[4], own: l[5], onlyView: l[6] || '', lead: !!l[7] })), ...N.LM.map(l => ({ t: l.n, lm: l, at: l.at, a: l.E[0] - (l.f ? .01 : .14), b: l.E[1] + (l.f ? 0 : .14), p: /車站|高架橋|商場/.test(l.n) ? 1.1 : /門（/.test(l.n) ? 1.2 : /宮|廟|寺/.test(l.n) ? 1.5 : 4 }))].map(l => { l.X = X; l.d = $('span', l.lm ? { class: 'lm' } : {}); l.d.textContent = l.t; l.v = V3(l.at).add(V3([N.OX, 0, N.OZ])); return l })); S.add(N.today); N.today.visible = false
+      LABS.push(...[...X.LB.map(l => ({ t: l[0], at: l[1], a: l[2], b: l[3], p: l[4], own: l[5], onlyView: l[6] || '', lead: !!l[7] })), ...N.LM.map(l => ({ t: l.n, lm: l, at: l.at, a: l.E[0] - (l.f ? .01 : .14), b: l.E[1] + (l.f ? 0 : .14), p: /車站|高架橋|商場/.test(l.n) ? 1.1 : /門（/.test(l.n) ? 1.2 : /宮|廟|寺/.test(l.n) ? 1.5 : 4 }))].map(l => { l.X = X; l.t0 = l.t; l.n0 = X.k; l.d = $('span', l.lm ? { class: 'lm' } : {}); l.d.textContent = l.t; l.v = V3(l.at).add(V3([N.OX, 0, N.OZ])); return l })); S.add(N.today); N.today.visible = false
     }
     if (typeof CANAL !== 'undefined') { CANAL.initHist(); CANAL.initNow(); for (const c of CANAL.labelDefs()) { const d = $('span', { class: 'cn' }); d.textContent = c.text; LABS.push({ t: c.text, d, X: PLS.gy, canal: true, own: false, p: 2.2, a: GY.e(c.openYr), b: GY.e(c.closeYr), v: new T.Vector3(c.x, c.y, c.z) }) } }
     lay.replaceChildren(...LABS.map(l => l.d)); mixM = new T.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false }); mixS = new T.Scene(); mixC = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); { const m = new T.Mesh(new T.PlaneGeometry(2, 2), mixM); m.frustumCulled = false; mixS.add(m) }
@@ -378,7 +378,7 @@ const TL = (() => {
       cam.updateProjectionMatrix();
     }
     if (typeof LENS !== 'undefined') LENS.tick(dt, typeof OUT !== 'undefined' && OUT.offline);
-    if (!rc) { ctl.update(); if (cam.position.y < 1.6) cam.position.y = 1.6 } draw(dt, now); if (!st.hideUi) { labels3(); if (st.shown !== st.e) { st.shown = st.e; sync() } } if (typeof OUT !== 'undefined') OUT.tick(dt)   /* 錄影：畫面畫好才能抄進影片 */
+    if (!rc) { ctl.update(); if (cam.position.y < 1.6) cam.position.y = 1.6 } draw(dt, now); if (!st.hideUi) { tips(); labels3(); if (st.shown !== st.e) { st.shown = st.e; sync() } } if (typeof OUT !== 'undefined') OUT.tick(dt)   /* 錄影：畫面畫好才能抄進影片 */
   }
   function draw(dt, now) {
     CLOUD.tick();   /* 換光影的那一格就要換好，錄影才不會閃一下 */
@@ -417,6 +417,11 @@ const TL = (() => {
   /* 標籤要讓開的介面：上方模式列、左上提示條。每半秒量一次位置，不必每格重排版 */
   let obT = 0, obs = []; const block = () => { if (performance.now() - obT > 500) { obT = performance.now(); const o = view.getBoundingClientRect(); obs = ['modesw', 'tl-note'].map(i => document.getElementById(i)).filter(d => d && d.offsetWidth).map(d => { const r = d.getBoundingClientRect(); return [r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top] }) } return obs };
   /* 標籤：依年代顯示，重疊時留優先的。lead 的標籤用引線點到建築，擠在一起時往上疊；被提示條擋到的往下讓 */
+  /* 地標標籤的落點跟著年代走（data/labtops.js，由 tools/label-tops.js 量出來）：還在蓋、受損、改建時引線都點在當時的最高處；還沒蓋的點在半透明量體上 */
+  let tipE = null, tipX = null; function tips() {
+    if (tipE === st.e && tipX === X || typeof LABTOP === 'undefined') return; tipE = st.e; tipX = X;
+    for (const l of LABS) if (l.lm) { const G = l.X.G, e = eOf(l.X), k = LABTOP[l.n0 + '|' + l.t0]; if (!k) continue; if (e < l.a && l.lm.box) { l.v.set(l.lm.box[0] + G.OX, l.lm.box[4], l.lm.box[1] + G.OZ); continue } const y = G.year(e) + .02; let q = k[0]; for (const w of k) if (y >= w[0]) q = w; l.v.set(q[1] + G.OX, q[2], q[3] + G.OZ) }
+  }
   function labels3() {
     if (!st.lab) return; if (st.fr) return TREC.labels(LABS, X, eOf); const W = view.clientWidth, Hh = view.clientHeight, eo = new Map(ALL.map(P => [P, eOf(P)])), pr = l => l.X === X ? l.p : l.p + 10, used = [], F = st.fr || { x: 0, y: 0, w: W, h: Hh }, X0 = F.x, X1 = F.x + F.w, Y0 = F.y + 20, Y1 = st.fr ? F.y + F.h * (TREC.s.card === '0' ? .84 : .74) : Hh - pan.offsetHeight - 6; LABS.sort((a, b) => pr(a) - pr(b));   /* 目前地點的先放；另一個地點的靠近才出現 */
     for (const l of LABS) {
