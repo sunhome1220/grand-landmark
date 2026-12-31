@@ -3,10 +3,11 @@
    位置：公園範圍、迴廊、捷運出口＝國土測繪中心電子地圖；大道、草地、水池、玻璃屋頂的範圍＝公園處由南往北的空拍照反推到地面（誤差約 1–2 m）；
    樹的位置與樹高＝臺北市公園樹分布圖（data/streetside.js，新種的樹可能還沒收全）。燈柱、長椅、混凝土柱梁的樣子照實景照。
    推估：屋頂與柱子高度、柱距、噴頭數（10×10，照夜間照片數）、星象廣場的圖案、階梯級數。水舞的時間和動作是示意，實際場次看現場公告。
+   改造前（2005–2025）的樣子在 js/bangka-park-old.js，工具選單「年份」和搜尋面板都能切換。
    沒畫：龍山寺捐的三面觀音像（查不到擺在哪裡）、涼亭裡的遊戲設施 */
 const BKPARK = (() => {
   const EDGE = [[2300, -261], [2305, -261.4], [2399, -257.6], [2400.6, -254], [2396.8, -120.6], [2302.5, -123.4], [2298, -127], [2296.8, -133], [2299, -258]];
-  const POOL = [2347.2, -232, 2360.4, -218.4], AX = 2351, OPEN = 2026.79, Y0 = .47;
+  const POOL = [2347.2, -232, 2360.4, -218.4], AX = 2351, OPEN = 2026.79, SHUT = 2025.5, BORN = 2005.06, Y0 = .53;   /* 官方人行道在 .5，鋪面要高一點才不會被蓋住 */
   const old = (x, z) => inPoly(x, z, EDGE);   /* 城市輪廓裡的兩個方塊，改由這裡畫 */
   /* 玻璃屋頂 [西, 北, 東, 南, 高]；drop＝縮在兩端 */
   const GLASS = [[2311.4, -248.4, 2323, -230, 6.3], [2305.2, -225, 2320, -217.4, 5], [2312.4, -230, 2320, -206, 5], [2312.2, -204.6, 2318.6, -197, 5], [2310.6, -174.5, 2317.4, -160.2, 5], [2310.6, -160.2, 2337, -152.4, 5],
@@ -28,6 +29,15 @@ const BKPARK = (() => {
   const mine = (x, z) => inPoly(x, z, EDGE);
   const roofed = (x, z) => GLASS.some(r => inR(x, z, r, .7)) || WHITE.some(([a, b, c, d, w]) => { const L = Math.hypot(c - a, d - b), t = ((x - a) * (c - a) + (z - b) * (d - b)) / L / L; return t > -.02 && t < 1.02 && Math.abs((x - a) * (d - b) - (z - b) * (c - a)) / L < w / 2 + .5 }) || inR(x, z, [2309.7, -143, 2330, -127, 0], .8);
 
+  /* 星象廣場（星象誌）：深色圓盤上的粉紅、淺藍星宿動物（2005 年起就有，改造後的空拍照還看得到；每隻的樣子是示意） */
+  function disc(G) {
+    const rn = (s => () => (s = s * 16807 % 2147483647) / 2147483647)(57), s = cv(1024, 1024, (g, w) => {
+      const c = w / 2; g.clearRect(0, 0, w, w); g.fillStyle = '#5d5b63'; g.beginPath(); g.arc(c, c, c - 2, 0, 7); g.fill(); for (let i = 0; i < 16000; i++) { const a = rn() * 6.28, r = Math.sqrt(rn()) * (c - 4), v = 78 + rn() * 36 | 0; g.fillStyle = `rgb(${v},${v - 2},${v + 6})`; g.fillRect(c + Math.cos(a) * r, c + Math.sin(a) * r, 2, 2) } g.strokeStyle = '#a3958c'; g.lineWidth = 10; g.beginPath(); g.arc(c, c, c - 8, 0, 7); g.stroke();
+      const PC = ['#c79a97', '#7fa6c4', '#d8d4cc', '#c79a97', '#5f93bd', '#b98f8c']; for (let i = 0; i < 22; i++) { const a = i * 2.4 + rn() * .4, r = c * (.3 + .55 * ((i * 7 % 10) / 10)), k = 30 + rn() * 16; g.save(); g.translate(c + Math.cos(a) * r, c + Math.sin(a) * r); g.rotate(rn() * 6.28); g.scale(k / 30, k / 30); g.fillStyle = PC[i % 6]; const e = (x, y, p, q, t = 0) => { g.beginPath(); g.ellipse(x, y, p, q, t, 0, 7); g.fill() }; e(0, 0, 26, 11, rn() * .4); e(27, -9, 9, 8); e(-26, -8, 13, 4, .7); for (const l of [-15, -5, 9, 18]) e(l, 14, 4, 10, (rn() - .5) * .9); if (i % 3 === 0) e(-2, -15, 16, 6, -.5); g.restore() }
+    }), m = new T.MeshStandardMaterial({ map: s, roughness: .8, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); dimN(m, .5); s.anisotropy = 8;
+    const d = new T.Mesh(new T.CircleGeometry(10.2, 48), m); d.rotation.x = -Math.PI / 2; d.position.set(2351, Y0 + .05, -247); d.receiveShadow = true; G.add(d)
+  }
+
   /* ---- 鋪面、草地 ---- */
   const tex = (w, f) => { const t = cv(w, w, f); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t };
   function ground(G) {
@@ -35,26 +45,31 @@ const BKPARK = (() => {
     const stone = tex(512, (g, w) => { g.fillStyle = '#7b7a77'; g.fillRect(0, 0, w, w); for (let i = 0; i < 9000; i++) { const v = 96 + rn() * 56 | 0; g.fillStyle = `rgb(${v},${v - 2},${v - 5})`; g.fillRect(rn() * w, rn() * w, 2.2, 2.2) } g.fillStyle = 'rgba(172,170,165,.8)'; g.fillRect(0, 0, w, 2); g.fillRect(0, 0, 2, w) }); stone.repeat.set(1 / 5, 1 / 5);
     const turf = tex(256, (g, w) => { g.fillStyle = '#4f6a30'; g.fillRect(0, 0, w, w); for (let i = 0; i < 7000; i++) { const v = rn(); g.fillStyle = `rgb(${62 + v * 38 | 0},${88 + v * 38 | 0},${36 + v * 22 | 0})`; g.fillRect(rn() * w, rn() * w, 2, 3) } }); turf.repeat.set(1 / 4, 1 / 4);
     const mt = (map, k) => { const m = new T.MeshStandardMaterial({ map, roughness: .95 }); dimN(m, k); return m }, sm = mt(stone, .46), gm = mt(turf, .5);
-    poly(EDGE, sm, Y0); for (const p of LAWN) poly(p, gm, .58);
+    poly(EDGE, sm, Y0); for (const p of LAWN) poly(p, gm, .59);
     /* 樹在鋪面上的：樹根留一圈草 */
     const ring = TR.filter(([x, z]) => !LAWN.some(p => inPoly(x, z, p))), I = new T.InstancedMesh(new T.CylinderGeometry(1, 1.04, .1, 18), gm, ring.length), o = new T.Object3D(); ring.forEach(([x, z, h], i) => { const r = h > 8 ? 1.7 : 1.05; o.position.set(x, Y0 + .04, z); o.scale.set(r, 1, r); o.updateMatrix(); I.setMatrixAt(i, o.matrix) }); I.receiveShadow = true; I.frustumCulled = false; G.add(I);
-    /* 星象廣場：深色圓盤、同心圓與亮點（圖案示意） */
-    const s = cv(1024, 1024, (g, w) => { const c = w / 2; g.clearRect(0, 0, w, w); g.fillStyle = '#626265'; g.beginPath(); g.arc(c, c, c - 2, 0, 7); g.fill(); for (let i = 0; i < 16000; i++) { const a = rn() * 6.28, r = Math.sqrt(rn()) * (c - 4), v = 82 + rn() * 40 | 0; g.fillStyle = `rgb(${v},${v},${v + 3})`; g.fillRect(c + Math.cos(a) * r, c + Math.sin(a) * r, 2, 2) } g.strokeStyle = '#c4c2bc'; for (const [r, l] of [[.985, 9], [.7, 4], [.4, 4]]) { g.lineWidth = l; g.beginPath(); g.arc(c, c, (c - 6) * r, 0, 7); g.stroke() }
-      g.fillStyle = '#efece2'; for (let i = 0; i < 60; i++) { const a = rn() * 6.28, r = Math.sqrt(rn()) * c * .92; g.beginPath(); g.arc(c + Math.cos(a) * r, c + Math.sin(a) * r, 2 + rn() * 4, 0, 7); g.fill() } }), m = new T.MeshStandardMaterial({ map: s, roughness: .8, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); dimN(m, .5); s.anisotropy = 8;
-    const d = new T.Mesh(new T.CircleGeometry(10.2, 48), m); d.rotation.x = -Math.PI / 2; d.position.set(2351, Y0 + .05, -247); d.receiveShadow = true; G.add(d)
   }
+
+  /* 混凝土柱梁（改造前後同一副骨架）：圓柱、方柱礎、雕花橫梁。回傳沿迴廊方向放方塊的函式 */
+  const CON = { cn: '#8e8d88', c2: '#74746f', fl: '#868580' };
+  function frame(K, C, [x0, z0, x1, z1, H], ax, nn) {
+    const w = x1 - x0, d = z1 - z0, lx = ax ? ax === 'x' : w > d, L = lx ? w : d, B = lx ? d : w, n = nn || Math.max(1, Math.round((L - 1.6) / 5.4)), Q = { cn: C(CON.cn), c2: C(CON.c2), fl: C(CON.fl) }, bx = (x, z, y, w, d, h, k) => JNF.obox(K.o, x, y + h / 2, z, 1, 0, w, h, d, k);
+    const P = (t, s) => lx ? [x0 + t, z0 + B / 2 + s] : [x0 + B / 2 + s, z0 + t], bb = (t, s, y, l, b, h, k) => { const [x, z] = P(t, s); lx ? bx(x, z, y, l, b, h, k) : bx(x, z, y, b, l, h, k) }, hs = Math.max(1.6, B / 2 - 1.1), top = H - .55;
+    bb(L / 2, 0, .3, L - .4, B - .4, .28, Q.fl);
+    for (let i = 0; i <= n; i++) { const t = .8 + (L - 1.6) * i / n; for (const s of [-hs, hs]) { bb(t, s, .55, 1.15, 1.15, .55, Q.cn); const [x, z] = P(t, s); post(K, x, z, .4, 1.1, top - 1.95, Q.cn); bb(t, s, top - .85, 1.05, 1.05, .3, Q.cn) } bb(t, 0, top - .6, .42, hs * 2, .55, Q.cn) }
+    for (const s of [-hs, hs]) { bb(L / 2, s, top - .6, L - .8, .5, .62, Q.cn); for (let i = 0; i < n; i++) for (const k of [-1, 1]) bb(.8 + (L - 1.6) * (i + .5) / n, s + k * .24, top - .46, (L - 1.6) / n - 1.5, .06, .34, Q.c2) }
+    return { bb, P, L, B, n, hs, lx }
+  }
+  const post = (K, x, z, r, y, h, k) => { const n = 12, at = (R, Y) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.2832; return [-190 - (z + Math.sin(a) * R), Y, x + Math.cos(a) * R - AX] }); K.loft([at(r * 1.12, y), at(r, y + h)], k, true) };
 
   /* ---- 迴廊、捷運出口、長椅、燈柱 ---- */
   function build3(G) {
     const Z = ZHONGHE.group(AX, -190, G), { C, K, on, done } = Z, c = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, C(v)])), Q = c({ cn: '#8e8d88', c2: '#74746f', st: '#8b9197', s2: '#6f757b', wh: '#eceeee', wl: '#7e8183', dk: '#33383c', rs: '#7e3f22', wd: '#7d5f45', lp: '#8f959b', hd: '#46602f', gl: '#53636c', rf: '#d3d2cd', fl: '#868580', rl: '#c9cdd0' });
     const bx = (x, z, y, w, d, h, col) => JNF.obox(K.o, x, y + h / 2, z, 1, 0, w, h, d, col);   /* w 東西、d 南北、y 底 */
-    const col = (x, z, r, y, h, k) => { const n = 12, q = R => Array.from({ length: n }, (_, i) => { const a = i / n * 6.2832; return [-190 - (z + Math.sin(a) * R), 0, x + Math.cos(a) * R - AX] }), at = (R, Y) => q(R).map(p => [p[0], Y, p[2]]); K.loft([at(r * 1.12, y), at(r, y + h)], k, true) };
+    const col = (...a) => post(K, ...a);
     const gp = [], quad = (r, y) => gp.push(r[0], y, r[1], r[0], y, r[3], r[2], y, r[3], r[0], y, r[1], r[2], y, r[3], r[2], y, r[1]);
     for (const [x0, z0, x1, z1, H] of GLASS) {
-      const w = x1 - x0, d = z1 - z0, lx = w > d, L = lx ? w : d, B = lx ? d : w, n = Math.max(1, Math.round((L - 1.6) / 5.4)), P = (t, s) => lx ? [x0 + t, z0 + B / 2 + s] : [x0 + B / 2 + s, z0 + t], bb = (t, s, y, l, b, h, k) => { const [x, z] = P(t, s); lx ? bx(x, z, y, l, b, h, k) : bx(x, z, y, b, l, h, k) }, hs = Math.max(1.6, B / 2 - 1.1), top = H - .55;
-      bb(L / 2, 0, .3, L - .4, B - .4, .28, Q.fl);
-      for (let i = 0; i <= n; i++) { const t = .8 + (L - 1.6) * i / n; for (const s of [-hs, hs]) { bb(t, s, .55, 1.15, 1.15, .55, Q.cn); const [x, z] = P(t, s); col(x, z, .4, 1.1, top - 1.95, Q.cn); bb(t, s, top - .85, 1.05, 1.05, .3, Q.cn) } bb(t, 0, top - .6, .42, hs * 2, .55, Q.cn) }
-      for (const s of [-hs, hs]) { bb(L / 2, s, top - .6, L - .8, .5, .62, Q.cn); for (let i = 0; i < n; i++) for (const k of [-1, 1]) bb(.8 + (L - 1.6) * (i + .5) / n, s + k * .24, top - .46, (L - 1.6) / n - 1.5, .06, .34, Q.c2) }
+      const { bb, L, B, hs } = frame(K, C, [x0, z0, x1, z1, H]);
       /* 鋼梁與玻璃分格 */
       for (const s of [-B / 2 + .12, -B / 6, B / 6, B / 2 - .12]) bb(L / 2, s, H - .16, L, .12, .16, Q.st); const m = Math.round(L / 1.8); for (let i = 0; i <= m; i++) bb(Math.min(L - .06, Math.max(.06, L * i / m)), 0, H - .1, .08, B, .1, Q.st);
       quad([x0, z0, x1, z1], H + .03);
@@ -71,8 +86,7 @@ const BKPARK = (() => {
     for (let i = 0; i < 9; i++) { const z = -203 + i * 3.9; { const R = []; for (let k = 0; k <= 12; k++) { const a = Math.PI * k / 12, v = 2380 - Math.cos(a) * 2.4 - AX, y = 2.3 + Math.sin(a) * 1.35, u = -190 - z; R.push([[u - .06, y, v], [u + .06, y, v], [u + .06, y + .14, v], [u - .06, y + .14, v]]) } K.loft(R, Q.wh) } for (const s of [-1, 1]) bx(2380 + s * 2.4, z, Y0, .12, .12, 2.2, Q.wh); if (i < 8) for (const k of [-1.8, 0, 1.8]) bx(2380 + k, z + 1.95, 2.3 + 1.35 * Math.sqrt(1 - k * k / 5.3), .09, 3.9, .09, Q.wh) }
     /* 白色薄頂 */
     for (const [a, b, x1, z1, w] of WHITE) { const L = Math.hypot(x1 - a, z1 - b), ux = (x1 - a) / L, uz = (z1 - b) / L, y = 3.3 + (w > 3.4 ? .02 : 0) + (w === 2.4 ? .04 : 0); JNF.obox(K.o, (a + x1) / 2, y, (b + z1) / 2, ux, uz, L, .24, w, Q.wh); const n = Math.max(1, Math.round(L / 6)); for (let i = 0; i <= n; i++) { const t = .8 + (L - 1.6) * i / n; bx(a + ux * t, b + uz * t, Y0, .2, .2, 2.75, Q.rl) } }
-    /* 捷運龍山寺站 1 號出口與機房 */
-    bx(2319.8, -133.6, Y0, 19.6, 12.6, 4.3, Q.wl); bx(2319.8, -133.6, 4.75, 20.6, 13.6, .5, Q.rf); bx(2323.8, -141.4, Y0, 5.2, 3, 5.6, Q.rf); for (const s of [-1, 1]) bx(2319.8, -133.6 + s * 6.32, 1, 16, .1, 2.7, Q.gl); bx(2309.98, -133.6, 1, .1, 9, 2.7, Q.gl);
+    /* 機房 */
     bx(2328.4, -150.4, Y0, 13, 5, 1.6, Q.wl); for (let i = 0; i < 6; i++) { bx(2323.2 + i * 2.1, -150.4, 2.05, 1.6, 3.4, .5, Q.s2); bx(2323.2 + i * 2.1, -150.4, 2.55, 1.1, 1.1, .14, Q.dk) }
     for (const [x, z, w, d] of [[2307, -146, 7, 3], [2315.6, -145.6, 4, 3], [2333, -140, 1.2, 11]]) bx(x, z, Y0, w, d, .9, Q.hd);
     /* 長椅：深色腳、木條面，沿草地邊 */
@@ -93,8 +107,8 @@ const BKPARK = (() => {
   }
 
   /* ---- 樹：樹幹、分枝、好幾團樹冠；高度照公園樹資料 ---- */
-  function trees(G) {
-    let sd = 131; const rn = () => (sd = sd * 16807 % 2147483647) / 2147483647, o = new T.Object3D(), c = new T.Color(), tk = [], cr = [];
+  function trees(G, TR, sd) {
+    const rn = () => (sd = sd * 16807 % 2147483647) / 2147483647, o = new T.Object3D(), c = new T.Color(), tk = [], cr = [];
     for (const [x, z, h] of TR) {
       const big = h > 8, R = Math.min(4.3, Math.max(1.2, h * .29)) * (.9 + rn() * .2), yb = big ? h * .42 : h * .4, lean = (rn() - .5) * .16, r = big ? .2 + h * .008 : .09 + h * .008; tk.push([x, z, 0, yb + .6, r, lean, rn() * 6.28]);
       const k = big ? 3 : 2, a0 = rn() * 6.28, q = rn(); for (let i = 0; i < k; i++) { const a = a0 + i * 6.28 / k, d = R * (big ? .42 : .25); tk.push([x, z, yb, h * .34, r * .55, .5 + rn() * .2, a]); cr.push([x + Math.cos(a) * d, yb + h * (.2 + rn() * .1) + .4, z + Math.sin(a) * d, R * (.62 + rn() * .14), h * .22, q, rn()]) }
@@ -133,27 +147,32 @@ void main(){
 #include <encodings_fragment>
 }`, extensions: { derivatives: true } });
     pool = new T.Mesh(g, m); pool.position.set((x0 + x1) / 2, Y0 + .07, (z0 + z1) / 2); G.add(pool);
-    /* 噴頭 10×10：每道水柱是兩片交叉的細長片，高度由著色器依位置、時間算 */
-    const n = 100, q = new T.InstancedBufferGeometry(), P = [], I = new Float32Array(n * 3); for (const [cx, cz] of [[1, 0], [0, 1]]) for (const [s, y] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) P.push(s * cx, y, s * cz); q.setAttribute('position', new T.Float32BufferAttribute(P, 3)); for (let i = 0; i < n; i++) I.set([x0 + (x1 - x0) * ((i % 10) + .5) / 10, Y0 + .09, z0 + (z1 - z0) * ((i / 10 | 0) + .5) / 10], i * 3); q.setAttribute('iP', new T.InstancedBufferAttribute(I, 3)); q.instanceCount = n;
-    jets = new T.Mesh(q, new T.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false, toneMapped: false,
-      vertexShader: `attribute vec3 iP;uniform float uT,uJ;varying vec2 vQ;varying float vX;varying float vH;
+    /* 噴頭 10×10 */
+    const p = []; for (let i = 0; i < 100; i++) p.push([x0 + (x1 - x0) * ((i % 10) + .5) / 10, Y0 + .09, z0 + (z1 - z0) * ((i / 10 | 0) + .5) / 10, 0]); jets = spouts(G, p)
+  }
+  /* 水柱：[x, y, z, 高]，每道是兩片交叉的細長片；高＝0 用水舞的節奏（位置、時間算高度），有給高度就是固定的白色水柱 */
+  function spouts(G, L, dp = '') {
+    const n = L.length, q = new T.InstancedBufferGeometry(), P = []; for (const [cx, cz] of [[1, 0], [0, 1]]) for (const [s, y] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) P.push(s * cx, y, s * cz); q.setAttribute('position', new T.Float32BufferAttribute(P, 3)); q.setAttribute('iP', new T.InstancedBufferAttribute(Float32Array.from(L.flat()), 4)); q.instanceCount = n;
+    const o = new T.Mesh(q, new T.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false, toneMapped: false,
+      vertexShader: `attribute vec4 iP;uniform float uT,uJ;varying vec2 vQ;varying float vX;varying float vH;varying float vW;varying vec3 vPw;
 #include <common>
 #include <logdepthbuf_pars_vertex>
 void main(){vec2 g=(iP.xz-vec2(${POOL[0]},${POOL[1].toFixed(1)}))/13.4;float e=step(.42,max(abs(g.x-.5),abs(g.y-.5))),w=.5+.5*sin(uT*1.1-length(g-.5)*7.),k=.5+.5*sin(uT*.23);
- float H=uJ*mix(mix(.5,2.6,w),mix(1.8,5.2,.5+.5*sin(uT*.8+g.x*5.)),e)*mix(.75,1.15,k);vH=H;vX=g.x;vQ=vec2(position.x+position.z,position.y);
- vec3 p=iP+vec3(position.x*mix(.06,.15,position.y),position.y*H,position.z*mix(.06,.15,position.y));gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+ float H=uJ*mix(mix(.5,2.6,w),mix(1.8,5.2,.5+.5*sin(uT*.8+g.x*5.)),e)*mix(.75,1.15,k);float w2=1.;vW=step(.01,iP.w);if(iP.w>.01){H=iP.w*(.86+.14*sin(uT*2.3+iP.x*3.));w2=1.+iP.w*.35;}vH=H;vX=g.x;vQ=vec2(position.x+position.z,position.y);
+ vec3 p=iP.xyz+vec3(position.x*mix(.06,.15,position.y)*w2,position.y*H,position.z*mix(.06,.15,position.y)*w2);vPw=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
 #include <logdepthbuf_vertex>
 }`,
-      fragmentShader: `uniform float uT,uN,uJ;varying vec2 vQ;varying float vX;varying float vH;
+      fragmentShader: `uniform float uT,uN,uJ;varying vec2 vQ;varying float vX;varying float vH;varying float vW;varying vec3 vPw;
 #include <common>
 #include <logdepthbuf_pars_fragment>
 void main(){
 #include <logdepthbuf_fragment>
+${dp}
  if(vH<.03)discard;float e=1.-abs(vQ.x),s=fract(sin(dot(floor(vec2(vQ.x*2.+9.,vQ.y*vH*9.-uT*14.)),vec2(12.9898,78.233)))*43758.5453);
  float a=e*(.5+.5*s)*mix(.95,.35,vQ.y);vec3 n=mix(mix(vec3(.02,.85,.25),vec3(.08,.35,1.),smoothstep(.25,.55,vX)),vec3(.32,.08,1.),smoothstep(.5,.75,vX));n=mix(n,vec3(.36,.14,1.),.35+.35*sin(uT*.17));n=mix(n,vec3(1.),pow(1.-vQ.y,8.)*.6);
- gl_FragColor=vec4(mix(vec3(.9,.95,1.),n*1.7,uN),a*mix(.75,.95,uN));
+ gl_FragColor=vec4(mix(mix(vec3(.9,.95,1.),n*1.7,uN),vec3(.9,.95,1.)*mix(1.,.55,uN),vW),a*mix(.75,.95,uN));
 #include <encodings_fragment>
-}` })); jets.frustumCulled = false; jets.renderOrder = 3; G.add(jets)
+}` })); o.frustumCulled = false; o.renderOrder = 3; G.add(o); return o
   }
   /* 一格拍一面，六格拍完 */
   function shoot() {
@@ -161,20 +180,36 @@ void main(){
     const rt = cc.renderTarget, k = cc.children[face], b = R.getRenderTarget(), v = [pool.visible, jets.visible], su = R.shadowMap.needsUpdate, mp = rt.texture.generateMipmaps; pool.visible = jets.visible = false; k.layers.mask = cam.layers.mask; rt.texture.generateMipmaps = face === 5 && mp; R.shadowMap.needsUpdate = false; R.setRenderTarget(rt, face); R.clear(); R.render(S, k); R.setRenderTarget(b); rt.texture.generateMipmaps = mp; R.shadowMap.needsUpdate = su;[pool.visible, jets.visible] = v; if (++face > 5) U.uOn.value = 1
   }
 
+  /* ---- 改造前後切換 ----
+     mode：0 改造後、1 改造前、2 施工中（圍籬）、3 還沒有公園。看年份時照年份換；在今天可以用搜尋面板的按鈕手動換 */
+  let mode = 0, yr = 9999, G0 = null, H = null, EX = null, OG = null, OT = null, ST = null, OJ = null; const ON = []; let ne = 0;
+  const era = y => y >= OPEN ? 0 : y >= SHUT ? 2 : y >= BORN ? 1 : y >= 1999.12 ? 2 : 3;
+  /* 舊公園、工地第一次要看時才建，省手機記憶體；夜間亮度收在 ON 裡，跟著最後一項一起調 */
+  const lazy = f => { const g = new T.Group(), a = nightMats.length; f(g); for (const m of nightMats.splice(a)) { ON.push(m); m.emissiveIntensity = ne } g.traverse(o => { o.userData.mix = true }); G0.add(g); return g };
+  function apply(v) {
+    mode = v; if (v === 1 && !OG) OG = lazy(g => { OJ = BKOLD.build(g); trees(g, OT, 77) }); if (v === 2 && !ST) ST = lazy(BKOLD.site);
+    H.visible = v === 0; if (OG) OG.visible = v === 1; if (ST) ST.visible = v === 2; EX.disc.visible = v < 2; EX.tree.visible = v < 2 || v === 2 && yr >= SHUT; EX.exit.visible = yr >= 1999.97; if (typeof MM !== 'undefined') MM.dirty = true; markShadow(true, true)
+  }
+  const alt = { names: ['改造後（今天）', '改造前（2005–2025）'], get: () => mode === 1 ? 1 : 0, set(v) { apply(v ? 1 : 0) }, note: () => mode === 3 ? '這個年份公園還沒動工，當時的樣子沒有資料，所以留白' : mode === 2 ? '施工中：圍籬與整地是示意' : mode === 1 ? '2005 年 1 月啟用的樣子：黃瓦迴廊、下凹的美人照鏡池、星象誌廣場。位置照 2024 年空拍圖，屋頂高度、水池深度與圖案細節為推估' : '2026 年 10 月 17 日重新啟用：水池填平成鏡面水池，有定時水舞，黃瓦屋頂換成玻璃。屋頂高度與水舞時間為推估' };
+
   function build() {
-    const G = new T.Group(), H = new T.Group(); G.name = 'bangka-park'; TR = list(STREETSIDE.T.wh).filter(([x, z]) => !roofed(x, z) && !inR(x, z, POOL, 1.6) && !(x > 2346.6 && x < 2355.6)); trees(G); ground(H); build3(H); water(H); H.traverse(o => { o.userData.mix = true }); G.traverse(o => { o.userData.mix = true }); G.add(H); S.add(G);
-    LMK.push({ name: '艋舺公園', x: AX, z: -196, top: 12, y0: .01, r: 62, a: '龍山寺 廣州街 和平西路三段 西園路 鏡面水池 水舞 美人照鏡池 星象廣場 風雨迴廊 捷運龍山寺站 萬華', va: 3.14, vd: 92, ch: 44, mx: 1600 });
-    let yr = -1; const dist = () => Math.hypot(cam.position.x - AX, cam.position.y, cam.position.z + 190);
+    const G = G0 = new T.Group(), E = new T.Group(), D = new T.Group(), X = new T.Group(); H = new T.Group(); G.name = 'bangka-park';
+    const all = list(STREETSIDE.T.wh), nw = ([x, z]) => !roofed(x, z) && !inR(x, z, POOL, 1.6) && !(x > 2346.6 && x < 2355.6), od = ([x, z]) => BKOLD.free(x, z); TR = all.filter(nw); OT = all.filter(t => od(t) && !nw(t));
+    trees(E, TR.filter(od), 131); trees(H, TR.filter(t => !od(t)), 53); disc(D); BKOLD.exit(X); EX = { tree: E, disc: D, exit: X }; ground(H); build3(H); water(H); G.add(E, D, X, H); G.traverse(o => { o.userData.mix = true }); S.add(G);
+    nightMats.push({ get emissiveIntensity() { return ne }, set emissiveIntensity(v) { ne = v || 0; for (const m of ON) m.emissiveIntensity = ne } });
+    LMK.push({ name: '艋舺公園', x: AX, z: -196, top: 12, y0: .01, r: 62, a: '龍山寺 廣州街 和平西路三段 西園路 鏡面水池 水舞 美人照鏡池 星象廣場 星象誌 黃瓦迴廊 風雨迴廊 捷運龍山寺站 萬華', va: 3.14, vd: 92, ch: 44, mx: 1600, alt });
+    apply(0);
+    const dist = () => Math.hypot(cam.position.x - AX, cam.position.y, cam.position.z + 190);
     const tick = () => {
-      if (busy) return; const d = dist(), on = d < 2500; if (G.visible !== on) G.visible = on; if (!on) return;
-      /* 看 2026/10 啟用以前的年份時，改造後的部分收起來，只留樹 */
-      const y = typeof YRS !== 'undefined' && YRS.st && YRS.st.Y != null ? YRS.st.Y : 9999; if (y !== yr) { yr = y; H.visible = y >= OPEN } if (!H.visible) return;
-      const t = performance.now() / 1000, nt = typeof night !== 'undefined' && night, near = d < 420; U.uT.value = t % 3600; U.uN.value = nt ? 1 : 0; jets.visible = near;
+      if (busy) return; const d = dist(), on = d < 2500; if (G.visible !== on) G.visible = on;
+      const y = typeof YRS !== 'undefined' && YRS.st && YRS.st.Y != null ? YRS.st.Y : 9999; if (y !== yr) { yr = y; apply(era(y)) }
+      if (!on || mode > 1) return;
+      const t = performance.now() / 1000, nt = typeof night !== 'undefined' && night, near = d < 420; U.uT.value = t % 3600; U.uN.value = nt ? 1 : 0; if (mode) { OJ.visible = near; return } jets.visible = near;
       /* 55 秒一輪：水舞 30 秒，之後水面靜下來成鏡面 */
       const c = t % 55, j = c < 30 ? Math.min(1, c / 2.5, (30 - c) / 2.5) : 0; U.uJ.value = j; U.uB.value.copy(S.background && S.background.isColor ? S.background : hemi.color).multiplyScalar(nt ? .5 : .85);
       if (LITE || d > 260) return; const k = [nt, sun.intensity.toFixed(1), Math.round(sun.position.x / 40), Math.round(sun.position.y / 40), Math.round(sun.position.z / 40), y].join(); if (k !== want) { want = k; wait = t } if (want !== key && t - wait > .5) { key = want; face = 0 } if (face < 6) { busy = true; try { shoot() } finally { busy = false } }
     };
     return { tick }
   }
-  return { old, mine, build, U, EDGE, POOL }
+  return { old, mine, build, alt, U, EDGE, POOL, tex, frame, post, spouts }
 })();
