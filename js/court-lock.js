@@ -36,7 +36,7 @@ const COURT = (() => {
   }
   /* ---------- 公佈欄好找一點（Sean 2026/12/31：「公布欄好難找，標清楚些？」「沒密碼的人沒這個鈕」「還是想走或飛進去，有行走路線嗎？」） ----------
      解鎖後才有：附近隔著牆也看得到的「公佈欄」標示、地上從重慶南路正門帶到公佈欄的箭頭、選項裡的「🚶 走進去」。公佈欄 2005 年起才有。
-     路線是示意：正門三道門沒有做成會開的，走到門口會直接穿過去 */
+     正門中間那道門，解鎖後走近會自動打開；其他地方不能穿過去（Sean 2026/12/31：「進司法大樓好怪，沒門是穿牆而過」）。路線、門的樣子是示意 */
   const YB = 2005, EYE = 2.3, w2 = (u, y, v) => new T.Vector3(X + u * C - v * N, y, Z + u * N + v * C), has = year => open && year >= YB; let tags = null;
   /* 停在公佈欄前多遠：手機直拿退遠一點，正中間那張才放得進畫面 */
   const back = () => Math.min(7.6, Math.max(3, 1.15 / (Math.tan(cam.fov * Math.PI / 360) * Math.min(cam.aspect, 1.6))));
@@ -49,6 +49,24 @@ const COURT = (() => {
     const sh = new T.Shape(); [[-.55, -.42], [0, .12], [.55, -.42], [.55, 0], [0, .54], [-.55, 0]].forEach(([a, b], i) => sh[i ? 'lineTo' : 'moveTo'](a, b)); const cv = way(2.2), L = cv.getLength(), n = Math.floor(L / 2), m = new T.InstancedMesh(new T.ShapeGeometry(sh).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0xffb21f, toneMapped: false, side: T.DoubleSide }), n), o = new T.Object3D();
     for (let i = 0; i < n; i++) { const k = (i + .5) / n, q = cv.getPointAt(k), d = cv.getTangentAt(k); o.position.set(q.x, .3, q.z); o.rotation.y = Math.atan2(-d.x, -d.z); o.updateMatrix(); m.setMatrixAt(i, o.matrix) } m.frustumCulled = false; G.add(m); sc.add(G); return G
   }
-  function tag(year, sc) { const on = DRONE.on && has(year) && near(cam.position); if (!on && !tags) return; if (!tags) tags = new Map(); if (on && !tags.has(sc)) tags.set(sc, mkTag(sc)); for (const [k, g] of tags) { g.visible = on && k === sc; if (g.visible) { const h = .1 * Math.tan(cam.fov * Math.PI / 360); g.tag.scale.set(h / 112 * 320, h, 1) } } }
-  return { walk, tag, has, hold, ask, near, close: () => show(false), get open() { return open }, get asking() { return !f.hidden } }
+  /* 門：解鎖後空拍機靠近就開，離開就關 */
+  let op = 0, tm = 0; const ease = k => k * k * (3 - 2 * k);
+  function door(year) {
+    const D = typeof FC !== 'undefined' && FC.HALL && FC.HALL.doors; if (!D || !D.length) return; const t = performance.now(), dt = Math.min(.1, (t - tm) / 1000), on = year >= Y0; tm = t; const c = cam.position, dx = c.x - X, dz = c.z - Z, u = dx * C + dz * N, v = dz * C - dx * N, go = open && DRONE.on && c.y < 9 && Math.hypot(u - 43.5, v) < 15;
+    op = Math.max(0, Math.min(1, op + (go ? dt : -dt) / 1.3)); for (const d of D) { d.g.visible = on; if (on) for (const [p, s] of d.l) p.rotation.y = -s * ease(op) * 1.5 }
+  }
+  /* 解鎖後也不能穿牆：只有正門走得進去。o＝這一格移動前的位置。門外 1.6 公尺開始把人慢慢帶到門洞正中間；裡面留在大廳，樓梯上不會鑽進階梯 */
+  const uv = p => { const dx = p.x - X, dz = p.z - Z; return [dx * C + dz * N, dz * C - dx * N] }, cl = (n, a, b) => Math.max(a, Math.min(b, n));
+  const HU = [25, 37.6], zone = (u, v, y) => u > HU[0] - .3 && u < HU[1] + .3 && Math.abs(v) < 8.4 && y < 8.7 ? 1 : u >= HU[1] && u < 45.7 && Math.abs(v) < (u > 44 ? 2.5 : 1.1) && y < (u > 44 ? 4.9 : 3.3) ? 2 : 0;
+  function wall(p, o, year) {
+    if (!open || year < Y0) return false; let [u, v] = uv(p), y = p.y; if (u < U0 || u > U1 || Math.abs(v) > V1 || y > TH) return false;
+    const [a, b] = uv(o), was = zone(a, b, o.y), put = () => { p.x = X + u * C - v * N; p.y = y; p.z = Z + u * N + v * C };
+    if (was || zone(u, v, y)) {   /* 在大廳或門洞裡 */
+      const w = u > 44 ? 1 + (u - 44) / 1.6 * 1.4 : 1, h = u > 44 ? 3.1 + (u - 44) / 1.6 * 1.6 : 3.1; if (u > HU[1] && (a > HU[1] || Math.abs(v) < 1.3 && y < 3.4)) { v = cl(v, -w, w); y = Math.min(y, h) } else { u = cl(u, HU[0], HU[1]); v = cl(v, -8.2, 8.2); y = Math.min(y, 8.4) }
+      if (Math.abs(v) < 2.9 && u < 31.4) y = Math.max(y, 1.7 + (31.4 - u) * .64); put(); return false
+    }
+    const c = p.clone(), k = open; open = false; asked = true; const r = hold(p, year); open = k; return r && c.distanceToSquared(p) > 1e-6
+  }
+  function tag(year, sc) { door(year); const on = DRONE.on && has(year) && near(cam.position); if (!on && !tags) return; if (!tags) tags = new Map(); if (on && !tags.has(sc)) tags.set(sc, mkTag(sc)); for (const [k, g] of tags) { g.visible = on && k === sc; if (g.visible) { const h = .1 * Math.tan(cam.fov * Math.PI / 360); g.tag.scale.set(h / 112 * 320, h, 1) } } }
+  return { walk, tag, has, hold, wall, ask, near, close: () => show(false), get open() { return open }, get asking() { return !f.hidden } }
 })();

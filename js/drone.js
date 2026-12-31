@@ -51,7 +51,7 @@ const DRONE = (() => {
     if (typeof FC === 'undefined' || !FC.GATES || !(tl() || FC.homeG)) return null; const Y = tl() ? TL.G.year(TL.st.e) : 2026; let r = null;
     for (const g of FC.GATES) { if (Y < 1884 || g.gone && Y > 1900) continue; const c = FC.w(g.u, 0, g.v), X = c[0] + FC.OX, Z = c[2] + FC.OZ, d = Math.hypot(x - X, z - Z); if (d > far || r && r.d < d) continue; const s = FC.side(g.face)(0, 0, 0), e = FC.side(g.face)(1, 0, 0), o = FC.side(g.face)(0, 0, 1), ux = e[0] - s[0], uz = e[2] - s[2]; r = { d, x: X, z: Z, yaw: Math.atan2(s[0] - o[0], o[2] - s[2]), up: (g.k === 'grand' ? 6 : 5.6) + 1.9, in: Math.abs((x - X) * ux + (z - Z) * uz) < g.w / 2 - .6 && Math.abs((z - Z) * ux - (x - X) * uz) < g.d / 2 - .6 } }
     /* 司法大廈的大廳（js/fc-court.js）：同樣放慢、停在室內 */
-    const h = FC.HALL && FC.HALL.at; if (h && COURT.open && Y >= h.y0) { const dx = x - h.x, dz = z - h.z, d = Math.hypot(dx, dz), c = Math.cos(h.yaw), s = Math.sin(h.yaw); if (d <= Math.min(far, 24) && !(r && r.d < d)) r = { d, x: h.x, z: h.z, yaw: h.yaw, up: h.up, in: Math.abs(dx * c + dz * s) < h.hu && Math.abs(dz * c - dx * s) < h.hv } }
+    const h = FC.HALL && FC.HALL.at; if (h && COURT.open && Y >= h.y0) { const dx = x - h.x, dz = z - h.z, d = Math.hypot(dx, dz), c = Math.cos(h.yaw), s = Math.sin(h.yaw); if (d <= Math.min(far, 24) && !(r && r.d < d)) r = { d, x: h.x, z: h.z, yaw: h.yaw, up: h.up, out: h.out, in: Math.abs(dx * c + dz * s) < h.hu && Math.abs(dz * c - dx * s) < h.hv } }
     return r
   }
 
@@ -60,14 +60,14 @@ const DRONE = (() => {
   const aim = (P, Y, A) => { const c = Math.cos(A); return new T.Vector3(P.x + Math.sin(Y) * c * 60, P.y + Math.sin(A) * 60, P.z - Math.cos(Y) * c * 60) };
   const go = (P, G, ms, end) => { tw = { t: 0, ms: still ? 1 : ms, p0: cam.position.clone(), g0: ctl.target.clone(), p1: P, g1: G, end } };
   function off(g) {   /* g＝落點；沒有就從目前的位置。落在城門旁邊就對準城門，面向城內 */
-    if (on) return; if (g) { const c = gate(g.x, g.z, 18); if (c) { g = new T.Vector3(c.x - Math.sin(c.yaw) * 2, g.y, c.z + Math.cos(c.yaw) * 2); g.yaw = c.yaw } } anim = null; if (tl()) { TL.st.cam = null; TL.st.view = ''; TL.flags() } if (typeof closeTogM === 'function') closeTogM();
+    if (on) return; if (g) { const c = gate(g.x, g.z, 18); if (c && c.out) { g = new T.Vector3(c.out.x, gy(c.out.x, c.out.z), c.out.z); g.yaw = c.yaw - Math.PI / 2 } else if (c) { g = new T.Vector3(c.x - Math.sin(c.yaw) * 2, g.y, c.z + Math.cos(c.yaw) * 2); g.yaw = c.yaw } } anim = null; if (tl()) { TL.st.cam = null; TL.st.view = ''; TL.flags() } if (typeof closeTogM === 'function') closeTogM();
     ctl.enabled = false; ctl.enableDamping = false; ctl.update(); ctl.enableDamping = true;   /* 清掉剛才拖曳留下的慣性 */
     home = { p: cam.position.clone(), g: ctl.target.clone(), z: cam.zoom, tl: tl() }; on = true; y = g && g.yaw != null ? g.yaw : yawOf(); a = -.4; v.set(0, 0, 0); vy = va = ve = 0; was = []; flat = lev = false;
     if (g) p.set(g.x, Math.max(g.y + UP, roof(g.x, g.z) + 25), g.z); else { p.copy(cam.position); p.y = Math.max(p.y, gy(p.x, p.z) + UP) } p.y = Math.min(TOP, p.y); DZONE.from(p);
     document.body.classList.add('droning'); fly.hidden = false; btn.hidden = true; speed(lv); hud(true);
     go(p.clone(), aim(p, y, a), clamp(900 + cam.position.distanceTo(p) * .6, 1200, 2600)); $('h').classList.remove('gone'); clearTimeout(off.t); off.t = setTimeout(() => $('h').classList.add('gone'), 7000)
   }
-  let thru = false, told = false, sig = 0, sigT = -1e9, sigN = 0;   /* 穿牆：每次打開網頁都先擋住 */
+  let thru = false, told = false, toldC = false, sig = 0, sigT = -1e9, sigN = 0;   /* 穿牆：每次打開網頁都先擋住 */
   function quit() { on = false; rte = null; DWALL.reset(); DZONE.clear(); sig = 0; tw = null; keys.clear(); joy = [0, 0]; lift = 0; knob.style.transform = ''; document.body.classList.remove('droning', 'indoors'); menu(false); flat = inn = false; fly.hidden = true; ctl.enabled = true; cam.zoom = home.z; cam.updateProjectionMatrix(); home = null; if (bye) { const f = bye; bye = null; f() } if (tl()) TL.flags() }
   function land() { if (!on || tw && tw.end) return; v.set(0, 0, 0); go(home.p, home.g, clamp(900 + cam.position.distanceTo(home.p) * .5, 1000, 2200), quit) }
   /* 飛到搜尋的地點：q＝{p 鏡頭位置, t 看的點}。方位和俯仰分開轉（走近的那一邊），遠的先拉高再下降；超出範圍就停在邊緣朝那裡看，傳回 true。end＝降落後要還原的事 */
@@ -121,7 +121,8 @@ const DRONE = (() => {
     /* 城門樓、司法大廈大廳附近照原本的方式飛進去，不擋 */
     if (!thru && !(G && G.d < 24) && DWALL.hold(home.tl && TL.st.e < 3.95 ? GY.H : S, p, v, dt) && !told) { told = true; say('碰到牆了。想穿過去，按「⋯ 選項」打開穿牆') }
     { const was = sig; sig = DZONE.hold(p, v); if (sig === 2 && was !== 2) weak() }
-    p.addScaledVector(v, dt); if (court()) v.multiplyScalar(.6);
+    q.copy(p); p.addScaledVector(v, dt); if (court()) v.multiplyScalar(.6);
+    if (!thru && (tl() || typeof FC !== 'undefined' && FC.homeG) && COURT.wall(p, q, yr())) { v.multiplyScalar(.6); if (!toldC) { toldC = true; say('這面牆過不去，司法大廈從重慶南路的正門進去') } }
     vy += (tn * .95 - vy) * f; va += (tl2 * .6 - va) * f; y += vy * dt; a = clamp(a + va * dt, -1.5, .55);
     const [X, Z, L] = lim(), dx = p.x - X, dz = p.z - Z, d = Math.hypot(dx, dz); if (d > L) { p.x = X + dx * L / d; p.z = Z + dz * L / d; if (sig !== 2) { sig = 2; weak() } }
     const fl = G && G.in && p.y > G.up - 1.2, lo = fl ? G.up : gy(p.x, p.z) + 2; if (fl && !flat && p.y < G.up + .3) { flat = true; lev = true } else if (!fl) flat = false; if (flat !== inn) document.body.classList.toggle('indoors', inn = flat); if (lev) { a += (.02 - a) * f * .5; if (Math.abs(a - .02) < .01 || va || !fl) lev = false } if (p.y < lo) { p.y = lo; if (v.y < 0) v.y = 0 } if (p.y > TOP) { p.y = TOP; if (v.y > 0) v.y = 0 }
