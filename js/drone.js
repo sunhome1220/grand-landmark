@@ -156,5 +156,5 @@ const DRONE = (() => {
     return MODE === 'full' && !B.contains('deco') && !IG.visible && tower.visible && curK !== 'lobby' && !(curK === 'bld' && /^(win|obs)$/.test(FIND.state.view))
   }
   setInterval(() => { if (on || dg) return; const h = !can(); if (btn.hidden !== h) btn.hidden = h }, 250);
-  return { tick, land, visit, can, ground, gy, lim, get on() { return on }, get pose() { return { x: p.x, y: p.y, z: p.z, yaw: y, tilt: a, busy: !!tw } } }
+  return { tick, land, visit, swap, can, ground, gy, lim, get on() { return on }, get pose() { return { x: p.x, y: p.y, z: p.z, yaw: y, tilt: a, busy: !!tw } } }
 })();
