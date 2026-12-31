@@ -81,7 +81,7 @@ const YRS = (() => {
       }
       const at = o.geometry && o.geometry.attributes.position; if (!at || at.isInterleavedBufferAttribute || !at.array) continue; const A = at.array, n = at.count, G = new Map(); if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const wide = o.geometry.boundingSphere.radius > 800 && o.parent !== JN.done, far = tag ? 14 : wide ? .35 : 3;
       if (o.geometry.boundingSphere.radius > 12000) continue;
-      if (!wide && !tag) { const c = o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld); let r = -1, m = 95; if (o.geometry.boundingSphere.radius * Math.max(Math.hypot(M[0], M[1], M[2]), Math.hypot(M[4], M[5], M[6])) < 330) list.forEach((b, k) => { if ((b.i.k !== 'l' && !YRD[b.n]) || b.fut) return; const d = Math.hypot(c.x - b.i.x, c.z - b.i.z); if (d < m) { m = d; r = k } }); if (r >= 0) { list[r].mb.push({ o, v: o.visible }); hit = true; continue } }
+      if (!wide && !tag && !o.userData.mix) { const c = o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld); let r = -1, m = 95; if (o.geometry.boundingSphere.radius * Math.max(Math.hypot(M[0], M[1], M[2]), Math.hypot(M[4], M[5], M[6])) < 330) list.forEach((b, k) => { if ((b.i.k !== 'l' && !YRD[b.n]) || b.fut) return; const d = Math.hypot(c.x - b.i.x, c.z - b.i.z); if (d < m) { m = d; r = k } }); if (r >= 0) { list[r].mb.push({ o, v: o.visible }); hit = true; continue } }
       const iy = .8; let own = null, lx = NaN, lz = NaN, lb = -1;
       for (let k = 0; k < n; k++) { const x0 = A[3 * k], y0 = A[3 * k + 1], z0 = A[3 * k + 2], y = M[1] * x0 + M[5] * y0 + M[9] * z0 + M[13]; if (y < iy) continue; const x = M[0] * x0 + M[4] * y0 + M[8] * z0 + M[12], z = M[2] * x0 + M[6] * y0 + M[10] * z0 + M[14]; if (x !== lx || z !== lz) { lx = x; lz = z; lb = who(x, z, far, tag) } if (lb >= 0) { if (!own) own = new Int16Array(n).fill(-1); own[k] = lb } }
       if (!own) continue;
@@ -509,6 +509,7 @@ const YRS = (() => {
     if (ch || Y === null) { labels(); markShadow(true, true); if (typeof MM !== 'undefined') MM.dirty = true }
     const ay = Y === null ? 0 : Y; if (altY !== null || ay > NOW + .05) { for (const [n, y] of ALT) { const i = items.find(q => q.n === n && q.alt); if (!i) continue; const v = ay >= y ? 1 : 0; if (altY === null || (altY >= y ? 1 : 0) !== v) i.alt.set(v) } altY = ay }
     if (ZUSHI.year(Y)) { markShadow(true, true); if (typeof MM !== 'undefined') MM.dirty = true }
+    if (XIE.year(Y)) { markShadow(true, true); if (typeof MM !== 'undefined') MM.dirty = true }   /* 艋舺謝宅修復後的想像 */
     if (typeof BEIMEN !== 'undefined' && BEIMEN.year(Y)) { markShadow(true, true); if (typeof MM !== 'undefined') MM.dirty = true }
   }
   /* ---- 面板 ---- */

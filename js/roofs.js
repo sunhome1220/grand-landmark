@@ -21,7 +21,7 @@ window.ROOFS = (() => {
    diffuseColor.rgb*=1.+.2*f*sin(vM.x*15.7)+.07*(fract(sin(floor(vM.x/2.4)*12.99)*437.5)-.5);
    float g=smoothstep(.6-.22*d,1.05-.2*d,s.g*.5+b.r*.5);diffuseColor.rgb*=1.-g*(.2+.36*d);
    float t=.86-.36*r-.1*d,q=smoothstep(t,t+.09,a.g*.4+b.g*.32+s.g*.28);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.062,.032)*(.55+.8*b.b),q*.85);}
-  else if(vK.x>1.5){float g=smoothstep(.5-.2*d,.9,a.g*.5+b.r*.5);diffuseColor.rgb*=(1.-g*(.3+.35*d))*(.92+.16*b.b);}
+  else if(vK.x>1.5){float g=smoothstep(.5-.2*d,.9,a.g*.5+b.r*.5);diffuseColor.rgb*=(1.-g*(.1+.2*d))*(.94+.12*b.b);}
   else{float g=smoothstep(.5,1.,texture2D(uNz,vec2(vM.x/21.,vM.y/110.)).b*.6+a.r*.4);diffuseColor.rgb*=1.-g*(.1+.3*d);}}`)
   };
   mat.customProgramCacheKey = () => 'roofs';

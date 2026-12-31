@@ -27,6 +27,7 @@
     if (typeof CLOUD !== 'undefined') CLOUD.tick();
     if (typeof TREC !== 'undefined' && TREC.mainOn) { TREC.mainFrame(dt, now); requestAnimationFrame(loop); return }
     if (typeof CITYNEAR !== 'undefined') CITYNEAR.tick();
+    if (typeof DRONE !== 'undefined') DRONE.tick(dt);
     if (typeof TL !== 'undefined' && TL.on) { TL.frame(dt, now); requestAnimationFrame(loop); return }
     if (document.body.classList.contains('tlload')) { requestAnimationFrame(loop); return }
     if (typeof RIVER !== 'undefined') RIVER.tick(dt);
@@ -60,6 +61,7 @@
   const bindTog = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', () => { fn(); closeTogM() }) };
   bindTog('v-tl-lab', () => typeof TL !== 'undefined' && TL.toggleFlag('lab'));
   bindTog('v-tl-sun', () => typeof TL !== 'undefined' && TL.toggleSunFlow());
+  bindTog('v-tl-fw', () => typeof TL !== 'undefined' && TL.toggleFw());
   bindTog('v-tl-cn', () => typeof TL !== 'undefined' && TL.toggleFlag('canalGhost'));
   bindTog('v-tl-gh', () => typeof TL !== 'undefined' && TL.toggleFlag('ghost'));
   if (gpsBtn) {

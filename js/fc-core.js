@@ -4,7 +4,7 @@
    史實：1882 年開工、1884 年竣工；高 1 丈 5 尺（約 4.8 m）、連垛牆 1 丈 8 尺、頂寬 1 丈 2 尺（約 3.8 m）、周長 1506 丈；牆外有護城河；1900 年起先拆西門與部分城牆，1904 年底拆完；1909 年三線路完成；1966 年東、南、小南門城樓改成北方宮殿式綠琉璃瓦。
    位置依據：北、東、南、小南門用現存位置（OSM 輪廓）。南牆角度由南門與小南門兩點量出，為 15.87°（文獻寫 13° 或 16°）；東牆過東門、北牆過北門，南北 1,245 m（文獻 1,236）；西牆由文獻的北牆長 1,020 m 推回，落在今中華路上，西門取它和衡陽路的交點。
    示意：城門各部尺寸、甕城大小、護城河寬度與離牆距離、角樓樣式（沒有找到實測圖） */
-const FC = { OX: 3685, OZ: -792, YR: [1875, 1884, 1895, 1909, 2026], uE: { value: 0 }, H: GY.H, root: new T.Group(), today: new T.Group(), A: 15.87 * Math.PI / 180, HU: 508.5, HV: 622.5 };
+const FC = { OX: 3685, OZ: -792, YR: [1875, 1884, 1895, 1909, 2026], uE: { value: 0, w: { value: 0 }, r: { value: 0 } }, H: GY.H, root: new T.Group(), today: new T.Group(), A: 15.87 * Math.PI / 180, HU: 508.5, HV: 622.5 };
 FC.root.position.set(FC.OX, 0, FC.OZ); FC.today.position.copy(FC.root.position); FC.H.add(FC.root); GY.kit(FC);
 FC.e = y => { if (y > 2027) return Math.min(5, 4 + (y - 2027) / 9); const q = FC.YR; if (y <= q[0]) return (y - q[0]) / 40; /* 1875 以前是負的：貴陽街看到 1709 時，城這邊也要跟著回到更早 */ for (let i = 0; i < 4; i++) if (y <= q[i + 1]) return i + (y - q[i]) / (q[i + 1] - q[i]); return 4 };
 FC.year = e => { if (e > 4) return 2027 + (e - 4) * 9; const q = FC.YR, i = Math.min(3, Math.max(0, Math.floor(e))); return e < 0 ? q[0] + e * 40 : q[i] + (q[i + 1] - q[i]) * (e - i) };

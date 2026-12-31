@@ -33,11 +33,14 @@ body.timeline{overflow:hidden}body.timeline #view{height:100vh!important;height:
 .tl-ys{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
 .tl-ys button,.tl-ch button,.tl-vw button{height:42px;border:1px solid rgba(255,255,255,.22);border-radius:9px;background:rgba(255,255,255,.07);color:#f4eee4;font:600 15px "Noto Sans TC",sans-serif;cursor:pointer;white-space:nowrap}
 .tl-ys button.on{background:#c8794a;border-color:#c8794a;color:#1b0f08}
+.tl-ys.n7 button{padding:0;font-size:14px}
 .tl-vw{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px}
 .tl-vw button{height:40px;padding:0;font-size:clamp(13px,3.7vw,15px);font-weight:500}
 .tl-ch{display:flex;gap:5px;margin-top:6px}
 .tl-ch button{flex:1 1 auto;height:40px;padding:0 8px;font-size:14px;font-weight:500}
 .tl-ch button.on,.tl-vw button.on{background:rgba(224,138,85,.28);border-color:#e08a55}
+.tl-ch button[hidden]{display:none}
+@media (max-width:460px){.tl-ch{gap:4px}.tl-ch button{padding:0 3px;font-size:13px}}
 #tlp.min .tl-ch,#tlp.min .tl-vw,#tlp.min .tl-ys{display:none}
 #tlp.min .tl-rw{width:100%;margin-top:2px}
 #tlp.min .tl-hd{margin-bottom:2px}#tlp.min #tl-ev{white-space:nowrap;overflow:hidden;display:block;text-overflow:ellipsis}

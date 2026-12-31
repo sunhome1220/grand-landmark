@@ -1,9 +1,10 @@
 /* ---------- 萬華街角的實景（2026/12/27 對照實景照），照片沒有放進頁面 ----------
-   喜福匯（長沙街二段、西昌街口，一樓是郵局）、長沙街西昌街口搭鷹架與鐵皮頂棚的老屋、對面的轉角公寓、康定路內江街口的紅磚街屋與後面的大樓。
+   喜福匯（長沙街二段、西昌街口，一樓是郵局）、長沙街西昌街口的轉角公寓、康定路內江街口的紅磚街屋與後面的大樓。
    樓的位置、輪廓、高度沿用 data/citywh.js（官方實測），這裡只在原本的量體外面加立面。
-   推估：每一格的寬度與層高、照片沒拍到的面（維持素面）、老屋頂棚高度（約 11 m，照旁邊公寓的樓層比例估） */
+   推估：每一格的寬度與層高、照片沒拍到的面（維持素面） */
 const WHST2 = (() => {
   function build() {
+    const n0 = S.children.length;
     const G = ZHONGHE.group(2490, -770), { C, K, prism, on, lamp, done } = G, c = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, C(v)]));
     const Q = c({ bk: '#756b63', gn: '#67645f', sl: '#8b8781', dk: '#24262a', gl: '#43525d', lg: '#a9b8bd', rl: '#35363a', lp: '#e2c56e', mt: '#979da3', m2: '#5c6167', wh: '#e2e1dc', gr: '#1f7a4a', cm: '#8d857b', c2: '#9c948a', cg: '#c9ccc8', rs: '#b08a4e', st: '#8c949b', tn: '#d8d7c2', tr: '#7f705f', rd: '#8a4b3e', wb: '#dad6ca', sn: '#6b675f', br: '#5d5550', b2: '#8a7f76', ts: '#aaa69f', wn: '#7fa3c4', dg: '#3f5a4e', rr: '#5a2a25', ws: '#6f6b64', wd: '#4a3a32' });
     const edge = (x0, z0, x1, z1, nx, nz) => { const L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L, s = -uz * nx + ux * nz < 0 ? -1 : 1; return { x0, z0, L, ux, uz, nx: -uz * s, nz: ux * s } };   /* 從 (x0,z0) 起算的牆，外側朝 (nx,nz) */
@@ -39,20 +40,7 @@ const WHST2 = (() => {
       { const e = edge(2514.9, -735.2, 2523.9, -731, -.4, -.9), w = edge(2514.9, -735.2, 2509.8, -723.7, -.9, .4), t = 45.7; for (const q of [e, w]) { on(q, q.L / 2, t / 2, q.L, t, .3, Q.ts); for (const k of [.02, .3, .64, .98]) on(q, q.L * k, (t + 2) / 2, .7, t + 2, .9, Q.wh); on(q, q.L / 2, t + 1.6, q.L, .8, .9, Q.wh); for (let i = 1; i < 14; i++) for (const k of [.16, .47, .81]) { on(q, q.L * k, i * 3.25 + 1.7, q.L * .2, 1.7, .4, Q.gl); on(q, q.L * k, i * 3.25 + .35, q.L * .26, .8, .8, Q.sl); lamp(q, q.L * k, i * 3.25 + 1.8, .3) } } }
     }
 
-    /* ---- 長沙街、西昌街口：鷹架與鐵皮頂棚罩住的老屋 ---- */
-    {
-      const f = [2411, -746.2, 2407.9, -731.4, 2420, -728.7, 2422.1, -738.3, 2420.5, -741.9], E = [edge(2420.5, -741.9, 2411, -746.2, .4, -.9), edge(2422.1, -738.3, 2420.5, -741.9, .9, -.4), edge(2420, -728.7, 2422.1, -738.3, .9, -.2)], y1 = 8.7, y2 = 11.2;
-      for (const e of E) {
-        /* 2026/12/28 影片：灰色洗石子牆、二樓弧拱開口與暗紅欄杆、一樓舊木門與鐵拱 */
-        const n = Math.max(1, Math.round(e.L / 3.2)), w = e.L / n; on(e, e.L / 2, 4.4, e.L, 8.8, .2, Q.ws); for (const y of [4.1, 8.2]) on(e, e.L / 2, y, e.L, .35, .45, Q.gn);
-        for (let k = 0; k < n; k++) { const m = w * (k + .5); on(e, m, 1.75, w * .62, 3.5, .26, Q.dk); on(e, m, 6, w * .46, 2.3, .26, Q.dk); on(e, m - w / 2, 4.3, .5, 8.6, .4, Q.gn); on(e, m, 7.25, w * .34, .3, .26, Q.dk); on(e, m, 3.6, w * .5, .25, .26, Q.dk); on(e, m, 5.3, w * .5, .85, .3, Q.rr); on(e, m - w * .13, 1.4, w * .2, 2.6, .29, Q.dg); on(e, m + w * .13, 1.4, w * .2, 2.6, .29, Q.wd); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI, b = (i + 1) / 8 * Math.PI; bar(e, m - Math.cos(a) * w * .46, 2.7 + Math.sin(a) * .75, m - Math.cos(b) * w * .46, 2.7 + Math.sin(b) * .75, 1.32, Q.cg, .035) } if (e === E[2] && k === 0) on(e, m, .65, w * .36, .75, .5, Q.rd, .5) }
-        /* 鋼柱、橫桿、生鏽的鷹架 */
-        const O = 1.3, L = e.L + 1; for (let k = 0; k <= n; k++) on(e, e.L * k / n, y1 / 2, .22, y1, .22, Q.st, O); for (const y of [3.6, 6.2, 8.5]) on(e, e.L / 2, y, L, .16, .16, Q.st, O);
-        const m = Math.max(2, Math.round(e.L / 1.7)), d = e.L / m; for (let k = 0; k <= m; k++) on(e, d * k, y1 / 2, .06, y1, .06, k % 2 ? Q.rs : Q.cg, .8); for (let k = 0; k < m; k++) for (const [a, b] of [[.2, 1.9], [1.9, 3.6], [3.9, 6], [6.3, 8.4]]) { bar(e, d * k, a, d * (k + 1), b, .85, k % 3 ? Q.rs : Q.cg, .025); bar(e, d * (k + 1), a, d * k, b, .87, Q.rs, .025) } for (const y of [1.9, 5, 7.3]) on(e, e.L / 2, y, e.L, .05, .05, Q.rs, .8);
-        on(e, e.L / 2, (y1 + y2) / 2, L + .3, y2 - y1, .08, Q.tn, O + .15); for (let t = .3; t < L; t += .45) on(e, t - .5, (y1 + y2) / 2, .05, y2 - y1, .05, Q.cg, O + .24)
-      }
-      prism(JNF.scale(f, 1.32), y2, y2 + .18, Q.tr)
-    }
+    /* 長沙街、西昌街口搭鷹架的老屋是艋舺謝宅，見 js/xiezhai.js */
     /* ---- 對面的轉角公寓：水泥外牆、鐵窗、一樓雨棚 ---- */
     {
       for (const [e, h, nf] of [[edge(2413, -757.8, 2420.5, -754.7, -.4, .9), 19.1, 6], [edge(2420.5, -754.7, 2425.5, -756.5, .4, .9), 19.1, 6], [edge(2425.5, -756.5, 2426.7, -761.1, .9, .2), 19.1, 6], [edge(2426.7, -761.1, 2428.1, -766.3, .9, .2), 16.5, 5]]) {
@@ -81,7 +69,7 @@ const WHST2 = (() => {
         const n = Math.max(1, Math.round((e.L - s) / 3.4)), w = (e.L - s) / n; for (let k = 0; k < n; k++) { const m = s + w * (k + .5); for (let i = 1; i < nf; i++) { const y = fh * i + 1.6; if (j) { on(e, m, y + .2, w * .78, 2.1, .26, Q.dk); on(e, m, y - 1.35, w * .9, .5, .7, Q.b2) } else { on(e, m, y, w * .6, 1.7, .3, Q.wh); on(e, m, y, w * .52, 1.45, .36, Q.wn); on(e, m + w / 2, y, w * .22, fh, .26, Q.rl) } lamp(e, m, y, .3) } if (j) on(e, m + w / 2, h / 2, .5, h, .7, Q.b2) }
       })
     }
-    done()
+    done(); for (const o of S.children.slice(n0)) o.userData.mix = true   /* 好幾棟既有大樓畫在同一片，js/years.js 不要整片算成植心町（會害今天看不到外牆） */
   }
   return { build }
 })();

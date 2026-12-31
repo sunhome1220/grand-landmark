@@ -20,14 +20,13 @@ FC.life = () => {
       ? new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide })
       : new T.MeshStandardMaterial({ vertexColors: true, roughness: .88, side: T.DoubleSide });
     m.onBeforeCompile = s => {
-      s.uniforms.uE = uE;
+      GY.dis(s, uE);
       s.uniforms.uN = GY.uN;
       s.uniforms.uWalkT = uWalkT;
       s.vertexShader = 'attribute vec3 aE;attribute float aLimb;uniform float uE,uWalkT;varying float vGy;\n'
         + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
  {
-  float ss=step(60.,aE.y),fs=step(20.,aE.y)*(1.-ss),ye=aE.y-fs*40.-ss*80.,rp=ss>.5?.002:fs>.5?.012:abs(ye-8.)<.1?.05:${GY.RAMP},rq=ss>.5?.002:fs>.5?.012:${GY.RAMP},k=clamp((uE-aE.x+rp)/rp,0.,1.)*clamp((ye+rq-uE)/rq,0.,1.);
-  k=k*k*(3.-2.*k);
+  float ss=step(60.,aE.y),fs=step(20.,aE.y)*(1.-ss),ye=aE.y-fs*40.-ss*80.,rp=ss>.5?.002:fs>.5?.012:abs(ye-8.)<.1?.05:${GY.RAMP},rq=ss>.5?.002:fs>.5?.012:${GY.RAMP},wm=ss>.5?.002:fs>.5?.012:.28;vGk=vec2(gyF(uE-aE.x+rp*.5,wm),1.-gyF(uE-ye-rq*.5,wm));
   if (abs(aLimb) > 0.5) {
     float ph = uWalkT * 5.2;
     #ifdef USE_INSTANCING
@@ -43,9 +42,9 @@ FC.life = () => {
     transformed.x = dx * cs - dy * sn;
     transformed.y = pv + dx * sn + dy * cs;
   }
-  transformed.y *= k;
   vGy = aE.z;
-  if (k < .003) transformed = vec3(0., -60., 0.);
+  vGh = 0.;
+  if (min(vGk.x, vGk.y) < .003) transformed = vec3(0., -60., 0.);
  }`);
       if (s.fragmentShader.includes('#include <emissivemap_fragment>')) {
         s.fragmentShader = 'uniform float uN;varying float vGy;\n'

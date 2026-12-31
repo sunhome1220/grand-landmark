@@ -5,7 +5,7 @@
 const FACN = (() => {
   const { STY, build, edges, cent, col } = JNF, GUESS = '沒查到外觀圖，畫的是示意', hx = h => '#' + h, NEAR = 760;
   for (const l of FACNB.trim().split('\n')) {
-    const [n, c, g, pier, band, base, crown, fl, note] = l.split('|'), s = { src: note ? '示意' : '591 社區頁外觀圖、實景照目測', c: hx(c), g: hx(g), sp: hx(c), nb: 1, wide: fl === 'h' };
+    const [n, c, g, pier, band, base, crown, fl, note] = l.split('|'), s = { src: note ? '示意' : '591 社區頁外觀圖、實景照目測', n, c: hx(c), g: hx(g), sp: hx(c), nb: 1, wide: fl === 'h' };
     if (pier) { const [q, sp, w, up] = pier.split(','); s.pier = [hx(q), +sp, +w, .5, +up || 0] }
     if (band) { const [q, h, ev] = band.split(','); s.band = [hx(q), +h, .45, +ev] }
     if (base) { const [q, h] = base.split(','); s.base = [hx(q), +h] }
@@ -52,6 +52,7 @@ const FACN = (() => {
   const grp = g => G[g] || (G[g] = { a: K.map(() => []), o: { pos: [], nor: [], col: [] } });
   /* f 輪廓、h 樓高、fh 層高；near＝離雄鋒近，直柱和橫線做成立體 */
   function add(g, f, h, fh, s, near) {
+    const one = FACONE[s.n], H = h; if (one) h *= one.eave;   /* 斜屋頂：直牆只到簷口 */
     const { a, o } = grp(g), wd = JNF.wind(f), n = f.length / 2, bh = s.base ? s.base[1] : 0, nF = Math.max(1, Math.round((h - bh) / fh)), st = (h - bh) / nF, wall = col(s.c), P = col(s.pier ? s.pier[0] : s.c), B = col(s.band ? s.band[0] : s.c), GL = col(s.g), BK = col(s.base ? s.base[0] : s.c), roof = wall.clone().lerp(col('#a9a69f'), .7);
     const vt = (p, N, c, u, d, e) => { [p, N, [c.r, c.g, c.b], u, [P.r, P.g, P.b], [B.r, B.g, B.b], [GL.r, GL.g, GL.b], [BK.r, BK.g, BK.b], d, e].forEach((v, i) => a[i].push(...v)) };
     const e4 = [st, bh, s.band ? s.band[1] : 0, s.band ? s.band[3] : 0];
@@ -62,7 +63,7 @@ const FACN = (() => {
     }
     const C = []; for (let i = 0; i < n; i++) C.push(new T.Vector2(f[2 * i], f[2 * i + 1]));
     for (const t of T.ShapeUtils.triangulateShape(C, [])) { const [p, q, r] = t.map(i => C[i]), up = (q.y - p.y) * (r.x - p.x) - (q.x - p.x) * (r.y - p.y) > 0; for (const v of up ? [p, q, r] : [p, r, q]) vt([v.x, h, v.y], [0, 1, 0], roof, [0, 0], [0, 0, 0, 0], e4) }
-    build(o, f, h, fh, near ? s : { c: s.c, crown: s.crown });
+    if (one) { one.roof(o, f, H, h, col); one.more(o, f, h, bh, st, nF, col) } else build(o, f, h, fh, near ? s : { c: s.c, crown: s.crown });
     if (near && bh) for (const e of edges(f)) { const m = Math.max(1, Math.round(e.L / 5)), w = e.L / m; if (e.L > 3) for (let j = 0; j < m; j++) JNF.on(o, e, w * (j + .5), bh * .42, w * .62, bh * .7, .62, GL) }   /* 裙樓開口 */
   }
   /* 收成網格，掛到 dest；回傳材質給夜景調暗用 */
