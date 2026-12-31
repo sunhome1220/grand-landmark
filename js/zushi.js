@@ -1,8 +1,8 @@
 /* ---------- 艋舺清水巖祖師廟（康定路 81 號）與廟口。Sean 2026/12/25：「祖師廟周邊整修，現況及未來完工後樣子」 ----------
-   2026/12/30 依 Sean 實景照升級周邊街景：長沙街二段低石牆、綠鐵皮小屋、轉角看板與變電箱、對面萬華區史展示中心；
+   2026/12/30 依 Sean 實景照升級周邊街景：長沙街二段低石牆、綠鐵皮小屋、轉角看板與變電箱；
    貴陽街二段拆除中鋼骨門架與塗鴉白浪板圍籬、Unmanned Store 老闆不在家（藍白雲朵綠樹護欄）、建德單車、115巷口紅磚騎樓老宅與巨型老榕樹、廟體北牆馬背山牆與古蹟解說牌。
    廟：座東朝西，三川殿、中庭、正殿與左右護龍，硬山屋頂、燕尾脊；後殿 1940 年燒毀未重建（維基百科、文化資產局）。位置與屋頂配置照國土測繪中心空拍圖，樓高用臺北市都發局 114 年模型。
-   完工後（模擬）：保留廟埕打開模擬，但周圍不拆的建德單車、115巷紅磚老宅、萬華區史展示中心與廟體古蹟牌照常顯示。 */
+   完工後（模擬）：保留廟埕打開模擬，但周圍不拆的建德單車、115巷紅磚老宅與廟體古蹟牌照常顯示。 */
 const ZUSHI = (() => {
   const X = 2638.2, Z = -663.1, AZ = 9.5;
   /* 排除 CITYWH.N 素面方塊，避免與重建之祖師廟與實景街屋重疊閃爍 */
@@ -27,8 +27,8 @@ const ZUSHI = (() => {
       : ph === 0
         ? '2026 年 12 月開拆以前，廟口被店家圍住；牛肉麵店的樣子是示意'
         : mode
-          ? '模擬：廟口店面拆除、廟埕打開，周圍保留建德單車、115巷榕樹老宅與長沙街對面萬華區史展示中心；範圍、鋪面、樹都是推估'
-          : '2026 年 12 月底實景：貴陽街側店面拆除剩鋼骨門架與塗鴉白浪板圍籬，老闆不在家前設藍白雲朵護欄；旁為建德單車、115巷紅磚榕樹老宅，北側對面為萬華區史展示中心'
+          ? '模擬：廟口店面拆除、廟埕打開，周圍保留建德單車與115巷榕樹老宅；範圍、鋪面、樹都是推估'
+          : '2026 年 12 月底實景：貴陽街側店面拆除剩鋼骨門架與塗鴉白浪板圍籬，老闆不在家前設藍白雲朵護欄；旁為建德單車、115巷紅磚榕樹老宅'
   };
   const old = (x, z) => GX.some(p => Math.hypot(x - p[0], z - p[1]) < 3.6);
   const SHOP = [   /* 第一塊是一甲子餐飲，見 js/yijiazi.js */
@@ -100,30 +100,6 @@ const ZUSHI = (() => {
     g.fillStyle = '#c8bfb2'; g.font = '12px "Noto Sans TC",sans-serif';
     ['【等級】第三級', '【類別】祠廟', '【位置】臺北市萬華區康定路八十一號', '【創建】清乾隆五十二年（1787）'].forEach((t, i) => g.fillText(t, 26, 144 + i * 17));
     g.fillStyle = '#b4aa9c'; for (let i = 0; i < 9; i++) g.fillRect(26, 224 + i * 12, W - 52 - (i % 3) * 18, 5);
-  });
-  const texMuseum = () => mkTex(1024, 340, (g, W, H) => {
-    g.fillStyle = '#f2efe7'; g.fillRect(0, 0, W, H);
-    g.strokeStyle = '#6f6c64'; g.lineWidth = 4; g.strokeRect(2, 2, W - 4, H - 4);
-    g.fillStyle = '#2b2a28'; g.font = 'bold 94px "Noto Sans TC",sans-serif'; g.fillText('萬華', 36, 108);
-    g.font = 'bold 30px "Noto Sans TC",sans-serif'; g.fillText('區史展示中心', 38, 152);
-    g.font = 'bold 44px sans-serif'; g.fillText('Wanhua', 36, 200);
-    g.font = 'bold 42px sans-serif'; g.fillText('History Exhibition Center', 278, 66);
-    g.fillStyle = '#dcebf5'; g.fillRect(278, 86, 706, 134);
-    g.fillStyle = '#8cc248'; g.beginPath(); g.moveTo(740, 220); g.quadraticCurveTo(830, 120, 984, 86); g.lineTo(984, 220); g.closePath(); g.fill();
-    g.strokeStyle = '#2f5f24'; g.lineWidth = 3;
-    const ship = (x, y, s) => {
-      g.fillStyle = '#8a623c'; g.beginPath(); g.moveTo(x - 42 * s, y); g.lineTo(x + 42 * s, y); g.lineTo(x + 28 * s, y + 26 * s); g.lineTo(x - 28 * s, y + 26 * s); g.closePath(); g.fill(); g.stroke();
-      g.fillStyle = '#a87c4a'; g.fillRect(x - 10 * s, y - 52 * s, 32 * s, 46 * s); g.strokeRect(x - 10 * s, y - 52 * s, 32 * s, 46 * s);
-    };
-    ship(405, 162, 1.05); ship(560, 132, .65); ship(700, 168, .82);
-    g.fillStyle = '#ffffff'; g.fillRect(895, 100, 56, 92); g.strokeRect(895, 100, 56, 92);
-    g.fillStyle = '#2b2a28'; g.font = 'bold 28px "Noto Sans TC",sans-serif'; g.fillText('艋', 909, 138); g.fillText('舺', 909, 174);
-    g.fillStyle = '#6f6960'; g.fillRect(36, 224, 198, 96); g.strokeStyle = '#2d2b27'; g.strokeRect(36, 224, 198, 96);
-    g.fillStyle = '#a39988'; g.fillRect(50, 240, 170, 64);
-    ['#54483e', '#6f5c4c', '#4a5d66', '#8d8476'].forEach((c, i) => {
-      const x = 278 + i * 178; g.fillStyle = c; g.fillRect(x, 232, 168, 86); g.strokeRect(x, 232, 168, 86);
-      g.fillStyle = '#cce374'; g.beginPath(); g.ellipse(x + 42 + i * 26, 276, 13, 18, .2, 0, Math.PI * 2); g.fill();
-    });
   });
   const texJiande = () => mkTex(512, 148, (g, W, H) => {
     g.fillStyle = '#f2bf24'; g.fillRect(0, 0, W, H);
@@ -380,19 +356,7 @@ const ZUSHI = (() => {
     }
 
     /* 3. 永久保留的實景周邊（perm） */
-    // (a) 萬華區史展示中心（長沙街二段 171 號，i:1492 南牆）
-    {
-      const eM = edgeDir(2579.1, -703.2, 2624.3, -699.8, 0, 1);
-      onEdge(perm, eM, eM.L * .50, 5.75, 14.4, 4.6, .2, .38, mkMat(texMuseum(), { roughness: .72 }), 0x524f49);
-      for (let i = 0; i <= 6; i++) {
-        const t = eM.L * .50 - 7.1 + i * 2.36;
-        at(PM, eM.x0 + eM.ux * t + eM.nx * .48, eM.z0 + eM.uz * t + eM.nz * .48, 8.05, .14, .14, 1.65, C('#d9682a'));
-      }
-      JNF.obox(PM.o, eM.mx + eM.nx * .48, 8.85, eM.mz + eM.nz * .48, eM.ux, eM.uz, 14.4, .16, .18, C('#d9682a'));
-      JNF.obox(PM.o, eM.mx + eM.nx * .48, 9.65, eM.mz + eM.nz * .48, eM.ux, eM.uz, 14.4, .16, .18, C('#d9682a'));
-      JNF.obox(PM.o, eM.mx + eM.nx * .22, 1.7, eM.mz + eM.nz * .22, eM.ux, eM.uz, 15.0, 3.2, .24, DK);
-    }
-
+    /* 長沙街對面原本貼了「萬華區史展示中心」招牌牆，Sean 2026/12/31：「這邊錯了，先留白就好」→ 拿掉，牆面維持素面 */
     // (b) 建德單車 + 115巷西角小麵店
     {
       pr(PM, FP_JIANDE, 0, 6.9, C('#d4cfc2'));
@@ -488,7 +452,7 @@ const ZUSHI = (() => {
     };
     mk(A, now); mk(F, fut); mk(P0, pre); mk(D0, dem); mk(E0, clr); mk(PM, perm);
     S.add(now, fut, pre, dem, clr, perm);
-    LMK.push({ name: '艋舺清水巖祖師廟', x: 2622, z: -668, top: 11, y0: .01, r: 26, a: '祖師廟 清水祖師 康定路81號 一甲子 建德單車 老闆不在家 區史展示中心 廟埕 廟口 萬華', va: -1.42, vd: 82, ch: 62, alt });
+    LMK.push({ name: '艋舺清水巖祖師廟', x: 2622, z: -668, top: 11, y0: .01, r: 26, a: '祖師廟 清水祖師 康定路81號 一甲子 建德單車 老闆不在家 廟埕 廟口 萬華', va: -1.42, vd: 82, ch: 62, alt });
   }
   return { old, build, alt, year, get phase() { return ph }, gable: (rd, ...a) => { const o = RD; RD = rd; gable(...a); RD = o } };
 })();
