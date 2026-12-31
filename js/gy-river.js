@@ -9,12 +9,19 @@ GY.river = () => {
   const NB = CITYFAR.W.filter(p => { let a = 1e9, b = -1e9; for (let i = 0; i < p[0].length; i += 2) { a = Math.min(a, p[0][i]); b = Math.max(b, p[0][i]) } return b > 200 && a < 3400 }), wet = (x, z) => NB.some(p => p.reduce((s, q) => s !== inP(q, x + GY.OX, z + GY.OZ), false));
   /* 河床格子：碼頭附近密、遠處疏 */
   const ax = (a, b, c, d, f, g) => { const o = []; let x = a; while (x < d) { o.push(x); x += x < b || x > c ? f : g } o.push(d); return o }, X = ax(-1900, -470, -120, 900, IOS || LITE ? 42 : 30, IOS || LITE ? 11 : 8), Z = ax(-1300, -230, 330, 1500, IOS || LITE ? 42 : 30, IOS || LITE ? 14 : 10), nx = X.length, nz = Z.length, n = nx * nz, P = new Float32Array(n * 3), Q = new Float32Array(n * 3), I = [];
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-    const x = X[i], z = Z[j], k = j * nx + i, d = GY.bankD(x, z), v = (ns(x / 46, z / 90) - .5) * 1.5 + (ns(x / 17, z / 30) - .5) * .7, ch = 1 - ss(.0, .09, Math.abs(ns(x / 120 + 9, z / 160) - .5));   /* ch＝水道 */
-    P[k * 3] = x; P[k * 3 + 2] = z;
-    /* 深水時期、1908 前後（泥灘約 300 m 寬，示意）、今天 */
-    const land = d < 0 ? Math.max(-.6, d * .2) - .25 : 0; Q[k * 3] = d < 0 ? land : -Math.min(6, .1 + d * .55); Q[k * 3 + 1] = d < 0 ? land : -.5 - d * .0032 + v * ss(4, 60, d) - ch * 1.1 * ss(20, 60, d) - ss(230, 420, d) * 4; Q[k * 3 + 2] = d < 0 ? land : wet(x, z) ? -4 : -.12
-  }
+  /* 一點的河床高：[深水時期, 1908 前後（泥灘約 300 m 寬，示意）, 今天] */
+  const hs = (x, z) => {
+    const d = GY.bankD(x, z), v = (ns(x / 46, z / 90) - .5) * 1.5 + (ns(x / 17, z / 30) - .5) * .7, ch = 1 - ss(.0, .09, Math.abs(ns(x / 120 + 9, z / 160) - .5));   /* ch＝水道 */
+    if (d < 0) { const l = Math.max(-.6, d * .2) - .25; return [l, l, l] }
+    return [-Math.min(6, .1 + d * .55), -.5 - d * .0032 + v * ss(4, 60, d) - ch * 1.1 * ss(20, 60, d) - ss(230, 420, d) * 4, wet(x, z) ? -4 : -.12]
+  };
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = (j * nx + i) * 3; P[k] = X[i]; P[k + 2] = Z[j]; Q.set(hs(X[i], Z[j]), k) }
+  /* 任一點在畫面上的河床高（和下面的三角形同樣內插），水圳出口用來對齊水邊；不在河床範圍內回傳 null */
+  GY.bedAt = (x, z) => {
+    if (x < X[0] || x >= X[nx - 1] || z < Z[0] || z >= Z[nz - 1]) return null;
+    const i = X.findIndex(v => v > x) - 1, j = Z.findIndex(v => v > z) - 1, u = (x - X[i]) / (X[i + 1] - X[i]), v = (z - Z[j]) / (Z[j + 1] - Z[j]), b = hs(X[i + 1], Z[j]), c = hs(X[i], Z[j + 1]), a = u + v < 1 ? hs(X[i], Z[j]) : hs(X[i + 1], Z[j + 1]);
+    return a.map((h, k) => u + v < 1 ? h + (b[k] - h) * u + (c[k] - h) * v : h + (c[k] - h) * (1 - u) + (b[k] - h) * (1 - v))
+  };
   for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; if (Math.min(Q[a * 3], Q[b * 3], Q[c * 3], Q[d * 3]) > -.2) continue; I.push(a, c, b, b, c, d) }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(n * 3).map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('aH', new T.BufferAttribute(Q, 3)); g.setIndex(I);
   const u = GY.RU = { uA: { value: 0 }, uB: { value: 0 }, uL: { value: -1.3 }, uT: { value: 0 }, uSun: { value: new T.Vector3(.4, .6, .5) }, uSc: { value: new T.Color(0) }, uSky: { value: new T.Color(0x9cc7ea) }, uLow: { value: new T.Color(0xc4dbeb) }, uDk: { value: 1 }, uCam: { value: cam.position } };

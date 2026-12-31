@@ -31,11 +31,11 @@ GY.out = async () => {
 GY.far = async () => {
   try { await CITYNEAR.load() } catch (_) { return }
   const N = GY, RD = LITE ? 1500 : 2700, Q = [], LOW = LITE ? 25 : IOS ? 10 : 0;   /* 手機只畫看得出來的 */
-  /* 蓋在水圳上的房子要等水圳加蓋以後才出現（data/canals.js） */
+  /* 蓋在水圳上的房子要等水圳加蓋以後才出現（data/canals.js）；舊基隆河道上的要等填平（data/keelung.js） */
   const CN = []; if (typeof CANALS !== 'undefined') for (const c of CANALS) { const p = c.pts.map(q => GEO(q[0], q[1])); for (let i = 1; i < p.length; i++) CN.push([p[i - 1][0], p[i - 1][1], p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1], c.w / 2 + 5, c.close[1]]) }
   const wet = (x, z, r) => { let y = 0; for (const [ax, az, dx, dz, w, end] of CN) { const k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), px = x - ax - k * dx, pz = z - az - k * dz; if (px * px + pz * pz < (w + r) * (w + r) && end > y) y = end } return y };
   const far = (x, z) => Math.min(Math.hypot(x - N.OX, z - N.OZ), Math.hypot(x - FC.OX, z - FC.OZ)) > RD;
-  const add = (x, z, w, d, a, h, y) => { if (h < LOW) return; const e = CITYNEAR.est(x, z, h, y), c = wet(x, z, Math.max(w, d) / 2); if (c > e[0]) { e[0] = c + (e[0] % 1) * 5; e[1] = Math.max(e[1], e[0]) } const A = N.e(e[0]), b = Math.max(A, N.e(e[1])); if (A > 3.95) return; Q.push([x, z, w, d, a, h, A, b, b > A ? Math.min(1, (4 + (Math.abs(x * 7 + z * 13) % 5)) / h) : 1]) };
+  const add = (x, z, w, d, a, h, y) => { if (h < LOW) return; const e = CITYNEAR.est(x, z, h, y), c = Math.max(wet(x, z, Math.max(w, d) / 2), N.filledYr(x, z), ...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([i, j]) => { const u = i * w / 2, v = j * d / 2, C = Math.cos(a), D = Math.sin(a); return N.filledYr(x + u * C - v * D, z + u * D + v * C) })); if (c > e[0]) { e[0] = c + (e[0] % 1) * 5; e[1] = Math.max(e[1], e[0]) } const A = N.e(e[0]), b = Math.max(A, N.e(e[1])); if (A > 3.95) return; Q.push([x, z, w, d, a, h, A, b, b > A ? Math.min(1, (4 + (Math.abs(x * 7 + z * 13) % 5)) / h) : 1]) };
   const bin = s => new DataView(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer), ang = q => q * Math.PI / 180;
   { const v = bin(CITYFAR.B); for (let i = 0; i < v.byteLength; i += 8) { const x = v.getInt16(i, true), z = v.getInt16(i + 2, true); if (far(x, z)) add(x, z, v.getUint8(i + 4), v.getUint8(i + 5), ang(v.getUint8(i + 6)), v.getUint8(i + 7), YROLD.year(x, z)) } }
   for (const q of CITYDATA.F) if (far(q[0], q[1])) add(q[0], q[1], q[2], q[3], ang(q[4]), q[5], YROLD.year(q[0], q[1]));
