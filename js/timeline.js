@@ -250,7 +250,7 @@ const TL = (() => {
   const need = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = fileUrl(src); s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)) }; document.head.appendChild(s) }), tick = () => new Promise(k => setTimeout(k, 30));
   const REC_SRC = ['js/mp4-muxer.js', 'js/director.js', 'js/timeline-out.js', 'js/timeline-fly.js', 'data/shots.js', 'js/timeline-shot.js', 'js/timeline-rec.js'];
   const CANAL_SRC = ['data/canals.js', 'js/canals.js'];
-  const HIST_SRC = ['data/canals.js', 'js/canals.js', 'data/cityyr.js', 'data/cityfc.js', 'data/fcnorth.js', 'data/qingland.js', 'js/gy-core.js', 'js/gy-stages.js', 'js/gy-temple.js', 'js/gy-light.js', 'js/timeline-fw.js', 'js/fc-core.js', 'js/fc-gatehouse.js', 'js/fc-court.js', 'js/fc-skin.js', 'js/fc-west.js', 'js/fc-north.js', 'js/fc-ximen.js', 'js/fc-zhongshan.js', 'js/fc-1945.js', 'js/gy-land.js', 'js/gy-lungshan.js', 'js/gy-town.js', 'js/gy-xie.js', 'js/gy-oldhouses.js', 'js/gy-river.js', 'js/gy-today.js', 'js/fc-town.js', 'js/fc-life.js', 'js/fc-today.js', 'js/fc-rec.js', 'js/gy-out.js', 'js/timeline-evt.js'];
+  const HIST_SRC = ['data/canals.js', 'js/canals.js', 'data/cityyr.js', 'data/cityfc.js', 'data/fcnorth.js', 'data/qingland.js', 'data/keelung.js', 'js/gy-core.js', 'js/gy-stages.js', 'js/gy-temple.js', 'js/gy-light.js', 'js/timeline-fw.js', 'js/fc-core.js', 'js/fc-gatehouse.js', 'js/fc-court.js', 'js/fc-skin.js', 'js/fc-west.js', 'js/fc-north.js', 'js/fc-ximen.js', 'js/fc-zhongshan.js', 'js/fc-1945.js', 'js/gy-land.js', 'js/gy-lungshan.js', 'js/gy-town.js', 'js/gy-xie.js', 'js/gy-oldhouses.js', 'js/gy-river.js', 'js/gy-today.js', 'js/fc-town.js', 'js/fc-life.js', 'js/fc-today.js', 'js/fc-rec.js', 'js/gy-out.js', 'js/timeline-evt.js'];
   const got = {}, once = s => got[s] = got[s] || need(s).catch(e => { delete got[s]; throw e }), ALL = Object.values(PLS); let sv = null, rtA, mixS, mixC, mixM, M = null, loading = null, recLoading = null, canalLoading = null, LABS = [];   /* M＝建好的歷史場景與光；LABS＝兩個地點的標籤 */
   async function loadCanals() {
     if (canalLoading) return canalLoading;
@@ -390,6 +390,7 @@ const TL = (() => {
         pin.userData.ringMat.opacity = op;
       }
     }
+    if (GY.uKL) { const y = X.G.year(e); GY.uKL.value = y - 1900; if (FC.intakeOut) FC.intakeOut.visible = y > 1883 && y < 1903 }
     if (typeof CANAL !== 'undefined') { const cnGhost = st.canalGhost && e > 3.92; CANAL.update({ year: X.G.year(e), t: now / 1000, showHist: h, showNow: s, ghost: cnGhost, night: TLSUN.k === 'night' }) }
     /* Director 跨區運鏡：陰影中心跟著鏡頭注視點移動（40m 格點量化避免閃爍） */
     if (typeof SHOT !== 'undefined' && SHOT.dir && M && M.sunH) {
