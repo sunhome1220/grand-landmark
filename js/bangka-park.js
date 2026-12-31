@@ -3,7 +3,7 @@
    位置：公園範圍、迴廊、捷運出口＝國土測繪中心電子地圖；大道、草地、水池、玻璃屋頂的範圍＝公園處由南往北的空拍照反推到地面（誤差約 1–2 m）；
    樹的位置與樹高＝臺北市公園樹分布圖（data/streetside.js，新種的樹可能還沒收全）。燈柱、長椅、混凝土柱梁的樣子照實景照。
    推估：屋頂與柱子高度、柱距、噴頭數（10×10，照夜間照片數）、星象廣場的圖案、階梯級數。水舞的時間和動作是示意，實際場次看現場公告。
-   改造前（2005–2025）的樣子在 js/bangka-park-old.js，工具選單「年份」和搜尋面板都能切換。
+   改造前（2005–2025）在 js/bangka-park-old.js，更早的在 js/bangka-park-hist.js；工具選單「年份」和搜尋面板都能切換。
    沒畫：龍山寺捐的三面觀音像（查不到擺在哪裡）、涼亭裡的遊戲設施 */
 const BKPARK = (() => {
   const EDGE = [[2300, -261], [2305, -261.4], [2399, -257.6], [2400.6, -254], [2396.8, -120.6], [2302.5, -123.4], [2298, -127], [2296.8, -133], [2299, -258]];
@@ -181,28 +181,40 @@ ${dp}
   }
 
   /* ---- 改造前後切換 ----
-     mode：0 改造後、1 改造前、2 施工中（圍籬）、3 還沒有公園。看年份時照年份換；在今天可以用搜尋面板的按鈕手動換 */
-  let mode = 0, yr = 9999, G0 = null, H = null, EX = null, OG = null, OT = null, ST = null, OJ = null; const ON = []; let ne = 0;
-  const era = y => y >= OPEN ? 0 : y >= SHUT ? 2 : y >= BORN ? 1 : y >= 1999.12 ? 2 : 3;
-  /* 舊公園、工地第一次要看時才建，省手機記憶體；夜間亮度收在 ON 裡，跟著最後一項一起調 */
+     mode 是 MO 裡的第幾個；看年份、開時間軸時照年份換，在今天可以用搜尋面板的按鈕手動換。2005 年以前的在 js/bangka-park-hist.js */
+  const MO = ['now', 'old', 'site', 'lawn', 'mall', 'park', 'pond', 'huts', 'none'], HY = { lawn: 1996, mall: 1980, park: 1935, pond: 1900, huts: 1966 };
+  let mode = 0, yr = 9999, G0 = null, H = null, EX = null, OT = null, OJ = null; const ON = [], GR = {}; let ne = 0;
+  const era = y => { const q = BKHIST.Y; return y >= OPEN ? 0 : y >= SHUT ? 2 : y >= BORN ? 1 : y >= q.work ? 2 : y >= q.down ? 3 : y >= q.mall ? 4 : y >= q.clear ? 7 : y >= q.fill ? 5 : y >= 1738 ? 6 : 8 };
+  /* 以前的樣子第一次要看時才建，省手機記憶體；夜間亮度收在 ON 裡，跟著最後一項一起調 */
   const lazy = f => { const g = new T.Group(), a = nightMats.length; f(g); for (const m of nightMats.splice(a)) { ON.push(m); m.emissiveIntensity = ne } g.traverse(o => { o.userData.mix = true }); G0.add(g); return g };
   function apply(v) {
-    mode = v; if (v === 1 && !OG) OG = lazy(g => { OJ = BKOLD.build(g); trees(g, OT, 77) }); if (v === 2 && !ST) ST = lazy(BKOLD.site);
-    H.visible = v === 0; if (OG) OG.visible = v === 1; if (ST) ST.visible = v === 2; EX.disc.visible = v < 2; EX.tree.visible = v < 2 || v === 2 && yr >= SHUT; EX.exit.visible = yr >= 1999.97; if (typeof MM !== 'undefined') MM.dirty = true; markShadow(true, true)
+    mode = v; const k = MO[v]; if (v && v < 8 && !GR[k]) GR[k] = lazy(k === 'old' ? g => { OJ = BKOLD.build(g); trees(g, OT, 77) } : k === 'site' ? BKOLD.site : g => BKHIST.build(g, HY[k]));
+    H.visible = v === 0; for (const n in GR) GR[n].visible = n === k; EX.disc.visible = v < 2; EX.tree.visible = v < 2 || v === 2 && yr >= SHUT; EX.exit.visible = v < 3 && yr >= 1999.97; if (typeof MM !== 'undefined') MM.dirty = true; markShadow(true, true)
   }
-  const alt = { names: ['改造後（今天）', '改造前（2005–2025）'], get: () => mode === 1 ? 1 : 0, set(v) { apply(v ? 1 : 0) }, note: () => mode === 3 ? '這個年份是更早的公園或龍山商場（1968–1993），還沒畫，先留白' : mode === 2 ? '施工中：圍籬與整地是示意' : mode === 1 ? '2005 年 1 月啟用的樣子：黃瓦迴廊、下凹的美人照鏡池、星象誌廣場。位置照 2024 年空拍圖，屋頂高度、水池深度與圖案細節為推估' : '2026 年 10 月 17 日重新啟用：水池填平成鏡面水池，有定時水舞，黃瓦屋頂換成玻璃。屋頂高度與水舞時間為推估' };
+  const PICK = [0, 1, 3, 4, 5, 6], NOTE = {
+    now: '2026 年 10 月 17 日重新啟用：水池填平成鏡面水池，有定時水舞，黃瓦屋頂換成玻璃。屋頂高度與水舞時間為推估',
+    old: '2005 年 1 月啟用的樣子：黃瓦迴廊、下凹的美人照鏡池、星象誌廣場。位置照 2024 年空拍圖，屋頂高度、水池深度與圖案細節為推估',
+    site: '施工中：圍籬與整地是示意',
+    lawn: '1993 年底為了捷運施工拆掉商場，圍籬裡先鋪成草地，中間那叢蒲葵是商場中央留下來的。照 1995 年的照片，樹的位置是示意',
+    mall: '1968 年啟用的龍山臨時商場，把公園和寺旁的攤販集中過來，1993 年底拆除。棚子的排列照 1968 年空拍圖，店面與高度是示意；南側是當時的民房與萬華戲院',
+    park: '1927 年開園的龍山寺公園：圓形水池裡有假山和噴水的銅龍，1943 年銅龍被徵收熔掉。步道照 1958 年地形圖，銅龍照老照片，樹是示意',
+    pond: '龍山寺前原本是一片水池，1922 年的地圖上還在，之後填平。形狀由 1914、1916、1922 年的地圖綜合推估，誤差約 10 公尺',
+    huts: '龍山寺公園晚期，四周有違章商店，1968 年改建成龍山商場。商店的位置照 1958 年地形圖，間數是示意', none: '這個年份還沒有龍山寺' };
+  const alt = { names: ['2026 改造後', '2005 黃瓦迴廊', '1995 綠地', '1968 龍山商場', '1927 噴水池公園', '清代 龍山寺池'], get: () => Math.max(0, PICK.indexOf(mode === 7 ? 5 : mode)), set(v) { apply(PICK[v] || 0) }, note: () => NOTE[MO[mode]] };
+  /* 目前看的年份：時間軸打開時用時間軸的，否則用年份面板的；9999＝今天 */
+  const yearNow = () => { if (typeof TL !== 'undefined' && TL.on && TL.G) { const e = TL.st.e; return e > 3.99 && e < 4.01 ? 9999 : TL.G.year(e) } return typeof YRS !== 'undefined' && YRS.st && YRS.st.Y != null ? YRS.st.Y : 9999 };
 
   function build() {
     const G = G0 = new T.Group(), E = new T.Group(), D = new T.Group(), X = new T.Group(); H = new T.Group(); G.name = 'bangka-park';
     const all = list(STREETSIDE.T.wh), nw = ([x, z]) => !roofed(x, z) && !inR(x, z, POOL, 1.6) && !(x > 2346.6 && x < 2355.6), od = ([x, z]) => BKOLD.free(x, z); TR = all.filter(nw); OT = all.filter(t => od(t) && !nw(t));
     trees(E, TR.filter(od), 131); trees(H, TR.filter(t => !od(t)), 53); disc(D); BKOLD.exit(X); EX = { tree: E, disc: D, exit: X }; ground(H); build3(H); water(H); G.add(E, D, X, H); G.traverse(o => { o.userData.mix = true }); S.add(G);
     nightMats.push({ get emissiveIntensity() { return ne }, set emissiveIntensity(v) { ne = v || 0; for (const m of ON) m.emissiveIntensity = ne } });
-    LMK.push({ name: '艋舺公園', x: AX, z: -196, top: 12, y0: .01, r: 62, a: '龍山寺 廣州街 和平西路三段 西園路 鏡面水池 水舞 美人照鏡池 星象廣場 星象誌 黃瓦迴廊 風雨迴廊 捷運龍山寺站 萬華', va: 3.14, vd: 92, ch: 44, mx: 1600, alt });
+    LMK.push({ name: '艋舺公園', x: AX, z: -196, top: 12, y0: .01, r: 62, a: '龍山寺 龍山寺公園 龍山商場 龍山寺池 十二號公園 廣州街 和平西路三段 西園路 鏡面水池 水舞 美人照鏡池 星象廣場 星象誌 黃瓦迴廊 風雨迴廊 捷運龍山寺站 萬華', va: 3.14, vd: 92, ch: 44, mx: 1600, alt });
     apply(0);
     const dist = () => Math.hypot(cam.position.x - AX, cam.position.y, cam.position.z + 190);
     const tick = () => {
       if (busy) return; const d = dist(), on = d < 2500; if (G.visible !== on) G.visible = on;
-      const y = typeof YRS !== 'undefined' && YRS.st && YRS.st.Y != null ? YRS.st.Y : 9999; if (y !== yr) { yr = y; apply(era(y)) }
+      const y = yearNow(); if (y !== yr) { const m = era(y), x = yr >= 1999.97; yr = y; if (m !== mode || x !== (y >= 1999.97)) apply(m) }
       if (!on || mode > 1) return;
       const t = performance.now() / 1000, nt = typeof night !== 'undefined' && night, near = d < 420; U.uT.value = t % 3600; U.uN.value = nt ? 1 : 0; if (mode) { OJ.visible = near; return } jets.visible = near;
       /* 55 秒一輪：水舞 30 秒，之後水面靜下來成鏡面 */
@@ -211,5 +223,5 @@ ${dp}
     };
     return { tick }
   }
-  return { old, mine, build, alt, U, EDGE, POOL, tex, frame, post, spouts }
+  return { old, mine, build, alt, U, EDGE, POOL, tex, frame, post, spouts, trees }
 })();

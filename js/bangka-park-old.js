@@ -132,5 +132,5 @@ const BKOLD = (() => {
     done(); const rn = rnd(5), t = BKPARK.tex(256, (g, w) => { g.fillStyle = '#8b7f70'; g.fillRect(0, 0, w, w); for (let i = 0; i < 9000; i++) { const v = rn() * 56 - 28 | 0; g.fillStyle = `rgba(${140 + v},${127 + v},${111 + v},.7)`; g.fillRect(rn() * w, rn() * w, 3, 3) } }); t.repeat.set(1 / 9, 1 / 9); G.add(shapeMesh(E, mt({ map: t }, .46), Y0))
   }
   const build = G => { ground(G); halls(G); return basin(G) };
-  return { build, exit, site, free }
+  return { build, exit, site, free, ROOF }
 })();
