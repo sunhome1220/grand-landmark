@@ -130,7 +130,7 @@ const WHST = { tick() { } }, SWB = [
   }
   WHT.push(ZHMRT.build().tick);   /* 中和捷運：js/zhmrt.js */
   WHT.push(BKPARK.build().tick);   /* 艋舺公園：js/bangka-park.js */
-  WHT.push(CPK.build().tick);   /* 電影主題公園：js/cinepark.js */
+  if (typeof CPK !== 'undefined') WHT.push(CPK.build().tick);   /* 電影主題公園：js/cinepark.js */
   WHST.tick = () => WHT.forEach(f => f());
   JINGQI.build(pts, pc);   /* 台北晶麒：js/jingqi.js */
   XUMU.build();   /* 三輝序慕：js/xumu.js */
