@@ -1,0 +1,17 @@
+/* 101 點燈面板（js/light101.js） */
+#ltp{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:480px;z-index:14;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));border-radius:14px 14px 0 0;background:rgba(14,18,24,.92);color:#eef2f6;font-family:"Noto Sans TC",sans-serif;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#ltp[hidden],body.timeline #ltp,body.hqpano #ltp,body.sunset #ltp,body.moonv #ltp,body.droning #ltp{display:none!important}
+#ltp .lt-hd{display:flex;justify-content:space-between;align-items:center;font-size:15px}
+#ltp button{min-width:44px;height:44px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(255,255,255,.08);color:inherit;font:500 15px "Noto Sans TC",sans-serif;cursor:pointer}
+#ltp #lt-x{border:0;background:none}
+#ltp .lt-r{position:relative}
+#lt-q{width:100%;height:46px;box-sizing:border-box;padding:0 54px 0 12px;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:#0a0e13;color:#fff;font:500 18px "Noto Sans TC",sans-serif}
+#lt-n{position:absolute;right:12px;top:0;line-height:46px;font-size:13px;color:#b9c2cc;pointer-events:none}
+#ltp.bad #lt-q{border-color:#ff8a7a}#ltp.bad #lt-n,#ltp.bad #lt-m{color:#ff9d90}
+#ltp .lt-c{display:flex;gap:7px;margin-top:8px}
+#ltp #lt-off{margin-left:auto;padding:0 14px}#ltp #lt-off[hidden]{display:none}#ltp #lt-off[hidden]+#lt-go{margin-left:auto}
+#ltp #lt-go{padding:0 22px;border-color:#fff;background:#fff;color:#11161c;font-weight:700}#ltp #lt-go:disabled{opacity:.4;cursor:default}
+#lt-m{margin:7px 0 0;font-size:13px;line-height:1.45}#lt-m:empty{display:none}
+#ltp small{display:block;margin-top:7px;font-size:12px;line-height:1.5;color:#b9c2cc}
+#ltp button:focus-visible,#lt-q:focus-visible{outline:2px solid #fff;outline-offset:1px}
+body.lts #bar,body.lts #bldp,body.lts #homep{visibility:hidden}

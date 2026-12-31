@@ -17,7 +17,7 @@ let note = process.argv[3] !== undefined ? process.argv[3] : (process.env.NOTE |
 const files = [
   'css/style.css',
   'css/panels.css',
-  'css/layout.css', 'css/parking.css', 'css/timeline.css', 'css/years.css',
+  'css/layout.css', 'css/parking.css', 'css/timeline.css', 'css/years.css', 'css/light101.css',
   'data/terrain.js',
   'data/peaks.js',
   'data/geo.js',
@@ -102,7 +102,7 @@ const files = [
   'js/find-view.js',
   'js/find.js', 'js/history-find.js',
   'js/share-boot.js',
-  'js/river-streaks.js', 'js/river.js', 'js/caption.js', 'js/share.js', 'js/back.js', 'js/drone.js', 'css/drone.css',
+  'js/river-streaks.js', 'js/river.js', 'js/light101.js', 'js/caption.js', 'js/share.js', 'js/back.js', 'js/drone.js', 'css/drone.css',
   'js/amenity.js',
   'js/history-stub.js',
   'js/history-app.js',

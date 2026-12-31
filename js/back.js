@@ -16,7 +16,7 @@ const BACK = (() => {
   }
   const home = () => { FIND.leave(); if (MODE !== 'full') setMode('full'); tab('ext'); go('hero') };
   function back() {
-    tick(); const p = stk.pop(); if (!p) { home(); return } const q = new URLSearchParams(p.s); for (const k of ['n', 'fw', 'jn', 'yb', 'l', 's']) q.delete(k);
+    tick(); const p = stk.pop(); if (!p) { home(); return } const q = new URLSearchParams(p.s); for (const k of ['n', 'fw', 'lt', 'jn', 'yb', 'l', 's']) q.delete(k);
     if (MYHOME.state.on) MYHOME.exit(); FIND.leave(); if (p.k.startsWith('b:') && MODE !== 'full') setMode('full');
     try { __share.restore(q) } catch (e) { console.warn('返回上一個地點失敗', e); home() } cur = Object.assign(snap(), { k: key() }); ui()
   }
