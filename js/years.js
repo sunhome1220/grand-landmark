@@ -38,9 +38,15 @@ const YRS = (() => {
     cell = new Uint16Array(N * N); cells = [null]; const R = 58;
     list.forEach((b, k) => { if (b.fk) return; for (const p of b.P) { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let a = 0; a < p.length; a += 2) { x0 = Math.min(x0, p[a]); x1 = Math.max(x1, p[a]); z0 = Math.min(z0, p[a + 1]); z1 = Math.max(z1, p[a + 1]) } for (let u = Math.floor((x0 - R + HALF) / C); u <= (x1 + R + HALF) / C; u++)for (let v = Math.floor((z0 - R + HALF) / C); v <= (z1 + R + HALF) / C; v++) { if (u < 0 || v < 0 || u >= N || v >= N) continue; const g = v * N + u; if (!cell[g]) { cell[g] = cells.length; cells.push([]) } const c = cells[cell[g]]; if (!c.includes(k)) c.push(k) } } })
   }
-  const who = (x, z, far, tag) => { const u = Math.floor((x + HALF) / C), v = Math.floor((z + HALF) / C); if (u < 0 || v < 0 || u >= N || v >= N) return -1; const c = cells[cell[v * N + u]]; if (!c) return -1; let r = -1, m = far; for (const k of c) { const b = list[k]; if (tag && !b.todo) continue; for (const p of b.P) { const d = dseg(x, z, p) - (b.fut ? 40 : 0); if (d < m) { m = d; r = k } } } return r };
+  /* 先用外框距離排除不可能的輪廓，結果和逐邊計算相同；開頁後的第一次比對原本要卡住約 1.6 秒 */
+  const boxes = new Map(), boxOf = p => { let q = boxes.get(p); if (!q) { q = [1e9, -1e9, 1e9, -1e9]; for (let a = 0; a < p.length; a += 2) { q[0] = Math.min(q[0], p[a]); q[1] = Math.max(q[1], p[a]); q[2] = Math.min(q[2], p[a + 1]); q[3] = Math.max(q[3], p[a + 1]) } boxes.set(p, q) } return q };
+  const out = (x, z, p, m) => { const q = boxOf(p), dx = x < q[0] ? q[0] - x : x > q[1] ? x - q[1] : 0, dz = z < q[2] ? q[2] - z : z > q[3] ? z - q[3] : 0; return (dx > 0 || dz > 0) && dx * dx + dz * dz > m * m };
+  const who = (x, z, far, tag) => { const u = Math.floor((x + HALF) / C), v = Math.floor((z + HALF) / C); if (u < 0 || v < 0 || u >= N || v >= N) return -1; const c = cells[cell[v * N + u]]; if (!c) return -1; let r = -1, m = far; for (const k of c) { const b = list[k]; if (tag && !b.todo) continue; for (const p of b.P) { const o = b.fut ? 40 : 0; if (m + o > 0 && out(x, z, p, m + o)) continue; const d = dseg(x, z, p) - o; if (d < m) { m = d; r = k } } } return r };
   list.forEach(b => b.todo = !/已完工|^$/.test(b.i.s || '') || !b.i.b[0][2]);
   const tall = list.map((b, k) => k).filter(k => (list[k].i.k === 'l' || YRD[list[k].n]) && !list[k].fut);
+  const TX = Float64Array.from(tall, k => list[k].i.x), TZ = Float64Array.from(tall, k => list[k].i.z);
+  /* 比對結果的指紋（js/boot-cache.js）：建案清單、這支程式、物件的頂點和位置，有一樣不同就重算 */
+  let base = ''; const sig = (o, k, ...L) => { if (!base) base = BOOTC.hash(FILEV['js/years.js'] + JSON.stringify([list.map(b => [b.P, b.todo, b.fut, b.fk, b.i.k, b.i.x, b.i.z]), siteList, tall])); return BOOTC.hash(base + k + o.matrixWorld.elements.join(), ...L) };
   function scan() {
     if (!cell) grid(); S.updateMatrixWorld(true); const todo = []; S.traverse(o => { if (!seen.has(o) && (o.isMesh || o.isPoints || o.isLine) && !o.__yr) todo.push(o) }); if (!todo.length) return false; let hit = false; const fh = typeof FC !== 'undefined' && FC.kept; if (fh) FC.hide(false);
     for (const o of todo) {
@@ -58,7 +64,8 @@ const YRS = (() => {
       }
       const M = o.matrixWorld.elements;
       if (o.isInstancedMesh) {
-        const A = o.instanceMatrix.array, G = new Map(), OG = new Map();
+        const A = o.instanceMatrix.array, big = o.count > 300;
+        const calc = () => { const G = new Map(), OG = new Map();
         for (let k = 0; k < o.count; k++) {
           const q = k * 16;
           if (!A[q] && !A[q + 5] && !A[q + 10]) continue;
@@ -68,30 +75,35 @@ const YRS = (() => {
           /* 落在有 site 範圍的都更基地內之既有建物／樹，開工前保留、開工後隱藏 */
           if (!tag) {
             let os = -1;
-            for (const [si, sp] of siteList) if (dseg(x, z, sp) < 0) { os = si; break }
+            for (const [si, sp] of siteList) if (!out(x, z, sp, 0) && dseg(x, z, sp) < 0) { os = si; break }
             if (os >= 0) { if (!OG.has(os)) OG.set(os, []); OG.get(os).push(k); continue }
           }
           let b = who(x, z, tag ? 14 : 2.5, tag);
-          if (b < 0 && !tag && y > 4) { let m = 75; for (const j of tall) { const d = Math.hypot(x - list[j].i.x, z - list[j].i.z); if (d < m) { m = d; b = j } } }
+          if (b < 0 && !tag && y > 4) { let m = 75 * 75; for (let t = 0; t < tall.length; t++) { const dx = x - TX[t], dz = z - TZ[t], d = dx * dx + dz * dz; if (d < m) { m = d; b = tall[t] } } }
           if (b >= 0) { if (!G.has(b)) G.set(b, []); G.get(b).push(k) }
         }
+        return [[...G], [...OG]] };
+        const [G, OG] = big ? BOOTC.get(sig(o, 'i' + o.count + tag, A), calc) : calc();
         for (const [b, ks] of G) { list[b].ib.push({ o, ks, m: ks.map(k => A.slice(k * 16, k * 16 + 16)) }); hit = true }
         for (const [b, ks] of OG) { list[b].oldIb.push({ o, ks, m: ks.map(k => A.slice(k * 16, k * 16 + 16)) }); hit = true }
         continue;
       }
-      const at = o.geometry && o.geometry.attributes.position; if (!at || at.isInterleavedBufferAttribute || !at.array) continue; const A = at.array, n = at.count, G = new Map(); if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const wide = o.geometry.boundingSphere.radius > 800 && o.parent !== JN.done, far = tag ? 14 : wide ? .35 : 3;
+      const at = o.geometry && o.geometry.attributes.position; if (!at || at.isInterleavedBufferAttribute || !at.array) continue; const A = at.array, n = at.count; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const wide = o.geometry.boundingSphere.radius > 800 && o.parent !== JN.done, far = tag ? 14 : wide ? .35 : 3;
       if (o.geometry.boundingSphere.radius > 12000) continue;
       if (!wide && !tag && !o.userData.mix) { const c = o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld); let r = -1, m = 95; if (o.geometry.boundingSphere.radius * Math.max(Math.hypot(M[0], M[1], M[2]), Math.hypot(M[4], M[5], M[6])) < 330) list.forEach((b, k) => { if ((b.i.k !== 'l' && !YRD[b.n]) || b.fut) return; const d = Math.hypot(c.x - b.i.x, c.z - b.i.z); if (d < m) { m = d; r = k } }); if (r >= 0) { list[r].mb.push({ o, v: o.visible }); hit = true; continue } }
-      const iy = .8; let own = null, lx = NaN, lz = NaN, lb = -1;
-      for (let k = 0; k < n; k++) { const x0 = A[3 * k], y0 = A[3 * k + 1], z0 = A[3 * k + 2], y = M[1] * x0 + M[5] * y0 + M[9] * z0 + M[13]; if (y < iy) continue; const x = M[0] * x0 + M[4] * y0 + M[8] * z0 + M[12], z = M[2] * x0 + M[6] * y0 + M[10] * z0 + M[14]; if (x !== lx || z !== lz) { lx = x; lz = z; lb = who(x, z, far, tag) } if (lb >= 0) { if (!own) own = new Int16Array(n).fill(-1); own[k] = lb } }
-      if (!own) continue;
+      const calc = () => { const G = new Map();
+      const iy = .8, [m0, m1, m2, , m4, m5, m6, , m8, m9, m10, , m12, m13, m14] = M; let own = null, lx = NaN, lz = NaN, lb = -1;
+      for (let k = 0; k < n; k++) { const x0 = A[3 * k], y0 = A[3 * k + 1], z0 = A[3 * k + 2], y = m1 * x0 + m5 * y0 + m9 * z0 + m13; if (y < iy) continue; const x = m0 * x0 + m4 * y0 + m8 * z0 + m12, z = m2 * x0 + m6 * y0 + m10 * z0 + m14; if (x !== lx || z !== lz) { lx = x; lz = z; const u = Math.floor((x + HALF) / C), v = Math.floor((z + HALF) / C); lb = u < 0 || v < 0 || u >= N || v >= N || !cell[v * N + u] ? -1 : who(x, z, far, tag) } if (lb >= 0) { if (!own) own = new Int16Array(n).fill(-1); own[k] = lb } }
+      if (!own) return [];
       if (!wide && !tag && o.geometry.boundingSphere.radius < 60) { const c = new Map(); for (let k = 0; k < n; k++) if (own[k] >= 0) c.set(own[k], (c.get(own[k]) || 0) + 1); for (const [q, m] of c) if (m > n * .6) own.fill(q) }
       if (o.isMesh || o.isLine) { const I = o.geometry.index ? o.geometry.index.array : null, m = I ? I.length : n, w = o.isMesh ? 3 : 2; for (let r = I ? 2 : 1; r--;)for (let t = 0; t + w <= m; t += w) { let q = -1; for (let j = 0; j < w; j++) { const v = own[I ? I[t + j] : t + j]; if (v >= 0) q = v } if (q >= 0) for (let j = 0; j < w; j++) { const v = I ? I[t + j] : t + j; if (own[v] < 0) own[v] = q } } }
       for (let k = 0; k < n; k++) if (own[k] >= 0) { let g = G.get(own[k]); if (!g) G.set(own[k], g = []); g.push(k) }
-      if (!G.size) continue; hit = true; let g = o.geometry; if (used.has(g) && used.get(g) !== o) { g = o.geometry = g.clone() } used.set(g, o); const p = g.attributes.position, sy = Math.hypot(M[4], M[5], M[6]) || 1;
-      for (const [b, ks] of G) { const idx = Uint32Array.from(ks), y = Float32Array.from(ks, k => p.array[3 * k + 1]); list[b].vb.push({ p, idx, y, low: (-60 - M[13]) / sy }) }
+      return Array.from(G, ([b, ks]) => [b, Uint32Array.from(ks)]) };
+      const G = n > 1500 ? BOOTC.get(sig(o, 'v' + wide + tag + !!o.isMesh + !!o.isLine, A, o.geometry.index && o.geometry.index.array), calc) : calc();
+      if (!G.length) continue; hit = true; let g = o.geometry; if (used.has(g) && used.get(g) !== o) { g = o.geometry = g.clone() } used.set(g, o); const p = g.attributes.position, sy = Math.hypot(M[4], M[5], M[6]) || 1;
+      for (const [b, idx] of G) { const y = Float32Array.from(idx, k => p.array[3 * k + 1]); list[b].vb.push({ p, idx, y, low: (-60 - M[13]) / sy }) }
     }
-    if (fh) FC.hide(true); return hit;
+    BOOTC.save(); if (fh) FC.hide(true); return hit;
   }
   function vis(b, on) {
     if (b.on === on && !b.dirty) return; b.on = on; b.dirty = false;
@@ -532,7 +544,7 @@ const YRS = (() => {
   setInterval(() => { if (tlOn && !TL.on) { tlOn = false; apply(st.want); sync() } }, 200);
   setInterval(() => { if (st.Y === null || TL.on && TL.st.tw || !cell || document.hidden) return; if (st.Y < NOW - .05 && YROLD.set(st.Y)) markShadow(true, true); if (scan()) { for (const b of list) { if (!b.on) b.dirty = true; if (!b.oldOn) b.oldDirty = true } apply(st.Y) } }, 2500);
   { const a = JN.d8.apply; JN.d8.apply = () => { a(); if (st.Y !== null) apply(st.Y) }; for (const id of ['v-d8', 'v-jn']) $(id).addEventListener('click', () => { if (st.Y !== null) apply(st.Y) }) }
-  const q = SHARE.q, qy = q ? (q.get('yr') || '').replace(/r$/, () => { st.real = true; return '' }) : '', y0 = q ? qy === 'n' ? NOW : +qy >= MIN && +qy <= MAX ? +qy : null : NOW; st.want = y0; sync(); if (y0 !== null) setTimeout(() => { apply(st.want); sync() }, 0);
+  const q = SHARE.q, qy = q ? (q.get('yr') || '').replace(/r$/, () => { st.real = true; return '' }) : '', y0 = q ? qy === 'n' ? NOW : +qy >= MIN && +qy <= MAX ? +qy : null : NOW; st.want = y0; sync(); setTimeout(() => { try { if (y0 !== null) { apply(st.want); sync() } } finally { if (typeof loadDone === 'function') loadDone() } }, 0);
   const code = () => st.want === null ? '' : (Math.abs(st.want - NOW) < .05 ? 'n' : String(st.want)) + (st.real ? 'r' : '');
   return { st, list, NOW, MIN, MAX, set, apply, open, want, code, stage, back: () => apply(st.want) };
 })();

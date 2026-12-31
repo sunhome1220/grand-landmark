@@ -28,7 +28,7 @@ const TPELM = (() => {
       const N = 5, S = 6, R = []; for (let s = 0; s <= S; s++) { const t = s / S, A = a + (ra - a) * t, Bb = b + (rb - b) * t, r = []; const P = [[1, -1], [1, 1], [-1, 1], [-1, -1]]; for (let e = 0; e < 4; e++) for (let k = 0; k < N; k++) { const f = k / N, p = P[e], q = P[(e + 1) % 4], w = Math.pow(Math.abs(2 * f - 1), 4) * (1 - t) * (1 - t); r.push([cu + (p[0] + (q[0] - p[0]) * f) * A * (1 + .03 * w), y + H * (.5 * t + .5 * t * t) + lift * w, cv + (p[1] + (q[1] - p[1]) * f) * Bb * (1 + .03 * w)]) } R.push(r) }
       loft(R, c, ra > 1 && rb > 1); if (cEdge) loft([R[0].map(p => [cu + (p[0] - cu) * .985, p[1] - 1, cv + (p[2] - cv) * .985]), R[0]], cEdge)
     };
-    const mesh = m => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(o.pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(o.nor, 3)); g.setAttribute('color', new T.Float32BufferAttribute(o.col, 3)); const q = new T.Mesh(g, m); S.add(q); return q };
+    const mesh = m => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(o.pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(o.nor, 3)); g.setAttribute('color', new T.Float32BufferAttribute(o.col, 3)); freeArr(o.pos, o.nor, o.col, o.uv); const q = new T.Mesh(g, m); S.add(q); return q };
     return { o, W, tri, box, loft, rect, fr, roof, mesh, X, Z }
   }
   /* 夜間打燈：材質本身依頂點顏色發亮（uG 由夜景開關控制） */

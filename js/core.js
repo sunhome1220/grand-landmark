@@ -141,7 +141,7 @@ function crownGeo(kind){const L={round:[[0,0,0,.75],[.45,.1,.2,.55],[-.42,.05,-.
   L.forEach(([cx,cy,cz,r],li)=>{const g=new T.IcosahedronGeometry(r,kind==='far'?1:1),p=g.attributes.position;const tint=.9+.2*h(li,1,2);
    for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const l=Math.hypot(x,y,z),k=1+.22*(h(Math.round(x*50),Math.round(y*50),Math.round(z*50))-.5);
     P.push(cx+x*k,cy+y*k,cz+z*k);N.push(x/l,y/l,z/l);const t=Math.max(0,Math.min(1,(cy+y+.9)/1.8)),b=(.42+.5*t)*tint;C.push(b*.95,b,b*.85)}});
-  const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('normal',new T.Float32BufferAttribute(N,3));G.setAttribute('color',new T.Float32BufferAttribute(C,3));return G}
+  const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('normal',new T.Float32BufferAttribute(N,3));G.setAttribute('color',new T.Float32BufferAttribute(C,3));G.userData.crown=kind;return G}
 fresnelGlass(M.glassbox,{refl:.9,edge:.3});
 function add(geo,mat,x,y,z,o){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);if(o&&o.ry)m.rotation.y=o.ry;if(!o||o.cast!==false)m.castShadow=true;m.receiveShadow=true;S.add(m);return m}
 function plane(w,d,mat,x,z,y){const m=new T.Mesh(new T.PlaneGeometry(w,d),mat);m.rotation.x=-Math.PI/2;m.position.set(x,y||0,z);m.receiveShadow=true;S.add(m);return m}
@@ -256,6 +256,9 @@ function mergeStatic(min=100,cell=900){
       const M0=new T.Mesh(G,z[0].material);M0.castShadow=z[0].castShadow;M0.receiveShadow=z[0].receiveShadow;S.add(M0)}
     const gone=new Set(list);S.children=S.children.filter(m=>!gone.has(m)||(m.parent=null,false));list.forEach(m=>m.geometry.dispose())}
 }
+/* 建模用的頂點暫存陣列：BufferGeometry 已另存一份，建好就清空。不清的話會被各建物的函式一直留著，全頁約多佔 200 MB，iPhone 容易記憶體不足。
+   建完還要再用同一組頂點時，請先複製 */
+function freeArr(...L){for(const a of L)if(Array.isArray(a))a.length=0}
 /* 數量多的樹、遠處房子（InstancedMesh）按位置切成小區，各有自己的外框：鏡頭背後和畫面外的整區不送去畫。目前隱藏的（路燈）之後會被單獨開關，不切 */
 function zoneInstances(skip,min=600,cell=1500){
   const list=[],m=new T.Matrix4(),b=new T.Box3(),B=new T.Box3(),c=new T.Color();
@@ -267,4 +270,23 @@ function zoneInstances(skip,min=600,cell=1500){
       const M=new T.InstancedMesh(G,im.material,ids.length);ids.forEach((i,j)=>{im.getMatrixAt(i,m);M.setMatrixAt(j,m);B.union(b.copy(g.boundingBox).applyMatrix4(m));if(im.instanceColor){im.getColorAt(i,c);M.setColorAt(j,c)}});
       G.boundingBox=g.boundingBox;G.boundingSphere=B.getBoundingSphere(new T.Sphere());M.frustumCulled=true;M.castShadow=im.castShadow;M.receiveShadow=im.receiveShadow;M.visible=im.visible;M.renderOrder=im.renderOrder;M.layers.mask=im.layers.mask;M.position.copy(im.position);M.quaternion.copy(im.quaternion);M.scale.copy(im.scale);im.parent.add(M)}
     im.parent.remove(im)}
+  boundInstances(skip);
 }
+/* 數量較少、沒被切區的樹和小物件：算出整批的外框，畫面外就不送去畫（原本不管在不在畫面裡都畫，例如艋舺公園 477 棵樹在雄鋒也照畫）。
+   會移動的批次請設 userData.dyn=true。近處用的細緻樹冠（round／tall，560 面）離鏡頭約 900 m 以外換成 80 面的遠景樹冠 */
+const TREELOD=[];
+function boundInstances(skip){const m=new T.Matrix4(),b=new T.Box3(),far=crownGeo('far');
+  (function walk(o){for(const q of o.children){if(skip.includes(q))continue;walk(q);
+    if(!q.isInstancedMesh||q.frustumCulled||q.userData.dyn||q.material.isShaderMaterial)continue;
+    const g0=q.geometry,e=q.instanceMatrix.array,B=new T.Box3();if(!g0.boundingBox)g0.computeBoundingBox();
+    for(let i=0;i<e.length;i+=16){if(!e[i]&&!e[i+5]&&!e[i+10]||e[i+13]<=-800)continue;B.union(b.copy(g0.boundingBox).applyMatrix4(m.fromArray(e,i)))}
+    if(B.isEmpty())continue;const sp=B.getBoundingSphere(new T.Sphere());
+    const wrap=g=>{const G=new T.BufferGeometry();for(const k in g.attributes)G.setAttribute(k,g.attributes[k]);G.setIndex(g.index);G.type=g.type;G.userData=g.userData;G.boundingBox=g0.boundingBox;G.boundingSphere=sp;return G};
+    const near=q.geometry=wrap(g0);q.frustumCulled=true;
+    q.raycast=function(r,h){const g=this.geometry;this.geometry=g0;T.InstancedMesh.prototype.raycast.call(this,r,h);this.geometry=g};   /* 射線要用單棵的外框 */
+    if(g0.userData.crown==='round'||g0.userData.crown==='tall')TREELOD.push({q,near,far:wrap(far),sp,c:new T.Vector3()})}})(S);
+  if(TREELOD.length){treeLod();setInterval(treeLod,200)}
+}
+/* 依「看起來多大」決定，拉近鏡頭（變焦）等於靠近；來回留 10% 緩衝才不會一直切換 */
+function treeLod(){const k=Math.tan(cam.fov*Math.PI/360)/Math.tan(Math.PI/8)/(cam.zoom||1);
+  for(const t of TREELOD){const d=(t.c.copy(t.sp.center).applyMatrix4(t.q.matrixWorld).distanceTo(cam.position)-t.sp.radius)*k,f=t.q.geometry===t.far;if(f?d<810:d>900)t.q.geometry=f?t.near:t.far}}

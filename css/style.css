@@ -100,6 +100,8 @@ body.airfocus #luxleg{display:none!important}
 #compass{position:absolute;right:10px;top:10px;width:46px;height:46px;border-radius:50%;background:rgba(20,24,30,.6);display:grid;place-items:center}
 #compass svg{width:40px;height:40px}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:16px;background:#6f9cc4}
+#load.snap{z-index:50;background:center/cover no-repeat;transition:opacity .35s;place-items:end center}
+#load.snap span{margin-bottom:calc(28px + env(safe-area-inset-bottom,0px));padding:8px 16px;border-radius:18px;background:rgba(20,22,26,.78);font-size:14px}
 main{max-width:900px;margin:0 auto;padding:16px 12px 40px}
 h2{font-size:20px;line-height:1.2;margin:0 0 4px}
 .sec{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:0 0 10px;overflow:hidden}

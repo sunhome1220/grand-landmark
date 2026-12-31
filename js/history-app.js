@@ -99,7 +99,7 @@
   /* 重新整理與新版提示鈕（與主頁一致） */
   const rb = document.getElementById('v-rel');
   if (rb) {
-    const ver = (document.querySelector('script[src*="history-app.js?v="]') || { src: '' }).src.split('v=')[1] || '';
+    const ver = SITE_VER;
     setupRefresh(rb, ver);   /* js/refresh.js */
   }
 

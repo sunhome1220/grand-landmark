@@ -63,6 +63,7 @@ const carTick = dt => {
     c.m.position.set(q.x, SURF(q.y) + .01, q.z);
     c.m.rotation.y = q.ry + (c.dir < 0 ? Math.PI : 0);
   }
+  carSync(); treeLod();
 };
 
 /* 夜景開關（供 TLSUN 同步主場景日夜光影） */

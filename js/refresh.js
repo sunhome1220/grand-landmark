@@ -12,17 +12,19 @@ window.setupRefresh = (rb, ver, beforeReload) => {
   };
   const busy = on => { rb.disabled = on; rb.classList.toggle('spin', on) };
   const toast = m => { if (window.__share && window.__share.toast) window.__share.toast(m) };
-  const reload = async () => {
+  const reload = async force => {
     const t = rb.querySelector('.nv'); if (t) t.textContent = '更新中…';
     try { if (beforeReload) beforeReload() } catch (_) { }
     try { if ('serviceWorker' in navigator) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.update().catch(() => { }))) } } catch (_) { }
-    try { if (self.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))) } } catch (_) { }
+    /* 換新版時留著存好的檔案，只下載有改的；沒有新版卻硬要重來，才全部重新下載 */
+    try { if (force && self.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))) } } catch (_) { }
     const u = new URL(location.href); u.searchParams.set('v', Date.now()); location.replace(u.pathname + u.search + u.hash);
   };
   lbl(''); window.__markNewVer = v => lbl(v);
   rb.addEventListener('click', async () => {
     busy(true);
-    if (rb.classList.contains('new') || Date.now() < armed || !window.__checkVer) return reload();
+    if (rb.classList.contains('new')) return reload();
+    if (Date.now() < armed || !window.__checkVer) return reload(true);
     const v = await Promise.race([window.__checkVer(), new Promise(ok => setTimeout(ok, 6000, null))]);   /* 網路卡住就不等了 */
     if (v && v !== ver) return reload();
     busy(false); armed = Date.now() + AGAIN;

@@ -1,7 +1,7 @@
 // 車流、路燈與 YouBike
 /* ---------- 車流（文化路／華江橋、台64） ---------- */
 const PATHS=[mkPath(ROADS[0].p),mkPath(ROADS.find(r=>r.name==='台64').p)];
-const cars=[];
+const cars=[];let carSync=()=>{};
 {const ext=(pts,d)=>{const g=new T.ExtrudeGeometry(new T.Shape(pts.map(p=>new T.Vector2(...p))),{depth:d,bevelEnabled:true,bevelThickness:.06,bevelSize:.06,bevelSegments:2});g.translate(0,0,-d/2);return g};
  const SEDAN={body:ext([[-2.25,.32],[2.25,.32],[2.3,.62],[2.15,.82],[1.0,.92],[.45,1.38],[-1.05,1.42],[-1.75,.98],[-2.3,.9]],1.66),
    glass:ext([[.92,.95],[.42,1.33],[-1.0,1.37],[-1.62,1.0]],1.7),wx:[1.45,-1.45],r:.33};
@@ -14,16 +14,21 @@ const cars=[];
    rlM=new T.MeshStandardMaterial({color:0xaa1010,emissive:0xff2020,emissiveIntensity:0});
  const lamp=new T.BoxGeometry(.08,.14,.42);
  const cols=[0xf2f2f0,0x1d1f22,0xa9aeb3,0x7d1414,0x1c355e,0x5a6168,0xd9d5cc,0x2f4a3a];
- const bodyMats=cols.map(c=>new T.MeshPhysicalMaterial({color:c,roughness:.3,metalness:.25,clearcoat:1,clearcoatRoughness:.1})),busMat=new T.MeshStandardMaterial({color:0x2a6fb0,roughness:.4,metalness:.3});
- function car(i){const K=i%11===0?BUS:(i%3===0?SUV:SEDAN),g=new T.Group(),half=K===BUS?1.25:(K===SUV?.89:.83);
-  const b=new T.Mesh(K.body,K===BUS?busMat:bodyMats[i%cols.length]);b.castShadow=true;g.add(b);g.add(new T.Mesh(K.glass,gM));
-  for(const x of K.wx)for(const z of[-half,half]){const t=new T.Mesh(tire,tM);t.scale.set(K.r,K.r,1);t.position.set(x,K.r,z);g.add(t);const r=new T.Mesh(rim,rM);r.scale.set(K.r,K.r,1);r.position.set(x,K.r,z);g.add(r)}
-  const L=K===BUS?5.5:(K===SUV?2.38:2.33),hy=K===BUS?.9:(K===SUV?.82:.66);
-  for(const z of[-half+.3,half-.3]){const h=new T.Mesh(lamp,hM);h.position.set(L,hy,z);g.add(h);const r=new T.Mesh(lamp,rlM);r.position.set(-L,hy,z);g.add(r)}
-  return g}
+ const bodyMat=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.3,metalness:.25,clearcoat:1,clearcoatRoughness:.1}),busMat=new T.MeshStandardMaterial({color:0x2a6fb0,roughness:.4,metalness:.3});
  nightMats.push(hM,rlM);
- for(let i=0;i<64;i++){const pth=PATHS[i<42?0:1],dir=i%2?1:-1,lane=(pth===PATHS[1]?[3.6,7.4,10.8][i%3]*.8:(dir*window.__WPS.sg>0?[2.1,5.1,8.1,11.1][(i>>1)%4]:[2.6,6.6,10.7][(i>>1)%3])),m=car(i);
-  S.add(m);cars.push({m,pth,dir,off:dir*lane,s:rnd()*pth.L,v:(i%11===0?8:10)+rnd()*6})}
+ /* 64 台車的同一種零件合併成一批（InstancedMesh）：每格 896 次繪製降為 10 次。cars[].m 只記位置、方向、要不要顯示，移動後由 carSync() 寫進各批 */
+ const B=new Map(),part=(key,g,mat,k,x=0,y=0,z=0,s=1,col)=>{let b=B.get(key);if(!b)B.set(key,b={g,mat,L:[]});b.L.push({k,l:new T.Matrix4().makeScale(s,s,1).setPosition(x,y,z),col})};
+ for(let i=0;i<64;i++){const pth=PATHS[i<42?0:1],dir=i%2?1:-1,lane=(pth===PATHS[1]?[3.6,7.4,10.8][i%3]*.8:(dir*window.__WPS.sg>0?[2.1,5.1,8.1,11.1][(i>>1)%4]:[2.6,6.6,10.7][(i>>1)%3]));
+  const K=i%11===0?BUS:(i%3===0?SUV:SEDAN),n=K===BUS?'bus':K===SUV?'suv':'sedan',half=K===BUS?1.25:(K===SUV?.89:.83);
+  part(n+'B',K.body,K===BUS?busMat:bodyMat,i,0,0,0,1,K===BUS?null:cols[i%cols.length]);part(n+'G',K.glass,gM,i);
+  for(const x of K.wx)for(const z of[-half,half]){part('tire',tire,tM,i,x,K.r,z,K.r);part('rim',rim,rM,i,x,K.r,z,K.r)}
+  const L=K===BUS?5.5:(K===SUV?2.38:2.33),hy=K===BUS?.9:(K===SUV?.82:.66);
+  for(const z of[-half+.3,half-.3]){part('head',lamp,hM,i,L,hy,z);part('tail',lamp,rlM,i,-L,hy,z)}
+  cars.push({m:new T.Object3D(),pth,dir,off:dir*lane,s:rnd()*pth.L,v:(i%11===0?8:10)+rnd()*6})}
+ const c=new T.Color(),w=new T.Matrix4(),zero=new T.Matrix4().makeScale(0,0,0);
+ for(const[key,b]of B){const im=b.im=new T.InstancedMesh(b.g,b.mat,b.L.length);b.L.forEach((p,i)=>{im.setMatrixAt(i,zero);if(p.col!=null)im.setColorAt(i,c.set(p.col))});
+  im.castShadow=/B$/.test(key);im.frustumCulled=false;im.userData.dyn=true;im.__yr=1;im.instanceMatrix.setUsage(T.DynamicDrawUsage);S.add(im)}   /* __yr：不參加年份比對 */
+ carSync=()=>{for(const q of cars)q.m.updateMatrix();for(const b of B.values()){b.L.forEach((p,i)=>b.im.setMatrixAt(i,cars[p.k].m.visible?w.multiplyMatrices(cars[p.k].m.matrix,p.l):zero));b.im.instanceMatrix.needsUpdate=true}};
  }
 const lampMat=new T.MeshBasicMaterial({color:0xffe2a8});
 let lamps;

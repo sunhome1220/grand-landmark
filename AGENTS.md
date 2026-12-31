@@ -6,9 +6,9 @@
 3. **同一時間盡量只有一邊在改。** 動工前先執行 `git fetch origin`，並看有沒有還沒合併的 PR 和它改了哪些檔案；會改到同一批檔案時，先問 Sean 誰先做。
 4. **兩邊同時做時先分檔案**，例如一邊改錄影（`js/timeline-*.js`），另一邊改台北城建物（`js/fc-*.js`）。
 5. **分支不要放好幾天。** 做完就請 Sean 決定要不要合併。
-6. **版本號最後才更新。** `tools/bump_version.js`（`tools/sync.sh`）會改 `version.js`、`data/changelog.js`、`index.html`、`taipei/index.html`，請在合併前、已併入最新 `main` 之後才跑，並附上 NOTE。
-   `sw.js` 會把帶 `?v=` 的檔案存在使用者的瀏覽器，同一版本號不會再下載；沒更新版本號就合併，看過網站的人會一直拿到舊程式。
-7. **這四個檔案衝突時**：版本號和 `?v=` 以 `main` 為準，再重跑一次版本更新；`data/changelog.js` 兩邊的紀錄都要留；`index.html` 若有版本號以外的修改，要手動保留。
+6. **版本號最後才更新。** `tools/bump_version.js`（`tools/sync.sh`）會改 `version.js`、`js/filever.js`、`data/changelog.js`、`index.html`、`taipei/index.html`，請在合併前、已併入最新 `main` 之後才跑，並附上 NOTE。
+   `sw.js` 會把帶 `?v=` 的檔案存在使用者的瀏覽器，同一個 `?v=` 不會再下載（每個檔案各有自己的 `?v=`，由工具產生）；沒更新版本號就合併，看過網站的人會一直拿到舊程式。
+7. **這五個檔案衝突時**：版本號、`?v=` 和 `js/filever.js` 以 `main` 為準，再重跑一次版本更新；`data/changelog.js` 兩邊的紀錄都要留；`index.html` 若有版本號以外的修改，要手動保留。
 8. **不 force-push、不改寫別人的分支，也不要用舊檔案整份覆蓋新檔案。** 看不懂的修改先查 `git log`，不要直接還原。
 
 ## 開發與驗證
