@@ -43,10 +43,12 @@ const DRONE = (() => {
   const spot = new T.Group(); { const a = mk(new T.RingGeometry(.78, 1, 48), .95), b = mk(new T.CircleGeometry(.78, 48), .28); a.rotation.x = b.rotation.x = -Math.PI / 2; spot.add(b, a) }
   function mark(g) { const sc = tl() && TL.st.e < 3.95 ? GY.H : S; if (!g) { if (spot.parent) spot.parent.remove(spot); return } if (spot.parent !== sc) sc.add(spot); spot.position.set(g.x, g.y + .5, g.z); spot.scale.setScalar(Math.max(3, cam.position.distanceTo(g) * .075 / cam.zoom)) }
 
-  /* ---------- 城門：台北城的城樓只有十幾公尺寬，靠近時自動放慢；從上面降下去會停在二樓，不會一路穿到地面 ---------- */
+  /* ---------- 城門與大廳：台北城的城樓只有十幾公尺寬，靠近時自動放慢；從上面降下去會停在二樓，不會一路穿到地面 ---------- */
   function gate(x, z, far) {
     if (typeof FC === 'undefined' || !FC.GATES || !(tl() || FC.homeG)) return null; const Y = tl() ? TL.G.year(TL.st.e) : 2026; let r = null;
     for (const g of FC.GATES) { if (Y < 1884 || g.gone && Y > 1900) continue; const c = FC.w(g.u, 0, g.v), X = c[0] + FC.OX, Z = c[2] + FC.OZ, d = Math.hypot(x - X, z - Z); if (d > far || r && r.d < d) continue; const s = FC.side(g.face)(0, 0, 0), e = FC.side(g.face)(1, 0, 0), o = FC.side(g.face)(0, 0, 1), ux = e[0] - s[0], uz = e[2] - s[2]; r = { d, x: X, z: Z, yaw: Math.atan2(s[0] - o[0], o[2] - s[2]), up: (g.k === 'grand' ? 6 : 5.6) + 1.9, in: Math.abs((x - X) * ux + (z - Z) * uz) < g.w / 2 - .6 && Math.abs((z - Z) * ux - (x - X) * uz) < g.d / 2 - .6 } }
+    /* 司法大廈的大廳（js/fc-court.js）：同樣放慢、停在室內 */
+    const h = FC.HALL && FC.HALL.at; if (h && Y >= h.y0) { const dx = x - h.x, dz = z - h.z, d = Math.hypot(dx, dz), c = Math.cos(h.yaw), s = Math.sin(h.yaw); if (d <= Math.min(far, 24) && !(r && r.d < d)) r = { d, x: h.x, z: h.z, yaw: h.yaw, up: h.up, in: Math.abs(dx * c + dz * s) < h.hu && Math.abs(dz * c - dx * s) < h.hv } }
     return r
   }
 
