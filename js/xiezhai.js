@@ -53,10 +53,14 @@ const XIE = (() => {
   /* 街屋的瓦頂：從簷口收到南北向的屋脊 */
   function cornerRoof(B, s, Q = QA) { const R = [[2417, -742.6], [2414.4, -731.2]].map(p => [p[0] - 2411 + s.poly[0][0], 10.7, p[1] + 746.2 + s.poly[0][1]]), p = i => [s.poly[i][0], 8.7, s.poly[i][1]]; B.quad(p(0), p(1), R[1], R[0], Q.tl); B.tri(p(1), p(2), R[1], Q.t2); B.quad(p(2), p(3), R[0], R[1], Q.tl); B.tri(p(3), p(4), R[0], Q.t2); B.tri(p(4), p(0), R[0], Q.t2) }
 
+  /* 圓柱：和 GY.Batch.cyl 相同（一般模式沒有載入 gy-core.js，所以這裡自己有一份） */
+  function cyl(f, u, v, y, r0, r1, h, col, n = 6) { for (let i = 0; i < n; i++) { const A = i / n * 6.2832, D = (i + 1) / n * 6.2832, P = (t, r, k) => f(u + Math.cos(t) * r, y + k, v + Math.sin(t) * r); this.quad(P(A, r0, 0), P(D, r0, 0), P(D, r1, h), P(A, r1, h), col); if (r1 > .02) this.tri(P(A, r1, h), P(D, r1, h), f(u, y + h, v), col) } }
+
   /* 往 ZHONGHE.group 的材料裡加面：B 和 js/gy-core.js 的 GY.Batch 用法相同；bar＝細桿 */
   function kit(o) {
     const put = (P, col) => { const [a, b, d] = P, e = b.map((v, i) => v - a[i]), g = d.map((v, i) => v - a[i]), n = [e[1] * g[2] - e[2] * g[1], e[2] * g[0] - e[0] * g[2], e[0] * g[1] - e[1] * g[0]], L = Math.hypot(...n); if (L < 1e-7) return; for (const p of P) { o.pos.push(...p); o.nor.push(n[0] / L, n[1] / L, n[2] / L); o.col.push(col.r, col.g, col.b) } };
     const B = { g: 0, tri: (a, b, d, col) => put([a, b, d], col), quad: (a, b, d, e, col) => { put([a, b, d], col); put([a, d, e], col) }, box(f, u, v, y, lu, lv, h, col) { const P = (a, b, e) => f(u + a * lu / 2, y + e * h, v + b * lv / 2), p = [P(-1, -1, 0), P(1, -1, 0), P(1, 1, 0), P(-1, 1, 0), P(-1, -1, 1), P(1, -1, 1), P(1, 1, 1), P(-1, 1, 1)]; for (const [i, j] of [[0, 1], [1, 2], [2, 3], [3, 0]]) this.quad(p[i], p[j], p[j + 4], p[i + 4], col); this.quad(p[4], p[5], p[6], p[7], col); this.quad(p[0], p[1], p[2], p[3], col) } };
+    B.cyl = cyl;
     const bar = (p, q, w, col) => { const d = q.map((v, i) => v - p[i]), L = Math.hypot(...d), t = d.map(v => v / L), a = Math.abs(t[1]) > .9 ? [1, 0, 0] : [0, 1, 0], n = [t[1] * a[2] - t[2] * a[1], t[2] * a[0] - t[0] * a[2], t[0] * a[1] - t[1] * a[0]], l = Math.hypot(...n), u = n.map(v => v / l * w), v = [t[1] * u[2] - t[2] * u[1], t[2] * u[0] - t[0] * u[2], t[0] * u[1] - t[1] * u[0]], P = (e, i, j) => e.map((x, k) => x + u[k] * i + v[k] * j); for (const [i, j, k, m] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) B.quad(P(p, i, j), P(q, i, j), P(q, k, m), P(p, k, m), col) };
     return { B, bar, put }
   }
@@ -94,6 +98,7 @@ const XIE = (() => {
       const m = 22; for (let k = 0; k < m; k++) { const a = e.L * k / m, b = e.L * (k + 1) / m; B.quad(e(a, 2.95, 1), e(b, 2.95, 1), e(b, 3.75, -2.2), e(a, 3.75, -2.2), k & 1 ? IR : I2) } bar(e(0, 2.92, 1.03), e(e.L, 2.92, 1.03), .06, CG); for (const t of [2, 9.4, 12, 17.5, 20.6]) B.box(e, t, .95, 2.95, .9, .35, .12, VN), B.box(e, t + .2, 1.04, 2.4, .14, .06, .6, VN);
       bar(e(11.2, 2.9, .3), e(11.2, 7.4, .3), .06, S3); for (let k = 0; k < 6; k++) bar(e(10.4 + k * .3, 7 + k * .06, -.35 + k * .02), e(10.4 + k * .3, 7 + k * .06, .95 - k * .02), .015, CG); bar(e(10.2, 6.98, .3), e(12.1, 7.32, .3), .015, CG) }
     for (const [q, w, r] of LOW) { const p = []; for (let i = 2; i < q.length; i += 2) p.push([q[i], q[i + 1]]); p.forEach((a, i) => { const b = p[(i + 1) % p.length]; B.quad([a[0], 0, a[1]], [b[0], 0, b[1]], [b[0], q[0], b[1]], [a[0], q[0], a[1]], w) }); for (const t of T.ShapeUtils.triangulateShape(p.map(v => new T.Vector2(...v)), [])) B.tri(...t.map(i => [p[i][0], q[0], p[i][1]]), r) }
+    XIEW.worn(B, bar, s, now);
     done(); XIEF.build(fut); for (const g of [now, fut]) g.traverse(o => { o.userData.mix = true }); S.add(now, fut);
     LMK.push({ name: '艋舺謝宅', x: 2414, z: -737.5, top: 12.5, y0: .01, r: 16, a: '市定古蹟 星光旅社 月光浴室 建發船頭行 西昌街 88 號 長沙街二段 歐陽長庚 謝溪圳 萬華', va: .75, vd: 34, ch: 6 })
   }
