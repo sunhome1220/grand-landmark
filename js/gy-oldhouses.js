@@ -9,6 +9,7 @@ GY.oldh = () => {
     const D = OLDH.ctx({ B, ox: GY.OX, oz: GY.OZ, hist: true, era: (a, b, fn) => { const o = B.E; B.E = [e(a), e(b) + 79.996]; fn(); B.E = o } });
     D.E = () => B.E.slice(); s.draw(D); signs.push(...D.signs)
   }
+  BKHIST.gy();   /* 艋舺公園那塊地：js/bangka-park-hist.js */
   B.done(sets).forEach(m => { m.userData.mix = true });
   const { G, map } = OLDH.atlas(signs); G.setAttribute('color', new T.BufferAttribute(new Float32Array(G.attributes.position.count * 3).fill(1), 3));
   const m = GY.patch(new T.MeshStandardMaterial({ map, vertexColors: true, roughness: .7, side: T.DoubleSide }), GY.uE); m.customProgramCacheKey = () => 'gyOldh'; for (const g of sets) { const o = new T.Mesh(G, m); o.name = 'gy-oldh-signs'; o.userData.mix = true; g.add(o) }
