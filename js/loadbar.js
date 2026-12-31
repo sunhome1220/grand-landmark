@@ -187,6 +187,7 @@ const LOADP = (() => {
     'data/fcnorth.js': '北門一帶資料',
     'data/qingland.js': '清代河岸輪廓',
     'data/keelung.js': '基隆河新舊河道',
+    'data/labtops.js': '地標標籤位置',
     'js/gy-core.js': '時間軸工具',
     'js/gy-stages.js': '重要建築興建階段',
     'js/gy-temple.js': '廟宇',
