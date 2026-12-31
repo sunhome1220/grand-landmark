@@ -101,6 +101,7 @@ const LOADP = (() => {
     'js/oldtowers.js': '三輝玳門與昇陽立都|15',
     'js/streetnames.js': '街道名稱|100',
     'js/fc-place.js': '台北城年代與地點',
+    'js/autoplay.js': '年代自動播放',
     'js/timeline.js': '時間軸控制列',
     'js/clouds.js': '天空與白雲|20',
     'js/find-items.js': '搜尋清單',
@@ -112,6 +113,7 @@ const LOADP = (() => {
     'js/refresh.js': '重新整理鈕',
     'js/history-find.js': '歷史地點搜尋',
     'js/drone.js': '空拍機',
+    'js/automove.js': '鏡頭自動移動',
     'data/changelog.js': '更新紀錄內容',
     'js/changelog.js': '更新紀錄',
     '@js/years.js': '各建築的年份|850'

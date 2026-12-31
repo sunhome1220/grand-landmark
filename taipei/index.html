@@ -26,9 +26,9 @@
   <link rel="stylesheet" href="css/style.css?v=2026-12-31.1743-d776bf67">
   <link rel="stylesheet" href="css/panels.css?v=2026-12-31.1719-a2f761d5">
   <link rel="stylesheet" href="css/layout.css?v=2026-12-31.9999-b4cf4f0e">
-  <link rel="stylesheet" href="css/timeline.css?v=2026-12-31.1743-99ac83f2">
-  <link rel="stylesheet" href="css/years.css?v=2026-12-31.9999-55355a3e">
-  <link rel="stylesheet" href="css/drone.css?v=2026-12-31.9999-f9390327">
+  <link rel="stylesheet" href="css/timeline.css?v=2026-12-31.1856-fc03e089">
+  <link rel="stylesheet" href="css/years.css?v=2026-12-31.1856-268f1f0e">
+  <link rel="stylesheet" href="css/drone.css?v=2026-12-31.1856-1017618d">
 </head>
 
 <body class="his-entry">
@@ -85,12 +85,12 @@
   </div>
   <div id="newver" hidden></div>
 
-  <script src="js/loadbar.js?v=2026-12-31.1743-9cd8434f"></script>
+  <script src="js/loadbar.js?v=2026-12-31.1856-4ca887e3"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="js/filever.js?v=2026-12-31.1743-ad8629c9"></script>
+  <script src="js/filever.js?v=2026-12-31.1856-5f7fb531"></script>
   <script src="js/boot-cache.js?v=2026-12-31.1743-5fab7425"></script>
   <script src="js/share-boot.js?v=2026-12-31.9999-ab4f2518"></script>
   <script src="data/terrain.js?v=2026-12-31.9999-764bcf51"></script>
@@ -180,22 +180,24 @@
   <script src="js/history-stub.js?v=2026-12-31.9999-238adc59"></script>
   <script src="js/streetnames.js?v=2026-12-31.9999-edd038cc"></script>
   <script src="js/fc-place.js?v=2026-12-31.9999-989f5737"></script>
-  <script src="js/timeline.js?v=2026-12-31.1743-9000bab6"></script>
+  <script src="js/autoplay.js?v=2026-12-31.1856-2a6f5420"></script>
+  <script src="js/timeline.js?v=2026-12-31.1856-564f15be"></script>
   <script src="js/clouds.js?v=2026-12-31.9999-a98be003"></script>
   <script src="js/find-items.js?v=2026-12-31.9999-d07314d5"></script>
   <script src="data/dates.js?v=2026-12-31.9999-ca6824a5"></script>
   <script src="js/years-old.js?v=2026-12-31.1743-16074e70"></script>
-  <script src="js/years.js?v=2026-12-31.1743-ef50c8c3"></script>
+  <script src="js/years.js?v=2026-12-31.1856-ea81fa9b"></script>
   <script src="js/river-streaks.js?v=2026-12-31.9999-75d03c88"></script>
   <script src="js/river.js?v=2026-12-31.9999-9f524abc"></script>
   <script src="js/refresh.js?v=2026-12-31.9999-75dd94be"></script>
   <script src="js/history-find.js?v=2026-12-31.9999-ac3ed22c"></script>
-  <script src="js/drone.js?v=2026-12-31.1706-a7d976a5"></script>
+  <script src="js/drone.js?v=2026-12-31.1856-9725c1ab"></script>
+  <script src="js/automove.js?v=2026-12-31.1856-14ce5862"></script>
   <script src="js/history-app.js?v=2026-12-31.1719-3063c49a"></script>
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版時「重新整理」鈕變紅（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-31.1743', NOTE = "所有載入畫面都加上進度條，會寫出正在載入哪一部分和檔名，進時間軸、更新版本時也有。", box = document.getElementById('newver');
+      const VERSION = '2026-12-31.1856', NOTE = "時間軸和「年份」可以按播放讓年代自己往前走，速度可調；空拍機圖示下面多一顆鍵，可讓鏡頭自動繞著飛、直線前進、飛向目標、拉遠或左右平移", box = document.getElementById('newver');
       try {
         const seen = localStorage.getItem('taipei-seen-ver');
         if (seen && seen !== VERSION) window.__seenVer = seen;   /* js/changelog.js 依此列出最近幾次更新 */
@@ -226,7 +228,7 @@
       }
     })();
   </script>
-  <script src="data/changelog.js?v=2026-12-31.1743-df449325"></script>
+  <script src="data/changelog.js?v=2026-12-31.1856-0505af7f"></script>
   <script src="js/changelog.js?v=2026-12-31.9999-2a8c2355"></script>
 </body>
 
