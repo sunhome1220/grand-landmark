@@ -60,7 +60,9 @@ const LIGHT101 = (() => {
 
   /* ---- 什麼時候亮 ---- 官方到 22 點；夜景只有 18–21、21–24、0–6 三段，和塔身彩燈一樣只算第一段。101 還沒蓋好的年份不亮 */
   const b101 = YRS.list.find(b => b.n === '台北 101'), built = () => YRS.st.Y === null || !b101 || YRS.stage(b101, YRS.st.Y)[0] === 2;
-  const lit = () => on && night && NP.cur() === 0 && !TL.on && built();
+  /* 時間軸（歷史頁與 3D 頁的時間軸模式）：看時間軸的年份；光影只有上午、黃昏、夜間，夜間就亮 */
+  const okTL = () => !b101 || YRS.stage(b101, TL.year())[0] === 2;
+  const lit = () => on && night && (TL.on ? okTL() : NP.cur() === 0 && built());
   function sync() { const v = lit(); if (grp && grp.visible !== v) { grp.visible = v; ui() } }
   $('v-night').addEventListener('click', sync); NP.reg(sync);
 
@@ -74,7 +76,13 @@ const LIGHT101 = (() => {
   /* ---- 看點燈的位置：市政府前上空，離得夠遠讓整行字放得進畫面 ---- */
   const VK = TPELM.kit(25.03367, 121.56481, 1.2);
   Object.defineProperty(V, 'lt', { enumerable: true, get() { const d = 25 + Math.max(150, 40 / Math.min(1.2, view.clientWidth / view.clientHeight || 1) * 1.55); return { p: VK.W(d, 236, d * .16), t: VK.W(24, 247, 0) } } });
+  const NOTYET = '101 在 2004 年底才蓋好，請先把年代拉到 2005 年以後';
+  function flyTL() {
+    if (!okTL()) { __share.toast(NOTYET); return } if (TLSUN.k !== 'night') TL.light('night'); const w = V.lt; TL.st.view = '';
+    TL.st.cam = { t0: performance.now(), p0: cam.position.clone(), g0: ctl.target.clone(), p1: new T.Vector3(...w.p), g1: new T.Vector3(...w.t), ms: 2200 }; TL.flags(); sync()
+  }
   function fly() {
+    if (TL.on) return flyTL();
     if (SUNSET.state.on) SUNSET.exit(); if (MOON.state.on) MOON.exit(); if (MYHOME.state.on) MYHOME.exit(); FIND.leave(); if (MODE !== 'full') setMode('full'); tab('ext');
     if (!built()) YRS.set(YRS.NOW); if (!night) $('v-night').click(); if (NP.cur() !== 0) document.querySelector('#npr [data-np="0"]').click();
     CITYNEAR.load(true).catch(() => __share.toast('台北市區的建物沒載到，請檢查網路')); go('lt'); sync()
@@ -85,18 +93,20 @@ const LIGHT101 = (() => {
   p.innerHTML = '<div class="lt-hd"><b>台北 101 點燈</b><button type="button" id="lt-x" aria-label="關閉">✕</button></div><div class="lt-r"><input id="lt-q" type="text" enterkeyhint="go" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="例如 I♥TPE" aria-label="點燈文字" aria-describedby="lt-m"><span id="lt-n"></span></div><div class="lt-c"><button type="button" data-c="♥" aria-label="加入愛心">♥</button><button type="button" data-c="★" aria-label="加入星星">★</button><button type="button" data-c="！" aria-label="加入驚嘆號">！</button><button type="button" id="lt-off">熄燈</button><button type="submit" id="lt-go">點燈</button></div><p id="lt-m" role="status"></p><small>照 101 官方點燈規則：最多 7 個字元，不能選顏色，亮在 59、60 樓北面，18–22 點。請勿輸入品牌、政治、宗教或不雅內容。此為模擬畫面。</small>';
   view.appendChild(p); const inp = $('lt-q'); let ime = false; try { inp.value = localStorage.getItem(LS) || '' } catch (_) { }
   function ui() {
-    $('v-light').classList.toggle('on', on); $('lt-off').hidden = !on; if (ime) return; const r = check(inp.value), bad = r.err && inp.value; $('lt-n').textContent = `${inp.value ? r.n : 0}/${MAX}`; $('lt-go').disabled = !!r.err; p.classList.toggle('bad', !!bad);
-    inp.setAttribute('aria-invalid', !!bad); $('lt-m').textContent = bad ? r.err : on && !lit() ? '現在的時段或年份沒有亮燈，按「點燈」會切到 18–21 點夜景' : ''
+    for (const b of [$('v-light'), $('tl-l101')]) if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on) } $('lt-off').hidden = !on; if (ime) return; const r = check(inp.value), bad = r.err && inp.value; $('lt-n').textContent = `${inp.value ? r.n : 0}/${MAX}`; $('lt-go').disabled = !!r.err; p.classList.toggle('bad', !!bad);
+    inp.setAttribute('aria-invalid', !!bad); $('lt-m').textContent = bad ? r.err : on && !lit() ? '現在的時段或年份沒有亮燈，按「點燈」會切到夜間' : ''
   }
   const open = o => { p.hidden = !o; document.body.classList.toggle('lts', o); ui() };
   inp.addEventListener('compositionstart', () => { ime = true }); inp.addEventListener('compositionend', () => { ime = false; ui() }); inp.addEventListener('input', ui);
   p.addEventListener('keydown', e => { if (e.key === 'Escape') open(false); e.stopPropagation() });
   p.addEventListener('submit', e => { e.preventDefault(); if (ime || !set(inp.value)) { ui(); return } inp.value = text; inp.blur(); try { localStorage.setItem(LS, text) } catch (_) { } fly(); ui() });
   p.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'lt-x') open(false); else if (b.id === 'lt-off') off(); else if (b.dataset.c) { const a = inp.selectionStart, z = inp.selectionEnd; inp.setRangeText(b.dataset.c, a == null ? inp.value.length : a, z == null ? inp.value.length : z, 'end'); ui() } });
-  $('v-light').addEventListener('click', () => { closeTogM(); if (YRS.open) YRS.open(false); open(true) });
+  /* 時間軸裡 101 還沒蓋好的年代不開面板，和煙火鈕一樣用提示說明 */
+  const ask = () => { closeTogM(); if (TL.on) { if (!okTL()) { __share.toast(NOTYET); return } } else if (YRS.open) YRS.open(false); open(true) };
+  $('v-light').addEventListener('click', ask);
   $('v-yr').addEventListener('click', () => open(false)); $('v-find').addEventListener('click', () => open(false));
-  setInterval(() => { if (!TL.on && !document.hidden) sync(); if (!p.hidden && TL.on) open(false) }, 300);   /* 年份、賞月等模式切換後跟著亮或熄 */
+  let wasTL = TL.on; setInterval(() => { if (!document.hidden) sync(); if (wasTL !== TL.on) { wasTL = TL.on; if (!p.hidden) open(false) } }, 300);   /* 年份、賞月等模式切換後跟著亮或熄 */
   ui();
   /* 分享連結：restore 收到的字是別人給的，一樣要過檢查；只顯示，不蓋掉看的人自己存的字 */
-  return { set, off, open, check, code: () => on ? text : '', restore: s => { if (set(s)) { inp.value = text; ui() } }, get lit() { return lit() } }
+  return { set, off, open, ask, okTL, check, code: () => on ? text : '', restore: s => { if (set(s)) { inp.value = text; ui() } }, get lit() { return lit() } }
 })();
