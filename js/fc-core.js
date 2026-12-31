@@ -136,11 +136,12 @@ FC.walls = () => {
     };
     const ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t) };
     const hwAt = i => 5.8 + 3.7 * (i / (pts.length - 1));
+    /* 到河岸才沉進水裡（太早沉下去會被地面蓋住，看起來接不到河） */
+    const sink = p => ss(-2, 12, GY.bankD(p[0] + FC.OX - GY.OX, p[1] + FC.OZ - GY.OZ));
     const nSeg = pts.length - 1;
     for (let i = 0; i < nSeg; i++) {
       const [nx0, nz0] = normAt(i), [nx1, nz1] = normAt(i + 1);
-      const u0 = i / nSeg, u1 = (i + 1) / nSeg;
-      const d0 = ss(.82, 1, u0), d1 = ss(.82, 1, u1), dm = (d0 + d1) * .5;
+      const d0 = sink(pts[i]), d1 = sink(pts[i + 1]), dm = (d0 + d1) * .5;
       const h0 = hwAt(i), h1 = hwAt(i + 1);
       const p0 = pts[i], p1 = pts[i + 1];
       const pt = (p, nx, nz, d, y) => [p[0] + nx * d, y, p[1] + nz * d];
@@ -151,6 +152,14 @@ FC.walls = () => {
       W.quad(pt(p0, nx0, nz0, -h0, .10 - 1.55 * d0), pt(p1, nx1, nz1, -h1, .10 - 1.55 * d1), pt(p1, nx1, nz1, h1, .10 - 1.55 * d1), pt(p0, nx0, nz0, h0, .10 - 1.55 * d0), cWa);
       W.quad(pt(p0, nx0, nz0, -(h0 - 1.8), .11 - 1.55 * d0), pt(p1, nx1, nz1, -(h1 - 1.8), .11 - 1.55 * d1), pt(p1, nx1, nz1, h1 - 1.8, .11 - 1.55 * d1), pt(p0, nx0, nz0, h0 - 1.8, .11 - 1.55 * d0), cWa2);
     }
+  }
+  /* 引水道出口：淡水河岸淤成泥灘以後，順著泥灘接到水邊（沉到水面下的部分由河水蓋住）；1903 年隨護城河填平 */
+  {
+    const p = FC.MOAT_INTAKE, e = p[p.length - 1], n = 60, w = 9.5, V = [], A = [], K = [], I = [], cm = C('#5d5b49'), cw = C('#56796f');
+    for (let i = 0; i <= n; i++) for (let j = 0; j < 4; j++) { const x = e[0] + 20 - i * 7, z = e[1] + Math.sin(i / 9) * 5 * Math.min(1, i / 9) + [-w - 2.4, -w, w, w + 2.4][j], h = GY.bedAt(x + FC.OX - GY.OX, z + FC.OZ - GY.OZ) || [-9, -9, -9], c = j % 3 ? cw : cm; V.push(x, 0, z); A.push(...h); K.push(c.r, c.g, c.b); if (i && j) { const b = i * 4 + j; I.push(b - 5, b - 1, b - 4, b - 4, b - 1, b) } }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(V, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(V.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('aH', new T.Float32BufferAttribute(A, 3)); g.setAttribute('color', new T.Float32BufferAttribute(K, 3)); g.setIndex(I);
+    const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .4, side: T.DoubleSide }); m.onBeforeCompile = s => { Object.assign(s.uniforms, { uA: GY.RU.uA, uB: GY.RU.uB }); s.vertexShader = 'attribute vec3 aH;uniform float uA,uB;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y=mix(mix(aH.x,aH.y,uA),aH.z,uB)+.35;') }; m.customProgramCacheKey = () => 'fcout';
+    const o = FC.intakeOut = new T.Mesh(g, m); o.frustumCulled = false; o.receiveShadow = true; FC.root.add(o)
   }
   { const M = GY.geo((Q, f) => { Q.box(f, 0, 0, 5.05, 1.75, .44, .95, ST[1], ST[2]) }); GY.inst(M, mer, [FC.root]) }
   /* 四個角樓：只知道轉角有樓，樣式示意 */
