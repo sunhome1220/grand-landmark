@@ -6,29 +6,36 @@ const FW={on:false,pool:[],shows:[],t101:0,yr:null};
   for(let k=0;k<K;k++){const v=i*K+k;aD.set([r*Math.cos(a)*s,z*s,r*Math.sin(a)*s],v*3);aQ.set([q0,q1,k/K],v*3)}}
  const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(new Float32Array(NV*3),3));G.setAttribute('aD',new T.BufferAttribute(aD,3));G.setAttribute('aQ',new T.BufferAttribute(aQ,3));
  const VS=`#include <common>
+#define KK ${K}.
 #include <logdepthbuf_pars_vertex>
 attribute vec3 aD;attribute vec3 aQ;uniform vec3 uC,uAx,uCol,uCol2;uniform float uT,uR,uLife,uMode,uSz,uScale,uMin;varying vec3 vC;varying float vA;
+float hs(float a,float b){return fract(sin(dot(vec2(a,b),vec2(12.99,78.23)))*43758.5);}
+/* 扇形光軌的一條：往外上方射出、受空氣阻力減速，再彎下來（照 2023 年跨年實景照） */
+vec3 arc(float st,float n,float t){float sp=mix(-1.,1.,(st+.5)/n),e=mix(.38,1.3,fract(st*.618+.13));vec3 o=normalize(vec3(uAx.x,0.,uAx.z)),q=vec3(-o.z,0.,o.x),d=normalize(o*cos(e)*(.6+.4*cos(sp))+q*sin(sp)*.42+vec3(0.,sin(e),0.));
+ return uC+q*sp*uAx.y+d*uR*(.85+.3*fract(st*.37))*1.05*(1.-exp(-1.5*t))-vec3(0.,uR*.15*t*t,0.);}
 vec3 sh(vec3 d,float t,float k,float vt,float tau){return uC+d*uR*(1.-exp(-k*t))-vec3(0.,vt*(t-tau*(1.-exp(-t/tau))),0.);}
-void main(){float m=uMode,q0=aQ.x,q1=aQ.y,kk=m>7.5?fract(aQ.x*7.3+aQ.z):aQ.z,lag=m<.5?.11:m<1.5?.32:m<2.5?.9:m<3.5?.13:m<4.5?.22:m<5.5?.5:m<6.5?.0:m<7.5?.62:.85,t=uT-kk*lag,li=uLife*(.72+.32*q0);
+void main(){float m=uMode,q0=aQ.x,q1=aQ.y,kk=m>8.5?0.:m>7.5?fract(aQ.x*7.3+aQ.z):m>6.5?aQ.z+fract(q1*7.)/KK:aQ.z,lag=m<.5?.11:m<1.5?.32:m<2.5?.9:m<3.5?.13:m<4.5?.22:m<5.5?.5:m<6.5?.0:m<7.5?1.7:.85,t=uT-kk*lag,li=uLife*(.72+.32*q0);
  vec3 p;float a=1.;vec3 col=mix(uCol,uCol2,step(.5,q1));
  if(m<1.5){p=sh(aD,t,2.7,9.,1.1);}                                   /* 0 牡丹 1 菊花（長拖尾） */
  else if(m<2.5){p=sh(aD*vec3(1.,.75,1.),t,3.4,7.,.75);a=.75;}         /* 2 柳樹（金色下垂） */
  else if(m<3.5){float an=atan(aD.z,aD.x);vec3 d=vec3(cos(an),sin(an)*cos(uAx.x),sin(an)*sin(uAx.x))*(.92+.08*q0);p=sh(d,t,2.9,8.,1.1);}  /* 3 環 */
  else if(m<4.5){float s=clamp(t*1.3-q0*.9,0.,1.2);p=uC+(uAx+aD*.12)*uR*s-vec3(0.,6.*s*s,0.);a=.85;}  /* 4 外牆噴射彗星 */
  else if(m<5.5){float tt=max(0.,t-q1*1.2);p=uC+vec3(uAx.x,0.,uAx.z)*(q0-.5)*uR+aD*1.5-vec3(0.,4.5*tt*tt+uAx.y*fract(q1*7.3+aD.x*5.1),0.);a=.8*(.7+.3*sin(t*40.+q0*30.));} /* 5 瀑布（uAx.y＝整片布幕的高度，0 是一條線往下掉） */
- else if(m>7.5){   /* 8 彗星：一道亮線斜射，後面拖火花（照 2013 年大稻埕實景照） */
+ else if(m>7.5&&m<8.5){   /* 8 彗星：一道亮線斜射，後面拖火花（照 2013 年大稻埕實景照） */
   float s=max(0.,t),g=1.-exp(-1.5*s),v=q0*q0;vec3 h=uC+uAx*uR*1.25*g-vec3(0.,5.*s*s,0.);p=h+aD*(.8+v*5.)*min(1.,s)-vec3(0.,v*3.*s,0.);a=.55*exp(-v*1.2)*(1.-kk*.3);}
- else if(m>6.5){   /* 7 扇形：從每節斗口向外張開的一束束彗星，先直後彎（照 2023、2026 跨年實景照） */
-  float st=floor(q0*11.),e=mix(-.12,1.28,(st+.5)/11.)+(aD.y)*.05,sp=mix(-.95,.95,fract(st*.618+.31))+aD.x*.06;vec3 o=normalize(vec3(uAx.x,0.,uAx.z)),n=vec3(-o.z,0.,o.x);
-  vec3 d=normalize(o*cos(e)*cos(sp)+n*sin(sp)*(.45+.55*cos(e))+vec3(0.,sin(e),0.));float tt=max(0.,t-q1*.5),go=1.-exp(-1.9*tt);p=uC+d*uR*(.72+.38*fract(st*.37))*go-vec3(0.,5.*tt*tt*(.5+cos(e)),0.);if(t<q1*.5)t=-1.;
-  col=mix(vec3(1.,.55,.2),mix(uCol,uCol2,step(.5,fract(st*.5))),smoothstep(.05,.45,go));a=.9;}
+ else if(m>8.5){   /* 9 閃光雨：一大片小白光一閃一閃往下掉（照 2023 年實景照） */
+  vec3 o=normalize(vec3(uAx.x,0.,uAx.z)),q=vec3(-o.z,0.,o.x);t=uT-q1*.9-aQ.z*.7;float s=max(0.,t);p=uC+o*uR*(.12+.88*q0)*(1.-exp(-2.2*s))+q*aD.x*uAx.y*1.35+vec3(0.,aD.y*9.+8.*sin(q0*3.)-6.*s-2.2*s*s,0.);a=2.2*step(.68,hs(q0+aQ.z,floor(uT*13.+q1*9.)));col=mix(uCol2,uCol,step(.4,q1));}
+ else if(m>6.5){   /* 7 扇形：一條條細長的拱形光軌，尾端灑下火花 */
+  float n=uAx.y>0.?13.:11.,st=floor(q0*n),g=fract(q0*n);vec3 c0=mix(uCol,uCol2,step(.5,fract(st*.5)));li=uLife*.96;
+  if(g>.78){float t0=.45+q1*1.35+aQ.z*.3;t=uT-t0;float s=max(0.,t);p=arc(st,n,t0)+aD*1.8*s-vec3(0.,3.*s+2.4*s*s,0.);li=1.5;kk=0.;a=.75*step(.5,hs(q0+aQ.z,floor(uT*14.)));col=mix(c0,vec3(1.,.93,.8),.45);}
+  else{float s=max(0.,t);p=arc(st,n,s)+aD*(.1+.35*kk);col=mix(vec3(1.,.72,.42),c0,smoothstep(.0,.3,s));a=1.;}}
  else{float te=max(0.,uT-q1*.75),u=clamp(te/uLife,0.,1.);vec3 h=vec3(uC.x,uAx.y+(uC.y-uAx.y)*(1.-(1.-u)*(1.-u)),uC.z);float dt=uT-te;p=h+aD*2.*dt-vec3(0.,3.*dt*dt,0.);a=exp(-dt*4.)*(q1<.03?3.:1.);col=vec3(1.,.72,.38);li=uLife+.4;} /* 6 升空 */
  if(t<0.||t>li){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vA=0.;return;}
  float f=1.-smoothstep(.55*li,li,t);a*=f*min(1.,t/.04+.2);
  if(m>.5&&m<2.5&&t>.6*li)a*=step(.45,fract(sin(dot(vec2(q0,floor(t*14.)),vec2(12.99,78.23)))*43758.5))*1.6;  /* 末段閃爍 */
- col=mix(vec3(1.,.97,.9),col,smoothstep(.0,.35,t));col=mix(col,vec3(1.,.42,.12)*.9,kk*.55);a*=pow(1.-kk,1.4);
+ col=mix(vec3(1.,.97,.9),col,smoothstep(.0,.35,t));col=mix(col,vec3(1.,.42,.12)*.9,kk*(m>6.5&&m<7.5?.12:.55));a*=pow(1.-kk,m>6.5&&m<7.5?.8:1.4);
  vC=col;vA=a;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
- float px=uSz*(1.-.5*kk)*(t<.12&&kk<.01?1.8:1.)*uScale/-mv.z;gl_PointSize=max(uMin,px);vA*=clamp(px/uMin,.3,1.)*(m>6.5?clamp(1500./-mv.z,.22,1.):clamp(1500./-mv.z,.1,1.));   /* 遠看時點被放大到最小尺寸，亮度要跟著降，不然整片過曝 */
+ float px=uSz*(1.-.5*kk)*(t<.12&&kk<.01?1.8:1.)*uScale/-mv.z;gl_PointSize=max(uMin,px);vA*=clamp(px/uMin,.3,1.)*(m>6.5&&m<7.5||m>8.5?clamp(pow(1300./-mv.z,1.4),.03,1.):m>6.5?clamp(1500./-mv.z,.22,1.):clamp(1500./-mv.z,.1,1.));   /* 遠看時點被放大到最小尺寸，亮度要跟著降，不然整片過曝 */
  #include <logdepthbuf_vertex>
 }`;
  const FS=`#include <common>
@@ -43,10 +50,15 @@ varying vec3 vC;varying float vA;void main(){
  const rad=(a,b)=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)};
  const fT=rad('rgba(255,250,235,1)','rgba(255,220,160,0)'),sT=rad('rgba(255,255,255,.55)','rgba(255,255,255,0)');
  FW.fx=[];for(let i=0;i<(IOS||LITE?24:44);i++){const smoke=i%2===1,m=new T.SpriteMaterial({map:smoke?sT:fT,transparent:true,depthWrite:false,fog:false,blending:smoke?T.NormalBlending:T.AdditiveBlending,color:smoke?0x3a3f4a:0xffffff}),s=new T.Sprite(m);s.visible=false;s.renderOrder=smoke?2:4;S.add(s);FW.fx.push({s,smoke,t:9,life:1})}
- FW.puff=(x,y,z,R,col,tint)=>{for(const smoke of[false,true]){const f=FW.fx.find(f=>f.smoke===smoke&&f.t>=f.life);if(!f)continue;f.t=0;f.life=smoke?9:.22;f.R=R;f.s.position.set(x,y,z);f.s.visible=true;if(!smoke)f.s.material.color.copy(col).lerp(new T.Color(1,1,1),.6);else{f.c0=(f.c0||new T.Color()).copy(col).multiplyScalar(tint||.12).lerp(new T.Color(0x3a3f4a),.35)}}};
+ FW.puff=(x,y,z,R,col,tint,dark)=>{for(const smoke of dark?[true]:[false,true]){const f=FW.fx.find(f=>f.smoke===smoke&&f.t>=f.life);if(!f)continue;f.t=0;f.life=smoke?9:.22;f.R=R;f.s.position.set(x,y,z);f.s.visible=true;if(!smoke)f.s.material.color.copy(col).lerp(new T.Color(1,1,1),.6);else{f.c0=(f.c0||new T.Color()).copy(col).multiplyScalar(tint||.12).lerp(new T.Color(0x3a3f4a),.35)}}};
 }
+/* 煙霧被煙火照亮：塔後面三團雲霧，顏色跟著剛放的那一波，慢慢暗掉。塔身擋在前面，所以會看到暗的輪廓（照 2023 年實景照） */
+{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');let sd=5;const rn=()=>(sd=sd*16807%2147483647)/2147483647;x.globalCompositeOperation='lighter';for(let i=0;i<46;i++){const a=rn()*6.283,r=Math.pow(rn(),.8)*36,R=10+rn()*16,X=64+Math.cos(a)*r,Y=64+Math.sin(a)*r,g=x.createRadialGradient(X,Y,0,X,Y,R);g.addColorStop(0,'rgba(255,255,255,.13)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}
+ const tx=new T.CanvasTexture(c);FW.halo=[175,275,375].map((y,i)=>{const s=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending,rotation:i*2.1,color:0}));s.position.set(T101[0],y,T101[1]);s.scale.set(290,250,1);s.visible=false;s.renderOrder=1;S.add(s);return s});
+ FW.lit=(i,col,k)=>{for(let n=0;n<3;n++){const w=k*Math.max(0,1-Math.abs(i/3.5-n)*.7);FW.halo[n].material.color.r+=col.r*w;FW.halo[n].material.color.g+=col.g*w;FW.halo[n].material.color.b+=col.b*w}};
+ FW.dimHalo=dt=>{const k=Math.exp(-dt*.95);for(const s of FW.halo){const q=s.material.color;q.multiplyScalar(k);const m=Math.max(q.r,q.g,q.b);if(m>.5)q.multiplyScalar(1-(1-.5/m)*Math.min(1,dt*6));s.visible=m>.004}}}
 const FWPAL=[0xff3b2f,0x2fff6a,0x4f7dff,0xffc65a,0xf4f6ff,0xc46bff,0xff8a2a,0x29e6ff,0xff5fb0].map(c=>new T.Color(c).convertSRGBToLinear());
-const FWMODES={burst:0,chrys:1,willow:2,ring:3,jet:4,fall:5,rise:6,fan:7,comet:8};
+const FWMODES={burst:0,chrys:1,willow:2,ring:3,jet:4,fall:5,rise:6,fan:7,comet:8,strobe:9};
 // mode: burst 牡丹／chrys 菊花／willow 柳／ring 環／jet 外牆噴射／fall 金色瀑布／rise 升空軌跡（結束時接 o.then）
 FW.spawn=(x,y,z,R,o={})=>{const b=FW.pool.find(b=>b.t>=b.life+1);if(!b)return;const u=b.u;b.R=R;b.t=0;b.p.visible=true;b.mode=o.mode||'burst';b.then=o.then;
   b.life=o.life||({chrys:3.2,willow:4.6,ring:2.8,rise:1.6}[b.mode]||2.6);u.uLife.value=b.life;u.uMode.value=FWMODES[b.mode];u.uC.value.set(x,y,z);u.uR.value=R;
@@ -55,8 +67,8 @@ FW.spawn=(x,y,z,R,o={})=>{const b=FW.pool.find(b=>b.t>=b.life+1);if(!b)return;co
   if(o.col!=null)u.uCol.value.set(o.col).convertSRGBToLinear();else u.uCol.value.copy(pick());
   if(o.col2!=null)u.uCol2.value.set(o.col2).convertSRGBToLinear();else if(o.col==null&&Math.random()<.35)u.uCol2.value.copy(pick());else u.uCol2.value.copy(u.uCol.value);
   if(b.mode==='willow')u.uCol.value.set(0xffb347).convertSRGBToLinear(),u.uCol2.value.copy(u.uCol.value);
-  u.uSz.value=Math.max(5,Math.hypot(x-cam.position.x,z-cam.position.z)*(b.mode==='fan'?.0008:.0018))*(o.sz||R/60);
-  if(o.flash!==false&&b.mode<'s'&&b.mode!=='jet'&&b.mode!=='fall'&&b.mode!=='fan'&&b.mode!=='comet'&&FW.puff)FW.puff(x,y,z,R,u.uCol.value)};
+  {const d=Math.hypot(x-cam.position.x,z-cam.position.z);u.uSz.value=(b.mode==='fan'||b.mode==='strobe'?Math.max(1.5,d*.0016):Math.max(5,d*.0018))*(o.sz||R/60)}
+  if(o.flash!==false&&b.mode<'s'&&b.mode!=='jet'&&b.mode!=='fall'&&b.mode!=='fan'&&b.mode!=='comet'&&b.mode!=='strobe'&&FW.puff)FW.puff(x,y,z,R,u.uCol.value)};
 /* 河面施放：先升空再爆開 */
 FW.shell=(x,y,z,R,o={})=>FW.spawn(x,y,z,R,{mode:'rise',y0:o.y0||0,sz:.6,then:()=>FW.spawn(x,y,z,R,o)});
 /* 大稻埕（Sean 2026/12/24：「查一下大稻埕煙火的影片或照片，模擬時可以參考」）：施放在 3 號到 5 號水門（大稻埕碼頭）間的河面，2025 年是三座砲台、寬約 600–800 m。
@@ -80,9 +92,11 @@ FW.DD=[[25.0512,121.5014],[25.0538,121.5028],[25.0564,121.5041]].map(p=>GEO(...p
  const jetSec=(i,col)=>{for(const[sx,sz]of corners)for(const[ax,az]of[[sx,0],[0,sz]])FW.spawn(X()+sx*27,secY(i),Z()+sz*27,90,{mode:'jet',ax:[ax,.12,az],col,life:2.2,sz:.9})};
  /* 扇形噴射：四面各一束，角落再各一束；煙被火光照亮 */
  const FACES=[[1,0],[-1,0],[0,1],[0,-1]];
- const fanSec=(i,col,col2,R=62,cor=true)=>{const c=new T.Color(col).convertSRGBToLinear();for(const[a,b]of FACES)FW.spawn(X()+a*28,secY(i),Z()+b*28,R,{mode:'fan',ax:[a,0,b],col,col2,life:2.5,sz:.8});if(cor)for(const[a,b]of corners)FW.spawn(X()+a*26,secY(i),Z()+b*26,R*1.15,{mode:'fan',ax:[a*.7,0,b*.7],col,col2,life:2.5,sz:.8});const f=FACES[i%4];FW.puff(X()+f[0]*34,secY(i)+12,Z()+f[1]*34,52,c,.5)};
- const fallSec=(i,col)=>{for(const[sx,sz]of corners)FW.spawn(X()+sx*27,secY(i),Z()+sz*27,58,{mode:'fall',ax:sx*sz>0?[0,0,-sz]:[-sx,0,0],col,life:3.4,sz:.7})};
- const burstSec=(i,col,R,mode)=>{for(const[sx,sz]of corners)FW.spawn(X()+sx*(36+Math.random()*10),secY(i)+Math.random()*10,Z()+sz*(36+Math.random()*10),R||28,{col,sz:.8,mode:mode||(Math.random()<.5?'chrys':'burst')})};
+ const lin=c=>new T.Color(c).convertSRGBToLinear();
+ const fanSec=(i,col,col2,R=62,cor=true)=>{for(const[a,b]of FACES)FW.spawn(X()+a*28,secY(i),Z()+b*28,R,{mode:'fan',ax:[a,21,b],col,col2,life:2.9,sz:.8});if(cor)for(const[a,b]of corners)FW.spawn(X()+a*26,secY(i),Z()+b*26,R*1.1,{mode:'fan',ax:[a*.7,0,b*.7],col,col2,life:2.9,sz:.8});const f=FACES[i%4],c=lin(col);FW.lit(i,c.lerp(lin(col2),.4),cor?.4:.28);FW.puff(X()+f[0]*34,secY(i)+12,Z()+f[1]*34,46,c,.4,true)};
+ const strobe=(i,col=0xf4fbff,col2=0xbfeee0)=>{for(const[a,b]of FACES)FW.spawn(X()+a*28,secY(i)+8,Z()+b*28,40,{mode:'strobe',ax:[a,24,b],col,col2,life:3.2,sz:.75});FW.lit(i,lin(col2),.12)};
+ const fallSec=(i,col)=>{FW.lit(i,lin(col),.1);for(const[sx,sz]of corners)FW.spawn(X()+sx*27,secY(i),Z()+sz*27,58,{mode:'fall',ax:sx*sz>0?[0,24,-sz]:[-sx,24,0],col,life:3.4,sz:.3})};
+ const burstSec=(i,col,R,mode)=>{for(const[sx,sz]of corners)FW.spawn(X()+sx*(36+Math.random()*10),secY(i)+Math.random()*10,Z()+sz*(36+Math.random()*10),R||28,{col,sz:.38,mode:mode||(Math.random()<.7?'chrys':'burst')})};
  // 倒數與年份：101 外牆 LED 字幕
  const txt=(s)=>{const cv=document.createElement('canvas');cv.width=256;cv.height=128;const x=cv.getContext('2d');x.font='900 96px "Noto Sans TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.shadowColor='#ffd27a';x.shadowBlur=18;x.fillText(s,128,68);return new T.CanvasTexture(cv)};
  FW.sign=new T.Sprite(new T.SpriteMaterial({map:txt(''),fog:false,transparent:true,depthWrite:false}));FW.sign.scale.set(64,32,1);FW.sign.visible=false;S.add(FW.sign);
@@ -94,22 +108,23 @@ FW.DD=[[25.0512,121.5014],[25.0538,121.5028],[25.0564,121.5041]].map(p=>GEO(...p
  EV.push([10,()=>setSign('')]);
  /* 第一段：由下往上，一節一節張開（白金） */
  for(let i=0;i<8;i++)EV.push([10+i*.55,()=>fanSec(i,i%2?SILV:0xffe0b8,GOLD)]);
- /* 第二段：單數節、雙數節輪流，紅、粉、藍、綠 */
- [[0xff4a5a,0xffb0c0],[0x5a8dff,0xe8f0ff],[0xff66c0,0xffe0f0],[0x39e0a0,0xeafff4]].forEach(([a,b],k)=>{EV.push([16+k*1.7,()=>{for(let i=k%2;i<8;i+=2)fanSec(i,a,b,66,false)}])});
+ /* 第二段：單數節、雙數節輪流，配色照 2023 年實景照：黃綠配淡紫白、黃配橘、紅配米白 */
+ [[0x9dff4a,0xe4dcff],[0xe4dcff,0x8f8cff],[0xe9ff5a,0xff9548],[0xff4a5a,0xfff0dc]].forEach(([a,b],k)=>{EV.push([16+k*1.7,()=>{for(let i=0;i<8;i++)fanSec(i,(i+k)%2?a:b,(i+k)%2?b:a,80,false)}])});
  /* 第三段：由上往下收，再全塔金色瀑布 */
  for(let i=7;i>=0;i--)EV.push([23+(7-i)*.32,()=>fanSec(i,GOLD,0xfff1d0,58,i%2===0)]);
  for(let k=0;k<4;k++)EV.push([27+k*1.2,()=>{for(let i=0;i<8;i++)fallSec(i,GOLD)}]);
  EV.push([28,()=>setSign(FW.yr||yr)]);
  /* 第四段：扇形配花彈 */
  for(let k=0;k<9;k++)EV.push([32+k*.72,()=>{const i=k*3%8;fanSec(i,k%2?0xff5a6e:SILV,k%2?0xffd0b0:0xbfd4ff,70,false);burstSec((i+4)%8,null,30)}]);
- for(let k=0;k<6;k++)EV.push([38.5+k*.35,()=>{for(let j=0;j<3;j++)FW.spawn(X()+(Math.random()-.5)*40,470+Math.random()*80,Z()+(Math.random()-.5)*40,70+Math.random()*30,{col:[GOLD,SILV,null][j],sz:1.1,mode:['willow','chrys','ring'][j]})}]);
+ for(let k=0;k<3;k++)EV.push([35.2+k*1.1,()=>{for(let i=k%2;i<8;i+=2)strobe(i)}]);
+ for(let k=0;k<6;k++)EV.push([38.5+k*.35,()=>{for(let j=0;j<3;j++)FW.spawn(X()+(Math.random()-.5)*40,470+Math.random()*80,Z()+(Math.random()-.5)*40,70+Math.random()*30,{col:[GOLD,SILV,null][j],sz:.75,mode:['willow','chrys','ring'][j]})}]);
  /* 壓軸：全塔同時張開＋塔頂金柳 */
  EV.push([40.8,()=>{for(let i=0;i<8;i++)fanSec(i,0xfff4e6,0xffc0d0,72,false)}]);
- EV.push([41.2,()=>{for(let j=0;j<4;j++)FW.spawn(X()+(Math.random()-.5)*60,500+Math.random()*60,Z()+(Math.random()-.5)*60,95,{mode:'willow',sz:1.2})}]);
+ EV.push([41.2,()=>{for(let j=0;j<4;j++)FW.spawn(X()+(Math.random()-.5)*60,500+Math.random()*60,Z()+(Math.random()-.5)*60,95,{mode:'willow',sz:.75})}]);
  EV.push([42.6,()=>{for(let i=0;i<8;i++)fanSec(i,SILV,GOLD,76,false)}]);
  EV.push([45,()=>setSign('')]);
  EV.sort((a,b)=>a[0]-b[0]);FW.LEN=52;FW.EV=EV;
- FW.tick=dt=>{const tk=FW.on&&FW.tk&&FW.tk.near()&&!(typeof TL!=='undefined'&&TL.on);if(tk){FW.tk.tick(dt);FW.sign.visible=false}else if(FW.on){for(const s of FW.shows){s.acc=(s.acc||0)+dt*s.rate;while(s.acc>1){s.acc-=1;const q=s.pick();FW.shell(...q,{mode:RIVER[Math.floor(Math.random()*RIVER.length)]})}}
+ FW.tick=dt=>{FW.dimHalo(dt);const tk=FW.on&&FW.tk&&FW.tk.near()&&!(typeof TL!=='undefined'&&TL.on);if(tk){FW.tk.tick(dt);FW.sign.visible=false}else if(FW.on){for(const s of FW.shows){s.acc=(s.acc||0)+dt*s.rate;while(s.acc>1){s.acc-=1;const q=s.pick();FW.shell(...q,{mode:RIVER[Math.floor(Math.random()*RIVER.length)]})}}
      {const a0=FW.tD;FW.tD=(FW.tD+dt)%FW.LEND;const a1=FW.tD;for(const[a,f]of FW.EVD)if(a1>=a0?(a>a0&&a<=a1):(a>a0||a<=a1))f()}
      const t0=FW.t101;FW.t101=(FW.t101+dt)%FW.LEN;const t1=FW.t101;for(const[a,f]of FW.EV)if(t1>=t0?(a>t0&&a<=t1):(a>t0||a<=t1))f();
      const d=Math.hypot(T101[0]-cam.position.x,T101[1]-cam.position.z);FW.sign.position.set(T101[0]+(cam.position.x-T101[0])/d*31,302,T101[1]+(cam.position.z-T101[1])/d*31);FW.sign.scale.set(46,23,1)}
