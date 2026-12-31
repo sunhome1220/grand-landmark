@@ -151,6 +151,8 @@ const LOADP = (() => {
     'js/parking-vehicles.js': '停車場車輛',
     'js/parking-model.js': '地下停車場',
     'js/parking.js': '停車動畫',
+    'js/dinghe-gate.js': '新碩鼎和的門',
+    'js/dinghe-drive.js': '新碩鼎和進門後的鏡頭',
     'js/app.js': '主畫面|195',
     'js/sunset.js': '頂樓夕陽',
     'js/moon.js': '中秋賞月',
