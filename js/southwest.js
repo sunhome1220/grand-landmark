@@ -131,6 +131,7 @@ const WHST = { tick() { } }, SWB = [
   WHT.push(ZHMRT.build().tick);   /* 中和捷運：js/zhmrt.js */
   WHST.tick = () => WHT.forEach(f => f());
   JINGQI.build(pts, pc);   /* 台北晶麒：js/jingqi.js */
+  XUMU.build();   /* 三輝序慕：js/xumu.js */
   { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); g.setAttribute('color', new T.Float32BufferAttribute(pc, 3)); const m = new T.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false }), o = new T.Points(g, m); o.visible = false; NP.pts(o); S.add(o); let e = 0; nightMats.push({ get emissiveIntensity() { return e }, set emissiveIntensity(q) { e = q; o.visible = q > .03; m.opacity = Math.min(1, q * 1.3) } }) }
 }
 KANGD.build(); NHD.build(); ZUSHI.build(); GYG.build(); WHR.build(); WHST2.build(); XIE.build(); OLDH.build(); WHTW.build(); XINING.build(); DDC.build(); YUQUAN.build(); IPARK.build();   /* 冠德植心町、長虹MVP；萬華街角實景 js/wanhua-street.js */
