@@ -11,8 +11,8 @@ const ZUSHI = (() => {
     [2582, -682], [2599, -680], [2618, -676], [2600.5, -657.2],
     [2625.1, -644.0], /* i:1515 建德單車＋115巷西角小麵店 */
     [2651.1, -640.9], /* i:1557 115巷口紅磚騎樓老宅＋老榕樹 */
-    [2574.3, -658.1], /* i:1488 康定路×貴陽街口 胖妞妞 */
-    [2583.3, -656.6], /* i:1508 Unmanned Store 老闆不在家 */
+    [2574.3, -658.1], /* i:1488 慈惠醫院 */
+    [2583.3, -656.6], /* i:1508 貴陽街二段 117、119 號 */
     [2592.6, -653.1]  /* i:1509 淺綠鐵皮牆＋圓招牌小店 */
   ];
   const T2 = 2027.7, T3 = 2028.9; let ph = 1, base = 1;
@@ -44,8 +44,6 @@ const ZUSHI = (() => {
   const FP_JIANDE = [2616.7, -649.2, 2615.3, -642.2, 2633.7, -638.9, 2634.8, -645.8];
   const FP_115 = [2648.5, -646.5, 2647.8, -643.5, 2640, -644.9, 2638.7, -638, 2647.3, -636.5, 2648.5, -642.8, 2655.9, -641.2, 2654.8, -635.1, 2659.6, -634.3, 2660.7, -641.1, 2655.7, -642, 2656.2, -645];
   const FP_115_SW = [2638.7, -638, 2647.3, -636.5, 2648.5, -642.8, 2640, -644.9];
-  const FP_1488 = [2568.5, -665.2, 2566.6, -655.4, 2570.5, -649.7, 2577.2, -648.5, 2579.7, -662.3, 2578.8, -662.5, 2578.9, -663.4];
-  const FP_1508 = [2583.4, -661.5, 2583.3, -660.7, 2580.2, -661.2, 2577.7, -648.4, 2586.5, -646.9, 2588.5, -660.6];
   const FP_1509 = [2589.8, -660.4, 2589.4, -658.3, 2588.5, -658.4, 2586.5, -647.3, 2587.7, -647, 2588.1, -649.5, 2596.3, -648, 2596.9, -652.2, 2600.9, -651.4, 2602.1, -658.1];
 
   const now = new T.Group(), fut = new T.Group(), pre = new T.Group(), dem = new T.Group(), clr = new T.Group(), perm = new T.Group();
@@ -140,16 +138,7 @@ const ZUSHI = (() => {
     g.strokeText('單車修理 零件銷售', W / 2, H / 2 + 2);
     g.fillStyle = '#f7d83e'; g.fillText('單車修理 零件銷售', W / 2, H / 2 + 2);
   });
-  const texUnmanned = () => mkTex(512, 172, (g, W, H) => {
-    g.fillStyle = '#25272b'; g.fillRect(0, 0, W, H);
-    g.strokeStyle = '#e8e8e6'; g.lineWidth = 8; g.strokeRect(4, 4, W - 8, H - 8);
-    g.fillStyle = '#3b3e44'; for (let i = 0; i < 6; i++) { g.fillRect(10, 20 + i * 24, 24, 10); g.fillRect(W - 34, 20 + i * 24, 24, 10); }
-    g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = 'bold 46px sans-serif'; g.fillText('Unmanned Store', W / 2, 54);
-    g.font = 'bold 34px sans-serif'; g.fillText('무인 정직 상점', W / 2, 104);
-    g.fillStyle = '#f0efe9'; g.fillRect(W / 2 - 74, 128, 148, 30);
-    g.fillStyle = '#1d1e20'; g.font = 'bold 20px "Noto Sans TC",sans-serif'; g.fillText('老闆不在家', W / 2, 144);
-  });
+
   const texGraffitiFence = () => mkTex(512, 192, (g, W, H) => {
     g.fillStyle = '#dfddd4'; g.fillRect(0, 0, W, H);
     for (let x = 0; x < W; x += 12) { g.fillStyle = x % 24 ? 'rgba(0,0,0,.07)' : 'rgba(255,255,255,.18)'; g.fillRect(x, 0, 6, H); }
@@ -190,10 +179,7 @@ const ZUSHI = (() => {
     g.strokeText('SLA', 22, 130); g.fillText('SLA', 22, 130);
     g.strokeText('EVO', 26, 212); g.fillText('EVO', 26, 212);
   });
-  const texWoodGreen = () => mkTex(256, 128, (g, W, H) => {
-    g.fillStyle = '#3f5f4d'; g.fillRect(0, 0, W, H);
-    for (let y = 0; y < H; y += 12) { g.fillStyle = y % 24 ? '#355041' : '#4a6e59'; g.fillRect(0, y, W, 10); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, y + 10, W, 2); }
-  });
+
   const texCornerBill = () => mkTex(512, 176, (g, W, H) => {
     g.fillStyle = '#d9ddd6'; g.fillRect(0, 0, W, H);
     g.fillStyle = '#92b886'; g.fillRect(0, 0, 210, H);
@@ -460,18 +446,9 @@ const ZUSHI = (() => {
       }
     }
 
-    // (d) 貴陽街二段西側：胖妞妞(1488)、Unmanned Store 老闆不在家(1508)、淺綠鐵皮小店(1509)
+    // (d) 貴陽街二段西側：淺綠鐵皮小店(1509)
     {
-      pr(PM, FP_1488, 0, 8.2, C('#b9b4a8')); pr(PM, JNF.scale(FP_1488, 1.015), 8.2, 8.45, C('#6f6a60'));
-      const e1 = edgeDir(2570.5, -649.7, 2577.2, -648.5, 0, 1);
-      onEdge(perm, e1, 1.2, 5.2, 1.05, 3.2, .22, .65, mkMat(texVertSign('胖妞妞', '#c99848', '#422a14')), 0x5c4628);
-      pr(PM, FP_1508, 0, 8.5, C('#3a483f')); pr(PM, JNF.scale(FP_1508, 1.015), 8.5, 8.75, C('#4f4a44'));
-      const eU = edgeDir(2577.7, -648.4, 2586.5, -646.9, 0, 1);
-      onEdge(perm, eU, eU.L * .5, 6.2, eU.L * .98, 4.4, .18, .06, mkMat(texWoodGreen()), 0x2d4235);
-      JNF.obox(PM.o, eU.mx + eU.nx * .08, 1.85, eU.mz + eU.nz * .08, eU.ux, eU.uz, eU.L - .9, 3.6, .22, DK);
-      for (const t of [.3, eU.L - .3]) JNF.obox(PM.o, eU.x0 + eU.ux * t + eU.nx * .35, 1.9, eU.z0 + eU.uz * t + eU.nz * .35, eU.ux, eU.uz, .58, 3.8, .58, ST2);
-      JNF.obox(PM.o, eU.x0 + eU.ux * 5.6 + eU.nx * .3, .95, eU.z0 + eU.uz * 5.6 + eU.nz * .3, eU.ux, eU.uz, 2.2, 1.5, .8, C('#dfdfd8'));
-      onEdge(perm, eU, eU.L * .58, 4.05, 4.2, 1.45, .16, .62, mkMat(texUnmanned()), 0x25272b);
+      /* 1488（慈惠醫院）、1508（117、119 號）改由 js/oldhouses-b.js 照 Sean 2026/12/31 的照片畫 */
       pr(PM, FP_1509, 0, 6.6, MTG); pr(PM, JNF.scale(FP_1509, 1.015), 6.6, 6.84, C('#5d6e5f'));
       const eP = edgeDir(2587.7, -647.0, 2596.3, -648.0, 0, 1);
       JNF.obox(PM.o, eP.x0 + eP.ux * 2.2 + eP.nx * .14, 1.65, eP.z0 + eP.uz * 2.2 + eP.nz * .14, eP.ux, eP.uz, 3.2, 3.1, .16, C('#c9c4a8'));

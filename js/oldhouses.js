@@ -42,33 +42,32 @@ const OLDH = (() => {
     D.bar = (p, q, w, col) => { const d = q.map((v, i) => v - p[i]), L = Math.hypot(...d), up = Math.abs(d[1]) > L * .9, a = up ? [w, 0, 0] : [0, w, 0], h = Math.hypot(d[0], d[2]) || 1, b = up ? [0, 0, w] : [-d[2] / h * w, 0, d[0] / h * w], c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => r => r.map((v, k) => v + a[k] * i + b[k] * j)); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; B.quad(c[i](p), c[j](p), c[j](q), c[i](q), col) } };
     D.scaffold = (f, h, { a = 0, b = f.L, net = Q.ng, col = Q.ir, v = 1.1, skip = 3 } = {}) => { const n = Math.max(2, Math.round((b - a) / 2)), w = (b - a) / n, m = Math.max(1, Math.round(h / 1.9)), s = h / m; for (let i = 0; i <= n; i++) for (const z of [.35, v]) D.bar(f(a + i * w, 0, z), f(a + i * w, h + .8, z), .04, col); for (let j = 1; j <= m; j++) { D.bar(f(a, j * s, v), f(b, j * s, v), .035, col); B.box(f, (a + b) / 2, (v + .35) / 2, j * s - .05, b - a, v - .35, .05, Q.i2) } for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) if ((i * 2 + j) % skip) { const t = a + i * w; B.quad(f(t, j * s, v + .06), f(t + w, j * s, v + .06), f(t + w, j * s + s, v + .06), f(t, j * s + s, v + .06), (i + j) & 1 ? net : net.clone().multiplyScalar(.9)) } else D.bar(f(a + i * w, j * s, v), f(a + i * w + w, j * s + s, v), .03, col) };
     /* 招牌：字先記下來，最後排進同一張貼圖。讀的方向自動對著牆外；rev＝老招牌由右往左寫 */
-    D.sign = (s, f, u0, u1, y0, y1, v, bg, fg, { vert = 0, lit = 0, rev = 0, two = 0 } = {}) => { if (!D.active()) return; const a = f(0, 0, 0), b = f(1, 0, 0), n = f(0, 0, 1), k = (b[0] - a[0]) * (n[2] - a[2]) - (b[2] - a[2]) * (n[0] - a[0]); if (k < 0) [u0, u1] = [u1, u0]; const put = (p, q, z) => D.signs.push({ s: rev && !vert ? [...s].reverse().join('') : s, bg, fg, vert, lit, E: D.E(), P: [f(p, y0, z), f(q, y0, z), f(q, y1, z), f(p, y1, z)] }); put(u0, u1, v); if (two) put(u1, u0, v - two) };
+    D.sign = (s, f, u0, u1, y0, y1, v, bg, fg, { vert = 0, lit = 0, rev = 0, two = 0, kai = 0 } = {}) => { if (!D.active()) return; const a = f(0, 0, 0), b = f(1, 0, 0), n = f(0, 0, 1), k = (b[0] - a[0]) * (n[2] - a[2]) - (b[2] - a[2]) * (n[0] - a[0]); if (k < 0) [u0, u1] = [u1, u0]; const put = (p, q, z) => D.signs.push({ s: rev && !vert ? [...s].reverse().join('') : s, bg, fg, vert, lit, kai, E: D.E(), P: [f(p, y0, z), f(q, y0, z), f(q, y1, z), f(p, y1, z)] }); put(u0, u1, v); if (two) put(u1, u0, v - two) };
     D.active = () => true; return D
   }
   /* 招牌貼圖：每個字 64 px，一列一列排 */
   function atlas(list) {
     const S = 64, W = 1024, m = new Map(); let x = 0, y = 0, h = 0; const C = [];
-    for (const q of [...list].sort((a, b) => b.vert - a.vert || b.s.length * b.vert - a.s.length * a.vert)) { const k = [q.s, q.bg, q.fg, q.vert].join('|'); let c = m.get(k); if (!c) { const n = [...q.s].length, w = q.vert ? S : S * n, t = q.vert ? S * n : S; if (x + w > W) { x = 0; y += h; h = 0 } c = { q, x, y, w, t }; x += w; h = Math.max(h, t); m.set(k, c); C.push(c) } q.c = c }
+    for (const q of [...list].sort((a, b) => b.vert - a.vert || b.s.length * b.vert - a.s.length * a.vert)) { const k = [q.s, q.bg, q.fg, q.vert, q.kai].join('|'); let c = m.get(k); if (!c) { const n = [...q.s].length, w = q.vert ? S : S * n, t = q.vert ? S * n : S; if (x + w > W) { x = 0; y += h; h = 0 } c = { q, x, y, w, t }; x += w; h = Math.max(h, t); m.set(k, c); C.push(c) } q.c = c }
     let H = 64; while (H < y + h) H *= 2; const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = W; cv.height = H;
-    for (const { q, x, y, w, t } of C) { g.fillStyle = q.bg; g.fillRect(x, y, w, t); g.fillStyle = q.fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${S * .74}px "Noto Serif TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",serif`;[...q.s].forEach((c, i) => g.fillText(c, x + (q.vert ? S / 2 : S * (i + .5)), y + (q.vert ? S * (i + .5) : S / 2) + 2)) }
+    for (const { q, x, y, w, t } of C) { g.fillStyle = q.bg; g.fillRect(x, y, w, t); g.fillStyle = q.fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${S * .74}px ${q.kai ? '"BiauKai","DFKai-SB","Kaiti TC","STKaiti",' : ''}"Noto Serif TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",serif`;[...q.s].forEach((c, i) => g.fillText(c, x + (q.vert ? S / 2 : S * (i + .5)), y + (q.vert ? S * (i + .5) : S / 2) + 2)) }
     const map = new T.CanvasTexture(cv); map.encoding = T.sRGBEncoding; map.anisotropy = 8; const pos = [], uv = [], E = [], I = [];
     for (const { P, c, E: e, lit } of list) { const n = pos.length / 3, a = (c.x + 1) / W, b = (c.x + c.w - 1) / W, d = 1 - (c.y + c.t - 1) / H, t = 1 - (c.y + 1) / H; P.forEach((p, i) => { pos.push(...p); uv.push(i === 1 || i === 2 ? b : a, i > 1 ? t : d); E.push(e[0], e[1], lit * .16) }); I.push(n, n + 1, n + 2, n, n + 2, n + 3) }
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); G.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); G.setAttribute('aE', new T.Float32BufferAttribute(E, 3)); G.setIndex(I); G.computeVertexNormals(); return { G, map }
   }
 
   /* ---------- 周邊讓開：這四處的原方塊、隨機街屋、樹不要重疊 ---------- */
-  const BP = [2512, -320, 2547, -317.5, 2560, -306, 2600, -305, 2632, -300, 2642, -296.5, 2650, -288, 2648.5, -260, 2512, -260], CI = [2568.5, -665.2, 2566.6, -655.4, 2570.5, -649.7, 2577.2, -648.5, 2579.7, -662.3, 2578.8, -662.5, 2578.9, -663.4];
+  const BP = [2512, -320, 2547, -317.5, 2560, -306, 2600, -305, 2632, -300, 2642, -296.5, 2650, -288, 2648.5, -260, 2512, -260], CI = [2568.5, -665.2, 2566.6, -655.4, 2570.5, -649.7, 2577.2, -648.5, 2579.7, -662.3, 2578.8, -662.5, 2578.9, -663.4], CI2 = [2583.4, -661.5, 2583.3, -660.7, 2580.2, -661.2, 2577.7, -648.4, 2586.5, -646.9, 2588.5, -660.6];
   const FAR = [[2202, 84], [2486, 5], [2485, 5], [2478, 6], [2493, 7]], inP = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) if ((p[i + 1] > z) !== (p[j + 1] > z) && x < (p[j] - p[i]) * (z - p[i + 1]) / (p[j + 1] - p[i + 1]) + p[i]) c = !c; return c };
-  /* old：主頁的城市輪廓（x,z＝中心）；own：data/citywh.js 的一塊（歷史場景；慈惠醫院今天的外觀在 js/kangding-row.js） */
-  const old = (x, z) => FAR.some(p => p[0] === x && p[1] === z) || inP(BP, x, z), own = b => { const [x, z] = JNF.cent(b.slice(2)); return inP(BP, x, z) || b[2] === CI[0] && b[3] === CI[1] };
+  /* old：主頁的城市輪廓（x,z＝中心）；own：data/citywh.js 的一塊（歷史場景用；主頁的慈惠醫院那兩塊由 js/zushi.js 排除） */
+  const old = (x, z) => FAR.some(p => p[0] === x && p[1] === z) || inP(BP, x, z), own = b => { const [x, z] = JNF.cent(b.slice(2)); return inP(BP, x, z) || b[2] === CI[0] && b[3] === CI[1] || b[2] === CI2[0] && b[3] === CI2[1] };
   /* 歷史場景的隨機房子和樹：回傳這塊地開始由這裡畫的年份，不在範圍內就是 0（主頁座標，m＝多讓幾公尺） */
-  const ZONE = [[2512, 2650, -321, -259, 1799], [2566, 2580, -666, -648, 1860], [2187, 2213, 75, 93, 1870], [2470, 2502, -4, 17, 1880]], since = (x, z, m = 0) => { const q = ZONE.find(q => x > q[0] - m && x < q[1] + m && z > q[2] - m && z < q[3] + m); return q ? q[4] : 0 };
+  const ZONE = [[2512, 2650, -321, -259, 1799], [2566, 2588, -666, -646, 1860], [2187, 2213, 75, 93, 1870], [2470, 2502, -4, 17, 1880]], since = (x, z, m = 0) => { const q = ZONE.find(q => x > q[0] - m && x < q[1] + m && z > q[2] - m && z < q[3] + m); return q ? q[4] : 0 };
 
   /* ---------- 今天的場景 ---------- */
   const now = new T.Group(); now.name = 'oldhouses';   /* 時間軸打開時關掉，改由 js/gy-oldhouses.js 的同一份模型畫，1981–2026 淡接時年代才對 */
   function build() {
     for (const [k, s] of Object.entries(SITE)) {
-      if (s.today === false) { LMK.push(s.lmk); continue }
       const grp = new T.Group(), Z = ZHONGHE.group(s.c[0], s.c[1], grp), GK = { pos: [], nor: [], col: [] }, day = XIE.kit(Z.K.o).B, lit = XIE.kit(GK).B; let on = true;
       const B = { g: 0, tri(...a) { if (on) (this.g > .3 ? lit : day).tri(...a) }, quad(...a) { if (on) (this.g > .3 ? lit : day).quad(...a) }, box(...a) { if (on) (this.g > .3 ? lit : day).box(...a) } };
       const D = ctx({ B, ox: 0, oz: 0, hist: false, era: (a, b, fn) => { if (b && b <= 2026) return; const o = on; on = true; fn(); on = o } }); D.active = () => on;
@@ -79,5 +78,5 @@ const OLDH = (() => {
     }
     S.add(now)
   }
-  return { SITE, Q, hx, hash, ctx, atlas, old, own, since, CI, now, build }
+  return { SITE, Q, hx, hash, ctx, atlas, old, own, since, CI, CI2, now, build }
 })();

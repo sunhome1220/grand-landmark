@@ -13,9 +13,6 @@ const KDROW = (() => {
   const vsign = (bg, fg, cols) => cv(cols.length * 96, 512, (g, W, H) => { g.fillStyle = bg; g.fillRect(0, 0, W, H); cols.forEach((s, c) => { const n = s.length, d = Math.min(92, (H - 40) / n); [...s].forEach((k, i) => text(g, k, W - 48 - c * 96, H / 2 + (i - (n - 1) / 2) * d, '800 ' + Math.round(d * .78) + 'px', fg)) }); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 5; g.strokeRect(4, 4, W - 8, H - 8) });
   /* 立面：S＝每公尺像素，y 往上 */
   const face = (w, h, f) => cv(Math.round(w * 72), Math.round(h * 72), (g, W, H) => f((x, y, a, b, c) => { g.fillStyle = c; g.fillRect(x * 72, H - (y + b) * 72, a * 72, b * 72) }, g, H));
-  let sd = 9; const rn = () => (sd = sd * 16807 % 2147483647) / 2147483647;
-  const bricks = (R, x, y, w, h) => { R(x, y, w, h, '#8a4a34'); for (let j = 0; j * .13 < h - .05; j++) for (let i = 0; i * .3 < w; i++) { const X = x + i * .3 + (j % 2 ? .15 : 0); if (X + .27 < x + w) R(X, y + j * .13, .27, .11, ['#a5583c', '#96492f', '#b06546', '#84402c'][rn() * 4 | 0]) } };
-  const win = (R, x, y, w, h) => { R(x - .1, y - .12, w + .2, h + .42, '#cbbfae'); R(x, y, w, h, '#2a2a2b'); R(x, y + h * .62, w, .06, '#8e7a63'); R(x + w / 2 - .03, y, .06, h, '#8e7a63') };
   const inside = (R, x, w, h, a, b) => { R(x, 0, w, h, a); for (let i = 0; i < w / .5 - 1; i++) R(x + .15 + i * .5, 1.55 + (i % 3) * .1, .38, .5, ['#f2ede0', '#e7c54a', '#d6473c', '#f7f7f2'][(i * 3 + 1) % 4]); R(x + .2, .1, w * .45, .95, b); R(x + .2, 1.05, w * .45, .06, '#dfe4e5'); R(x, h - .12, w, .12, '#ffffff') };
 
   function build() {
@@ -24,7 +21,7 @@ const KDROW = (() => {
     const side = new T.MeshStandardMaterial({ color: 0x55585a, roughness: .8 }); dimN(side, .5);
     const board = (e, t, off, y, w, h, d, m) => { const q = new T.Mesh(new T.BoxGeometry(w, h, d), [side, side, side, side, m, side]), [x, z] = at(e, t, off + d / 2); q.position.set(x, y + h / 2, z); q.rotation.y = Math.atan2(e.nx, e.nz); q.castShadow = q.receiveShadow = true; G.add(q) };
     const flag = (e, t, y, w, h, m) => { const [x, z] = at(e, t, .15 + w / 2), q = new T.Mesh(new T.BoxGeometry(w, h, .22), [side, side, side, side, m, m]); q.position.set(x, y + h / 2, z); q.rotation.y = Math.atan2(e.ux, e.uz); q.castShadow = true; G.add(q) };   /* 垂直牆面的招牌 */
-    const E1 = edge([2569.3, -671], [2568.5, -665.2], -1, 0), E2 = edge([2568.5, -665.2], [2566.6, -655.4], -1, 0), E3 = edge([2566.6, -655.4], [2570.5, -649.7], -1, .7), E4 = edge([2570.5, -649.7], [2577.2, -648.5], 0, 1);
+    const E1 = edge([2569.3, -671], [2568.5, -665.2], -1, 0), E2 = edge([2568.5, -665.2], [2566.6, -655.4], -1, 0);
     const GN = C('#3f7a55'), DK = C('#34373b'), ST = C('#8d9196'), RD = C('#b9332a'), TL = C('#d9d2c2'), BK = C('#9a4e36');
 
     /* 七爺鹹酥雞：鐵皮二樓 */
@@ -41,14 +38,10 @@ const KDROW = (() => {
     flag(E2, .12, 4.1, .95, 3.7, mat(vsign('#f3f1ec', '#d4482f', ['吃出健康', '炸出美味']), .6)); board(E2, .75, 1, .05, .85, 1.85, .3, mat(vsign('#1f9a8c', '#fff', ['鳳桃冰']), 1.1)); put(E2, 1.95, .6, 3.02, 3.9, .07, 1.1, ST);
 
     /* 紅磚街屋：臭豆腐店與轉角 */
-    const up = (w, n) => mat(face(w, 4.9, R => { bricks(R, 0, 0, w, 4.9); R(0, 4.6, w, .3, '#6e6a63'); for (let i = 0; i < n; i++) win(R, w * (i + .5) / n - .5, 1.55, 1, 1.95) }), 0);
-    board(E2, 6.95, .02, 3.3, 6.1, 4.9, .14, up(6.1, 3)); board(E3, E3.L / 2, .02, 3.3, E3.L, 4.9, .14, up(E3.L, 3)); board(E4, E4.L / 2, .02, 3.3, E4.L, 4.9, .14, up(E4.L, 3));
+    /* 紅磚樓本體、轉角與貴陽街側是慈惠醫院，見 js/oldhouses-b.js */
     board(E2, 6.4, .02, 0, 5, 3.3, .06, mat(face(5, 3.3, R => { inside(R, 0, 4.1, 3, '#e9ece8', '#b9bfc2'); R(2.2, .1, 1.5, 1.35, '#c8d3d6'); R(4.1, 0, .9, 3.3, '#2a2c2e'); R(0, 3, 5, .3, '#5a4a40') }), .85));
-    const tile = (w, g0) => mat(face(w, 3.3, R => { R(0, 0, w, 3.3, '#ddd7ca'); for (let y = 0; y < 3.3; y += .12) R(0, y, w, .015, '#b9b2a4'); for (let x = 0; x < w; x += .26) R(x, 0, .012, 3.3, '#c4bdae'); for (const [a, b] of g0) { R(a, 0, b, 2.75, '#26272a'); R(a, 2.75, b, .2, '#7b6a5a') } R(0, 3.05, w, .25, '#8f5540') }), .1);
-    board(E2, 9.45, .02, 0, 1.1, 3.3, .1, tile(1.1, [])); board(E3, E3.L / 2, .02, 0, E3.L, 3.3, .1, tile(E3.L, [[1, 1.7], [3.9, 1.8]])); board(E4, E4.L / 2, .02, 0, E4.L, 3.3, .1, tile(E4.L, [[.9, 2], [3.8, 2]]));
     board(E2, 6.6, .28, 3.45, 4.1, 1.7, .2, mat(sign(900, 372, '#d3263f', (g, W) => { text(g, '脆皮臭豆腐・大腸麵線', W / 2, 112, '900 78px', '#fff'); text(g, '麻辣鴨血臭豆腐', W / 2, 256, '900 104px', '#fff') }), .95));
     flag(E2, 4.15, 3.5, 1, 3.2, mat(vsign('#d3263f', '#fff', ['麻辣鴨血臭豆腐', '大腸麵線']), .95)); put(E2, 6.5, .75, 3.18, 5, .08, 1.4, ST);
-    for (const e of [E2, E3, E4]) put(e, e === E2 ? 6.95 : e.L / 2, .45, 8.2, e === E2 ? 6.1 : e.L + .5, .14, 1, C('#86888a'));
     for (const [e, t, n] of [[E1, 0, 0], [E2, 4, 6]]) for (let i = 0; i < n; i++) { const q = t + 1 + i * .7, f = 1 + (i % 2) * .5; put(e, q, f, 0, .3, .42, .3, RD); if (i % 3 === 1) { put(e, q, 1.55, .68, .75, .05, .75, TL); put(e, q, 1.55, 0, .07, .68, .07, DK) } }
 
     /* 機車：七爺門口五台 */
