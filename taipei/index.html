@@ -26,8 +26,9 @@
   <link rel="stylesheet" href="css/style.css?v=2026-12-31.1743-d776bf67">
   <link rel="stylesheet" href="css/panels.css?v=2026-12-31.1719-a2f761d5">
   <link rel="stylesheet" href="css/layout.css?v=2026-12-31.9999-b4cf4f0e">
-  <link rel="stylesheet" href="css/timeline.css?v=2026-12-31.1952-41907e3e">
+  <link rel="stylesheet" href="css/timeline.css?v=2026-12-31.2137-7a0c5675">
   <link rel="stylesheet" href="css/years.css?v=2026-12-31.1856-268f1f0e">
+  <link rel="stylesheet" href="css/light101.css?v=2026-12-31.2137-cb17f3ce">
   <link rel="stylesheet" href="css/drone.css?v=2026-12-31.1952-3bb6b266">
 </head>
 
@@ -46,6 +47,7 @@
         <button id="v-tl-lab" type="button" class="on">🏷 標籤：顯示</button>
         <button id="v-tl-sun" type="button" class="on">🌅 日照流動：開</button>
         <button id="v-tl-fw" type="button">🎆 煙火：關</button>
+        <button id="v-light" type="button">✨ 101 點燈</button>
         <button id="v-tl-cn" type="button">💧 舊水圳：關</button>
         <button id="v-tl-gh" type="button">👻 未到地標：關</button>
         <button id="v-lens" type="button">📷 鏡頭焦段與光圈</button>
@@ -91,7 +93,7 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="js/filever.js?v=2026-12-31.2027-f85d0230"></script>
+  <script src="js/filever.js?v=2026-12-31.2137-1f7c18b4"></script>
   <script src="js/boot-cache.js?v=2026-12-31.1743-5fab7425"></script>
   <script src="js/share-boot.js?v=2026-12-31.9999-ab4f2518"></script>
   <script src="data/terrain.js?v=2026-12-31.9999-764bcf51"></script>
@@ -182,7 +184,7 @@
   <script src="js/streetnames.js?v=2026-12-31.9999-edd038cc"></script>
   <script src="js/fc-place.js?v=2026-12-31.9999-989f5737"></script>
   <script src="js/autoplay.js?v=2026-12-31.1952-150a5322"></script>
-  <script src="js/timeline.js?v=2026-12-31.2027-140aeba9"></script>
+  <script src="js/timeline.js?v=2026-12-31.2137-2c5d6ce8"></script>
   <script src="js/clouds.js?v=2026-12-31.9999-a98be003"></script>
   <script src="js/find-items.js?v=2026-12-31.9999-d07314d5"></script>
   <script src="data/dates.js?v=2026-12-31.9999-ca6824a5"></script>
@@ -190,6 +192,7 @@
   <script src="js/years.js?v=2026-12-31.1856-ea81fa9b"></script>
   <script src="js/river-streaks.js?v=2026-12-31.9999-75d03c88"></script>
   <script src="js/river.js?v=2026-12-31.9999-9f524abc"></script>
+  <script src="js/light101.js?v=2026-12-31.2137-381ad739"></script>
   <script src="js/refresh.js?v=2026-12-31.9999-75dd94be"></script>
   <script src="js/history-find.js?v=2026-12-31.9999-ac3ed22c"></script>
   <script src="js/drone.js?v=2026-12-31.1856-9725c1ab"></script>
@@ -198,7 +201,7 @@
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版時「重新整理」鈕變紅（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-31.2027', NOTE = "水圳出口切齊河岸，並照實際年數一段一段開挖、完工才通水；基隆河加入截彎取直前的舊河道（士林 1964–1965 年、內湖松山 1991–1993 年取直）", box = document.getElementById('newver');
+      const VERSION = '2026-12-31.2137', NOTE = "歷史頁和時間軸也能「101 點燈」：年代拉到 2005 年以後，從選單按「✨ 101 點燈」輸入文字，會切到夜間並飛到 101 看字亮起來。", box = document.getElementById('newver');
       try {
         const seen = localStorage.getItem('taipei-seen-ver');
         if (seen && seen !== VERSION) window.__seenVer = seen;   /* js/changelog.js 依此列出最近幾次更新 */
@@ -229,7 +232,7 @@
       }
     })();
   </script>
-  <script src="data/changelog.js?v=2026-12-31.2027-a3a8f15a"></script>
+  <script src="data/changelog.js?v=2026-12-31.2137-2ab6b439"></script>
   <script src="js/changelog.js?v=2026-12-31.9999-2a8c2355"></script>
 </body>
 

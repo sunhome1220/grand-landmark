@@ -36,9 +36,10 @@
       else if (!isI(k) && k !== 'moon') go(k);
       modeUI()
     }
+    if (g('lt')) LIGHT101.restore(g('lt'));   /* 時間軸連結也帶 101 點燈的字 */
     if (g('gy')) { TL.enter({ code: g('gy'), cam: g('c'), place: g('gp') || 'gy' }); return }
     const mo = g('mo').match(/^(\d{4})\.(roof|a7)$/); if (mo && +mo[1] >= 1050 && +mo[1] <= 1320) { MOON.state.t = +mo[1]; MOON.state.spot = mo[2]; $('v-moon').click() }
-    if (g('fw') === '1' && !FW.on) fwBtn.click(); if (g('lt')) LIGHT101.restore(g('lt'));
+    if (g('fw') === '1' && !FW.on) fwBtn.click();
     const put = () => { const z = +g('z') || 1; cam.zoom = Math.max(.3, Math.min(8, z)); cam.updateProjectionMatrix(); setCam(g('c')) };
     requestAnimationFrame(() => { size(); put() }); if (mo && mo[2] === 'a7') setTimeout(put, 1750)
   }

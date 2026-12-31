@@ -1,5 +1,5 @@
 /* 時間軸模式（js/timeline.js）：直式手機為準 */
-body.timeline #view>*:not(canvas):not(#tlui):not(#tog):not(#modesw):not(#toast):not(#findp):not(#hfp):not(#lens-p):not(#lens-pill),body.timeline #v-hq,body.timeline:not(.his-entry) #v-more,body.timeline:not(.his-entry) #togm,body.timeline #bldp,body.timeline #homep,body.timeline #a2hs,body.timeline main,body.timeline #deco{display:none!important}
+body.timeline #view>*:not(canvas):not(#ltp):not(#tlui):not(#tog):not(#modesw):not(#toast):not(#findp):not(#hfp):not(#lens-p):not(#lens-pill),body.timeline #v-hq,body.timeline:not(.his-entry) #v-more,body.timeline:not(.his-entry) #togm,body.timeline #bldp,body.timeline #homep,body.timeline #a2hs,body.timeline main,body.timeline #deco{display:none!important}
 body.tlload #a2hs,body.tlload #view>*:not(canvas):not(#tlui):not(#toast):not(#load),#tlui #tlp,#tlui #tl-note{display:none!important}body.timeline #tlui #tlp,body.timeline #tlui #tl-note:not([hidden]){display:block!important}
 body.timeline{overflow:hidden}body.timeline #view{height:100vh!important;height:var(--vh,100dvh)!important}
 #modesw button[data-m=time].on{background:#c8794a;color:#1b0f08}

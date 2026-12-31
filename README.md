@@ -24,7 +24,7 @@
   - 搜尋建案：`find-items`、`find-sight`、`find-view`、`find`，共用物件是 `FINDX`；歷史頁（`taipei/` 與時間軸模式）的搜尋是 `history-find`
   - 淡江大橋、河口兩岸、新北跨河煙火：`danjiang`（鏡頭靠近才載入 `data/danjiang.js`）
   - 可拖曳的空拍機（3D 頁與歷史頁共用，螢幕搖桿／鍵盤／手把，飛行中可換年代、可搜尋）：`js/drone.js`、`css/drone.css`；錄影模式的手把空拍機是另一支 `timeline-fly`
-  - 101 點燈自訂文字：`js/light101.js`、`css/light101.css`（官方規則與推估處在檔頭；要亮哪幾面改 `FACES`）
+  - 101 點燈自訂文字：`js/light101.js`、`css/light101.css`（官方規則與推估處在檔頭；要亮哪幾面改 `FACES`）；3D 頁、歷史頁、時間軸模式共用，時間軸裡 101 完工後的夜間才亮
 
 建築的開工、完工時間寫在 `data/dates.js`（來源與推估規則在檔頭），`js/years.js` 依年份顯示未開工、施工中、完工；四張實景照量到的工地進度在同檔的 `YRO`。一般房子的完工年在 `data/years-old.js`（內政部實價登錄、新北市使用執照），由 `js/years-old.js` 在第一次看過去的年份時載入；查不到的照現況顯示。
 
