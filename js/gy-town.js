@@ -45,8 +45,7 @@ GY.town = () => {
 
   /* ---------- 地標 ---------- */
   const LM = Object.fromEntries(GY.LM.map(l => [l.n.slice(0, 3), l]));
-  { /* 龍山寺：1738 年創建、座北朝南、前殿／正殿／後殿加左右護龍；現在的樣子是 1920 年代以後重修，早期規模較小，這裡都用現在的平面 */
-    const f = GY.frame(0, 352, 0, true), g = k => (u, y, v) => f(u, y, v + k); W.E = LM['龍山寺'].E; W.box(f, 0, -12, 0, 44, 22, .14, C('#b5ab99')); GY.incense(W, f, 0, -9); GY.hall(W, f, { w: 32, d: 10, eave: 4.8, H: 3, lift: 1 }); W.box(f, 0, 22, 0, 40, 40, .12, C('#b5ab99')); GY.hall(W, g(24), { w: 23, d: 20, eave: 7.2, H: 5, hip: true, stairs: false }); GY.incense(W, f, 0, 17); GY.hall(W, g(52), { w: 32, d: 10, eave: 6, H: 3.2, stairs: false }); for (const s of [-1, 1]) GY.wing(W, f, s * 20.5, 1, 58, 7, 3.8) }
+  GY.lungshan(W);   /* 龍山寺：1738 年動土到今天的歷次增修，js/gy-lungshan.js */
   { /* 新興宮：1746 年創建、1825 年重建，建坪 127 坪；1943 年為防空道路拆除。座向沒有直接記載，依「路衝、廟門正對舊街」畫成朝南 */
     const f = GY.frame(4.6, -11.2, 0, true); B.E = LM['新興宮'].E; B.box(f, 0, 14, 0, 16, 36, .12, C('#b5ab99')); GY.hall(B, f, { w: 14, d: 9, eave: 4.4, H: 2.7 }); GY.hall(B, (u, y, v) => f(u, y, v + 16), { w: 14, d: 11, eave: 5.2, H: 3.2, stairs: false, step: 0 }); GY.incense(B, f, 0, -4.6) }
   { /* 清水巖祖師廟六大歷史時期重建（依文獻與老照片考證）：
@@ -265,6 +264,6 @@ GY.town = () => {
 
   /* ---------- 1908 → 今天：官方實測的量體，換年代時照工法蓋（js/fc-skin.js） ---------- */
   const SB = FC.plain(), BE = GY.bE = new Map();   /* bE＝每塊輪廓蓋好的 e，js/gy-today.js 的窗戶、招牌要等牆蓋好 */
-  { const FC = pal(['#cdc8be', '#bfbbb2', '#b3b1ab', '#c4baac', '#adb0b1', '#bda791', '#a89d93']), D = CITYWH.N, YR = GY.yrs('wh'), KP = SB, NIL = new GY.Batch(); let qi = -1; for (const b of D) { qi++; if (GYG.old(b.slice(2))) continue; const [zmx, zmz] = JNF.cent(b.slice(2)); if (zmx > 2619 && zmx < 2678 && zmz > -686 && zmz < -645) continue; const p = []; for (let i = 2; i < b.length; i += 2) p.push([b[i] - GY.OX, b[i + 1] - GY.OZ]); if (p.length < 3) continue; const B = XIE.own(b) || OLDH.own(b) || BKHIST.own(b) ? NIL : KP;   /* 謝宅由 js/gy-xie.js 畫；亂數照抽，其他房子的顏色和年份才不會跟著變 */ const c = pick(FC); const m = p.reduce((s, v) => [s[0] + v[0] / p.length, s[1] + v[1] / p.length], [0, 0]); B.E = GY.built(GY, 'wh', YR(qi), b[0], r, B, y => B.prism(p.map(v => [m[0] + (v[0] - m[0]) * .97, m[1] + (v[1] - m[1]) * .97]), 0, y, c, c.clone().multiplyScalar(1.08))); BE.set(b, B.E[0]); B.prism(p, 0, b[0], c, c.clone().multiplyScalar(1.08)) } }
+  { const FC = pal(['#cdc8be', '#bfbbb2', '#b3b1ab', '#c4baac', '#adb0b1', '#bda791', '#a89d93']), D = CITYWH.N, YR = GY.yrs('wh'), KP = SB, NIL = new GY.Batch(); let qi = -1; for (const b of D) { qi++; if (GYG.old(b.slice(2))) continue; const [zmx, zmz] = JNF.cent(b.slice(2)); if (zmx > 2619 && zmx < 2678 && zmz > -686 && zmz < -645) continue; const p = []; for (let i = 2; i < b.length; i += 2) p.push([b[i] - GY.OX, b[i + 1] - GY.OZ]); if (p.length < 3) continue; const B = XIE.own(b) || OLDH.own(b) || BKHIST.own(b) || GY.lungIn(b) ? NIL : KP;   /* 謝宅由 js/gy-xie.js 畫；亂數照抽，其他房子的顏色和年份才不會跟著變 */ const c = pick(FC); const m = p.reduce((s, v) => [s[0] + v[0] / p.length, s[1] + v[1] / p.length], [0, 0]); B.E = GY.built(GY, 'wh', YR(qi), b[0], r, B, y => B.prism(p.map(v => [m[0] + (v[0] - m[0]) * .97, m[1] + (v[1] - m[1]) * .97]), 0, y, c, c.clone().multiplyScalar(1.08))); BE.set(b, B.E[0]); B.prism(p, 0, b[0], c, c.clone().multiplyScalar(1.08)) } }
   B.done([GY.root]); SB.done([GY.root]); W.done([GY.root, GY.today])
 };
