@@ -51,12 +51,10 @@ FC.plaques = (targets, timeline) => {
     const cv = document.createElement('canvas'); cv.width = 512; cv.height = 192;
     const x = cv.getContext('2d');
     if (style === 'eave') {
-      /* 1966 宮殿式簷下匾：朱紅外框＋金內框＋深墨藍底＋亮金楷書 */
-      x.fillStyle = '#9e2b22'; x.fillRect(0, 0, 512, 192);
-      x.strokeStyle = '#e3bc52'; x.lineWidth = 10;
-      x.strokeRect(12, 12, 488, 168);
-      x.fillStyle = '#161b24';
-      x.fillRect(26, 26, 460, 140);
+      /* 1966 年後嵌在白垛口中間的匾：朱紅底描金框＋米白心＋金字 */
+      x.fillStyle = '#8e2d22'; x.fillRect(0, 0, 512, 192);
+      x.strokeStyle = '#d9ab4c'; x.lineWidth = 5; x.strokeRect(10, 10, 492, 172); x.setLineDash([16, 9]); x.lineWidth = 9; x.strokeRect(24, 24, 464, 144); x.setLineDash([]);
+      x.fillStyle = '#efe9da'; x.fillRect(48, 42, 416, 108); x.lineWidth = 3; x.strokeRect(48, 42, 416, 108);
     } else {
       /* 石雕額匾：淺石雕框＋深炭底＋金角螭龍飾（宏偉城門）＋亮金書法 */
       x.fillStyle = '#dcd5c3'; x.fillRect(0, 0, 512, 192);
@@ -69,8 +67,8 @@ FC.plaques = (targets, timeline) => {
         for (const [cx, cy] of [[38, 38], [474, 38], [38, 154], [474, 154]]) { x.beginPath(); x.arc(cx, cy, 10, 0, Math.PI * 2); x.fill() }
       }
     }
-    x.fillStyle = style === 'eave' ? '#ffe894' : '#ffe48a';
-    x.font = 'bold 104px "Noto Serif TC","DFKai-SB","BiauKai","PMingLiU",serif';
+    x.fillStyle = style === 'eave' ? '#c08a1e' : '#ffe48a';
+    x.font = (style === 'eave' ? 'bold 88px' : 'bold 104px') + ' "Noto Serif TC","DFKai-SB","BiauKai","PMingLiU",serif';
     x.textAlign = 'center'; x.textBaseline = 'middle';
     const chars = [...text].reverse();
     chars.forEach((ch, idx) => x.fillText(ch, 116 + idx * 140, 100));
@@ -100,8 +98,9 @@ FC.plaques = (targets, timeline) => {
       dst.add(mesh);
     }
   };
-  /* 北門城樓牆面（FCNORTH.P）：逐層填色，柔邊的只留暈開的部分 */
-  const wallFace = g => {
+  /* 城樓牆面（FCNORTH.P）：逐層填色，柔邊的只留暈開的部分 */
+  let faceTx = null; const faceMap = () => {
+    if (faceTx) return faceTx;
     const cv = document.createElement('canvas'); cv.width = 1536; cv.height = 456;
     const x = cv.getContext('2d'), hx = c => '#' + c.toString(16).padStart(6, '0');
     for (const [a, b, r, ...q] of FCNORTH.P) {
@@ -111,11 +110,14 @@ FC.plaques = (targets, timeline) => {
       x.fill('evenodd');
     }
     const tx = new T.CanvasTexture(cv); tx.encoding = T.sRGBEncoding; tx.anisotropy = 4;
-    const o = { map: tx, roughness: .8, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .4, transparent: true, side: T.DoubleSide };
-    const m = timeline ? GY.patch(new T.MeshStandardMaterial(Object.assign(o, { vertexColors: true })), FC.uE) : new T.MeshStandardMaterial(o);
+    return faceTx = tx
+  };
+  let faceM = null; const wallFace = g => {
+    const tx = faceMap(), o = { map: tx, roughness: .8, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .3, transparent: true, side: T.DoubleSide };
+    const m = faceM = faceM || (timeline ? GY.patch(new T.MeshStandardMaterial(Object.assign(o, { vertexColors: true })), FC.uE) : new T.MeshStandardMaterial(o));
     if (timeline) m.customProgramCacheKey = () => 'gyWallFace';
-    const f = FC.side(g.face), t = FC.gt(g), v = -(g.d / 2 * .95 * .975 - .16), p = f(t, 8.02, v), e = f(t + 1, 8.02, v), geo = new T.PlaneGeometry(12.3, 3.65);
-    if (timeline) { geo.setAttribute('color', new T.BufferAttribute(new Float32Array(12).fill(1), 3)); geo.setAttribute('aE', new T.BufferAttribute(new Float32Array([0, 1, 2, 3].flatMap(() => [3.58, 9, 0])), 3)) }
+    const W = FC.GH.wall(g, !g.re), E = g.gone ? FC.F(1882, 1900) : [3.58, 9], f = FC.side(g.face), t = FC.gt(g), p = f(t, W.y, W.v), e = f(t + 1, W.y, W.v), geo = new T.PlaneGeometry(W.w, W.w * .2968);
+    if (timeline) { geo.setAttribute('color', new T.BufferAttribute(new Float32Array(12).fill(1), 3)); geo.setAttribute('aE', new T.BufferAttribute(new Float32Array([0, 1, 2, 3].flatMap(() => [E[0], E[1], 0])), 3)) }
     for (const dst of targets) { const q = new T.Mesh(geo, m); q.position.set(...p); q.rotation.y = Math.atan2(p[2] - e[2], e[0] - p[0]) + Math.PI; dst.add(q) }
   };
   for (const g of FC.GATES) {
@@ -128,20 +130,11 @@ FC.plaques = (targets, timeline) => {
       continue;
     }
     if (!g.pl) continue;
-    const grand = !!(g.reBig && g.face === 2) || !!g.gone;
-    const pw = (g.reBig || g.gone) ? 3.8 : 3.35, ph = 1.24;
-    const [ea, eb] = g.gone ? FC.F(1882, 1900) : [FC.e(1882) + GY.RAMP, 9];
-    /* 城座石雕額匾（內外兩面） */
-    for (const s of [-1, 1]) {
-      putBoard(g, g.pl, 'stone', pw, ph, bh - .76, s * (hd * .952 + .26), s, ea, eb, grand);
-    }
-    /* 1966 宮殿式簷下大匾（東門、南門、小南門，內外兩面） */
-    if (g.re) {
-      const ew = g.reBig ? 3.5 : 3.1, [ea2, eb2] = FC.S(1966, null);
-      for (const s of [-1, 1]) {
-        putBoard(g, g.pl, 'eave', ew, 1.12, bh + 3.45, s * (hd - 1.02), s, ea2, eb2, true);
-      }
-    }
+    /* 1884 年的石額：拱門正上方、城樓牆腳（只有朝城外那面）；東、南、小南門到 1966 年為止 */
+    if (timeline) { const [ea, eb] = g.gone ? FC.F(1882, 1900) : FC.S(1884, 1965.3); putBoard(g, g.pl, 'stone', 3.2, 1.16, bh + 1.02, hd * .95 + (g.k === 'open' ? .06 : .16), 1, ea, eb, false) }
+    /* 1966 年後：嵌在白垛口中間，內外兩面 */
+    if (g.re) { const [ea, eb] = FC.S(1966, null); for (const s of [-1, 1]) putBoard(g, g.pl, 'eave', 3.2, 1.2, bh + 1.14, s * (hd + .21), s, ea, eb, true) }
+    wallFace(g);
   }
 };
 

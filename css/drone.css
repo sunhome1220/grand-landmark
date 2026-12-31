@@ -45,3 +45,5 @@ body.droning #a2hs{display:none!important}
 /* 拖曳時下方面板變淡，面板後面的地面也能當落點 */
 #bar,#tlui #tlp{transition:opacity .2s}
 body.dronedrag #bar,body.dronedrag #tlui>*:not(#tl-lab),body.dronedrag #bldp,body.dronedrag #homep{opacity:.1}
+/* 在城樓裡：外面的地名標籤不要穿牆疊上來 */
+body.droning.indoors #hud,body.droning.indoors #tlui #tl-lab{visibility:hidden}body.droning.indoors #hud *,body.droning.indoors #tl-lab *{visibility:hidden!important}
