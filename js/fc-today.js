@@ -23,7 +23,7 @@ FC.now = () => {
     const by = FC.year(B.E[0]); K.E = B.E; K.tower(shr(p, .02 + qi * 5 % 13 * .035), 0, h, col, C(h > 12 ? '#8f8d87' : '#99938a'), hs(c), ey ? 1 : h < 6.6 ? 0 : h > 45 || by > 1990 && h > 20 ? 3 : by < 1958 ? 1 : 2);
     /* 窗、樓板線、屋頂由著色器畫（js/fc-skin.js）。這裡只照舊抽一次亂數，後面樹和路的位置、年份才不會跟著變 */
     if (h > 7) for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) >= 6) r() } }
-  B.E = [FC.e(1913) + GY.RAMP, 9]; FC.museum(B);
+  B.E = [0, 9]; GY.raise(FC, B, 1913.25, 1915.6, () => FC.museum(B)); GY.site(FC, B, GY.frame(187, -151, 0), { w: 92, d: 34, h: 15, y0: 1913.25, y1: 1915.6 });   /* 1913/4/1 動工、1915 完工 */
   /* 街道、公園 */
   { const a = FC.w(-FC.HU - 60, 0, -FC.HV - 60), b = FC.w(FC.HU + 60, 0, -FC.HV - 60), c = FC.w(FC.HU + 60, 0, FC.HV + 60), d = FC.w(-FC.HU - 60, 0, FC.HV + 60); G.E = [3.9, 9]; G.quad(a, b, c, d, C('#a9a69e')); for (const k of [a, b, c, d]) k[1] = .24 }
   for (const k of D.K) { G.E = [3.4, 9]; G.poly(pts(k, 1), .3, C(/公園/.test(k[0]) ? '#7f9f58' : /廣場/.test(k[0]) ? '#b9b1a2' : '#a3a78f')) }
@@ -32,9 +32,7 @@ FC.now = () => {
   const tr = []; for (const k of D.K) if (/公園/.test(k[0])) { const p = pts(k, 1), v = p.map(a => new T.Vector2(a[0], a[1])), b = new T.Box2().setFromPoints(v), IN = (x, z) => { let q = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > z !== p[j][1] > z && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) q = !q; return q }; for (let x = b.min.x; x < b.max.x; x += 11) for (let z = b.min.y; z < b.max.y; z += 11) { const X = x + r() * 8, Z = z + r() * 8; if (r() < .6 && IN(X, Z)) tr.push({ x: X, z: Z, s: 7 + r() * 5, a: r() * 6, E: [3.4, 9] }) } }
   for (const e of D.E) if (/中山南|愛國西|凱達格蘭|仁愛|中華|忠孝/.test(e[0])) for (let i = 2; i + 3 < e.length; i += 2) { const dx = (e[i + 2] - e[i]) / 2, dz = (e[i + 3] - e[i + 1]) / 2, L = Math.hypot(dx, dz); for (let t = 6; t < L; t += 13) for (const s of [-1, 1]) { const o = e[1] / 2 + 1.5, X = e[i] / 2 + dx * t / L - dz / L * o * s, Z = e[i + 1] / 2 + dz * t / L + dx / L * o * s; if (!FC.GATES.some(g => { const q = FC.w(g.u, 0, g.v); return Math.hypot(q[0] - X, q[2] - Z) < 24 })) tr.push({ x: X, z: Z, s: 6 + r() * 2.5, a: r() * 6, E: /中華/.test(e[0]) ? FC.F(1999) : /忠孝西/.test(e[0]) && X < 130 ? FC.F(2016.5) : [3.45, 9] }) } }
   GY.inst(FC.TREE('#5f7f48'), tr.filter(t => !(t.x > -472 && t.x < -420 && t.z > -104 && t.z < -28)), [FC.root, FC.today]); B.done([FC.root, FC.today]); K.done([FC.root, FC.today]); G.done([FC.root, FC.today], false);
-  /* 總統府：借主頁的模型，歷史場景裡照年份長出來 */
-  { let hit = null; const o = GEO(25.03998, 121.51198); S.traverse(m => { if (m.isMesh && !m.isInstancedMesh && m.geometry.attributes.color && !hit) { m.geometry.computeBoundingSphere(); const c = m.geometry.boundingSphere; if (Math.hypot(c.center.x - o[0], c.center.z - o[1]) < 25 && c.radius > 55 && c.radius < 110) hit = m } }); if (hit) { const g = hit.geometry.clone(), n = g.attributes.position.count, E = new Float32Array(n * 3), l = FC.LM.find(q => /總統府/.test(q.n)); for (let i = 0; i < n; i++) { E[i * 3] = l.E[0]; E[i * 3 + 1] = 9; E[i * 3 + 2] = .22 } g.setAttribute('aE', new T.BufferAttribute(E, 3)); const m = new T.Mesh(g, FC.mat); m.position.set(-FC.OX, 0, -FC.OZ); m.castShadow = m.receiveShadow = true; m.customDepthMaterial = FC.depth; FC.root.add(m) } }
-
+  FC.palace(); FC.raid();   /* 總督府（今總統府）的興建、1945 年受損與修復，鐵道飯店、圖書館的殘牆：js/fc-1945.js */
 };
 /* 地面顏色（js/gy-land.js）：近代變灰、城內街市的土色、大稻埕（1853 年起） */
 FC.set = e => { const c = v => Math.max(0, Math.min(1, v)), u = GY.LU; u.uC.value = c((e - 3.15) / .45); u.uTn.value = c((e - .5) / 1.2); u.uDd.value = c((e - FC.e(1853)) / .4) };

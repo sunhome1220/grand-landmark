@@ -324,3 +324,11 @@ body.timeline #lens-pill{top:calc(86px + env(safe-area-inset-top,0px) + var(--st
 #hf-l .hf-s button{min-height:32px;border:0;padding:0 6px;background:none;font:500 12.5px "Noto Sans TC",sans-serif;color:#c9c0b4;cursor:pointer}
 #tl-lab span.hit{background:linear-gradient(#ffd674,#ffc23d);border-color:#fff3cf;color:#1a1608;font-weight:700}
 @media (orientation:landscape) and (max-height:500px){#hfp{left:calc(10px + var(--sl,0px));right:auto;width:min(420px,70%);max-height:calc(100% - 20px)}}
+
+/* 事件動畫的說明（js/timeline-evt.js） */
+#tl-ev-go{background:rgba(224,138,85,.28);border-color:#e08a55}
+#tl-evt{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));width:min(520px,calc(100% - 24px));box-sizing:border-box;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:10px 12px 10px 16px;border-radius:12px;background:rgba(20,17,15,.82);color:#f4eee4;font-family:"Noto Sans TC",sans-serif;pointer-events:auto;z-index:6}
+#tl-evt[hidden]{display:none}
+#tl-evt p{margin:0;font-size:17px;line-height:1.45;font-weight:600;min-height:2.9em;display:flex;align-items:center}
+#tl-evt small{grid-column:1;font-size:12px;color:#cfc6b8}
+#tl-evt button{grid-column:2;grid-row:1/3;height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.3);border-radius:9px;background:none;color:#f4eee4;font:600 14px "Noto Sans TC",sans-serif;cursor:pointer;white-space:nowrap}

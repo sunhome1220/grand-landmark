@@ -1,7 +1,7 @@
 /* 夜燈：廟門燈籠、街上燈籠、路燈的暖黃光點（kind 0 面向鏡頭的光暈、1 地上的光）。亮度 GY.uG 由光影模式決定；位置與數量是示意 */
 GY.LAMP = []; GY.uG = { value: 0 }; GY.lamp = (p, s, E, k = 0) => GY.LAMP.push([p, s, E, k]);
 GY.glow = (sets, O = GY) => {   /* O：燈的座標原點（貴陽街 GY、台北城 FC） */
-  const n = GY.LAMP.length, g = new T.InstancedBufferGeometry(), P = new Float32Array(n * 3), A = new Float32Array(n * 4); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); GY.LAMP.forEach(([p, s, E, k], i) => { P.set([p[0] + O.OX, p[1], p[2] + O.OZ], i * 3); A.set([s, k, E[0], E[1]], i * 4) }); g.setAttribute('iP', new T.InstancedBufferAttribute(P, 3)); g.setAttribute('iA', new T.InstancedBufferAttribute(A, 4)); g.instanceCount = n;
+  const n = GY.LAMP.length, g = new T.InstancedBufferGeometry(), P = new Float32Array(n * 3), A = new Float32Array(n * 4); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); GY.LAMP.forEach(([p, s, E, k], i) => { P.set([p[0] + O.OX, p[1], p[2] + O.OZ], i * 3); A.set([s, k, E[0], E[1] > 60 ? E[1] - 80 : E[1] > 20 ? E[1] - 40 : E[1]], i * 4) }); g.setAttribute('iP', new T.InstancedBufferAttribute(P, 3)); g.setAttribute('iA', new T.InstancedBufferAttribute(A, 4)); g.instanceCount = n;
   const m = new T.ShaderMaterial({ uniforms: { uE: O.uE, uG: GY.uG }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false, toneMapped: false,
     vertexShader: `attribute vec3 iP;attribute vec4 iA;uniform float uE;varying vec2 vQ;varying float vK;varying float vF;
 #include <common>
@@ -44,7 +44,7 @@ float d=length(vQ);if(d>1.)discard;float a=vK>.5?pow(1.-d,1.6)*.42:pow(1.-d,2.6)
 GY.LM = (() => {
   const e = GY.e, G = GY.RAMP;
   return [
-    { n: '龍山寺', y: 1738, E: [e(1738) + G, 9], at: [0, 17, 316], box: [0, 322, 34, 58, 13] },
+    { n: '龍山寺', y: 1738, f: 1, E: [e(1737.5), 9], at: [0, 9, 318], box: [0, 322, 34, 58, 13] },
     { n: '新興宮（媽祖廟）', y: 1746, E: [e(1746) + G, e(1943)], at: [4.6, 11, -20], box: [4.6, -24, 15, 32, 9] },
     { n: '清水巖祖師廟', y: 1787, E: [1, 9], at: [286, 12, -17], box: [292, -14, 40, 32, 10] },
     { n: '青山宮', y: 1856, E: [e(1856) + G, 9], at: [-36, 13, 16], box: [-36, 27, 13, 32, 9] },
@@ -57,3 +57,13 @@ GY.LM = (() => {
     { n: '華江橋', y: 1968, E: [e(1968), 9], at: [-1545, 24, 488], box: null },
     { n: '新碩鼎和', y: 2019, E: [e(2019) + .14, 9], at: [159, 72, -33], box: [159, -33, 26, 30, 65] }]
 })();
+/* 分階段興建與增修（js/gy-stages.js）。史實：清水巖 1787 動工、1790 落成、1817 風災後重修、1853 焚毀、1867 重建、1875 完工、1940 後殿火災（維基百科「艋舺清水巖」）；
+   新興宮 1813 火災、1825 重修（維基百科「台北天后宮」）；青山宮 1856 動工、1859 落成、1938 前殿重修、1979 後殿改成三層樓閣（維基百科「艋舺青山宮」、關鍵評論網 205137）；新富市場 1935/6/28 落成（維基百科「新富市場」）。
+   推估：新興宮 1746 年以前動工兩年、1823 年開始重建；青山宮 1937、1978 年開始改建；新富市場 1934 年動工；各廟施工的先後 */
+{
+  const L = n => GY.LM.find(l => l.n.startsWith(n)), S = GY.staged;
+  S(GY, L('新興宮'), 1744.4, 1746); L('新興宮').ph.push([1813.5, '（火災後）'], [1823, '（重建中）'], [1825, '']);
+  S(GY, L('清水巖'), 1787, 1790); L('清水巖').ph.push([1817.5, '（風災後整修）'], [1819, ''], [1853.6, '（焚毀）'], [1867, '（重建中）'], [1875, ''], [1940, '（後殿焚毀）'], [1942, '']);
+  S(GY, L('青山宮'), 1856, 1859); L('青山宮').ph.push([1937, '（前殿重修中）'], [1938.8, ''], [1977.8, '（後殿改建中）'], [1979.6, '']);
+  S(GY, L('新富市場'), 1934.4, 1935.5)
+}
