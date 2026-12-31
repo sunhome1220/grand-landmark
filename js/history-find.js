@@ -16,6 +16,13 @@ const HFIND = (() => {
   const inp = p.querySelector('#hf-q'), ar = p.querySelector('#hf-a'), ls = p.querySelector('#hf-l');
   const mk = (tag, txt, on) => { const b = document.createElement(tag); if (tag === 'button') b.type = 'button'; if (txt) b.textContent = txt; if (on) b.addEventListener('click', on); return b };
 
+  const FAR = ['淡江大橋', '新北大橋', '觀音山 硬漢嶺', '七星山', '大屯山', '面天山'];
+  function to3d(n) {
+    const fly = typeof DRONE !== 'undefined' && DRONE.on;
+    if (window.APP_ENTRY === 'history') { try { sessionStorage.setItem('find-at', JSON.stringify({ n, fly })) } catch (_) { } if (fly) DRONE.swap(); else location.href = './'; return }
+    if (fly) DRONE.swap(); else TL.leave(); FIND.arrive(n, fly)
+  }
+
   /* 目前年份的狀態文字；'' ＝此時存在 */
   const NO = '此時尚未建立', GONE = '此時已不在';
   const yearNow = () => { const e = TL.st.e; return e > 3.99 && e < 4.01 ? YRS.NOW : TL.G.year(e) };
@@ -25,6 +32,7 @@ const HFIND = (() => {
     return e < l.a - .005 ? NO : e > l.b ? GONE : ''
   }
   function state(o, l) {
+    if (o.far) return '';
     if (o.V) return l ? stateL(l) : o.V.some(v => !stateL(v)) ? '' : stateL(o.V.find(v => stateL(v) === NO) || o.V[0]);
     const d = o.yb, y = yearNow(); if (d) return y >= d.e ? '' : y >= d.s ? '此時施工中' : NO;
     if (y >= YRS.NOW - 1) return ''; return /捷運/.test(o.n) && y < 1996 ? NO : '建立年份未收錄'   /* 台北第一條捷運 1996 年通車； 學校、公園、道路沒有年份資料，不能寫成還沒有 */
@@ -47,7 +55,8 @@ const HFIND = (() => {
       if (H.some(o => o.now && bare(o.n) === b && o.V.some(l => Math.hypot(l.v.x - i.x, l.v.z - i.z) < 300))) continue;
       T.push({ n: i.n, id: 't|' + (i.cn || i.n), area: 't', i, yb: Y.get(i), q: i.q, d: Math.hypot(i.x - C0[0], i.z - C0[1]), s: i.s || '今天的地點' })
     }
-    all = H.concat(T)
+    /* 歷史場景沒做到的遠處（Sean 2026/12/31：「淡江大橋搜尋不到」）：也列出來，選了切到原 3D 模式並直接到那裡 */
+    all = H.concat(T.filter(o => !FAR.includes(o.n)), FAR.map(n => ({ n, id: 'f|' + n, area: 't', far: 1, q: nz(n + (FINDX.ALIAS[n] || '')), d: 2e4, s: '會切到 3D 模式' })))
   }
 
   function row(o) { const b = mk('button', '', () => go(o)); b.append(mk('b', o.n), mk('span', [o.s, state(o)].filter(Boolean).join('・'))); ls.appendChild(b) }
@@ -72,7 +81,7 @@ const HFIND = (() => {
   for (const [k, n] of AREA) { const b = mk('button', n, () => { area = k; list() }); b.dataset.a = k; ar.appendChild(b) }
 
   function go(o) {
-    p.hidden = true; inp.blur(); if (!TL.on) return; save([o.id, ...hist.filter(k => k !== o.id)].slice(0, 8));
+    p.hidden = true; inp.blur(); if (!TL.on) return; save([o.id, ...hist.filter(k => k !== o.id)].slice(0, 8)); if (o.far) { to3d(o.n); return }
     /* 同名有好幾個位置（例如淡水河）：先挑目前年代看得到的，再挑離鏡頭近的 */
     let l = null; if (o.V) l = o.V.slice().sort((a, b) => !!stateL(a) - !!stateL(b) || a.v.distanceTo(ctl.target) - b.v.distanceTo(ctl.target))[0];
     if (l && !l.canal && l.X.k !== TL.place && TL.G.year(TL.st.e) >= l.X.YR[0]) TL.swap(l.X.k, true);   /* 比那個地點的刻度還早時不換地點，不然年代會被帶走 */

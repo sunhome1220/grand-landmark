@@ -50,7 +50,9 @@ const FINDX = {};   // 這幾個檔案共用的狀態與函式（會變的值一
   /* ---- 搜尋：忽略大小寫、空白、括號，常見異體字視為相同 ---- */
   const VAR = { 壕: '濠', 滙: '匯', 臺: '台', 豊: '豐', 寀: '彩', 寶: '宝', 珍: '珍', 垣: '峘', 恒: '恆', 瀚: '翰', 蘊: '藴', 樺: '華', 号: '號', 儷: '麗', 緹: '堤' };
   const nz = t => [...t.normalize('NFKC').toLowerCase().replace(/[\s()（）・·,，.。\-_]/g, '')].map(c => VAR[c] || c).join('').replace(/九泰/g, '久泰');
-  items.forEach(i => { i.q = nz(i.n + i.a + (i.k === 'b' ? i.dt : '')) });
+  /* 也能用這些字找到 */
+  const ALIAS = { 淡江大橋: '淡水漁人碼頭跨河煙火' };
+  items.forEach(i => { i.q = nz(i.n + (ALIAS[i.n] || '') + i.a + (i.k === 'b' ? i.dt : '')) });
   const sub = (q, t) => { let k = 0; for (const c of t) if (c === q[k]) k++; return k === q.length };
   FINDX.area = '';   /* 沒打字時的清單可選區 */
   const search = (t, A = items) => { const q = nz(t); if (!q) return A.filter(i => i.k === 'b' && (!FINDX.area || i.dt === FINDX.area)).sort((a, b) => a.d - b.d); const r = []; for (const i of A) { const p = i.q.indexOf(q), s = p === 0 ? 0 : p > 0 ? 1 : q.length > 1 && sub(q, i.q) ? 2 : -1; if (s >= 0) r.push([s, i]) } return r.sort((a, b) => a[0] - b[0] || a[1].d - b[1].d).map(v => v[1]) };
@@ -58,5 +60,5 @@ const FINDX = {};   // 這幾個檔案共用的狀態與函式（會變的值一
   const near = (t, A = items) => { const q = [...nz(t)], n = q.length, mx = n < 2 ? 0 : n < 4 ? 1 : 2; if (!mx) return []; const r = []; for (const i of A) { const w = [...i.q]; let p = Array(w.length + 1).fill(0); for (let a = 1; a <= n; a++) { const c = [a]; for (let b = 1; b <= w.length; b++) c[b] = Math.min(p[b] + 1, c[b - 1] + 1, p[b - 1] + (q[a - 1] === w[b - 1] ? 0 : 1)); p = c } const d = Math.min(...p); if (d <= mx) r.push([d, i]) } return r.sort((a, b) => a[0] - b[0] || a[1].d - b[1].d).slice(0, 8).map(v => v[1]) };
   const dir8 = i => ['北', '東北', '東', '東南', '南', '西南', '西', '西北'][Math.round(((Math.atan2(i.x - SITE.x, -(i.z - SITE.z)) * 180 / Math.PI + 360) % 360) / 45) % 8];
   const dist = i => i.d < 25 ? '' : `雄鋒${dir8(i)}方 ` + (i.d < 1000 ? Math.round(i.d / 10) * 10 + ' m' : (i.d / 1000).toFixed(1) + ' km');
-  Object.assign(FINDX, { flatItem, $, st, D, cen, items, LBI, mine0, nz, search, near, dist });
+  Object.assign(FINDX, { ALIAS, flatItem, $, st, D, cen, items, LBI, mine0, nz, search, near, dist });
 })();

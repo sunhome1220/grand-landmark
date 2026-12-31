@@ -17,7 +17,7 @@ body.droning #drn{z-index:30}
 #drn-m{position:absolute;right:calc(12px + var(--sr,0px));top:calc(114px + env(safe-area-inset-top,0px) + var(--st,0px));display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:18px;background:rgba(14,18,24,.72);pointer-events:auto}
 #drn-m button{height:44px;padding:0 16px;border-radius:14px;text-align:left}
 #drn-q{position:absolute;left:calc(12px + var(--sl,0px));top:calc(62px + env(safe-area-inset-top,0px) + var(--st,0px));height:44px;padding:0 12px;border-radius:22px}
-#drn #drn-w.on{background:#ffd9a0;border-color:#ffd9a0;color:#1a1408}
+#drn #drn-w.on,#drn #drn-p.on{background:#ffd9a0;border-color:#ffd9a0;color:#1a1408}
 #drn-s{position:absolute;left:50%;top:calc(62px + env(safe-area-inset-top,0px) + var(--st,0px));transform:translateX(-50%);padding:4px 13px;border-radius:12px;background:rgba(14,18,24,.6);color:#fff;font-size:14px;line-height:1.5;white-space:nowrap;font-variant-numeric:tabular-nums}
 #drn-j{position:absolute;left:calc(22px + var(--sl,0px));bottom:calc(max(var(--yb,0px),env(safe-area-inset-bottom,0px)) + 26px);width:126px;height:126px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(14,18,24,.42);pointer-events:auto;touch-action:none;display:none}
 #drn-j i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(255,255,255,.82);box-shadow:0 2px 8px rgba(0,0,0,.35)}
@@ -69,3 +69,18 @@ body.dronedrag #amv{opacity:.1}
  #amv-b{top:154px;width:44px;height:44px}
  #amv-m{left:calc(62px + var(--sl,0px));top:58px}
 }
+/* 司法大廈的密碼框（js/court-lock.js） */
+#ck-lock{position:fixed;z-index:60;left:50%;top:calc(118px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(380px,calc(100% - 20px));box-sizing:border-box;padding:12px 16px 14px;border-radius:18px;background:rgba(17,22,28,.95);color:#fff;font:400 14px/1.55 "Noto Sans TC",sans-serif;box-shadow:0 10px 34px rgba(0,0,0,.45)}
+#ck-lock[hidden]{display:none}
+#ck-lock p{margin:0 0 10px;color:#c5ced3}
+.ck-h{display:flex;align-items:center;justify-content:space-between;font-size:17px}
+#ck-lock button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font:600 14px "Noto Sans TC",sans-serif;cursor:pointer}
+#ck-lock .ck-x{min-width:44px;margin-right:-8px;padding:0;border:0;background:none;font-size:18px}
+#ck-lock button:focus-visible,#ck-lock input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ck-i{display:flex;gap:8px}
+.ck-i input{flex:1;min-width:0;height:48px;box-sizing:border-box;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(8,12,16,.8);color:#fff;font:600 18px ui-monospace,Menlo,Consolas,monospace}
+#ck-lock label{display:flex;align-items:center;gap:9px;min-height:44px}
+#ck-lock label input{width:20px;height:20px;accent-color:#c99a3f}
+#ck-lock .ck-g{width:100%;background:#c99a3f;border-color:#e6c57f;color:#1a1408;font-size:16px}
+#ck-lock .ck-r{margin:0;color:#ffb3a6}#ck-lock .ck-r:not(:empty){margin-top:8px}
+@media (max-height:500px) and (orientation:landscape){#ck-lock{top:6px;padding:6px 14px 10px}#ck-lock p{margin-bottom:4px}}

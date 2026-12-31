@@ -114,6 +114,8 @@ const LOADP = (() => {
     'js/refresh.js': '重新整理鈕',
     'js/history-find.js': '歷史地點搜尋',
     'js/drone.js': '空拍機',
+    'js/drone-wall.js': '空拍機擋牆',
+    'js/court-lock.js': '司法大廈門禁',
     'js/automove.js': '鏡頭自動移動',
     'data/changelog.js': '更新紀錄內容',
     'js/changelog.js': '更新紀錄',
