@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="css/timeline.css?v=2026-12-31.2137-7a0c5675">
   <link rel="stylesheet" href="css/years.css?v=2026-12-31.1856-268f1f0e">
   <link rel="stylesheet" href="css/light101.css?v=2026-12-31.2137-cb17f3ce">
-  <link rel="stylesheet" href="css/drone.css?v=2026-12-31.2151-7398115b">
+  <link rel="stylesheet" href="css/drone.css?v=2026-12-31.2307-50de0a74">
 </head>
 
 <body>
@@ -575,12 +575,12 @@
   <div id="moon-info"></div>
   <button id="moon-hq" type="button">📷 出高畫質圖</button>
 </div>
-<script src="js/loadbar.js?v=2026-12-31.2151-01b3d461"></script>
+<script src="js/loadbar.js?v=2026-12-31.2307-02455343"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="js/filever.js?v=2026-12-31.2250-6ccfc416"></script>
+  <script src="js/filever.js?v=2026-12-31.2307-7f1c68a4"></script>
   <script src="js/boot-cache.js?v=2026-12-31.1743-5fab7425"></script>
   <script src="js/share-boot.js?v=2026-12-31.9999-ab4f2518"></script>
   <script src="data/terrain.js?v=2026-12-31.9999-764bcf51"></script>
@@ -729,7 +729,8 @@
   <script src="js/caption.js?v=2026-12-31.2148-6f5e2b2f"></script>
   <script src="js/share.js?v=2026-12-31.2137-2fb22819"></script>
   <script src="js/back.js?v=2026-12-31.9999-2fbf05cc"></script>
-  <script src="js/drone.js?v=2026-12-31.2250-27366152"></script>
+  <script src="js/drone-wall.js?v=2026-12-31.2307-290b4d38"></script>
+  <script src="js/drone.js?v=2026-12-31.2307-4e94e6b2"></script>
   <script src="js/automove.js?v=2026-12-31.1856-14ce5862"></script>
   <div id="clog" hidden role="dialog" aria-labelledby="clog-t">
     <div class="clog-h"><b id="clog-t"></b><button id="clog-x" type="button" aria-label="關閉">✕</button></div>
@@ -742,7 +743,7 @@
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版時「重新整理」鈕變紅（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-31.2250', NOTE = "歷史模式的搜尋也找得到淡江大橋、觀音山等遠處地點，選了會切到 3D 模式並直接到那裡。", box = document.getElementById('newver');
+      const VERSION = '2026-12-31.2307', NOTE = "空拍機碰到房子會擋住、貼著牆滑過去；想穿過去可在「⋯ 選項」打開穿牆。", box = document.getElementById('newver');
       try {
         const seen = localStorage.getItem('qiaolian-seen-ver');
         if (seen && seen !== VERSION) window.__seenVer = seen;   /* js/changelog.js 依此列出最近幾次更新 */
@@ -766,7 +767,7 @@
       }
     })();
   </script>
-  <script src="data/changelog.js?v=2026-12-31.2250-5099864b"></script>
+  <script src="data/changelog.js?v=2026-12-31.2307-22282db3"></script>
   <script src="js/changelog.js?v=2026-12-31.9999-2a8c2355"></script>
 </body>
 

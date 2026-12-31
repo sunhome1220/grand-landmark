@@ -17,7 +17,7 @@ body.droning #drn{z-index:30}
 #drn-m{position:absolute;right:calc(12px + var(--sr,0px));top:calc(114px + env(safe-area-inset-top,0px) + var(--st,0px));display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:18px;background:rgba(14,18,24,.72);pointer-events:auto}
 #drn-m button{height:44px;padding:0 16px;border-radius:14px;text-align:left}
 #drn-q{position:absolute;left:calc(12px + var(--sl,0px));top:calc(62px + env(safe-area-inset-top,0px) + var(--st,0px));height:44px;padding:0 12px;border-radius:22px}
-#drn #drn-w.on{background:#ffd9a0;border-color:#ffd9a0;color:#1a1408}
+#drn #drn-w.on,#drn #drn-p.on{background:#ffd9a0;border-color:#ffd9a0;color:#1a1408}
 #drn-s{position:absolute;left:50%;top:calc(62px + env(safe-area-inset-top,0px) + var(--st,0px));transform:translateX(-50%);padding:4px 13px;border-radius:12px;background:rgba(14,18,24,.6);color:#fff;font-size:14px;line-height:1.5;white-space:nowrap;font-variant-numeric:tabular-nums}
 #drn-j{position:absolute;left:calc(22px + var(--sl,0px));bottom:calc(max(var(--yb,0px),env(safe-area-inset-bottom,0px)) + 26px);width:126px;height:126px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(14,18,24,.42);pointer-events:auto;touch-action:none;display:none}
 #drn-j i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(255,255,255,.82);box-shadow:0 2px 8px rgba(0,0,0,.35)}
