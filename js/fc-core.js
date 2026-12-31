@@ -41,7 +41,7 @@ FC.walls = () => {
   for (let s = 0; s < 4; s++) {
     const f = FC.side(s), L = SD[s][6], gs = FC.GATES.filter(g => g.face === s).map(g => [FC.gt(g) - g.w / 2 + .3, FC.gt(g) + g.w / 2 - .3]).sort((a, b) => a[0] - b[0]), cuts = [-L - 1.9, ...gs.flat(), L + 1.9];
     for (let c = 0; c < cuts.length; c += 2) { const a = cuts[c], b = cuts[c + 1], n = Math.max(1, Math.round((b - a) / 13)); for (let i = 0; i < n; i++) {
-      const t0 = a + (b - a) * i / n, t1 = a + (b - a) * (i + 1) / n, q = r() * .1, E = [.88 + q, FC.e(OUT[s]) + (t0 + L) / (2 * L) * .1 + r() * .05]; B.E = E; const c1 = GY.pick(r, ST), c2 = GY.pick(r, ST);
+      const t0 = a + (b - a) * i / n, t1 = a + (b - a) * (i + 1) / n, q = r() * .1, ws = 1882.3 + (s + (t0 + L) / (2 * L)) / 4 * 1.15 + q, E = [GY.on(FC, ws + .5), FC.e(OUT[s]) + (t0 + L) / (2 * L) * .1 + r() * .05]; B.E = E; const up = GY.raising(FC, B, ws, ws + .5, { down: .3 });   /* 1882/3 動工、1884 竣工：從北牆起一段一段往上砌（先後是推估） */ const c1 = GY.pick(r, ST), c2 = GY.pick(r, ST);
       B.quad(f(t0, 0, 2.35), f(t1, 0, 2.35), f(t1, 2.4, 2.12), f(t0, 2.4, 2.12), c1);
       B.quad(f(t0, 2.4, 2.12), f(t1, 2.4, 2.12), f(t1, 5.1, 1.9), f(t0, 5.1, 1.9), c2);
       B.quad(f(t0, 0, -2.35), f(t1, 0, -2.35), f(t1, 5.55, -1.9), f(t0, 5.55, -1.9), GY.pick(r, ST));
@@ -52,10 +52,11 @@ FC.walls = () => {
       B.quad(f(t0, 4.8, 1.45), f(t1, 4.8, 1.45), f(t1, 5.1, 1.45), f(t0, 5.1, 1.45), c1);
       if (i === 0) { B.quad(f(t0, 0, 2.35), f(t0, 0, -2.35), f(t0, 4.8, -1.9), f(t0, 5.1, 1.9), c1); B.quad(f(t0, 4.8, -1.9), f(t0, 4.8, -1.48), f(t0, 5.55, -1.48), f(t0, 5.55, -1.9), c2) }
       if (i === n - 1) { B.quad(f(t1, 0, 2.35), f(t1, 0, -2.35), f(t1, 4.8, -1.9), f(t1, 5.1, 1.9), c1); B.quad(f(t1, 4.8, -1.9), f(t1, 4.8, -1.48), f(t1, 5.55, -1.48), f(t1, 5.55, -1.9), c2) }
-      const m = Math.round((t1 - t0) / 2.6); for (let k = 0; k < m; k++) { const p = f(t0 + (t1 - t0) * (k + .5) / m, 0, 1.68); mer.push({ x: p[0], z: p[2], a: -(FC.A + s * Math.PI / 2), s: 1, E }) }
+      const m = Math.round((t1 - t0) / 2.6); for (let k = 0; k < m; k++) { const p = f(t0 + (t1 - t0) * (k + .5) / m, 0, 1.68); mer.push({ x: p[0], z: p[2], a: -(FC.A + s * Math.PI / 2), s: 1, E: [E[0], E[1] + 80] }) }
+      up();
     } }
     /* 護城河：依史圖呈現寬窄變化（北、西較寬約 11.5–12 m，東、南約 8–8.5 m），橋口與轉角平滑銜接；中央略深水色 */
-    W.E = [.72 + s * .03, FC.e(1903) + .02 * s]; {
+    W.E = [FC.e(1882.4 + s * .25) + .14, FC.e(1903) + .02 * s]; {
       const MO = [[29.5, 41.5], [30.2, 38.2], [30.2, 38.5], [29.5, 41.0]][s];
       const WA2 = C('#4b6d68');
       const bTs = FC.GATES.filter(g => g.face === s).map(g => FC.gt(g) + (g.bar ? 23 : 0));
@@ -89,7 +90,7 @@ FC.walls = () => {
     for (const g of FC.GATES) if (g.face === s) {
       const t = FC.gt(g), h = (a, y, b) => f(t + a, y, b), o = g.bar ? 23 : 0;
       /* 護城河石橋與兩端引坡 */
-      B.E = [.9, FC.e(1903)];
+      B.E = [FC.e(1883.3) + .14, FC.e(1903)];
       B.box(h, o, 34.5, .05, 6.4, 13, .45, ST[2]);
       for (const q of [-3.1, 3.1]) B.box(h, o + q, 34.5, .5, .35, 13, .8, ST[0]);
       /* 內側引坡 (v=25.6..28.2) 與外側引坡 (v=40.8..43.4) */
@@ -127,7 +128,7 @@ FC.walls = () => {
     const c = new T.CatmullRomCurve3(intakeCtrl.map(p => new T.Vector3(p[0], 0, p[1])), false, 'centripetal');
     const pts = c.getSpacedPoints(28).map(v => [v.x, v.z]);
     FC.MOAT_INTAKE = pts;
-    W.E = [.70, FC.e(1903)];
+    W.E = [FC.e(1882.3) + .14, FC.e(1903)];
     const normAt = i => {
       const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
       const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz) || 1;
@@ -153,9 +154,16 @@ FC.walls = () => {
   }
   { const M = GY.geo((Q, f) => { Q.box(f, 0, 0, 5.05, 1.75, .44, .95, ST[1], ST[2]) }); GY.inst(M, mer, [FC.root]) }
   /* 四個角樓：只知道轉角有樓，樣式示意 */
-  for (const [a, b, s] of [[-1, -1, 3], [1, -1, 0], [1, 1, 1], [-1, 1, 2]]) { const f = (u, y, v) => w(a * U + u, y, b * V + v); B.E = [.98, FC.e(OUT[s])]; B.box(f, 0, 0, 0, 8.6, 8.6, 5.55, ST[0], TOP); B.box(f, 0, 0, 5.55, 5.4, 5.4, 2.7, C('#a0644f')); GY.hip(B, f, 0, 0, 8.15, 3.7, 3.7, .7, .3, 2.1, .45, C('#8f5342')) }
+  for (const [a, b, s] of [[-1, -1, 3], [1, -1, 0], [1, 1, 1], [-1, 1, 2]]) { const f = (u, y, v) => w(a * U + u, y, b * V + v); B.E = [0, FC.e(OUT[s])]; const up = GY.raising(FC, B, 1883.2, 1883.95); B.box(f, 0, 0, 0, 8.6, 8.6, 5.55, ST[0], TOP); B.box(f, 0, 0, 5.55, 5.4, 5.4, 2.7, C('#a0644f')); GY.hip(B, f, 0, 0, 8.15, 3.7, 3.7, .7, .3, 2.1, .45, C('#8f5342')); up() }
   B.done([FC.root]); for (const m of W.done([FC.root], false)) m.material = GY.patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .22, side: T.DoubleSide }), FC.uE);
-  for (const g of FC.GATES) FC.gate(G, g, GRZ); G.done([FC.root, FC.today]);
+  /* 城門：1882–1884 先砌石座、再蓋城樓；東、南、小南門 1966 年換成宮殿式城樓（1965 年開始改建是推估） */
+  for (const g of FC.GATES) {
+    const f = FC.side(g.face), t = FC.gt(g), h = (u, y, v) => f(t + u, y, v), top = (u, y, v) => h(u, y + 5.9, v);
+    GY.raise(FC, G, 1882.2, 1883.95, () => FC.gate(G, g, GRZ), { down: 1, next: [1965.25, 1966] });
+    GY.site(FC, G, h, { w: g.w - 1, d: g.d - 1, h: 5.4, y0: 1882.2, y1: 1883 }); GY.site(FC, G, top, { w: g.w - 2.4, d: g.d - 2.4, h: 7, y0: 1882.95, y1: 1883.95, k: 'timber', fence: false, pile: false });
+    if (g.re) GY.site(FC, G, top, { w: g.w - 2, d: g.d - 2, h: g.reBig ? 11 : 8, y0: 1965.1, y1: 1966, fence: false, pile: false })
+  }
+  G.done([FC.root, FC.today]);
   /* 琉璃綠瓦屋頂專用光滑釉面材質 */
   for (const m of GRZ.done([FC.root, FC.today])) { m.material = GY.patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .28, metalness: .14, side: T.DoubleSide }), FC.uE); m.material.customProgramCacheKey = () => 'gyGlaze' }
   /* 東、南、小南門石雕中文匾額 */
@@ -271,7 +279,7 @@ FC.gate = (B, g, R = B) => {
   const RF = C('#9c5340'), GR1 = C('#226b4a'), GR2 = C('#195338'), OK = C('#d6cfbe'), WH = C('#e4e0d5');
   const BL = C('#1d556b'), TL = C('#277357'), IRON = C('#3b3c3e'), STUD = C('#786c58'), DOOR = C('#2c2019');
   const hw = g.w / 2, hd = g.d / 2, big = g.k === 'grand', big2 = !!(g.reBig || g.k === 'grand'), bh = big ? 6 : 5.6;
-  const all = g.gone ? FC.F(1882, 1900) : [FC.e(1882) + GY.RAMP, 9], old = g.re ? FC.S(1884, 1966) : all, neu = FC.S(1966, null);
+  const all = [FC.e(1882.2), g.gone ? FC.e(1901) : 9], old = g.re ? [FC.e(1882.2), FC.e(1965.3)] : all, neu = FC.S(1966, null);
   const fort = g.k === 'fort', aw = 1.9, ah = 2.5, T0 = (u, y, v) => h(u * (1 - y / bh * .035), y, v * (1 - y / bh * .05));
 
   /* ---------- 石砌城座（所有城門皆採錯縫安山岩／唭哩岸石砌面＋交替拱石＋鐵皮雙扇木門） ---------- */
@@ -536,7 +544,7 @@ FC.gate = (B, g, R = B) => {
 
   /* 甕城（外郭）：北門、東門才有；緊接主城牆，三面牆皆有外側垛口＋內側宇牆，右側開石拱側門＋門頂垛口＋敞開木門 */
   if (g.bar) {
-    B.E = [1, FC.e(1901.5)];
+    B.E = [FC.e(1882.2), FC.e(1901.5)];
     const a = 15, d = 24, th = 2.8, ht = th / 2, wh = 4.5, v0 = 1.8, v1 = d + ht, vg = 14.0, gw = 2.2, gah = 2.3, gr = 1.35;
     const CAP = C('#b9b1a0'), MCAP = C('#c2bab0');
     const merlons = (u0, v0m, len, alongU, outDir) => {

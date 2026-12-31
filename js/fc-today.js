@@ -23,7 +23,7 @@ FC.now = () => {
     const by = FC.year(B.E[0]); K.E = B.E; K.tower(shr(p, .02 + qi * 5 % 13 * .035), 0, h, col, C(h > 12 ? '#8f8d87' : '#99938a'), hs(c), ey ? 1 : h < 6.6 ? 0 : h > 45 || by > 1990 && h > 20 ? 3 : by < 1958 ? 1 : 2);
     /* 窗、樓板線、屋頂由著色器畫（js/fc-skin.js）。這裡只照舊抽一次亂數，後面樹和路的位置、年份才不會跟著變 */
     if (h > 7) for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) >= 6) r() } }
-  B.E = [FC.e(1913) + GY.RAMP, 9]; FC.museum(B);
+  B.E = [0, 9]; GY.raise(FC, B, 1913.25, 1915.6, () => FC.museum(B)); GY.site(FC, B, GY.frame(187, -151, 0), { w: 92, d: 34, h: 15, y0: 1913.25, y1: 1915.6 });   /* 1913/4/1 動工、1915 完工 */
   /* 街道、公園 */
   { const a = FC.w(-FC.HU - 60, 0, -FC.HV - 60), b = FC.w(FC.HU + 60, 0, -FC.HV - 60), c = FC.w(FC.HU + 60, 0, FC.HV + 60), d = FC.w(-FC.HU - 60, 0, FC.HV + 60); G.E = [3.9, 9]; G.quad(a, b, c, d, C('#a9a69e')); for (const k of [a, b, c, d]) k[1] = .24 }
   for (const k of D.K) { G.E = [3.4, 9]; G.poly(pts(k, 1), .3, C(/公園/.test(k[0]) ? '#7f9f58' : /廣場/.test(k[0]) ? '#b9b1a2' : '#a3a78f')) }
