@@ -100,12 +100,31 @@ FC.plaques = (targets, timeline) => {
       dst.add(mesh);
     }
   };
+  /* 北門城樓牆面（FCNORTH.P）：逐層填色，柔邊的只留暈開的部分 */
+  const wallFace = g => {
+    const cv = document.createElement('canvas'); cv.width = 1536; cv.height = 456;
+    const x = cv.getContext('2d'), hx = c => '#' + c.toString(16).padStart(6, '0');
+    for (const [a, b, r, ...q] of FCNORTH.P) {
+      const o = r ? 4000 : 0, l = x.createLinearGradient(0, 90, 0, 390); l.addColorStop(0, hx(a)); l.addColorStop(1, hx(b));
+      x.fillStyle = l; x.shadowColor = hx(a); x.shadowBlur = r * 2; x.shadowOffsetX = o; x.beginPath();
+      for (const p of q) { for (let i = 0; i < p.length; i += 2) x[i ? 'lineTo' : 'moveTo'](p[i] - o, p[i + 1]); x.closePath() }
+      x.fill('evenodd');
+    }
+    const tx = new T.CanvasTexture(cv); tx.encoding = T.sRGBEncoding; tx.anisotropy = 4;
+    const o = { map: tx, roughness: .8, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .4, transparent: true, side: T.DoubleSide };
+    const m = timeline ? GY.patch(new T.MeshStandardMaterial(Object.assign(o, { vertexColors: true })), FC.uE) : new T.MeshStandardMaterial(o);
+    if (timeline) m.customProgramCacheKey = () => 'gyWallFace';
+    const f = FC.side(g.face), t = FC.gt(g), v = -(g.d / 2 * .95 * .975 - .16), p = f(t, 8.02, v), e = f(t + 1, 8.02, v), geo = new T.PlaneGeometry(12.3, 3.65);
+    if (timeline) { geo.setAttribute('color', new T.BufferAttribute(new Float32Array(12).fill(1), 3)); geo.setAttribute('aE', new T.BufferAttribute(new Float32Array([0, 1, 2, 3].flatMap(() => [3.58, 9, 0])), 3)) }
+    for (const dst of targets) { const q = new T.Mesh(geo, m); q.position.set(...p); q.rotation.y = Math.atan2(p[2] - e[2], e[0] - p[0]) + Math.PI; dst.add(q) }
+  };
   for (const g of FC.GATES) {
     if (!timeline && g.gone) continue;
     const bh = g.k === 'grand' ? 6 : 5.6, hd = g.d / 2;
     /* 北門（承恩門）：外側由 FC.FORT 畫向量字，內側補齊石雕匾額 */
     if (g.face === 0) {
       putBoard(g, '承恩門', 'stone', 3.1, 1.24, bh + .68, -(hd * .95 + .18), -1, FC.e(1882) + GY.RAMP, 9, false);
+      wallFace(g);
       continue;
     }
     if (!g.pl) continue;
