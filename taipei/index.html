@@ -50,6 +50,7 @@
         <button id="v-lens" type="button">📷 鏡頭焦段與光圈</button>
         <button id="v-rec" type="button">🎬 導演錄影</button>
         <button id="v-log" type="button">📝 更新紀錄</button>
+        <button id="v-cprt" type="button">© 版權與來源</button>
       </div>
     </div>
     <div id="compass" hidden aria-hidden="true"><svg viewBox="-20 -20 40 40"><g id="needle"></g><text id="needle-n"></text></svg></div>
@@ -66,6 +67,21 @@
     <div class="clog-h"><b id="clog-t"></b><button id="clog-x" type="button" aria-label="關閉">✕</button></div>
     <div id="clog-l"></div>
     <button id="clog-all" type="button">看每天的完整紀錄</button>
+  </div>
+  <div id="cprt" hidden role="dialog" aria-labelledby="cprt-t">
+    <div class="clog-h"><b id="cprt-t">版權與資料來源</b><button id="cprt-x" type="button" aria-label="關閉">✕</button></div>
+    <div id="cprt-l">
+      <p>© 2026 sunhome1220，保留一切權利。未經同意請勿重製、改作程式與 3D 模型；地圖與政府開放資料依原授權條款，來源如下。</p>
+      <p>歷史場景為示意，非精確復原。</p>
+      <ul>
+        <li>道路與部分建物輪廓：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL），經 Overture Maps 取得</li>
+        <li>部分建物輪廓：<a href="https://doi.org/10.5281/zenodo.8174931" target="_blank" rel="noopener">Zenodo 8174931</a>（CC BY 4.0）</li>
+        <li>建物高度等政府開放資料：內政部國土測繪中心、臺北市都發局等（政府資料開放授權條款第 1 版）</li>
+        <li>山區地形：AWS Terrain Tiles</li>
+        <li>3D 顯示程式：three.js（MIT License）</li>
+      </ul>
+      <p><a href="https://github.com/sunhome1220/grand-landmark/blob/main/COPYRIGHT.md" target="_blank" rel="noopener">看完整版權聲明</a></p>
+    </div>
   </div>
   <div id="newver" hidden></div>
 

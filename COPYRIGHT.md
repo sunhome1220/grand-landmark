@@ -17,6 +17,7 @@
 - 建物輪廓、道路等 OpenStreetMap 資料：© OpenStreetMap contributors，ODbL，經 Overture Maps 取得
 - 政府開放資料：政府資料開放授權條款第 1 版
 - 部分建物輪廓：Zenodo 8174931，CC BY 4.0
+- 山區地形：AWS Terrain Tiles
 - three.js：MIT License
 - 建案名稱、商標與外觀設計：各權利人所有
 
