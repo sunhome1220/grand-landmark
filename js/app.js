@@ -32,7 +32,7 @@ const WC = (() => {
     render() { sky.position.copy(cam.position); const m = cam.layers.mask; cam.layers.set(3); R.render(S, cam); cam.layers.mask = m }
   }
 })();
-const carTick = dt => { for (const c of cars) { c.s += c.dir * c.v * dt; const q = at(c.pth, c.s, c.off); c.m.position.set(q.x, SURF(q.y) + .01, q.z); c.m.rotation.y = q.ry + (c.dir < 0 ? Math.PI : 0) } };
+const carTick = dt => { for (const c of cars) { c.s += c.dir * c.v * dt; const q = at(c.pth, c.s, c.off); c.m.position.set(q.x, SURF(q.y) + .01, q.z); c.m.rotation.y = q.ry + (c.dir < 0 ? Math.PI : 0) } carSync(); treeLod() };
 function loop(now) {
   /* 畫面靜止超過 1 秒、只剩車子在動時，降到每秒約 30 格，手機較不發熱；一碰畫面就恢復全速 */
   if (idleT > 1 && now - last < 28 && !PKD.on && !TL.busy && !(typeof TREC !== 'undefined' && TREC.mainOn) && !anim && !HQ.on && !HQ.pano && !FW.on) { requestAnimationFrame(loop); return }
@@ -81,7 +81,9 @@ function loop(now) {
   if (RING.userData.fade && RING.material.opacity > 0) RING.material.opacity = Math.max(0, RING.material.opacity - dt * 1.2); if (!HQ.pano) { labels(); STN.tick(); compass(); if (typeof CAP !== 'undefined') CAP.tick(now) } requestAnimationFrame(loop)
 }
 mergeStatic(); zoneInstances([tower, IG]);
-document.getElementById('load').remove();
+/* 「載入中」等 js/years.js 套完年份才收，免得畫面出來後又卡住一下；那邊若出錯，全部載入後 1.5 秒也會收 */
+const loadDone = () => { const l = document.getElementById('load'); if (l) l.remove() };
+addEventListener('load', () => setTimeout(loadDone, 1500));
 if (LITE) setTimeout(() => { const b = document.getElementById('newver'); if (b) { b.innerHTML = '上次沒有開成功，這次先用輕量模式（畫質較低）。下次開啟會恢復正常。　✕'; Object.assign(b.style, { left: '10px', transform: 'none', textAlign: 'left', maxWidth: 'min(420px, calc(100vw - 96px))', boxSizing: 'border-box', top: 'calc(108px + env(safe-area-inset-top, 0px) + var(--st, 0px))' });   /* 放在模式列與「時間軸」入口下面、右邊按鈕左邊，不蓋住它們 */ b.hidden = false; b.onclick = () => b.hidden = true; setTimeout(() => b.hidden = true, 8000) } }, 1500)
 requestAnimationFrame(loop);
 /* ---------- 三種模式：完整（原本全部）／裝潢（只有室內與裝潢設定）／氣流（只有氣流設定與問題提示） ----------
