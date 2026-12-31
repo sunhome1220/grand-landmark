@@ -10,7 +10,7 @@ document.getElementById('v-night').addEventListener('click', e => {
 });
 /* 夜景時段：工具選單「夜景」下方三顆，只在夜景出現；車流也跟著變少 */
 const npUI = () => { const r = document.getElementById('npr'); r.hidden = !night; r.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.np === NP.p)) };
-NP.reg(i => cars.forEach((c, k) => { c.m.visible = !night || k * 7 % 16 < [16, 9, 3][i] })); NP.run();
+NP.reg(i => cars.forEach((c, k) => { c.m.visible = !night || k * 7 % 16 < [16, 9, 3][i]; if (k === cars.length - 1) carSync() })); NP.run();
 document.getElementById('npr').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; NP.set(+b.dataset.np); npUI(); if (typeof MM !== 'undefined') MM.dirty = true });
 document.getElementById('v-night').addEventListener('click', () => { NP.run(); npUI() });
 const fwBtn = document.getElementById('v-fw');
@@ -57,5 +57,5 @@ document.getElementById('stylep').addEventListener('click', e => {
   if (b.id === 'v-heat' && typeof DAYLIGHT !== 'undefined') DAYLIGHT.setHeat(!DAYLIGHT.getState().heat)
 });
 applyLit();
-if (typeof DAYLIGHT !== 'undefined') DAYLIGHT.onRebuild();
-if (typeof AIRFLOW !== 'undefined') AIRFLOW.onRebuild();
+/* 採光和氣流的計算第一次看室內才做（js/app.js 的迴圈呼叫），開頁少等一段 */
+let inSolve = () => { inSolve = () => { }; if (typeof DAYLIGHT !== 'undefined') DAYLIGHT.onRebuild(); if (typeof AIRFLOW !== 'undefined') AIRFLOW.onRebuild() };

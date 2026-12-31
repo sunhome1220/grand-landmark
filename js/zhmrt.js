@@ -25,7 +25,7 @@ const ZHMRT = (() => {
       at(0, .5, 0, 44, .3, 18, C('#9a9184')); for (const s of [-1, 1]) { at(0, 1.5, s * 9, 44, 2.4, .15, GN); at(s * 22, 1.5, 0, .15, 2.4, 18, GN) } at(6, 2.6, 0, 12, 4.6, 7, C2); at(6, 5.1, 0, 14, .4, 9, WH);
       JN.labels.push([`萬大線 ${n}站（興建中，目標 2027 年底完工）`, 'jn', [x, 14, z], 1500])
     }
-    const g = new T.BufferGeometry(); for (const [k, a] of [['position', o.pos], ['normal', o.nor], ['color', o.col]]) g.setAttribute(k, new T.Float32BufferAttribute(a, 3)); const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8 }); dimN(m, .5); const M0 = new T.Mesh(g, m); M0.castShadow = M0.receiveShadow = true; G.add(M0); S.add(G);
+    const g = new T.BufferGeometry(); for (const [k, a] of [['position', o.pos], ['normal', o.nor], ['color', o.col]]) g.setAttribute(k, new T.Float32BufferAttribute(a, 3)); freeArr(o.pos, o.nor, o.col); const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8 }); dimN(m, .5); const M0 = new T.Mesh(g, m); M0.castShadow = M0.receiveShadow = true; G.add(M0); S.add(G);
     return { G, tick: () => { const on = Math.hypot(cam.position.x - 1400, cam.position.z - 3800) < 4200; if (on !== G.visible) G.visible = on } }
   }
   return { build }

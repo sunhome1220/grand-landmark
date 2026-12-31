@@ -9,6 +9,7 @@
 - `index.html`：主頁面與控制列
 - `css/style.css`（基本）、`css/panels.css`（面板、標籤）、`css/layout.css`（手機與橫拿版面，最後載入）
 - `data/terrain.js`、`data/geo.js`：地形高程、YouBike 與戶別資料
+- `js/boot-cache.js`：更新時先顯示剛才的畫面、把年份比對的結果存在瀏覽器（改到的物件才重算）
 - `js/`：依 `index.html` 的順序載入，前面的檔案不能在載入當下用到後面檔案的東西
 - 文化路二段、雄鋒西南側 11 棟舊大樓的外牆與屋頂：`js/wenhua-towers.js`（依據、推估處在檔頭；取代 `data/near1k.js` 同編號的素色輪廓，看過去年份時整棟收起來）
 - 龍山寺前的艋舺公園（2026/10 改造後）：`js/bangka-park.js`；改造前（2005–2025）：`js/bangka-park-old.js`；更早的水池、公園、龍山商場、綠地：`js/bangka-park-hist.js`（依據、推估處在檔頭；照年份自動換，搜尋面板也能手動切換）
@@ -25,7 +26,7 @@
 
 建築的開工、完工時間寫在 `data/dates.js`（來源與推估規則在檔頭），`js/years.js` 依年份顯示未開工、施工中、完工；四張實景照量到的工地進度在同檔的 `YRO`。一般房子的完工年在 `data/years-old.js`（內政部實價登錄、新北市使用執照），由 `js/years-old.js` 在第一次看過去的年份時載入；查不到的照現況顯示。
 
-單一程式檔以 30 KB 左右為原則，明顯超過就依功能拆開；`vent`、`interior-plans`、`southwest`、`hq` 內容單一，暫不拆（`data/` 是工具產生的資料，不受此限）。新增檔案要同時加進 `index.html` 和 `tools/bump_version.js`。
+單一程式檔以 30 KB 左右為原則，明顯超過就依功能拆開；`vent`、`interior-plans`、`southwest`、`hq` 內容單一，暫不拆（`data/` 是工具產生的資料，不受此限）。新增檔案要加進 `index.html`（歷史頁也用到的，再加進 `taipei/index.html`）；版本號由 `tools/bump_version.js` 自動涵蓋 `css/`、`data/`、`js/` 的檔案。
 - `og.png`：分享預覽圖
 - `version.js`：版本號與更新提示（由工具產生，勿手動修改）
 
@@ -38,7 +39,7 @@ python -m http.server 8000
 
 ## 改版同步版本號
 
-修改程式後執行以下任一指令，自動更新 `version.js` 與 `index.html` 的 `?v=` 快取參數：
+修改程式後執行以下任一指令，自動更新 `version.js`、`js/filever.js` 與網頁的 `?v=` 快取參數。每個檔案各有自己的版本（最後修改的版本號-內容指紋），沒改的檔案版本不變，使用者更新時只下載有改的。程式裡之後才載入的檔案，網址用 `fileUrl('js/…')` 取得：
 
 ```bash
 node tools/bump_version.js 2026-xx-xx.xxxx "更新說明"
