@@ -19,7 +19,9 @@ FC.LM = [
   { n: '接官亭', y: 1884, E: FC.E(1884, 1901), at: [-255, 8, -768], box: null },
   { n: '河溝口引水道', y: 1882, E: FC.E(1882, 1903), at: [-590, 6, -782], box: null },
   { n: '臺灣博物館', y: 1915, E: FC.E(1913, null), at: [184, 34, -150], box: [184, -150, 84, 28, 20] },
-  { n: '總統府（原總督府）', y: 1919, E: FC.E(1915, null), at: [-120, 74, 160], box: [-120, 158, 80, 130, 24] },
+  { n: '總督府（今總統府）', y: 1919, f: 1, to: '此時已不叫總督府', E: [FC.e(1912.4), FC.e(1945.97)], at: [-90, 71, 161], box: [-120, 158, 80, 130, 24] },
+  { n: '總統府（原總督府）', y: 1948, pre: [1919, '此時叫總督府'], ys: '1919 年落成，1948 年修復後改稱介壽館', f: 1, E: [FC.e(1945.97), 9], at: [-90, 71, 161], box: null },
+  { n: '總督府圖書館', y: 1915, ys: '1908 年建，1915 年起當圖書館', f: 1, to: '1945 年空襲燒毀', E: [FC.e(1907.6), FC.e(1944.53)], at: [-206, 16, 62], box: null },
   { n: '臺北公會堂', y: 1936, f: 1, to: '此時已改名中山堂', E: [FC.e(1935.7), FC.e(1945.97)], at: [-340, 29, -199], box: [-362, -205, 98, 46, 20] },
   { n: '中山堂（原公會堂）', y: 1945, pre: [1936, '此時叫臺北公會堂'], ys: '1936 年落成，1945 年改名', f: 1, E: [FC.e(1945.97), 9], at: [-340, 29, -199], box: null },
   { n: '孫中山銅像', y: 1949, f: 1, E: [FC.e(1949.8), 9], at: [-289, 8, -259], box: null },
@@ -28,7 +30,7 @@ FC.LM = [
   { n: '臺北車站（第二代）', y: 1901, f: 1, to: '此時已改建成新車站', E: [FC.e(1901.6), FC.e(1939)], at: [192, 24, -667], box: null },
   { n: '臺北車站（第三代）', y: 1940, f: 1, to: '此時已改建成新車站', E: [FC.e(1940), FC.e(1986.2)], at: [192, 22, -667], box: null },
   { n: '臺北車站', y: 1989, f: 1, E: [FC.e(1989.7), 9], at: [386, 54, -712], box: [386, -712, 149, 110, 46] },
-  { n: '鐵道飯店', y: 1908, f: 1, E: [FC.e(1908.8), FC.e(1945.4)], at: [204, 24, -512], box: null },
+  { n: '鐵道飯店', y: 1908, f: 1, to: '1945 年空襲燒毀', E: [FC.e(1908.8), FC.e(1944.53)], at: [204, 24, -512], box: null },
   { n: '鐵道部', y: 1919, f: 1, E: [FC.e(1919), 9], at: [-185, 19, -809], box: [-200, -815, 50, 50, 14] },
   { n: '臺北郵局', y: 1930, f: 1, E: [FC.e(1930), 9], at: [-158, 27, -648], box: null },
   { n: '撫臺街洋樓', y: 1910, f: 1, E: [FC.e(1910), 9], at: [-238, 15, -592], box: null },
@@ -136,7 +138,8 @@ FC.town = () => {
   FC.TREE = TR;
   /* 1884、1895、1909 是常停下來看的年份，房子不要剛好長到一半（只露屋頂）：那幾年前後才開始長或開始拆的，挪到已經長滿或還沒開始 */
   for (const l of [...L1, L2, L3]) for (const q of l) q.E = FC.rest(q.E);
+  for (let i = tr.length; i--;) if (!FC.keepOff(tr[i])) tr[i].s = .01;
   GY.inst(TR('#5d7a42'), [...tr.filter((t, i) => !t.b && i % 3), ...isl], [FC.root]); GY.inst(TR('#7b9550', true), tr.filter((t, i) => t.b || i % 3 === 0), [FC.root]);
-  G1.forEach((g, i) => GY.inst(g, L1[i], [FC.root])); GY.inst(G2, L2, [FC.root]); GY.inst(G3, L3, [FC.root]); GY.inst(G4, L4, [FC.root]); FC.count = { shop: L1.map(l => l.length), l2: L2.length, farm: L3.length, tree: tr.length, mer: 0 };
+  G1.forEach((g, i) => GY.inst(g, L1[i], [FC.root])); GY.inst(G2, L2, [FC.root]); GY.inst(G3, L3.filter(FC.keepOff), [FC.root]); GY.inst(G4, L4.filter(FC.keepOff), [FC.root]); FC.count = { shop: L1.map(l => l.length), l2: L2.length, farm: L3.length, tree: tr.length, mer: 0 };
   B.done([FC.root])
 };

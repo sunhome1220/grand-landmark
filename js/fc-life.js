@@ -737,5 +737,6 @@ FC.life = () => {
       for (const m of grp.meshes) m.instanceMatrix.needsUpdate = true;
     }
   };
+  FC.KIT = { person, geoLimb, walkMats, prepPath };   /* js/timeline-evt.js 的進城隊伍用同一套人偶 */
   FC.tick(0);
 };
