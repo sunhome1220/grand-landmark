@@ -1,4 +1,4 @@
 // 由 tools/sync.sh（tools/bump_version.js）產生，請勿手動修改
-const VERSION = '2026-12-31.1554';
-const HASH = 'e4d717f0';
-const NOTE = "時間軸裡的重要建築不再一年就整座出現：台北城的城牆城門、官署、廟宇、博物館、郵局、車站等，和貴陽街的祖師廟、青山宮，會先動工搭架、再完工，之後才加蓋；查不到動工年的往前推一到三年，工地樣子是示意。";
+const VERSION = '2026-12-31.1602';
+const HASH = '7c3bd510';
+const NOTE = "";
