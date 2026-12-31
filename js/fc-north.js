@@ -136,6 +136,7 @@ FC.plaques = (targets, timeline) => {
     if (g.re) { const [ea, eb] = FC.S(1966, null); for (const s of [-1, 1]) putBoard(g, g.pl, 'eave', 3.2, 1.2, bh + 1.14, s * (hd + .21), s, ea, eb, true) }
     wallFace(g);
   }
+  FC.HALL.sheet(targets, timeline);
 };
 
 /* ---------- 共用道路／高架橋工具（主頁 FC.home() 與時間軸 fc-west.js 共用） ---------- */
@@ -872,6 +873,7 @@ FC.gatesEnv = B => {
     B.g = 0;
     B.cyl(f, 18, 0, 27.65, 7.6, .6, 3.8, RFG, 8);
     B.cyl(f, 18, 0, 31.4, .55, .18, 1.3, C('#c4a44e'), 8);
+    FC.HALL.build(B, f);   /* 一樓大廳（js/fc-court.js） */
     up();
   }
 
