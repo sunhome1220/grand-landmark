@@ -1,0 +1,21 @@
+/* 新碩鼎和：門口按鈕、密碼框、進門後的控制列（沿用 css/parking.css 的樣式） */
+#bldp #dg-c{margin-top:8px}#bldp #dg-c button{min-height:36px}
+#dg-lock{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100% - 20px));box-sizing:border-box;padding:14px 16px 16px;border-radius:18px;background:rgba(17,22,28,.95);box-shadow:0 10px 34px rgba(0,0,0,.45);pointer-events:auto}
+#dg-lock p{margin:0 0 10px;font-size:14px;line-height:1.55;color:#c5ced3}
+.dg-in{display:flex;gap:8px}.dg-in input{flex:1;min-width:0;height:48px;box-sizing:border-box;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(8,12,16,.8);color:#fff;font:600 18px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;padding:0 12px}
+#pkui .dg-in button{min-height:48px;padding:0 12px}
+.dg-keep{display:flex;align-items:center;gap:9px;min-height:44px;font-size:14px}.dg-keep input{width:20px;height:20px;accent-color:#c99a3f}
+#dg-err{min-height:0;margin:0;font-size:14px;color:#ffb3a6}#dg-err:not(:empty){margin:8px 0 0}
+#dg-pick{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));width:min(430px,calc(100% - 16px));max-height:calc(100% - 70px);box-sizing:border-box;padding:12px 14px 14px;border-radius:18px;background:rgba(17,22,28,.94);box-shadow:0 10px 34px rgba(0,0,0,.45);pointer-events:auto;overflow:auto;touch-action:manipulation}
+#dg-pick .pk-lv button{--c:#c68a45}
+#dg-hud,#dg-walk{position:absolute;inset:0}
+#pkui .dg-f{background:#c68a45;padding:6px 13px;border-radius:10px;font-size:18px;text-shadow:none}
+#dg-hud.fin .pk-ctl{display:none}
+.dg-stops{position:absolute;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:0 10px;pointer-events:none}
+#pkui .dg-stops button{pointer-events:auto;padding:0 11px}#pkui .dg-stops button.on{background:#c99a3f;border-color:#e6c57f;color:#1a1408}
+#pkui .dg-x{min-width:44px;padding:0}
+body.dglock #bar,body.dglock #cap,body.dglock #mm,body.dglock #bldp,body.dglock #drn,body.dglock #homep,body.dglock #automv{visibility:hidden}body.dglock #a2hs{display:none!important}
+@media (orientation:landscape) and (max-height:560px){
+  #dg-pick{left:auto;right:calc(8px + env(safe-area-inset-right,0px));transform:none;width:min(560px,calc(100% - 16px));max-height:calc(100% - 12px);bottom:6px;padding:6px 12px 8px}
+  #dg-lock{padding:10px 14px 12px}
+}

@@ -80,5 +80,7 @@ const PKD = (() => {
   document.getElementById('v-drive').addEventListener('click', () => show(true));
   /* 不管從按鈕、標籤還是分享連結到入口都打開；換到別的視角就收起 */
   let was = ''; setInterval(() => { if (st.on) return; if (curK === 'drive' && was !== 'drive') show(true); else if (st.open && curK !== 'drive') show(false); was = curK }, 300);
-  return { st, get on() { return st.on }, frame, show, start, stop, draw }
+  /* 新碩鼎和（js/dinghe-drive.js）進門後也用同一個「畫面由停車場接手」的開關 */
+  const other = () => typeof DHD !== 'undefined' && DHD.on;
+  return { st, get on() { return st.on || other() }, frame: dt => other() ? DHD.frame(dt) : frame(dt), show, start, stop, draw }
 })();
