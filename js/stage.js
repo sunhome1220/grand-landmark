@@ -9,9 +9,10 @@ document.getElementById('v-yb').addEventListener('click', e => { YB.visible = !Y
   window.d8Home = v => { if (!!ap.home !== v) { ap.home = v; ap() } }   /* 找我家「看整棟」站在帝景 8 後方，實體會擋住，暫時改虛線 */
 }
 document.getElementById('v-jn').addEventListener('click', e => { JN.todo.visible = !JN.todo.visible; e.currentTarget.classList.toggle('on', JN.todo.visible); e.currentTarget.textContent = '🏗 興建中・預售：' + (JN.todo.visible ? '顯示' : '隱藏'); document.body.classList.toggle('nojn', !JN.todo.visible); JN.d8.apply() });
-fwBtn.addEventListener('click', () => { FW.on = !FW.on; FW.t101 = 0; fwBtn.classList.toggle('on', FW.on); if (FW.on && !night) document.getElementById('v-night').click() });
+fwBtn.addEventListener('click', () => { FW.on = !FW.on; FW.t101 = 0; if (FW.tk) FW.tk.start(); fwBtn.classList.toggle('on', FW.on); if (FW.on && !night) document.getElementById('v-night').click() });
 /* 「大稻埕煙火」視角：順便切夜景、放煙火，從第一段開始 */
 document.getElementById('v-fwv').addEventListener('click', () => { if (!FW.on) fwBtn.click(); FW.tD = 0 });
+document.getElementById('v-tkf').addEventListener('click', () => { if (!FW.on) fwBtn.click(); FW.tk.start() });
 
 S.traverse(o => { [].concat(o.material || []).forEach(m => { if (m.__lin) return; m.__lin = 1; if (m.color) m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear() }) });
 cam.position.set(...V.aerial.p); ctl.target.set(...V.aerial.t);

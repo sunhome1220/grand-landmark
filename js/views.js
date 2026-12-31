@@ -51,6 +51,8 @@ const V = {
   entrance: { p: LW(0, 3, 44), t: LW(0, 7.5, 14) },
   shops: { p: LW(3, 2.6, 33), t: LW(11.5, 3.6, 15) },
   lobby: { p: LW(-5.2, 2, 13.5), t: LW(1.5, 3, 4.5) },
+  /* 淡江大橋煙火：橫的畫面從八里這側看整排，直的畫面從淡水老街外的河面上空順著河往橋看 */
+  get tkf() { return view.clientWidth > view.clientHeight ? { p: [-4150, 150, -13850], t: [-4620, 215, -15400] } : { p: [-3300, 130, -14350], t: [-4900, 230, -15500] } },
   get a1f() { return AMEN.view(1) }, get a2f() { return AMEN.view(2) }, get a3f() { return AMEN.view(3) },
   plan: { p: [sx + 120, 2300, sz + 40], t: [sx + 120, 0, sz] },
   /* 台北市新高樓：信義計畫區從江子翠方向（西側）看、台北車站從南側看 */

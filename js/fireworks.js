@@ -15,7 +15,7 @@ void main(){float m=uMode,q0=aQ.x,q1=aQ.y,kk=m>7.5?fract(aQ.x*7.3+aQ.z):aQ.z,lag
  else if(m<2.5){p=sh(aD*vec3(1.,.75,1.),t,3.4,7.,.75);a=.75;}         /* 2 柳樹（金色下垂） */
  else if(m<3.5){float an=atan(aD.z,aD.x);vec3 d=vec3(cos(an),sin(an)*cos(uAx.x),sin(an)*sin(uAx.x))*(.92+.08*q0);p=sh(d,t,2.9,8.,1.1);}  /* 3 環 */
  else if(m<4.5){float s=clamp(t*1.3-q0*.9,0.,1.2);p=uC+(uAx+aD*.12)*uR*s-vec3(0.,6.*s*s,0.);a=.85;}  /* 4 外牆噴射彗星 */
- else if(m<5.5){float tt=max(0.,t-q1*1.2);p=uC+uAx*(q0-.5)*uR+aD*1.5-vec3(0.,4.5*tt*tt,0.);a=.8*(.7+.3*sin(t*40.+q0*30.));} /* 5 瀑布 */
+ else if(m<5.5){float tt=max(0.,t-q1*1.2);p=uC+vec3(uAx.x,0.,uAx.z)*(q0-.5)*uR+aD*1.5-vec3(0.,4.5*tt*tt+uAx.y*fract(q1*7.3+aD.x*5.1),0.);a=.8*(.7+.3*sin(t*40.+q0*30.));} /* 5 瀑布（uAx.y＝整片布幕的高度，0 是一條線往下掉） */
  else if(m>7.5){   /* 8 彗星：一道亮線斜射，後面拖火花（照 2013 年大稻埕實景照） */
   float s=max(0.,t),g=1.-exp(-1.5*s),v=q0*q0;vec3 h=uC+uAx*uR*1.25*g-vec3(0.,5.*s*s,0.);p=h+aD*(.8+v*5.)*min(1.,s)-vec3(0.,v*3.*s,0.);a=.55*exp(-v*1.2)*(1.-kk*.3);}
  else if(m>6.5){   /* 7 扇形：從每節斗口向外張開的一束束彗星，先直後彎（照 2023、2026 跨年實景照） */
@@ -109,7 +109,7 @@ FW.DD=[[25.0512,121.5014],[25.0538,121.5028],[25.0564,121.5041]].map(p=>GEO(...p
  EV.push([42.6,()=>{for(let i=0;i<8;i++)fanSec(i,SILV,GOLD,76,false)}]);
  EV.push([45,()=>setSign('')]);
  EV.sort((a,b)=>a[0]-b[0]);FW.LEN=52;FW.EV=EV;
- FW.tick=dt=>{if(FW.on){for(const s of FW.shows){s.acc=(s.acc||0)+dt*s.rate;while(s.acc>1){s.acc-=1;const q=s.pick();FW.shell(...q,{mode:RIVER[Math.floor(Math.random()*RIVER.length)]})}}
+ FW.tick=dt=>{const tk=FW.on&&FW.tk&&FW.tk.near()&&!(typeof TL!=='undefined'&&TL.on);if(tk){FW.tk.tick(dt);FW.sign.visible=false}else if(FW.on){for(const s of FW.shows){s.acc=(s.acc||0)+dt*s.rate;while(s.acc>1){s.acc-=1;const q=s.pick();FW.shell(...q,{mode:RIVER[Math.floor(Math.random()*RIVER.length)]})}}
      {const a0=FW.tD;FW.tD=(FW.tD+dt)%FW.LEND;const a1=FW.tD;for(const[a,f]of FW.EVD)if(a1>=a0?(a>a0&&a<=a1):(a>a0||a<=a1))f()}
      const t0=FW.t101;FW.t101=(FW.t101+dt)%FW.LEN;const t1=FW.t101;for(const[a,f]of FW.EV)if(t1>=t0?(a>t0&&a<=t1):(a>t0||a<=t1))f();
      const d=Math.hypot(T101[0]-cam.position.x,T101[1]-cam.position.z);FW.sign.position.set(T101[0]+(cam.position.x-T101[0])/d*31,302,T101[1]+(cam.position.z-T101[1])/d*31);FW.sign.scale.set(46,23,1)}

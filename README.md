@@ -22,6 +22,7 @@
   - 氣流：`vent`、`airflow-base／field／cook／smoke／legend`、`airflow`，共用物件是 `AIRX`
   - 操作：`labels`、`views`、`panels`、`lighting`、`hq`、`install`、`stage`、`walk`、`airflow-ui`、`app`（主迴圈）
   - 搜尋建案：`find-items`、`find-sight`、`find-view`、`find`，共用物件是 `FINDX`；歷史頁（`taipei/` 與時間軸模式）的搜尋是 `history-find`
+  - 淡江大橋、河口兩岸、新北跨河煙火：`danjiang`（鏡頭靠近才載入 `data/danjiang.js`）
   - 可拖曳的空拍機（3D 頁與歷史頁共用，螢幕搖桿／鍵盤／手把，飛行中可換年代、可搜尋）：`js/drone.js`、`css/drone.css`；錄影模式的手把空拍機是另一支 `timeline-fly`
   - 101 點燈自訂文字：`js/light101.js`、`css/light101.css`（官方規則與推估處在檔頭；要亮哪幾面改 `FACES`）
 

@@ -88,6 +88,7 @@ const LOADP = (() => {
     'js/skyline.js': '台北市天際線|75',
     'js/terrain.js': '學校、捷運站、橋與遠山|85',
     'js/fireworks.js': '煙火',
+    'js/danjiang.js': '淡江大橋與跨河煙火',
     'js/traffic.js': '車流與路燈|15',
     'js/streetside.js': '人行道與行道樹',
     'js/southwest.js': '萬華、中和街區|1210',
@@ -231,7 +232,8 @@ const LOADP = (() => {
    },
    more: {
     'data/years-old.js': '老房子的完工年',
-    'data/cityxy.js': '台北 101 周邊街區'
+    'data/cityxy.js': '台北 101 周邊街區',
+    'data/danjiang.js': '淡水河口兩岸'
    }
   };
   /* 名稱表結束 */

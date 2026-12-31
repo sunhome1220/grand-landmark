@@ -63,14 +63,8 @@ const TER={};
  TER.at=(x,z)=>{const lo=x/100890+121.4766518,la=25.0342874-z/111320,q=FP.find(q=>la>q.la0&&la<q.la1&&lo>q.lo0&&lo<q.lo1);if(!q)return 0;const u=(lo-q.lo0)/(q.lo1-q.lo0)*(q.NX-1),v=(q.la1-la)/(q.la1-q.la0)*(q.NZ-1),i=Math.min(q.NX-2,u|0),j=Math.min(q.NZ-2,v|0),a=u-i,b=v-j,g=(m,n)=>q.H[n*q.NX+m];return(g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b+1};
  /* 標籤高度：取細網格 200 m 內最高點 */
  TER.peak=(lat,lon)=>{const[x,z]=GEO(lat,lon),q=FP.find(q=>lat>q.la0&&lat<q.la1&&lon>q.lo0&&lon<q.lo1);if(!q)return[x,coarse(lat,lon),z];let h=0;const i0=Math.round((lon-q.lo0)/(q.lo1-q.lo0)*(q.NX-1)),j0=Math.round((q.la1-lat)/(q.la1-q.la0)*(q.NZ-1));for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)h=Math.max(h,q.H[(j0+b)*q.NX+i0+a]||0);return[x,h,z]}}
-/* ---------- 淡江大橋（淡水河口，單塔不對稱斜張橋，主塔 211 m，Zaha Hadid 事務所設計；位置為概略） ---------- */
-const TK={};
-{const[ax,az]=GEO(25.1786,121.4212),[bx,bz]=GEO(25.1705,121.4128),A=new T.Vector3(ax,0,az),B=new T.Vector3(bx,0,bz),u=B.clone().sub(A).normalize(),n=new T.Vector3(-u.z,0,u.x);
- const tM=new T.MeshStandardMaterial({color:0xf0f0ee,roughness:.4,emissive:0xffffff,emissiveIntensity:0});nightMats.push(tM);
- const L=A.distanceTo(B),py=A.clone().addScaledVector(u,175);
- const d=new T.Mesh(new T.BoxGeometry(L,2.5,24),tM);d.position.copy(A).add(B).multiplyScalar(.5).setY(22);d.rotation.y=-Math.atan2(u.z,u.x);S.add(d);
- for(const s of[-1,1]){const m=new T.Mesh(new T.CylinderGeometry(1.5,5,211,6),tM);m.position.copy(py).addScaledVector(n,s*4).setY(105);m.rotation.set(0,0,0);m.rotateOnWorldAxis(n,s*0.02);S.add(m)}
- TK.c=py;TK.u=u}
+/* ---------- 淡江大橋主塔的位置與橋的走向（標籤、煙火、視角共用）；橋和兩岸在 js/danjiang.js ---------- */
+const TK={c:new T.Vector3(-5932,0,-15724),u:new T.Vector3(.2425,0,-.9701)};
 /* ---------- 夜間燈光：101 依星期換色（一紅、二橙、三黃、四綠、五藍、六靛、日紫），雙星為示意 ---------- */
 const NL=new T.Group();NL.visible=false;S.add(NL);NP.reg(i=>NL.traverse(m=>{if(m!==NL)m.visible=i===0}));
 {const wm=new T.LineBasicMaterial({color:0xfff2d8,fog:false});
