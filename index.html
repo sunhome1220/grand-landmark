@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="css/timeline.css?v=2026-12-31.2137-7a0c5675">
   <link rel="stylesheet" href="css/years.css?v=2026-12-31.1856-268f1f0e">
   <link rel="stylesheet" href="css/light101.css?v=2026-12-31.2137-cb17f3ce">
-  <link rel="stylesheet" href="css/drone.css?v=2026-12-31.1952-3bb6b266">
+  <link rel="stylesheet" href="css/drone.css?v=2026-12-31.2151-7398115b">
 </head>
 
 <body>
@@ -72,6 +72,7 @@
       <button id="v-fs" aria-label="全螢幕"><span>全螢幕</span></button>
       <button id="v-more" aria-expanded="false" aria-label="更多工具"><span>工具</span></button>
       <div id="togm" hidden role="menu">
+        <a id="v-taipei" href="taipei/">🏛 歷史模式</a>
         <button id="v-night">🌙 夜景</button>
         <div id="npr" hidden role="group" aria-label="夜景時段"><button data-np="0">18–21</button><button data-np="1">21–24</button><button data-np="2">0–6 點</button></div>
         <button id="v-fw">🎆 煙火</button>
@@ -84,7 +85,6 @@
         <button id="v-canal">💧 舊水圳疊圖</button>
         <button id="v-lens" type="button">📷 鏡頭焦段與光圈</button>
         <button id="v-rec">🎬 導演錄影</button>
-        <a id="v-taipei" href="taipei/">🏛 大台北歷史 3D 專版</a>
         <button id="v-info">📋 建案資料</button>
         <button id="v-log">📝 更新紀錄</button>
         <button id="v-app" hidden aria-label="加到主畫面">📲 加到主畫面</button>
@@ -345,6 +345,7 @@
         <button id="v-sunset" data-g="vw">🌇 頂樓夕陽</button>
         <button id="v-moon" data-g="vw">🌕 中秋賞月</button>
         <button id="v-fwv" data-g="vw">🎆 大稻埕煙火</button>
+        <button id="v-tkf" data-g="vw">🎆 淡江大橋煙火</button>
         <button id="v-tk" data-g="vw">望淡江大橋</button>
         <button id="v-mtn" data-g="vw">望大屯山</button>
         <button id="v-bq" data-g="vw">望新板特區</button>
@@ -574,12 +575,12 @@
   <div id="moon-info"></div>
   <button id="moon-hq" type="button">📷 出高畫質圖</button>
 </div>
-<script src="js/loadbar.js?v=2026-12-31.2144-ab661c6a"></script>
+<script src="js/loadbar.js?v=2026-12-31.2151-01b3d461"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="js/filever.js?v=2026-12-31.2144-5a35e67b"></script>
+  <script src="js/filever.js?v=2026-12-31.2151-54be920c"></script>
   <script src="js/boot-cache.js?v=2026-12-31.1743-5fab7425"></script>
   <script src="js/share-boot.js?v=2026-12-31.9999-ab4f2518"></script>
   <script src="data/terrain.js?v=2026-12-31.9999-764bcf51"></script>
@@ -654,8 +655,9 @@
   <script src="js/roofs.js?v=2026-12-31.9999-2eb4239f"></script>
   <script src="js/surroundings.js?v=2026-12-31.9999-2823d6af"></script>
   <script src="js/skyline.js?v=2026-12-31.9999-99cb18db"></script>
-  <script src="js/terrain.js?v=2026-12-31.9999-70aea4ac"></script>
-  <script src="js/fireworks.js?v=2026-12-31.9999-ba726868"></script>
+  <script src="js/terrain.js?v=2026-12-31.2148-17a78bf8"></script>
+  <script src="js/fireworks.js?v=2026-12-31.2148-520f10dd"></script>
+  <script src="js/danjiang.js?v=2026-12-31.2148-2bf09409"></script>
   <script src="js/traffic.js?v=2026-12-31.9999-71e2ce5f"></script>
   <script src="js/streetside.js?v=2026-12-31.9999-f658a99c"></script>
   <script src="js/southwest.js?v=2026-12-31.9999-c54920e8"></script>
@@ -688,12 +690,12 @@
   <script src="js/airflow.js?v=2026-12-31.9999-f9cf809c"></script>
   <script src="js/labels.js?v=2026-12-31.9999-18eee7ea"></script>
   <script src="js/streetnames.js?v=2026-12-31.9999-edd038cc"></script>
-  <script src="js/views.js?v=2026-12-31.9999-1c52c335"></script>
+  <script src="js/views.js?v=2026-12-31.2148-ed7c8892"></script>
   <script src="js/panels.js?v=2026-12-31.9999-fcea13a9"></script>
   <script src="js/lighting.js?v=2026-12-31.1642-5318b60f"></script>
   <script src="js/hq.js?v=2026-12-31.9999-aed3aab7"></script>
   <script src="js/install.js?v=2026-12-31.9999-4ada2146"></script>
-  <script src="js/stage.js?v=2026-12-31.9999-574582b4"></script>
+  <script src="js/stage.js?v=2026-12-31.2148-972fe83b"></script>
   <script src="js/walk.js?v=2026-12-31.9999-18478a93"></script>
   <script src="js/airflow-ui.js?v=2026-12-31.9999-b34165fc"></script>
   <script src="js/parking-plan.js?v=2026-12-31.9999-ee25e889"></script>
@@ -715,19 +717,19 @@
   <script src="js/phototime.js?v=2026-12-31.9999-713c0eed"></script>
   <script src="js/find-items.js?v=2026-12-31.9999-d07314d5"></script>
   <script src="js/find-sight.js?v=2026-12-31.9999-fcd9088a"></script>
-  <script src="js/find-view.js?v=2026-12-31.1743-43b5bfab"></script>
-  <script src="js/find.js?v=2026-12-31.1743-4b4971a5"></script>
-  <script src="js/history-find.js?v=2026-12-31.9999-ac3ed22c"></script>
+  <script src="js/find-view.js?v=2026-12-31.2148-6b3342bd"></script>
+  <script src="js/find.js?v=2026-12-31.2148-f71edcc2"></script>
+  <script src="js/history-find.js?v=2026-12-31.2148-e67deacf"></script>
   <script src="data/dates.js?v=2026-12-31.9999-ca6824a5"></script>
   <script src="js/years-old.js?v=2026-12-31.1743-16074e70"></script>
   <script src="js/years.js?v=2026-12-31.1856-ea81fa9b"></script>
   <script src="js/river-streaks.js?v=2026-12-31.9999-75d03c88"></script>
   <script src="js/river.js?v=2026-12-31.9999-9f524abc"></script>
   <script src="js/light101.js?v=2026-12-31.2137-381ad739"></script>
-  <script src="js/caption.js?v=2026-12-31.9999-22361ca1"></script>
+  <script src="js/caption.js?v=2026-12-31.2148-6f5e2b2f"></script>
   <script src="js/share.js?v=2026-12-31.2137-2fb22819"></script>
   <script src="js/back.js?v=2026-12-31.9999-2fbf05cc"></script>
-  <script src="js/drone.js?v=2026-12-31.1856-9725c1ab"></script>
+  <script src="js/drone.js?v=2026-12-31.2148-e1cbe195"></script>
   <script src="js/automove.js?v=2026-12-31.1856-14ce5862"></script>
   <div id="clog" hidden role="dialog" aria-labelledby="clog-t">
     <div class="clog-h"><b id="clog-t"></b><button id="clog-x" type="button" aria-label="關閉">✕</button></div>
@@ -740,7 +742,7 @@
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版時「重新整理」鈕變紅（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-31.2144', NOTE = "新碩鼎和的大門和停車場入口做出來了，兩道門都要輸入密碼才會開", box = document.getElementById('newver');
+      const VERSION = '2026-12-31.2151', NOTE = "重畫淡江大橋和淡水河口，可以看新北跨河煙火（示意）；空拍機飛行中能搜尋地點、最遠飛到淡江大橋；3D 和歷史模式能從選單互相切換。", box = document.getElementById('newver');
       try {
         const seen = localStorage.getItem('qiaolian-seen-ver');
         if (seen && seen !== VERSION) window.__seenVer = seen;   /* js/changelog.js 依此列出最近幾次更新 */
@@ -764,7 +766,7 @@
       }
     })();
   </script>
-  <script src="data/changelog.js?v=2026-12-31.2144-1a58440a"></script>
+  <script src="data/changelog.js?v=2026-12-31.2151-c35d1d55"></script>
   <script src="js/changelog.js?v=2026-12-31.9999-2a8c2355"></script>
 </body>
 

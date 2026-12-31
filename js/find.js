@@ -35,8 +35,19 @@ const FIND = (() => {
     if (!r.length) { const p = document.createElement('p'); p.textContent = '找不到。可以只打一兩個字，例如「新濠」「帝景」「101」。'; ls.appendChild(p); return }
     r.forEach((i, k) => { if (rec.length && k === 0) head('最近搜尋', true); if (rec.length && k === rec.length) head('全部建案（由近到遠）'); const b = document.createElement('button'), a = document.createElement('b'), s = document.createElement('span'); b.type = 'button'; a.textContent = i.n; s.textContent = [i.s, dist(i)].filter(Boolean).join('・'); b.append(a, s); b.addEventListener('click', () => pick(i)); ls.appendChild(b) }); ls.scrollTop = 0
   }
-  function open() { if (typeof closeTogM === 'function') closeTogM(); if (MODE !== 'full') setMode('full'); if (curT === 'a7') tab('nbh'); fp.hidden = false; inp.value = ''; list(); inp.focus({ preventScroll: true }) }
-  function pick(i, quiet) { fp.hidden = true; inp.blur(); if (typeof MYHOME !== 'undefined' && MYHOME.state.on) MYHOME.exit(); if (i.go) { if (st.cur) close(); go(i.go); return } if (i.k !== 'p') { if (/規劃/.test(i.s)) { if (!JN.plan.visible && !JN.d8.dash.visible) setD8('solid') } else if (i !== items[0] && /興建|預售/.test(i.s) && !JN.todo.visible) $('v-jn').click() } if (i.yb && !YB.visible) $('v-yb').click(); if (!quiet && typeof YRS !== 'undefined') YRS.want(i); st.cur = i; if (!quiet) histSave([i.n, ...hist.filter(n => n !== i.n)].slice(0, 8)); other(); mark(i); show('out'); if (!raf) { raf = 1; follow() } }
+  function open() { if (typeof closeTogM === 'function') closeTogM(); if (!flying()) { if (MODE !== 'full') setMode('full'); if (curT === 'a7') tab('nbh') } fp.hidden = false; inp.value = ''; list(); inp.focus({ preventScroll: true }) }
+  const shut = () => { fp.hidden = true; inp.blur() };
+  /* 空拍機飛行中（js/drone.js）：選了就飛過去，不開建案卡、不換視角；降落後標示還原成起飛前的 */
+  const flying = () => typeof DRONE !== 'undefined' && DRONE.on, V3 = q => new T.Vector3(...q);
+  function fly(i) {
+    shut(); reveal(i); YRS.want(i); if (i.x > 4200) CITYNEAR.load(true).catch(() => window.__share.toast('台北市區的建物沒載到，請檢查網路')); remember(i); mark(i); const q = FINDX.outside(i); if (view.clientHeight <= 500) q.t[1] += i.h * .2;   /* 橫拿：往上看一點，標籤才不會被上方的高度字擋住 */
+   
+    DRONE.visit(V3(q.p), V3(q.t), () => { const c = st.cur; if (!c) { unmark(); return } mark(c); if (st.view !== 'out') { FINDX.mk.visible = false; if (FINDX.lab) FINDX.lab.mx = 0 } })
+  }
+  /* 規劃中、興建中、YouBike 平常可能沒顯示：選到時打開 */
+  function reveal(i) { if (i.k !== 'p') { if (/規劃/.test(i.s)) { if (!JN.plan.visible && !JN.d8.dash.visible) setD8('solid') } else if (i !== items[0] && /興建|預售/.test(i.s) && !JN.todo.visible) $('v-jn').click() } if (i.yb && !YB.visible) $('v-yb').click() }
+  const remember = i => histSave([i.n, ...hist.filter(n => n !== i.n)].slice(0, 8));
+  function pick(i, quiet) { if (flying()) { fly(i); return } fp.hidden = true; inp.blur(); if (typeof MYHOME !== 'undefined' && MYHOME.state.on) MYHOME.exit(); if (i.go) { if (st.cur) close(); go(i.go); return } reveal(i); if (!quiet && typeof YRS !== 'undefined') YRS.want(i); st.cur = i; if (!quiet) remember(i); other(); mark(i); show('out'); if (!raf) { raf = 1; follow() } }
   /* 按 ✕ 只收起卡片與金框，鏡頭留在原地（Sean 2026/12/23） */
   function indoorOff() { if (curK === 'bld') raf = requestAnimationFrame(() => { raf = 0; indoorOff() }); else { indoor(); raf = 0 } }   /* 收起卡片後鏡頭還在原地：離開這個視角才還原 */
   function close() { unmark(); st.cur = null; bp.hidden = true; other() }
@@ -109,5 +120,5 @@ const FIND = (() => {
   $('v-obs').addEventListener('click', () => { pick(T101I); CITYNEAR.load(true).catch(() => { }); obs(91, 0) });
   setTimeout(() => CITYNEAR.load().catch(() => { }), 5000);
   Object.assign(FINDX, { ofLabel });
-  return { leave, page, place, dump, roof, stroll, hidden, ofLabel, hasView, code, restore, title, items, search, pick, show, W, get state() { return st } }
+  return { open, shut, leave, page, place, dump, roof, stroll, hidden, ofLabel, hasView, code, restore, title, items, search, pick, show, W, get state() { return st } }
 })();

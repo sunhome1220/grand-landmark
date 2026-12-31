@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="css/timeline.css?v=2026-12-31.2137-7a0c5675">
   <link rel="stylesheet" href="css/years.css?v=2026-12-31.1856-268f1f0e">
   <link rel="stylesheet" href="css/light101.css?v=2026-12-31.2137-cb17f3ce">
-  <link rel="stylesheet" href="css/drone.css?v=2026-12-31.1952-3bb6b266">
+  <link rel="stylesheet" href="css/drone.css?v=2026-12-31.2151-7398115b">
 </head>
 
 <body class="his-entry">
@@ -43,6 +43,7 @@
       <button id="v-gps" type="button" aria-label="現在位置" title="定位到我現在的位置"><span>定位</span></button>
       <button id="v-more" type="button" aria-expanded="false" aria-label="選項" title="選項"><span>選項</span></button>
       <div id="togm" hidden role="menu">
+        <a id="v-main" href="./">🏙 原 3D 模式</a>
         <button id="v-tl-lab" type="button" class="on">🏷 標籤：顯示</button>
         <button id="v-tl-sun" type="button" class="on">🌅 日照流動：開</button>
         <button id="v-tl-fw" type="button">🎆 煙火：關</button>
@@ -87,12 +88,12 @@
   </div>
   <div id="newver" hidden></div>
 
-  <script src="js/loadbar.js?v=2026-12-31.2144-ab661c6a"></script>
+  <script src="js/loadbar.js?v=2026-12-31.2151-01b3d461"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="js/filever.js?v=2026-12-31.2144-5a35e67b"></script>
+  <script src="js/filever.js?v=2026-12-31.2151-54be920c"></script>
   <script src="js/boot-cache.js?v=2026-12-31.1743-5fab7425"></script>
   <script src="js/share-boot.js?v=2026-12-31.9999-ab4f2518"></script>
   <script src="data/terrain.js?v=2026-12-31.9999-764bcf51"></script>
@@ -166,8 +167,8 @@
   <script src="js/roofs.js?v=2026-12-31.9999-2eb4239f"></script>
   <script src="js/surroundings.js?v=2026-12-31.9999-2823d6af"></script>
   <script src="js/skyline.js?v=2026-12-31.9999-99cb18db"></script>
-  <script src="js/terrain.js?v=2026-12-31.9999-70aea4ac"></script>
-  <script src="js/fireworks.js?v=2026-12-31.9999-ba726868"></script>
+  <script src="js/terrain.js?v=2026-12-31.2148-17a78bf8"></script>
+  <script src="js/fireworks.js?v=2026-12-31.2148-520f10dd"></script>
   <script src="js/traffic.js?v=2026-12-31.9999-71e2ce5f"></script>
   <script src="js/streetside.js?v=2026-12-31.9999-f658a99c"></script>
   <script src="js/southwest.js?v=2026-12-31.9999-c54920e8"></script>
@@ -193,14 +194,14 @@
   <script src="js/river.js?v=2026-12-31.9999-9f524abc"></script>
   <script src="js/light101.js?v=2026-12-31.2137-381ad739"></script>
   <script src="js/refresh.js?v=2026-12-31.9999-75dd94be"></script>
-  <script src="js/history-find.js?v=2026-12-31.9999-ac3ed22c"></script>
-  <script src="js/drone.js?v=2026-12-31.1856-9725c1ab"></script>
+  <script src="js/history-find.js?v=2026-12-31.2148-e67deacf"></script>
+  <script src="js/drone.js?v=2026-12-31.2148-e1cbe195"></script>
   <script src="js/automove.js?v=2026-12-31.1856-14ce5862"></script>
   <script src="js/history-app.js?v=2026-12-31.1719-3063c49a"></script>
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版時「重新整理」鈕變紅（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-31.2144', NOTE = "新碩鼎和的大門和停車場入口做出來了，兩道門都要輸入密碼才會開", box = document.getElementById('newver');
+      const VERSION = '2026-12-31.2151', NOTE = "重畫淡江大橋和淡水河口，可以看新北跨河煙火（示意）；空拍機飛行中能搜尋地點、最遠飛到淡江大橋；3D 和歷史模式能從選單互相切換。", box = document.getElementById('newver');
       try {
         const seen = localStorage.getItem('taipei-seen-ver');
         if (seen && seen !== VERSION) window.__seenVer = seen;   /* js/changelog.js 依此列出最近幾次更新 */
@@ -231,7 +232,7 @@
       }
     })();
   </script>
-  <script src="data/changelog.js?v=2026-12-31.2144-1a58440a"></script>
+  <script src="data/changelog.js?v=2026-12-31.2151-c35d1d55"></script>
   <script src="js/changelog.js?v=2026-12-31.9999-2a8c2355"></script>
 </body>
 
