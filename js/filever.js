@@ -1,5 +1,5 @@
 // 由 tools/bump_version.js 產生，請勿手動修改。每個檔案最後修改的版本號和內容指紋
-const SITE_VER = '2026-12-31.2316';
+const SITE_VER = '2026-12-31.2336';
 const FILEV = {
   "css/dinghe.css": "2026-12-31.2144-9cec39f1",
   "css/drone.css": "2026-12-31.2316-bf9c7661",
@@ -70,7 +70,7 @@ const FILEV = {
   "js/cityxy.js": "2026-12-31.1743-4803d992",
   "js/clouds.js": "2026-12-31.9999-a98be003",
   "js/core.js": "2026-12-31.9999-ad8613ca",
-  "js/court-lock.js": "2026-12-31.2316-81ff1fd8",
+  "js/court-lock.js": "2026-12-31.2336-33f61e52",
   "js/dadaocheng.js": "2026-12-31.9999-28fbf25a",
   "js/danjiang.js": "2026-12-31.2148-2bf09409",
   "js/daylight.js": "2026-12-31.9999-47af86a1",
@@ -80,14 +80,14 @@ const FILEV = {
   "js/dinghe.js": "2026-12-31.2144-439d3246",
   "js/director.js": "2026-12-31.9999-15c7cc02",
   "js/drone-wall.js": "2026-12-31.2307-290b4d38",
-  "js/drone.js": "2026-12-31.2316-1ee387c3",
+  "js/drone.js": "2026-12-31.2336-01d56a5a",
   "js/facades-nb.js": "2026-12-31.9999-ce5a90ee",
   "js/facades-one.js": "2026-12-31.9999-1b45394e",
   "js/facades-park.js": "2026-12-31.9999-a1c639df",
   "js/facades.js": "2026-12-31.9999-6fcea929",
   "js/fc-1945.js": "2026-12-31.9999-025bd89c",
   "js/fc-core.js": "2026-12-31.2027-19c9ec7c",
-  "js/fc-court.js": "2026-12-31.2316-7a5fa172",
+  "js/fc-court.js": "2026-12-31.2336-811fe88d",
   "js/fc-gatehouse.js": "2026-12-31.9999-735a7120",
   "js/fc-life.js": "2026-12-31.9999-257ae5ff",
   "js/fc-north.js": "2026-12-31.1706-e155b243",
