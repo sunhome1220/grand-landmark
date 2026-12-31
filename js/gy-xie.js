@@ -12,6 +12,7 @@ GY.xie = () => {
   B.E = [e(Y.b), 9 + K]; B.box(f, 0, 21, 0, 17.6, 30, .13, Q.pv); XIE.hall(B, at(0, H - 5.4), { w: 10.6, d: 10.8, e: 3.9, r: 7 });
   B.E = [e(Y.b), e(Y.w) + K]; B.box(f, 0, 3, 0, 17.6, 8, .13, Q.pv); XIE.hall(B, at(0, .8), { w: 11, d: 6.8, e: 3.5, r: 5.7 }); wing(-7.2, 1, 41, 3.2);
   for (const u of [-3.6, 3.6]) { B.g = 1; GY.lamp(f(u, 2.7, .1), 1.2, B.E); B.cyl(f, u, .2, 2.4, .2, .2, .5, C('#c5402c'), 6); B.g = 0 }
+  XIEW.prime(B, s, [e(Y.b), e(Y.w) + K], [e(Y.b), e(Y.w) + K]);   /* 全盛時的木雕、盆栽、貨物、人（js/xie-now.js） */
   B.E = [e(Y.b), e(Y.w) + K]; wing(7.2, 1, 14.5, 3.2); B.E = [e(Y.b), e(Y.f) + K]; wing(7.2, 14.5, 41, 3.2);
   B.E = [e(Y.b), e(Y.h) + K]; XIE.hall(B, at(0, 42.5), { w: 11, d: 8.6, e: 3.5, r: 5.9 });
 
@@ -27,9 +28,11 @@ GY.xie = () => {
 
   /* 招牌：字的內容照文獻，樣式示意 */
   const cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = 1024; cv.height = 512; const T1 = (t, X, Y0, w, h, bg, fg, vert) => { x.fillStyle = bg; x.fillRect(X, Y0, w, h); x.strokeStyle = fg; x.lineWidth = 5; x.strokeRect(X + 9, Y0 + 9, w - 18, h - 18); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; const n = t.length, q = vert ? h / n : w / n; x.font = `700 ${Math.min(q, vert ? w : h) * .72}px "Noto Serif TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",serif`;[...t].forEach((c, i) => x.fillText(c, vert ? X + w / 2 : X + q * (i + .5), vert ? Y0 + q * (i + .5) : Y0 + h / 2)) };
-  T1('星光旅社', 0, 0, 512, 128, '#e9e2cf', '#8f2a22'); T1('星光旅社', 896, 0, 128, 512, '#28527a', '#f3ecd8', 1); T1('月光浴室', 0, 128, 512, 128, '#e9e2cf', '#28527a'); T1('建發', 0, 256, 256, 128, '#3a2418', '#d3a64e');
+  T1('星光旅社', 0, 0, 512, 128, '#e9e2cf', '#8f2a22'); T1('星光旅社', 896, 0, 128, 512, '#28527a', '#f3ecd8', 1); T1('月光浴室', 0, 128, 512, 128, '#e9e2cf', '#28527a'); T1('建發', 0, 256, 256, 128, '#3a2418', '#d3a64e'); T1('建發船頭行', 0, 384, 512, 100, '#2b1a12', '#e2b04a'); T1('建發', 512, 0, 128, 256, '#a5342a', '#f3e3b8', 1); T1('船頭行', 640, 0, 128, 384, '#2c4a6e', '#f3e3b8', 1);
   const P = [], U = [], E = [], N = [], I = [], put = (g, a, b, y0, y1, v, [X, Y0, w, h], E0, E1) => { const n = P.length / 3, p = [g(a, y0, v), g(b, y0, v), g(b, y1, v), g(a, y1, v)]; p.forEach((q, i) => { P.push(...q); const r = i === 1 || i === 2, t = i > 1; U.push((X + (r ? w : 0)) / 1024, 1 - (Y0 + (t ? 0 : h)) / 512); E.push(E0, E1 + K, .05) }); I.push(n, n + 1, n + 2, n, n + 2, n + 3) };
-  put(f, 1, -1, 3.0, 4.0, .72, [0, 256, 256, 128], e(Y.b), e(Y.w));   /* 門楣上的行號 */
+  put(f, 2.5, -2.5, 3.05, 4.05, .18, [0, 384, 512, 100], e(Y.b), e(Y.w));   /* 門楣上的行號 */
+  put(at(0, H - 5.4), 1.1, -1.1, 3.45, 4.4, -.62, [0, 256, 256, 128], e(Y.b), e(Y.w));   /* 正廳匾 */
+  for (const u of [-6.6, 6.6]) for (const d of [0, .03]) { const w = u < 0 ? .5 : -.5, k = d ? 1 : -1; put(f, u + w * k, u - w * k, 1.9, u < 0 ? 4 : 4.4, -1.1 + d, u < 0 ? [512, 0, 128, 256] : [640, 0, 128, 384], e(Y.b), e(Y.w)) }   /* 門口的布招 */
   { const L = s.N.L; put(s.N, L / 2 - 2.6, L / 2 + 2.6, 7.0, 8.3, .62, [0, 0, 512, 128], e(Y.h), e(Y.x)) }
   { const g = s.C, m = .12, k = (a, y, v) => g(m + v, y, a); put(k, .45, 1.55, 3.9, 8.3, .02, [896, 0, 128, 512], e(Y.h), e(Y.x)); put(k, 1.55, .45, 3.9, 8.3, -.02, [896, 0, 128, 512], e(Y.h), e(Y.x)) }
   { const g = at(0, 42.5), k = (a, y, v) => g(-5.85 - v, y, a); put(k, 7.4, 2.6, 2.6, 3.8, .12, [0, 128, 512, 128], e(Y.h), e(Y.f)) }

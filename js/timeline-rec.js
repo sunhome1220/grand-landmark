@@ -615,11 +615,11 @@ const TREC = (() => {
     }
     cand.sort((a, b) => (b.on ? 1 : 0) - (a.on ? 1 : 0) || a.p - b.p || (b.hold || 0) - (a.hold || 0));
     for (const l of cand) {
-      const lift = l.lm ? 16 : 8, py = Math.max(F.y + l.h + 6, l.fy - lift), cy = py - l.h / 2;
+      const lift = l.lead ? 24 : l.lm ? 16 : 8, py = Math.max(F.y + l.h + 6, l.fy - lift), cy = py - l.h / 2;
       const g = l.on ? 2 : 14, ok = l.ok && used.length < LMAX && (l.on || s.st === 'stop' || l.soon && l.hold > (l.p > 1.5 ? 1.5 : .5) && clk > (l.back || 0)) && (l.p <= 1.5 || l.on || !used.length) && !used.some(u => Math.abs(u[0] - l.fx) < (u[2] + l.w) / 2 + g && Math.abs(u[1] - cy) < (u[3] + l.h) / 2 + g);
       l.anc = 'b';
       if (l.on || ok) {
-        const stem = l.lm ? Math.max(0, Math.min(32, l.fy - py)) : 0;
+        const stem = l.lm || l.lead ? Math.max(0, Math.min(32, l.fy - py)) : 0;
         l.stem = stem; l.sx = l.w / 2;
         l.d.classList.toggle('pin', stem >= 6);
         if (stem >= 6) { l.d.style.setProperty('--stem', stem.toFixed(1) + 'px'); l.d.style.setProperty('--sx', (l.w / 2).toFixed(1) + 'px') }
