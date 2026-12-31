@@ -1,5 +1,5 @@
 // 由 tools/bump_version.js 產生，請勿手動修改。每個檔案最後修改的版本號和內容指紋
-const SITE_VER = '2026-12-31.2207';
+const SITE_VER = '2026-12-31.2231';
 const FILEV = {
   "css/dinghe.css": "2026-12-31.2144-9cec39f1",
   "css/drone.css": "2026-12-31.2151-7398115b",
@@ -11,7 +11,7 @@ const FILEV = {
   "css/timeline.css": "2026-12-31.2137-7a0c5675",
   "css/years.css": "2026-12-31.1856-268f1f0e",
   "data/canals.js": "2026-12-31.2027-b3abe6f4",
-  "data/changelog.js": "2026-12-31.2207-b8e2f133",
+  "data/changelog.js": "2026-12-31.2231-96fb1a6d",
   "data/city.js": "2026-12-31.9999-95e5330c",
   "data/citybq.js": "2026-12-31.9999-4b0ebacf",
   "data/cityfar.js": "2026-12-31.9999-1049e337",
@@ -101,7 +101,7 @@ const FILEV = {
   "js/find-sight.js": "2026-12-31.9999-fcd9088a",
   "js/find-view.js": "2026-12-31.2148-6b3342bd",
   "js/find.js": "2026-12-31.2148-f71edcc2",
-  "js/fireworks.js": "2026-12-31.2207-95f7d4f3",
+  "js/fireworks.js": "2026-12-31.2231-11144ff2",
   "js/futuretw.js": "2026-12-31.9999-0b2b3fe0",
   "js/greenery.js": "2026-12-31.9999-8da68694",
   "js/guiyang-gates.js": "2026-12-31.9999-dac2390c",
