@@ -1,5 +1,5 @@
 // 由 tools/bump_version.js 產生，請勿手動修改。每個檔案最後修改的版本號和內容指紋
-const SITE_VER = '2026-12-31.1719';
+const SITE_VER = '2026-12-31.1720';
 const FILEV = {
   "css/drone.css": "2026-12-31.9999-f9390327",
   "css/layout.css": "2026-12-31.9999-b4cf4f0e",
@@ -10,7 +10,7 @@ const FILEV = {
   "css/timeline.css": "2026-12-31.9999-913e7fbd",
   "css/years.css": "2026-12-31.9999-55355a3e",
   "data/canals.js": "2026-12-31.9999-a1be8a6e",
-  "data/changelog.js": "2026-12-31.1719-8c4a3aa4",
+  "data/changelog.js": "2026-12-31.1720-68b333a1",
   "data/city.js": "2026-12-31.9999-95e5330c",
   "data/citybq.js": "2026-12-31.9999-4b0ebacf",
   "data/cityfar.js": "2026-12-31.9999-1049e337",
