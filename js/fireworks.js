@@ -97,10 +97,19 @@ FW.DD=[[25.0512,121.5014],[25.0538,121.5028],[25.0564,121.5041]].map(p=>GEO(...p
  const strobe=(i,col=0xf4fbff,col2=0xbfeee0)=>{for(const[a,b]of FACES)FW.spawn(X()+a*28,secY(i)+8,Z()+b*28,40,{mode:'strobe',ax:[a,24,b],col,col2,life:3.2,sz:.75});FW.lit(i,lin(col2),.12)};
  const fallSec=(i,col)=>{FW.lit(i,lin(col),.1);for(const[sx,sz]of corners)FW.spawn(X()+sx*27,secY(i),Z()+sz*27,58,{mode:'fall',ax:sx*sz>0?[0,24,-sz]:[-sx,24,0],col,life:3.4,sz:.3})};
  const burstSec=(i,col,R,mode)=>{for(const[sx,sz]of corners)FW.spawn(X()+sx*(36+Math.random()*10),secY(i)+Math.random()*10,Z()+sz*(36+Math.random()*10),R||28,{col,sz:.38,mode:mode||(Math.random()<.7?'chrys':'burst')})};
- // 倒數與年份：101 外牆 LED 字幕
- const txt=(s)=>{const cv=document.createElement('canvas');cv.width=256;cv.height=128;const x=cv.getContext('2d');x.font='900 96px "Noto Sans TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.shadowColor='#ffd27a';x.shadowBlur=18;x.fillText(s,128,68);return new T.CanvasTexture(cv)};
- FW.sign=new T.Sprite(new T.SpriteMaterial({map:txt(''),fog:false,transparent:true,depthWrite:false}));FW.sign.scale.set(64,32,1);FW.sign.visible=false;S.add(FW.sign);
- const setSign=s=>{FW.sign.material.map.dispose();FW.sign.material.map=txt(s);FW.sign.visible=!!s};
+ /* 倒數與年份：固定在 101 塔身北面（市政府側）的燈網 T-Pad，視角怎麼轉都不動（Sean 2026/12/31：「101上面的202X燈號應該是固定住」）。
+    燈網在 35–90 樓、橫跨 7 節（中央社 2018/1/1、癮科技）；字由上往下、大約一節一個字、藍白色燈條、被窗框和樓板切開，照中時 2022 年跨年實景照（新年快樂那張）。
+    從西邊看過去北面很斜，就會看不清楚，和現場一樣。推估：年份排在哪四節、數字的筆畫 */
+ const GL={0:'.###.|#...#|#...#|#...#|#...#|#...#|#...#|.###.',1:'..#..|.##..|..#..|..#..|..#..|..#..|..#..|.###.',2:'.###.|#...#|....#|....#|..##.|.#...|#....|#####',3:'.###.|#...#|....#|..##.|....#|....#|#...#|.###.',4:'...#.|..##.|.#.#.|#..#.|#..#.|#####|...#.|...#.',5:'#####|#....|#....|####.|....#|....#|#...#|.###.',6:'.###.|#...#|#....|####.|#...#|#...#|#...#|.###.',7:'#####|....#|....#|...#.|...#.|..#..|..#..|..#..',8:'.###.|#...#|#...#|.###.|#...#|#...#|#...#|.###.',9:'.###.|#...#|#...#|#...#|.####|....#|#...#|.###.'};
+ const SW=400,SH=256,sgCv=document.createElement('canvas');sgCv.width=SW;sgCv.height=SH*4;const sgTx=new T.CanvasTexture(sgCv);sgTx.encoding=T.sRGBEncoding;sgTx.anisotropy=8;
+ const drawSign=s=>{const x=sgCv.getContext('2d'),C=[...s],w=SW/25,h=SH/8;x.shadowBlur=0;x.fillStyle='#04060c';x.fillRect(0,0,SW,SH*4);
+  /* 一個字佔一節（8 層），5 格寬、每格 3 扇窗；倒數一個數字時放大成兩節 */
+  const k=C.length===1?2:1,top=C.length===4?0:SH;x.shadowColor='#5a6cff';x.fillStyle='#e6ebff';
+  C.forEach((c,n)=>(GL[c]||'').split('|').forEach((r,j)=>[...r].forEach((q,i)=>{if(q!=='#')return;const cw=k===2?4:3,x0=(25-cw*5)/2+i*cw;for(let e=0;e<cw;e++)for(let f=0;f<k;f++){x.shadowBlur=9;x.fillRect((x0+e)*w+1.5,top+n*SH+(j*k+f)*h+3,w-3,h-6)}})));sgTx.needsUpdate=true};
+ {const K=TPELM.kit(25.03367,121.56481,1.2),m=new T.MeshBasicMaterial({map:sgTx,toneMapped:false});m.color.setScalar(1.5);m.__lin=1;FW.sign=new T.Group();
+  const P=[],U=[],I=[];for(let n=0;n<4;n++){const y0=118+(5-n)*33.6,a=y0+.4,b=y0+30.8,u=y=>23.2+3.7*(y-y0)/32.6+.6,v=18.5,o=n*4;P.push(...K.W(u(a),a,v),...K.W(u(a),a,-v),...K.W(u(b),b,-v),...K.W(u(b),b,v));U.push(0,.75-n*.25,1,.75-n*.25,1,1-n*.25,0,1-n*.25);I.push(o,o+1,o+2,o,o+2,o+3)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();FW.sign.add(new T.Mesh(g,m));FW.sign.visible=false;S.add(FW.sign)}
+ const setSign=s=>{if(s)drawSign(s);FW.sign.visible=!!s};
  const yr=String(new Date(Date.now()+8*3600e3).getUTCFullYear()+1);
  // 101 跨年煙火節目（循環 52 秒）：倒數 10→1 → 由下而上逐節張開扇形 → 單雙節輪流 → 金色瀑布＋年份 → 花彈 → 全塔齊放與尖塔壓軸
  const EV=[];
@@ -126,8 +135,7 @@ FW.DD=[[25.0512,121.5014],[25.0538,121.5028],[25.0564,121.5041]].map(p=>GEO(...p
  EV.sort((a,b)=>a[0]-b[0]);FW.LEN=52;FW.EV=EV;
  FW.tick=dt=>{FW.dimHalo(dt);const tk=FW.on&&FW.tk&&FW.tk.near()&&!(typeof TL!=='undefined'&&TL.on);if(tk){FW.tk.tick(dt);FW.sign.visible=false}else if(FW.on){for(const s of FW.shows){s.acc=(s.acc||0)+dt*s.rate;while(s.acc>1){s.acc-=1;const q=s.pick();FW.shell(...q,{mode:RIVER[Math.floor(Math.random()*RIVER.length)]})}}
      {const a0=FW.tD;FW.tD=(FW.tD+dt)%FW.LEND;const a1=FW.tD;for(const[a,f]of FW.EVD)if(a1>=a0?(a>a0&&a<=a1):(a>a0||a<=a1))f()}
-     const t0=FW.t101;FW.t101=(FW.t101+dt)%FW.LEN;const t1=FW.t101;for(const[a,f]of FW.EV)if(t1>=t0?(a>t0&&a<=t1):(a>t0||a<=t1))f();
-     const d=Math.hypot(T101[0]-cam.position.x,T101[1]-cam.position.z);FW.sign.position.set(T101[0]+(cam.position.x-T101[0])/d*31,302,T101[1]+(cam.position.z-T101[1])/d*31);FW.sign.scale.set(46,23,1)}
+     const t0=FW.t101;FW.t101=(FW.t101+dt)%FW.LEN;const t1=FW.t101;for(const[a,f]of FW.EV)if(t1>=t0?(a>t0&&a<=t1):(a>t0||a<=t1))f();}
    else if(FW.sign.visible)FW.sign.visible=false;
    const sc=R.getPixelRatio()*R.domElement.clientHeight/2/Math.tan(cam.fov*Math.PI/360)*(cam.zoom||1),mn=1.3*R.getPixelRatio();
    for(const b of FW.pool){if(b.t>=b.life+1){b.p.visible=false;continue}b.t+=dt;if(b.then&&b.t>=b.life){const f=b.then;b.then=null;f()}b.u.uT.value=b.t;b.u.uScale.value=sc;b.u.uMin.value=mn}
