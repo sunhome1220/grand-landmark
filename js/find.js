@@ -40,7 +40,8 @@ const FIND = (() => {
   /* 空拍機飛行中（js/drone.js）：選了就飛過去，不開建案卡、不換視角；降落後標示還原成起飛前的 */
   const flying = () => typeof DRONE !== 'undefined' && DRONE.on, V3 = q => new T.Vector3(...q);
   function fly(i) {
-    shut(); reveal(i); YRS.want(i); if (i.x > 4200) CITYNEAR.load(true).catch(() => window.__share.toast('台北市區的建物沒載到，請檢查網路')); remember(i); mark(i); const q = FINDX.outside(i);
+    shut(); reveal(i); YRS.want(i); if (i.x > 4200) CITYNEAR.load(true).catch(() => window.__share.toast('台北市區的建物沒載到，請檢查網路')); remember(i); mark(i); const q = FINDX.outside(i); if (view.clientHeight <= 500) q.t[1] += i.h * .2;   /* 橫拿：往上看一點，標籤才不會被上方的高度字擋住 */
+   
     DRONE.visit(V3(q.p), V3(q.t), () => { const c = st.cur; if (!c) { unmark(); return } mark(c); if (st.view !== 'out') { FINDX.mk.visible = false; if (FINDX.lab) FINDX.lab.mx = 0 } })
   }
   /* 規劃中、興建中、YouBike 平常可能沒顯示：選到時打開 */
