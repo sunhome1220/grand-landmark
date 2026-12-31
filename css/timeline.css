@@ -12,7 +12,7 @@ body.timeline{overflow:hidden}body.timeline #view{height:100vh!important;height:
 #tl-lab span.pin::before{content:"";position:absolute;left:var(--sx,50%);top:100%;width:1px;height:var(--stem,14px);background:rgba(255,255,255,.78);transform:translateX(-.5px);box-shadow:0 0 2px rgba(0,0,0,.6);pointer-events:none}
 #tl-lab span.pin::after{content:"";position:absolute;left:var(--sx,50%);top:calc(100% + var(--stem,14px));width:4px;height:4px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 0 3px rgba(0,0,0,.8);pointer-events:none}
 #tl-note{position:absolute;left:10px;top:calc(54px + env(safe-area-inset-top,0px) + var(--st,0px));padding:3px 9px;border-radius:5px;background:rgba(18,16,14,.6);color:#f3ece0;font-size:13px}
-#tl-wait{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);padding:12px 20px;border-radius:12px;background:rgba(14,18,24,.86);color:#fff;font-size:15px;white-space:nowrap}
+#tl-wait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 #tlp{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:620px;padding:9px 12px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(20,17,15,.86);color:#f4eee4;border-radius:14px 14px 0 0;pointer-events:auto;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .tl-pl{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px}
 .tl-pl button{height:38px;border:1px solid rgba(255,255,255,.22);border-radius:9px;background:rgba(255,255,255,.07);color:#f4eee4;font:600 15px "Noto Sans TC",sans-serif;cursor:pointer}

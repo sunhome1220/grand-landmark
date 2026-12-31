@@ -83,7 +83,7 @@ function loop(now) {
 mergeStatic(); zoneInstances([tower, IG]);
 /* 「載入中」等 js/years.js 套完年份才收，免得畫面出來後又卡住一下；那邊若出錯，全部載入後 1.5 秒也會收 */
 /* 更新後回到原畫面時（js/boot-cache.js 的更新前畫面還蓋著），等鏡頭就位才掀開 */
-let loadDone = () => { const l = document.getElementById('load'); if (!l || l.dataset.off) return; if (!BOOTC.snap) return l.remove(); l.dataset.off = 1; setTimeout(() => { l.style.opacity = 0; setTimeout(() => l.remove(), 350) }, 900) };
+let loadDone = () => { const l = document.getElementById('load'); if (!l || l.dataset.off) return; LOADP.finish(); if (!BOOTC.snap) return l.remove(); l.dataset.off = 1; setTimeout(() => { l.style.opacity = 0; setTimeout(() => l.remove(), 350) }, 900) };
 const snapV = () => { try { if (TL.on || HQ.on || HQ.pano || PKD.on) return; const w = view.clientWidth, h = view.clientHeight, k = Math.min(1, 1000 / Math.max(w, h)), c = document.createElement('canvas'); c.width = w * k; c.height = h * k; if (WC.on) WC.render(); else R.render(S, cam); if (IG.visible) { R.autoClear = false; R.render(IS, cam); R.autoClear = true } c.getContext('2d').drawImage(R.domElement, 0, 0, c.width, c.height); sessionStorage.setItem('qiaolian-snap', Date.now() + c.toDataURL('image/jpeg', .72)) } catch (_) { } };
 addEventListener('load', () => setTimeout(loadDone, 1500));
 if (LITE) setTimeout(() => { const b = document.getElementById('newver'); if (b) { b.innerHTML = '上次沒有開成功，這次先用輕量模式（畫質較低）。下次開啟會恢復正常。　✕'; Object.assign(b.style, { left: '10px', transform: 'none', textAlign: 'left', maxWidth: 'min(420px, calc(100vw - 96px))', boxSizing: 'border-box', top: 'calc(108px + env(safe-area-inset-top, 0px) + var(--st, 0px))' });   /* 放在模式列與「時間軸」入口下面、右邊按鈕左邊，不蓋住它們 */ b.hidden = false; b.onclick = () => b.hidden = true; setTimeout(() => b.hidden = true, 8000) } }, 1500)

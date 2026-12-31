@@ -9,6 +9,7 @@
 - `index.html`：主頁面與控制列
 - `css/style.css`（基本）、`css/panels.css`（面板、標籤）、`css/layout.css`（手機與橫拿版面，最後載入）
 - `data/terrain.js`、`data/geo.js`：地形高程、YouBike 與戶別資料
+- `js/loadbar.js`：載入進度條（開頁、時間軸、更新版本、用到才載入的資料共用）和每個檔案的中文名稱；新增檔案時在名稱表補一行，沒補會直接顯示檔名
 - `js/boot-cache.js`：更新時先顯示剛才的畫面、把年份比對的結果存在瀏覽器（改到的物件才重算）
 - `js/`：依 `index.html` 的順序載入，前面的檔案不能在載入當下用到後面檔案的東西
 - 文化路二段、雄鋒西南側 11 棟舊大樓的外牆與屋頂：`js/wenhua-towers.js`（依據、推估處在檔頭；取代 `data/near1k.js` 同編號的素色輪廓，看過去年份時整棟收起來）

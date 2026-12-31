@@ -77,7 +77,7 @@ const LIGHT101 = (() => {
   function fly() {
     if (SUNSET.state.on) SUNSET.exit(); if (MOON.state.on) MOON.exit(); if (MYHOME.state.on) MYHOME.exit(); FIND.leave(); if (MODE !== 'full') setMode('full'); tab('ext');
     if (!built()) YRS.set(YRS.NOW); if (!night) $('v-night').click(); if (NP.cur() !== 0) document.querySelector('#npr [data-np="0"]').click();
-    CITYNEAR.load().catch(() => __share.toast('台北市區的建物沒載到，請檢查網路')); go('lt'); sync()
+    CITYNEAR.load(true).catch(() => __share.toast('台北市區的建物沒載到，請檢查網路')); go('lt'); sync()
   }
 
   /* ---- 面板 ---- */
