@@ -48,7 +48,7 @@ const YROLD = (() => {
     for (const [P, [a, b]] of T0) { const r = P.updateRange; if (r.count > 0) { const z = Math.max(r.offset + r.count, 3 * b); r.offset = Math.min(r.offset, 3 * a); r.count = z - r.offset } else { r.offset = 3 * a; r.count = 3 * (b - a) } P.needsUpdate = true } return ch
   }
   /* done：資料載入後畫面有變時呼叫 */
-  function set(Y, done) { cur = Y; if (Y === null) return apply(null); if (ok) return apply(Y); need().then(() => { if (apply(cur) && done) done() }).catch(() => { }); return false }
+  function set(Y, done) { cur = Y; if (Y === null) return apply(null); if (ok) return apply(Y); const P = ready ? null : LOADP.pill('老房子的年份載入中', ['data/years-old.js']); if (P) P.at('data/years-old.js'); need().then(() => { if (apply(cur) && done) done() }).catch(() => { }).then(() => P && P.done()); return false }
   /* 這一格（中心 x,z）或這個輪廓的完工年，沒有資料回傳 0；給歷史時間軸 js/gy-out.js 用 */
   const year = (x, z) => { const e = box.get(x + ',' + z); return e ? e.y : 0 }, yearN = q => { const [x, z] = JNF.cent(q.slice(2)), e = at(x, z, 0); return e ? e.y : 0 };
   return { set, L, need, year, yearN, get ready() { return ok } }

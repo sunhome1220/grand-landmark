@@ -106,7 +106,7 @@ const FIND = (() => {
   const place = () => { const i = st.cur; return !i ? '' : st.view === 'win' ? `${i.n} ${W.f}F 窗邊` : st.view === 'obs' ? `台北 101 ${OB.f}F 觀景台` : st.view === 'deck' ? `${i.n} 10F 觀景平台` : st.view === 'out' ? `從外面看${i.n}` : i.n + ' 頂樓' };
   const title = () => { const i = st.cur; if (!i || curK !== 'bld') return ''; return i.n + (st.view === 'win' ? ` ${W.f}F 朝${CD8(i.w[W.bi][W.fi].a)}窗外` : st.view === 'obs' ? `觀景台 ${OB.f}F・看${OD[OB.d][0]}` : st.view === 'deck' ? `・10F 觀景平台看${TWDD[TWD.d][0]}` : st.view === 'riv' ? '・頂樓河景' : st.view === 'mn' ? '・頂樓拍月亮與 101' : st.view === 'sr' ? '・頂樓拍夕陽' : st.view === 'city' ? '・頂樓看' + st.tgt : i.k === 'b' ? '・外觀' : '') };
   { const l = L.find(l => l.d.classList.contains('main')); if (l) l.mx = 22000 }   /* 從 101 也看得到雄鋒的標籤 */
-  $('v-obs').addEventListener('click', () => { pick(T101I); CITYNEAR.load().catch(() => { }); obs(91, 0) });
+  $('v-obs').addEventListener('click', () => { pick(T101I); CITYNEAR.load(true).catch(() => { }); obs(91, 0) });
   setTimeout(() => CITYNEAR.load().catch(() => { }), 5000);
   Object.assign(FINDX, { ofLabel });
   return { leave, page, place, dump, roof, stroll, hidden, ofLabel, hasView, code, restore, title, items, search, pick, show, W, get state() { return st } }

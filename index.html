@@ -23,11 +23,11 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-31.1642-46fc92ea">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-31.1743-d776bf67">
   <link rel="stylesheet" href="css/panels.css?v=2026-12-31.1719-a2f761d5">
   <link rel="stylesheet" href="css/layout.css?v=2026-12-31.9999-b4cf4f0e">
   <link rel="stylesheet" href="css/parking.css?v=2026-12-31.9999-a34b064a">
-  <link rel="stylesheet" href="css/timeline.css?v=2026-12-31.9999-913e7fbd">
+  <link rel="stylesheet" href="css/timeline.css?v=2026-12-31.1743-99ac83f2">
   <link rel="stylesheet" href="css/years.css?v=2026-12-31.9999-55355a3e">
   <link rel="stylesheet" href="css/light101.css?v=2026-12-31.9999-e8b08b2c">
   <link rel="stylesheet" href="css/drone.css?v=2026-12-31.9999-f9390327">
@@ -35,7 +35,7 @@
 
 <body>
   <section id="view">
-    <div id="load">3D 場景載入中…</div>
+    <div id="load"><div class="lb"><b class="lb-t">3D 場景載入中</b><div class="lb-b" role="progressbar" aria-label="載入進度" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="lb-r"><span class="lb-n">準備中…</span><span class="lb-p">0%</span></div><small class="lb-f"></small></div></div>
     <div id="hud"></div>
     <div id="top">
       <h1>僑蓮雄鋒 完工示意</h1>
@@ -573,12 +573,13 @@
   <div id="moon-info"></div>
   <button id="moon-hq" type="button">📷 出高畫質圖</button>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/loadbar.js?v=2026-12-31.1743-9cd8434f"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-  <script src="js/filever.js?v=2026-12-31.1720-c6e9b6ce"></script>
-  <script src="js/boot-cache.js?v=2026-12-31.1646-36c4f30d"></script>
+  <script src="js/filever.js?v=2026-12-31.1743-ad8629c9"></script>
+  <script src="js/boot-cache.js?v=2026-12-31.1743-5fab7425"></script>
   <script src="js/share-boot.js?v=2026-12-31.9999-ab4f2518"></script>
   <script src="data/terrain.js?v=2026-12-31.9999-764bcf51"></script>
   <script src="data/peaks.js?v=2026-12-31.9999-5dee78ba"></script>
@@ -662,7 +663,7 @@
   <script src="js/campus.js?v=2026-12-31.9999-95a5f302"></script>
   <script src="js/cityfar.js?v=2026-12-31.9999-b2e068dd"></script>
   <script src="js/parks.js?v=2026-12-31.9999-1ce1deec"></script>
-  <script src="js/cityxy.js?v=2026-12-31.9999-25632ed7"></script>
+  <script src="js/cityxy.js?v=2026-12-31.1743-4803d992"></script>
   <script src="js/futuretw.js?v=2026-12-31.9999-0b2b3fe0"></script>
   <script src="js/oldtowers.js?v=2026-12-31.9999-db69dfe3"></script>
   <script src="js/kitchenwin.js?v=2026-12-31.9999-7a637a3f"></script>
@@ -699,9 +700,9 @@
   <script src="js/parking-model.js?v=2026-12-31.9999-3d12ad35"></script>
   <script src="js/parking.js?v=2026-12-31.9999-b13dd486"></script>
   <script src="js/fc-place.js?v=2026-12-31.9999-989f5737"></script>
-  <script src="js/timeline.js?v=2026-12-31.1706-49344f03"></script>
+  <script src="js/timeline.js?v=2026-12-31.1743-9000bab6"></script>
   <script src="js/refresh.js?v=2026-12-31.9999-75dd94be"></script>
-  <script src="js/app.js?v=2026-12-31.1642-5b636f44"></script>
+  <script src="js/app.js?v=2026-12-31.1743-0acfb769"></script>
   <script src="js/sunset.js?v=2026-12-31.9999-52b5fdb6"></script>
   <script src="js/moon.js?v=2026-12-31.9999-4760efa7"></script>
   <script src="js/clouds.js?v=2026-12-31.9999-a98be003"></script>
@@ -710,15 +711,15 @@
   <script src="js/phototime.js?v=2026-12-31.9999-713c0eed"></script>
   <script src="js/find-items.js?v=2026-12-31.9999-d07314d5"></script>
   <script src="js/find-sight.js?v=2026-12-31.9999-fcd9088a"></script>
-  <script src="js/find-view.js?v=2026-12-31.9999-774311cf"></script>
-  <script src="js/find.js?v=2026-12-31.9999-a13b84b4"></script>
+  <script src="js/find-view.js?v=2026-12-31.1743-43b5bfab"></script>
+  <script src="js/find.js?v=2026-12-31.1743-4b4971a5"></script>
   <script src="js/history-find.js?v=2026-12-31.9999-ac3ed22c"></script>
   <script src="data/dates.js?v=2026-12-31.9999-ca6824a5"></script>
-  <script src="js/years-old.js?v=2026-12-31.9999-c7fb7ff7"></script>
-  <script src="js/years.js?v=2026-12-31.1642-f20ce229"></script>
+  <script src="js/years-old.js?v=2026-12-31.1743-16074e70"></script>
+  <script src="js/years.js?v=2026-12-31.1743-ef50c8c3"></script>
   <script src="js/river-streaks.js?v=2026-12-31.9999-75d03c88"></script>
   <script src="js/river.js?v=2026-12-31.9999-9f524abc"></script>
-  <script src="js/light101.js?v=2026-12-31.9999-2d5098d3"></script>
+  <script src="js/light101.js?v=2026-12-31.1743-834c027b"></script>
   <script src="js/caption.js?v=2026-12-31.9999-22361ca1"></script>
   <script src="js/share.js?v=2026-12-31.9999-6095a811"></script>
   <script src="js/back.js?v=2026-12-31.9999-2fbf05cc"></script>
@@ -734,7 +735,7 @@
   <script>
     // 版本更新提示：定期抓 version.js 比對，有新版時「重新整理」鈕變紅（sync.sh 產生）
     (() => {
-      const VERSION = '2026-12-31.1720', NOTE = "台北歷史頁的「選項」多了「© 版權與來源」，兩個頁面的版權聲明都加上作者署名和聯絡方式。", box = document.getElementById('newver');
+      const VERSION = '2026-12-31.1743', NOTE = "所有載入畫面都加上進度條，會寫出正在載入哪一部分和檔名，進時間軸、更新版本時也有。", box = document.getElementById('newver');
       try {
         const seen = localStorage.getItem('qiaolian-seen-ver');
         if (seen && seen !== VERSION) window.__seenVer = seen;   /* js/changelog.js 依此列出最近幾次更新 */
@@ -758,7 +759,7 @@
       }
     })();
   </script>
-  <script src="data/changelog.js?v=2026-12-31.1720-68b333a1"></script>
+  <script src="data/changelog.js?v=2026-12-31.1743-df449325"></script>
   <script src="js/changelog.js?v=2026-12-31.9999-2a8c2355"></script>
 </body>
 

@@ -544,7 +544,7 @@ const YRS = (() => {
   setInterval(() => { if (tlOn && !TL.on) { tlOn = false; apply(st.want); sync() } }, 200);
   setInterval(() => { if (st.Y === null || TL.on && TL.st.tw || !cell || document.hidden) return; if (st.Y < NOW - .05 && YROLD.set(st.Y)) markShadow(true, true); if (scan()) { for (const b of list) { if (!b.on) b.dirty = true; if (!b.oldOn) b.oldDirty = true } apply(st.Y) } }, 2500);
   { const a = JN.d8.apply; JN.d8.apply = () => { a(); if (st.Y !== null) apply(st.Y) }; for (const id of ['v-d8', 'v-jn']) $(id).addEventListener('click', () => { if (st.Y !== null) apply(st.Y) }) }
-  const q = SHARE.q, qy = q ? (q.get('yr') || '').replace(/r$/, () => { st.real = true; return '' }) : '', y0 = q ? qy === 'n' ? NOW : +qy >= MIN && +qy <= MAX ? +qy : null : NOW; st.want = y0; sync(); setTimeout(() => { try { if (y0 !== null) { apply(st.want); sync() } } finally { if (typeof loadDone === 'function') loadDone() } }, 0);
+  const q = SHARE.q, qy = q ? (q.get('yr') || '').replace(/r$/, () => { st.real = true; return '' }) : '', y0 = q ? qy === 'n' ? NOW : +qy >= MIN && +qy <= MAX ? +qy : null : NOW; st.want = y0; sync(); setTimeout(async () => { await LOADP.step('@js/years.js'); try { if (y0 !== null) { apply(st.want); sync() } } finally { if (typeof loadDone === 'function') loadDone() } }, 0);
   const code = () => st.want === null ? '' : (Math.abs(st.want - NOW) < .05 ? 'n' : String(st.want)) + (st.real ? 'r' : '');
   return { st, list, NOW, MIN, MAX, set, apply, open, want, code, stage, back: () => apply(st.want) };
 })();

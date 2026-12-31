@@ -120,7 +120,7 @@ const TL = (() => {
   /* ---------- 控制列 ---------- */
   const ui = $('div', { id: 'tlui', hidden: '' }), lay = $('div', { id: 'tl-lab', 'aria-hidden': 'true' }), pan = $('div', { id: 'tlp' });
   pan.innerHTML = `<div class="tl-pl" role="group" aria-label="地點">${Object.keys(PLS).map(k => `<button type="button" data-p="${k}">${PLS[k].n}</button>`).join('')}</div><div class="tl-hd"><b id="tl-y"></b><span id="tl-ev"></span><button id="tl-min" type="button" aria-label="收合控制列">▾</button></div><div class="tl-ax"><div class="tl-rw"><div id="tl-ticks" aria-hidden="true"></div><input id="tl-r" type="range" min="0" max="5" step="0.01" aria-label="年代滑桿"></div><div class="tl-ys" role="group" aria-label="年代"></div></div><div class="tl-vw" role="group" aria-label="視角"></div><div class="tl-ch"><button type="button" data-t="lab">🏷 標籤</button><button type="button" data-l="1" id="tl-lt">☀️ 上午</button><button type="button" data-fw="1" id="tl-fw" title="台北 101、大稻埕煙火（示意）" hidden>🎆 煙火</button><button type="button" data-ev="1" id="tl-ev-go" hidden></button><button type="button" data-cn="1" id="tl-cn">💧 舊水圳</button><button type="button" data-t="ghost">👻 未到地標</button></div>`;
-  const note = $('div', { id: 'tl-note' }, '歷史場景為示意，非精確復原'), wait = $('div', { id: 'tl-wait', hidden: '' }, '時間軸場景載入中…'), fade = $('div', { id: 'tl-fade' }); ui.append(lay, note, pan, wait, fade); view.appendChild(ui);
+  const note = $('div', { id: 'tl-note' }, '歷史場景為示意，非精確復原'), wait = $('div', { id: 'tl-wait', class: 'lb', hidden: '' }), fade = $('div', { id: 'tl-fade' }); ui.append(lay, note, pan, wait, fade); view.appendChild(ui);
   { const b = $('button', { type: 'button', 'data-m': 'time', 'aria-pressed': 'false', title: '貴陽街二段、台北城的歷史時間軸' }, '🕰 時間軸'); document.getElementById('modesw').appendChild(b) }
   const foc = () => X.VW[st.focus] && FOC[st.focus] || null;   /* 目前視角自己的年表，沒有就是 null */
   const now = e => e > 3.97 && e < 4.03;   /* 4 今天、5 2036；4 之後是未來（年份由 js/years.js 接手） */
@@ -240,12 +240,12 @@ const TL = (() => {
   const got = {}, once = s => got[s] = got[s] || need(s).catch(e => { delete got[s]; throw e }), ALL = Object.values(PLS); let sv = null, rtA, mixS, mixC, mixM, M = null, loading = null, recLoading = null, canalLoading = null, LABS = [];   /* M＝建好的歷史場景與光；LABS＝兩個地點的標籤 */
   async function loadCanals() {
     if (canalLoading) return canalLoading;
-    canalLoading = (async () => { for (const s of CANAL_SRC) await once(s); CANAL.initNow() })().catch(e => { canalLoading = null; throw e });
+    canalLoading = (async () => { const P = LOADP.pill('舊水圳載入中', CANAL_SRC); try { for (const s of CANAL_SRC) { P.at(s); await once(s) } CANAL.initNow() } finally { P.done() } })().catch(e => { canalLoading = null; throw e });
     return canalLoading;
   }
-  async function loadRec() {
+  async function loadRec(Q) {   /* Q＝時間軸的大進度條；單獨開錄影工具時用小的 */
     if (recLoading) return recLoading;
-    recLoading = (async () => { for (const s of REC_SRC) await once(s) })().catch(e => { recLoading = null; throw e });
+    recLoading = (async () => { const P = Q || LOADP.pill('錄影工具載入中', REC_SRC); try { for (const s of REC_SRC) { P.at(s); await once(s) } } finally { if (!Q) P.done() } })().catch(e => { recLoading = null; throw e });
     return recLoading;
   }
   async function openMainRec() {
@@ -254,10 +254,13 @@ const TL = (() => {
     return true;
   }
   async function build() {
-    await loadRec();
-    for (const s of HIST_SRC) await once(s);
+    /* 建模步驟：[進度條上的名稱代號（js/loadbar.js）, 函式] */
+    const lamp0 = () => { GY.LAMP.length = 0 }, STEP = [['gy-land', () => { lamp0(); return GY.land() }], ['gy-town', () => GY.town()], ['gy-xie', () => GY.xie()], ['gy-oldhouses', () => GY.oldh()], ['gy-river', () => GY.river()], ['gy-today', () => GY.now()], ['fc-core', () => { lamp0(); return FC.walls() }], ['fc-town', () => FC.town()], ['fc-west', () => FC.west()], ['fc-north', () => FC.north()], ['fc-ximen', () => { FC.ximen(); FC.ximenSigns([FC.root, FC.today], true) }], ['fc-zhongshan', () => FC.zhongshan()], ['fc-today', () => FC.now()], ['fc-rec', () => FC.lamps()], ['fc-life', () => FC.life()], ['gy-out', () => GY.out()]], id = k => `@js/${k}.js`;
+    const P = LOADP.open(wait, '時間軸場景載入中', [...(recLoading ? [] : REC_SRC), ...HIST_SRC, ...STEP.map(s => id(s[0])), id('timeline')]);
+    await loadRec(P);
+    for (const s of HIST_SRC) { P.at(s); await once(s) }
     /* 兩個地點一起建。夜燈是共用的清單，換地點前要清空 */
-    for (const f of [() => { GY.LAMP.length = 0 }, GY.land, GY.town, GY.xie, GY.oldh, GY.river, GY.now, () => { GY.LAMP.length = 0 }, FC.walls, FC.town, FC.west, FC.north, () => { FC.ximen(); FC.ximenSigns([FC.root, FC.today], true) }, FC.zhongshan, FC.now, FC.lamps, FC.life, GY.out]) { await tick(); await f() } GY.far(); await tick();
+    for (const [k, f] of STEP) { P.at(id(k)); await tick(); await f() } P.at(id('timeline')); GY.far(); await tick();
     /* 歷史場景的光：和主頁同一組天光、太陽方向；陰影範圍跟著地點換（attach） */
     const H = GY.H; H.background = new T.Color(DAY.sky); CLOUD.add(H); H.fog = new T.Fog(DAY.fog, 900, 3200); const hemiH = new T.HemisphereLight(0xdfefff, 0x8a8070, .75); const sunH = new T.DirectionalLight(0xfff3df, 1.35); sunH.castShadow = true; sunH.shadow.mapSize.set(2048, 2048); sunH.shadow.bias = -.0006; H.add(hemiH, sunH, sunH.target);
     LABS = []; for (const X of ALL) {
@@ -268,7 +271,7 @@ const TL = (() => {
     }
     if (typeof CANAL !== 'undefined') { CANAL.initHist(); CANAL.initNow(); for (const c of CANAL.labelDefs()) { const d = $('span', { class: 'cn' }); d.textContent = c.text; LABS.push({ t: c.text, d, X: PLS.gy, canal: true, own: false, p: 2.2, a: GY.e(c.openYr), b: GY.e(c.closeYr), v: new T.Vector3(c.x, c.y, c.z) }) } }
     lay.replaceChildren(...LABS.map(l => l.d)); mixM = new T.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false }); mixS = new T.Scene(); mixC = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); { const m = new T.Mesh(new T.PlaneGeometry(2, 2), mixM); m.frustumCulled = false; mixS.add(m) }
-    M = { H, sunH, hemiH }
+    M = { H, sunH, hemiH }; P.done()
   }
   /* 放掉顯示卡上的那一份（主記憶體的還在，下次畫到會自動再上傳） */
   const free = g => g.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.isInstancedMesh) m.dispose() });

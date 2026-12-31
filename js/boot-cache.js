@@ -19,7 +19,7 @@ const BOOTC = (() => {
   o.save = () => { if (!dirty || !window.indexedDB) return; clearTimeout(tm); tm = setTimeout(() => { dirty = false; open().then(db => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(used, 'scan'); t.oncomplete = t.onerror = t.onabort = () => db.close() }).catch(() => { }) }, 6000) };
   try {
     const s = sessionStorage.getItem('qiaolian-snap'), l = document.getElementById('load'); sessionStorage.removeItem('qiaolian-snap');
-    if (s && l && Date.now() - +s.slice(0, 13) < 60000) { o.snap = true; l.classList.add('snap'); l.style.backgroundImage = `url(${s.slice(13)})`; l.innerHTML = '<span>更新中，完成後會回到這個畫面…</span>' }
+    if (s && l && Date.now() - +s.slice(0, 13) < 60000) { o.snap = true; l.classList.add('snap'); l.style.backgroundImage = `url(${s.slice(13)})`; LOADP.title('更新中，完成後會回到這個畫面') }
   } catch (_) { }
   return o
 })();

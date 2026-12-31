@@ -101,7 +101,23 @@ body.airfocus #luxleg{display:none!important}
 #compass svg{width:40px;height:40px}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:16px;background:#6f9cc4}
 #load.snap{z-index:50;background:center/cover no-repeat;transition:opacity .35s;place-items:end center}
-#load.snap span{margin-bottom:calc(28px + env(safe-area-inset-bottom,0px));padding:8px 16px;border-radius:18px;background:rgba(20,22,26,.78);font-size:14px}
+#load.snap .lb{margin-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+/* 載入進度條（js/loadbar.js）：開頁、時間軸、用到才載入的小條共用 */
+.lb{box-sizing:border-box;width:min(320px,calc(100vw - 40px));padding:14px 18px 12px;border-radius:14px;background:rgba(14,18,24,.86);color:#fff;text-align:left;line-height:1.45}
+.lb[hidden]{display:none}
+.lb-t{display:block;font-size:15px;font-weight:600}
+.lb-b{height:8px;margin:9px 0 7px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.2)}
+.lb-b i{display:block;position:relative;height:100%;background:#ffc93c;transform:scaleX(0);transform-origin:0 50%;overflow:hidden}
+.lb-b i:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(-100%);animation:lbgo 1.5s linear infinite}
+@keyframes lbgo{to{transform:translateX(100%)}}
+.lb-r{display:flex;gap:10px;justify-content:space-between;font-size:13px}
+.lb-n{min-width:0;overflow-wrap:anywhere}
+.lb-p{flex:none;font-variant-numeric:tabular-nums}
+.lb-f{display:block;min-height:1.45em;font-size:11.5px;color:rgba(255,255,255,.72);overflow-wrap:anywhere}
+.lb-pill .lb-p{display:none}
+.lb-pill{width:min(240px,calc(100vw - 150px));position:fixed;left:50%;top:calc(102px + env(safe-area-inset-top,0px));z-index:60;transform:translateX(-50%);pointer-events:none;animation:lbin .15s .2s both}
+@keyframes lbin{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.lb-b i:after{animation:none}}
 main{max-width:900px;margin:0 auto;padding:16px 12px 40px}
 h2{font-size:20px;line-height:1.2;margin:0 0 4px}
 .sec{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:0 0 10px;overflow:hidden}
