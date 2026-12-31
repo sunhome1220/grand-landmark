@@ -35,11 +35,11 @@ body.droning #view>*:not(canvas):not(#hud):not(#tlui):not(#toast):not(#drn):not(
 body.droning #tlui#tlui>*:not(#tl-lab):not(#tlp){display:none!important}
 /* 年代面板留著，只剩年份、滑桿、年代按鈕；疊在拖曳轉向的那一層上面，標籤在它下面 */
 body.droning #tlui{z-index:auto}body.droning #tlp,body.droning #yrp{z-index:31}
-body.droning #tlp .tl-pl,body.droning #tlp .tl-vw,body.droning #tlp .tl-ch,body.droning #tlp #tl-go,body.droning #yrp small,body.droning #yr-r1{display:none}
+body.droning #tlp .tl-pl [data-p],body.droning #tlp .tl-vw,body.droning #tlp .tl-ch,body.droning #tlp #tl-go,body.droning #yrp small,body.droning #yr-r1{display:none}body.droning #tlp .tl-pl{grid-template-columns:1fr 1fr}
 @media (max-height:500px) and (orientation:landscape){
  body.droning #tlp,body.droning #yrp{left:0;right:0;width:calc(100% - 340px);margin:0 auto;border-radius:14px 14px 0 0;padding:4px 12px 6px}
  body.droning #tlp .tl-ys,body.droning #yrp .yr-b{display:none}
- body.droning #tlp .tl-rw{width:100%}body.droning #tl-min{display:none}
+ body.droning #tlp .tl-pl{position:static;width:auto;margin-bottom:2px}body.droning #tlp .tl-rw{width:100%}body.droning #tl-min{display:none}
 }
 body.droning #a2hs{display:none!important}
 /* 拖曳時下方面板變淡，面板後面的地面也能當落點 */
@@ -47,3 +47,21 @@ body.droning #a2hs{display:none!important}
 body.dronedrag #bar,body.dronedrag #tlui>*:not(#tl-lab),body.dronedrag #bldp,body.dronedrag #homep{opacity:.1}
 /* 在城樓裡：外面的地名標籤不要穿牆疊上來 */
 body.droning.indoors #hud,body.droning.indoors #tlui #tl-lab{visibility:hidden}body.droning.indoors #hud *,body.droning.indoors #tl-lab *{visibility:hidden!important}
+/* 鏡頭自動移動（js/automove.js）：空拍機圖示正下方的一顆鍵和飛法選單 */
+#amv{position:absolute;inset:0;z-index:12;pointer-events:none;font-family:"Noto Sans TC",sans-serif}
+#amv [hidden]{display:none!important}
+#amv button{font:600 15px "Noto Sans TC",sans-serif;color:#fff;border:1px solid rgba(255,255,255,.28);background:rgba(14,18,24,.72);cursor:pointer;pointer-events:auto}
+#amv button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#amv-b{position:absolute;left:calc(10px + var(--sl,0px));top:188px;margin-top:calc(env(safe-area-inset-top,0px) + var(--st,0px));width:48px;height:48px;padding:9px;border-radius:50%;color:#ffd57a!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#amv-b.on{background:#ffc23d!important;color:#1a1408!important}
+#amv-b svg{display:block;width:100%;height:100%}
+#amv-m{position:absolute;left:calc(66px + var(--sl,0px));top:132px;margin-top:calc(env(safe-area-inset-top,0px) + var(--st,0px));width:236px;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:8px;border-radius:14px;background:rgba(14,18,24,.96);pointer-events:auto}
+#amv-m button{height:42px;padding:0 8px;white-space:nowrap;font-size:14px;border-radius:9px;background:rgba(255,255,255,.07);text-align:left}
+.amv-s{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:3px}
+#amv-m .amv-s button{height:38px;padding:0;text-align:center;font-size:14px}
+#amv-m .amv-s button.on{background:#ffc23d;border-color:#ffc23d;color:#1a1408}
+body.dronedrag #amv{opacity:.1}
+@media (max-height:500px) and (orientation:landscape){
+ #amv-b{top:154px;width:44px;height:44px}
+ #amv-m{left:calc(62px + var(--sl,0px));top:58px}
+}

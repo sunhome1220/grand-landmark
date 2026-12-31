@@ -525,7 +525,7 @@ const YRS = (() => {
     if (typeof BEIMEN !== 'undefined' && BEIMEN.year(Y)) { markShadow(true, true); if (typeof MM !== 'undefined') MM.dirty = true }
   }
   /* ---- 面板 ---- */
-  const pan = document.createElement('div'); pan.id = 'yrp'; pan.hidden = true; pan.innerHTML = `<div class="yr-hd"><b id="yr-y"></b><span id="yr-t"></span><button type="button" id="yr-x" aria-label="關閉年份">✕</button></div><input id="yr-r" type="range" min="${MIN}" max="${MAX}" step="0.25" aria-label="年份"><div class="yr-b" role="group" aria-label="常用年份">${[['1995', 1995], ['2005', 2005], ['2015', 2015], ['今天', 'now'], ['2030', 2030], ['全部完工', 'all']].map(([t, v]) => `<button type="button" data-y="${v}">${t}</button>`).join('')}</div><button type="button" id="yr-r1" aria-pressed="false">僑蓮雄鋒：完工模樣</button><small>未來的時程多為預計或推估。一般房子的完工年取自內政部實價登錄與新北市使用執照，查不到的照現況顯示。</small>`; view.appendChild(pan);
+  const pan = document.createElement('div'); pan.id = 'yrp'; pan.hidden = true; pan.innerHTML = `<div class="yr-hd"><b id="yr-y"></b><span id="yr-t"></span><button type="button" id="yr-x" aria-label="關閉年份">✕</button></div><input id="yr-r" type="range" min="${MIN}" max="${MAX}" step="0.25" aria-label="年份"><div class="yr-b" role="group" aria-label="常用年份">${[['1995', 1995], ['2005', 2005], ['2015', 2015], ['今天', 'now'], ['2030', 2030], ['全部完工', 'all']].map(([t, v]) => `<button type="button" data-y="${v}">${t}</button>`).join('')}</div><div class="yr-p"><button type="button" id="yr-r1" aria-pressed="false">僑蓮雄鋒：完工模樣</button></div><small>未來的時程多為預計或推估。一般房子的完工年取自內政部實價登錄與新北市使用執照，查不到的照現況顯示。</small>`; view.appendChild(pan);
   const btn = document.createElement('button'); btn.id = 'v-yr'; btn.type = 'button'; $('v-jn').before(btn);
   const txt = Y => Y === null ? '全部完工' : Math.abs(Y - NOW) < .05 ? '今天' : String(Math.floor(Y));
   function sync() {
@@ -537,8 +537,11 @@ const YRS = (() => {
     pan.querySelectorAll('[data-y]').forEach(b => { const v = b.dataset.y, o = v === 'all' ? Y === null : v === 'now' ? Y !== null && Math.abs(Y - NOW) < .05 : Y !== null && Math.abs(Y - v) < .01; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o) });
   }
   const set = Y => { st.want = Y; apply(Y); sync() }, open = o => { pan.hidden = !o; document.body.classList.toggle('yrs', o); sync() };
+  /* 自動播放（js/autoplay.js）：每換一次年份要重排房子，隔 0.12 秒換一次；「全部完工」時從最早的年份開始 */
+  let held = false; $('yr-r').addEventListener('pointerdown', () => { held = true }); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { held = false }, true);
+  { const t = document.createDocumentFragment(); AUTOP.add(t, { get: () => st.want, set, min: () => MIN, max: () => MAX, ok: () => !pan.hidden && !(typeof TL !== 'undefined' && TL.on), hold: () => held, gap: 120 }); $('yr-r1').before(t) }
   let raf = 0; $('yr-r').addEventListener('input', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; set(+$('yr-r').value) }) });
-  pan.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'yr-x') return open(false); if (b.id === 'yr-r1') { st.real = !st.real; apply(st.Y); return sync() } const v = b.dataset.y; set(v === 'all' ? null : v === 'now' ? NOW : +v) }); btn.addEventListener('click', () => { closeTogM(); open(true) });
+  pan.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'yr-x') return open(false); if (b.id === 'yr-r1') { st.real = !st.real; apply(st.Y); return sync() } const v = b.dataset.y; if (v) set(v === 'all' ? null : v === 'now' ? NOW : +v) }); btn.addEventListener('click', () => { closeTogM(); open(true) });
   function want(i) { const b = list.find(q => q.i === i); if (!b || st.want === null || i === items[0]) return; const [k] = stage(b, st.want); if (k === 2) return; const y = Math.floor(b.e); set(null); if (window.__share) __share.toast(`${b.n}${b.f & 2 ? `預計 ${y} 年完工（${b.s > NOW ? '還沒開工，' : ''}時程為預計或推估）` : ` ${y} 年完工`}，先切到完工模擬。工具選單「年份」可回今天`) }
   let tlOn = false; { const f = TL.frame; TL.frame = (dt, now) => { const e = TL.st.e; tlOn = true; const ty = Math.abs(e - 4) < .004 ? NOW : TL.year ? TL.year() : GY.year(e); if (typeof CITYNEAR !== 'undefined' && CITYNEAR.setYear) CITYNEAR.setYear(ty); if (e > 3.55) apply(ty); f(dt, now) } }
   setInterval(() => { if (tlOn && !TL.on) { tlOn = false; apply(st.want); sync() } }, 200);
