@@ -57,5 +57,5 @@ document.getElementById('stylep').addEventListener('click', e => {
   if (b.id === 'v-heat' && typeof DAYLIGHT !== 'undefined') DAYLIGHT.setHeat(!DAYLIGHT.getState().heat)
 });
 applyLit();
-if (typeof DAYLIGHT !== 'undefined') DAYLIGHT.onRebuild();
-if (typeof AIRFLOW !== 'undefined') AIRFLOW.onRebuild();
+/* 採光和氣流的計算第一次看室內才做（js/app.js 的迴圈呼叫），開頁少等一段 */
+let inSolve = () => { inSolve = () => { }; if (typeof DAYLIGHT !== 'undefined') DAYLIGHT.onRebuild(); if (typeof AIRFLOW !== 'undefined') AIRFLOW.onRebuild() };

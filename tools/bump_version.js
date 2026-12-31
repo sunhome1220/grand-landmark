@@ -14,116 +14,27 @@ const defaultVer = `${now.getUTCFullYear()}-${pad(now.getUTCMonth() + 1)}-${pad(
 let ver = process.argv[2] || process.env.VER || defaultVer;
 let note = process.argv[3] !== undefined ? process.argv[3] : (process.env.NOTE || '');
 
-const files = [
-  'css/style.css',
-  'css/panels.css',
-  'css/layout.css', 'css/parking.css', 'css/timeline.css', 'css/years.css', 'css/light101.css',
-  'data/terrain.js',
-  'data/peaks.js',
-  'data/geo.js',
-  'data/jiangcui.js',
-  'data/floors.js',
-  'data/city.js',
-  'data/cityfar.js',
-  'data/parks.js',
-  'data/citywh.js', 'data/streetside.js', 'data/streetnames.js', 'data/streetnames-far.js',
-  'data/citygq.js', 'data/cityzh.js',
-  'data/citybq.js',
-  'data/cityxy.js',
-  'data/newbuild.js',
-  'data/near1k.js',
-  'data/nearroof.js',
-  'data/jngreen.js',
-  'data/futuretw.js',
-  'js/core.js',
-  'js/lens.js',
-  'js/podium.js',
-  'js/shops.js',
-  'js/tower.js',
-  'js/site.js',
-  'js/facades.js', 'js/facades-park.js', 'data/facades-nb.js', 'js/facades-one.js', 'js/facades-nb.js',
-  'js/tpelm.js',
-  'js/nanhai.js', 'js/pier.js',
-  'js/mvp.js', 'js/kangding.js', 'js/jingqi.js', 'js/zhonghe.js', 'js/dinghe.js', 'js/nanhaiduan.js', 'js/jzc-renew.js', 'js/wanhua-sty.js', 'js/wanhua-renew.js', 'js/wanhua-street.js', 'js/xiezhai.js', 'js/xie-future.js', 'js/xie-now.js', 'js/oldhouses.js', 'js/oldhouses-a.js', 'js/oldhouses-b.js', 'js/wanhua-towers.js', 'js/yijiazi.js', 'data/zushi-text.js', 'js/zushi-text.js', 'js/kangding-row.js', 'js/zushi-front.js', 'js/zushi.js', 'js/xining.js', 'js/dadaocheng.js', 'js/yuquan.js', 'js/infopark.js', 'js/zhmrt.js', 'js/streetside.js',
-  'js/wenhua-towers.js', 'js/roofs.js',
-  'js/surroundings.js',
-  'js/xumu.js', 'js/bangka-park.js', 'js/cinepark.js', 'js/bangka-park-old.js', 'js/bangka-park-hist.js',
-  'js/skyline.js',
-  'js/terrain.js',
-  'js/fireworks.js',
-  'js/traffic.js',
-  'js/southwest.js',
-  'js/dijing8.js',
-  'js/greenery.js',
-  'js/campus.js',
-  'js/cityfar.js',
-  'js/parks.js',
-  'js/cityxy.js',
-  'js/futuretw.js',
-  'js/oldtowers.js',
-  'js/kitchenwin.js',
-  'js/interior-plans.js',
-  'js/interior-mep.js',
-  'js/interior-core.js',
-  'js/interior-furniture.js',
-  'js/interior-fixtures.js',
-  'js/interior-storage.js',
-  'js/interior-doors.js',
-  'js/interior-lobby.js',
-  'js/interior-build.js',
-  'js/daylight.js',
-  'js/vent.js',
-  'js/airflow-base.js',
-  'js/airflow-field.js',
-  'js/airflow-cook.js',
-  'js/airflow-smoke.js',
-  'js/airflow-legend.js',
-  'js/airflow.js',
-  'js/labels.js', 'js/streetnames.js',
-  'js/views.js',
-  'js/panels.js',
-  'js/lighting.js',
-  'js/hq.js',
-  'js/install.js',
-  'js/stage.js',
-  'js/walk.js',
-  'js/airflow-ui.js',
-  'js/parking-plan.js', 'js/parking-vehicles.js', 'js/parking-model.js', 'js/parking.js', 'data/dates.js', 'data/years-old.js', 'data/cityyr.js', 'js/guiyang-gates.js', 'js/gy-out.js', 'js/gy-land.js', 'js/fc-west.js', 'js/fc-north.js', 'js/fc-gatehouse.js', 'js/fc-ximen.js', 'js/fc-zhongshan.js', 'data/fcnorth.js', 'data/qingland.js', 'js/years-old.js', 'js/years.js', 'js/fc-place.js', 'js/timeline.js', 'js/gy-core.js', 'js/gy-stages.js', 'js/gy-temple.js', 'js/gy-town.js', 'js/gy-xie.js', 'js/gy-oldhouses.js', 'js/gy-river.js', 'js/gy-today.js', 'js/gy-light.js', 'data/canals.js', 'js/canals.js', 'js/mp4-muxer.js', 'js/director.js', 'js/timeline-rec.js', 'js/timeline-out.js', 'js/timeline-fly.js', 'js/timeline-shot.js', 'js/timeline-fw.js', 'data/shots.js', 'data/cityfc.js', 'js/fc-core.js', 'js/fc-skin.js', 'js/fc-town.js', 'js/fc-life.js', 'js/fc-today.js', 'js/fc-rec.js', 'js/fc-1945.js', 'js/gy-lungshan.js', 'js/timeline-evt.js',
-  'js/refresh.js',
-  'js/app.js',
-  'js/sunset.js',
-  'js/moon.js',
-  'js/clouds.js',
-  'js/myhome.js',
-  'js/skycalc.js',
-  'js/phototime.js',
-  'js/find-items.js',
-  'js/find-sight.js',
-  'js/find-view.js',
-  'js/find.js', 'js/history-find.js',
-  'js/share-boot.js',
-  'js/river-streaks.js', 'js/river.js', 'js/light101.js', 'js/caption.js', 'js/share.js', 'js/back.js', 'js/drone.js', 'css/drone.css',
-  'js/amenity.js',
-  'js/history-stub.js',
-  'js/history-app.js',
-  'js/changelog.js',
-];
+// css／js／data 底下的程式和資料都算（新增檔案不用另外登記）。changelog 和 filever 由這支工具寫，不列入 HASH
+const SELF = ['data/changelog.js', 'js/filever.js'];
+const files = ['css', 'data', 'js'].flatMap(d => fs.readdirSync(path.join(dir, d)).filter(f => /\.(js|css)$/.test(f)).sort().map(f => `${d}/${f}`)).filter(f => !SELF.includes(f));
 
 const indexPath = path.join(dir, 'index.html');
 const taipeiIndex = path.join(dir, 'taipei', 'index.html');
 const verPath = path.join(dir, 'version.js');
 const normHtmlFn = s => s
-  .replace(/\?v=[0-9.-]+/g, '?v=VER')
+  .replace(/\?v=[0-9a-f.-]+/g, '?v=VER')
   .replace(/const VERSION = '[^']+', NOTE = .*, box =/, "const VERSION = 'VER', NOTE = \"\", box =");
 const rawHtml = fs.readFileSync(indexPath, 'utf8');
 const rawTaipei = fs.existsSync(taipeiIndex) ? fs.readFileSync(taipeiIndex, 'utf8') : '';
 
+// 換行不分 CRLF／LF，在 Windows 上跑結果也一樣（sw.js 核對指紋時也不計 \r）
+const read = p => Buffer.from(fs.readFileSync(p, 'latin1').replace(/\r/g, ''), 'latin1');
 const h = crypto.createHash('md5');
 h.update(normHtmlFn(rawHtml));
 if (rawTaipei) h.update(normHtmlFn(rawTaipei));
 for (const rel of files) {
   const p = path.join(dir, rel);
-  if (fs.existsSync(p)) h.update(fs.readFileSync(p));
+  h.update(rel).update(read(p));
 }
 const hash = h.digest('hex').slice(0, 8);
 
@@ -162,8 +73,32 @@ if (note && fs.existsSync(logPath)) {
   fs.writeFileSync(logPath, src.slice(0, at) + line + rest, 'utf8');
 }
 
-const updatedHtml = rawHtml
-  .replace(/((?:css|data|js)\/[a-zA-Z0-9_.-]+)\?v=[0-9.-]+/g, `$1?v=${ver}`)
+// 每個檔案各自的版本：內容沒變就沿用上次的，使用者更新時只需要下載有改的檔案
+const fvPath = path.join(dir, 'js/filever.js');
+const old = {};
+if (fs.existsSync(fvPath)) for (const m of fs.readFileSync(fvPath, 'utf8').matchAll(/"([^"]+)": "([^"]+)"/g)) old[m[1]] = m[2];
+const stamp = (rel, hash) => old[rel] && old[rel].endsWith('-' + hash) ? old[rel] : `${ver}-${hash}`;
+const print = b => crypto.createHash('sha1').update(b).digest('hex').slice(0, 8);
+const fv = {};
+for (const rel of [...files, 'data/changelog.js']) fv[rel] = stamp(rel, print(read(path.join(dir, rel))));
+const fvText = [
+  '// 由 tools/bump_version.js 產生，請勿手動修改。每個檔案最後修改的版本號和內容指紋',
+  `const SITE_VER = '${ver}';`,
+  'const FILEV = {',
+  Object.keys(fv).sort().map(k => `  "${k}": "${fv[k]}"`).join(',\n'),
+  '};',
+  '/* 之後才載入的檔案用這個取得網址 */',
+  "const fileUrl = p => p + (FILEV[p] ? '?v=' + FILEV[p] : '');",
+  '',
+].join('\n');
+fs.writeFileSync(fvPath, fvText, 'utf8');
+fv['js/filever.js'] = `${ver}-${print(Buffer.from(fvText))}`;
+const setVer = html => html.replace(/((?:css|data|js)\/[a-zA-Z0-9_.-]+)\?v=[0-9a-f.-]+/g, (m, p) => {
+  if (!fv[p]) throw new Error('網頁引用了不存在的檔案：' + p);
+  return `${p}?v=${fv[p]}`;
+});
+
+const updatedHtml = setVer(rawHtml)
   .replace(
     /const VERSION = '[^']+', NOTE = .*, box =/,
     `const VERSION = '${ver}', NOTE = ${JSON.stringify(note)}, box =`
@@ -171,8 +106,7 @@ const updatedHtml = rawHtml
 fs.writeFileSync(indexPath, updatedHtml, 'utf8');
 // 同步更新獨立入口 taipei/index.html 的快取參數 ?v=... 與內嵌版號
 if (rawTaipei) {
-  const th = rawTaipei
-    .replace(/((?:css|data|js)\/[a-zA-Z0-9_.-]+)\?v=[0-9.-]+/g, `$1?v=${ver}`)
+  const th = setVer(rawTaipei)
     .replace(
       /const VERSION = '[^']+', NOTE = .*, box =/,
       `const VERSION = '${ver}', NOTE = ${JSON.stringify(note)}, box =`

@@ -58,7 +58,7 @@ function loop(now) {
   if (typeof DRONE !== 'undefined') DRONE.tick(dt);   // 空拍機飛行中由 js/drone.js 決定鏡頭
   if (TL.on) { anim = null; TL.frame(dt, now); requestAnimationFrame(loop); return }   // 時間軸模式：畫面由 js/timeline.js 接手
   CITYNEAR.tick(); WHST.tick(); WC.tick(dt); if (!WC.on) carTick(dt);
-  GLASSU.sync(); if (!WC.on) FW.tick(dt); if (IG.visible) SCR.tick(now); if (IG.visible && (isI(curK) || curK === 'unit') && !HQ.on && !HQ.pano && typeof AIRFLOW !== 'undefined') AIRFLOW.tick(dt); if (night) { const h = (now / 6000) % 1; NB.cab.material.color.setHSL(h, .9, .6); NB.pyM.emissive.setHSL((h + .5) % 1, .8, .5) }
+  GLASSU.sync(); if (!WC.on) FW.tick(dt); if (IG.visible) { inSolve(); SCR.tick(now) } if (IG.visible && (isI(curK) || curK === 'unit') && !HQ.on && !HQ.pano && typeof AIRFLOW !== 'undefined') AIRFLOW.tick(dt); if (night) { const h = (now / 6000) % 1; NB.cab.material.color.setHSL(h, .9, .6); NB.pyM.emissive.setHSL((h + .5) % 1, .8, .5) }
   { const da = doorA; doorA += ((doorOpen ? 1.35 : 0) - doorA) * Math.min(1, dt * 3); if (Math.abs(doorA - da) > .0005) SHD.s = true; DOORS.forEach(d => d.piv.rotation.y = -d.s * doorA) }
   if (SLD) { const st = SLD.t; SLD.t += ((slOpen ? 1 : 0) - SLD.t) * Math.min(1, dt * 3); if (Math.abs(SLD.t - st) > .0005) SHD.s = true; for (const q of SLD.p) { q.m.position.x = q.x + q.dx * SLD.t; q.m.position.z = q.z + q.dz * SLD.t } }
   {
@@ -82,7 +82,9 @@ function loop(now) {
 }
 mergeStatic(); zoneInstances([tower, IG]);
 /* 「載入中」等 js/years.js 套完年份才收，免得畫面出來後又卡住一下；那邊若出錯，全部載入後 1.5 秒也會收 */
-const loadDone = () => { const l = document.getElementById('load'); if (l) l.remove() };
+/* 更新後回到原畫面時（js/boot-cache.js 的更新前畫面還蓋著），等鏡頭就位才掀開 */
+let loadDone = () => { const l = document.getElementById('load'); if (!l || l.dataset.off) return; if (!BOOTC.snap) return l.remove(); l.dataset.off = 1; setTimeout(() => { l.style.opacity = 0; setTimeout(() => l.remove(), 350) }, 900) };
+const snapV = () => { try { if (TL.on || HQ.on || HQ.pano || PKD.on) return; const w = view.clientWidth, h = view.clientHeight, k = Math.min(1, 1000 / Math.max(w, h)), c = document.createElement('canvas'); c.width = w * k; c.height = h * k; if (WC.on) WC.render(); else R.render(S, cam); if (IG.visible) { R.autoClear = false; R.render(IS, cam); R.autoClear = true } c.getContext('2d').drawImage(R.domElement, 0, 0, c.width, c.height); sessionStorage.setItem('qiaolian-snap', Date.now() + c.toDataURL('image/jpeg', .72)) } catch (_) { } };
 addEventListener('load', () => setTimeout(loadDone, 1500));
 if (LITE) setTimeout(() => { const b = document.getElementById('newver'); if (b) { b.innerHTML = '上次沒有開成功，這次先用輕量模式（畫質較低）。下次開啟會恢復正常。　✕'; Object.assign(b.style, { left: '10px', transform: 'none', textAlign: 'left', maxWidth: 'min(420px, calc(100vw - 96px))', boxSizing: 'border-box', top: 'calc(108px + env(safe-area-inset-top, 0px) + var(--st, 0px))' });   /* 放在模式列與「時間軸」入口下面、右邊按鈕左邊，不蓋住它們 */ b.hidden = false; b.onclick = () => b.hidden = true; setTimeout(() => b.hidden = true, 8000) } }, 1500)
 requestAnimationFrame(loop);
@@ -91,7 +93,7 @@ requestAnimationFrame(loop);
 let MODE = 'full';
 const MST = { full: null, deco: null, air: null }, MODES = { full: '完整', deco: '裝潢', air: '氣流' };
 const poseNow = () => ({ k: curK, t: curT, cat: decoCat, p: cam.position.toArray(), g: ctl.target.toArray(), z: cam.zoom });
-function poseGo(q) { go(q.k); if (q.p && anim) { anim.p1.fromArray(q.p); anim.t1.fromArray(q.g) } }
+function poseGo(q) { go(q.k); if (q.p && anim) { anim.p1.fromArray(q.p); anim.t1.fromArray(q.g); if (BOOTC.snap && document.getElementById('load')) anim.t0 = -1e9 } }
 function modeUI() {
   ['full', 'deco', 'air'].forEach(m => document.body.classList.toggle('m-' + m, MODE === m));
   document.querySelectorAll('#modesw button').forEach(b => { const on = b.dataset.m === MODE; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on) });
@@ -126,8 +128,8 @@ document.getElementById('modesw').addEventListener('click', e => { const b = e.t
 
 /* ---------- 重新整理：確保拿到最新版（PWA 加到主畫面後沒有瀏覽器的重新整理鈕） ---------- */
 {
-  const rb = document.getElementById('v-rel'), ver = (typeof VERSION_TAG === 'string' && VERSION_TAG) || (document.querySelector('script[src*="app.js?v="]') || { src: '' }).src.split('v=')[1] || '';
-  setupRefresh(rb, ver, () => { saveV(); localStorage.setItem('qiaolian-pose', JSON.stringify(Object.assign(poseNow(), { F: UF, U: UU, at: Date.now() }))) });   /* js/refresh.js */
+  const rb = document.getElementById('v-rel'), ver = SITE_VER;
+  setupRefresh(rb, ver, () => { saveV(); snapV(); localStorage.setItem('qiaolian-pose', JSON.stringify(Object.assign(poseNow(), { F: UF, U: UU, at: Date.now() }))) });   /* js/refresh.js */
 }
 
 {

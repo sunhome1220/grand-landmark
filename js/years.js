@@ -45,6 +45,8 @@ const YRS = (() => {
   list.forEach(b => b.todo = !/已完工|^$/.test(b.i.s || '') || !b.i.b[0][2]);
   const tall = list.map((b, k) => k).filter(k => (list[k].i.k === 'l' || YRD[list[k].n]) && !list[k].fut);
   const TX = Float64Array.from(tall, k => list[k].i.x), TZ = Float64Array.from(tall, k => list[k].i.z);
+  /* 比對結果的指紋（js/boot-cache.js）：建案清單、這支程式、物件的頂點和位置，有一樣不同就重算 */
+  let base = ''; const sig = (o, k, ...L) => { if (!base) base = BOOTC.hash(FILEV['js/years.js'] + JSON.stringify([list.map(b => [b.P, b.todo, b.fut, b.fk, b.i.k, b.i.x, b.i.z]), siteList, tall])); return BOOTC.hash(base + k + o.matrixWorld.elements.join(), ...L) };
   function scan() {
     if (!cell) grid(); S.updateMatrixWorld(true); const todo = []; S.traverse(o => { if (!seen.has(o) && (o.isMesh || o.isPoints || o.isLine) && !o.__yr) todo.push(o) }); if (!todo.length) return false; let hit = false; const fh = typeof FC !== 'undefined' && FC.kept; if (fh) FC.hide(false);
     for (const o of todo) {
@@ -62,7 +64,8 @@ const YRS = (() => {
       }
       const M = o.matrixWorld.elements;
       if (o.isInstancedMesh) {
-        const A = o.instanceMatrix.array, G = new Map(), OG = new Map();
+        const A = o.instanceMatrix.array, big = o.count > 300;
+        const calc = () => { const G = new Map(), OG = new Map();
         for (let k = 0; k < o.count; k++) {
           const q = k * 16;
           if (!A[q] && !A[q + 5] && !A[q + 10]) continue;
@@ -79,23 +82,28 @@ const YRS = (() => {
           if (b < 0 && !tag && y > 4) { let m = 75 * 75; for (let t = 0; t < tall.length; t++) { const dx = x - TX[t], dz = z - TZ[t], d = dx * dx + dz * dz; if (d < m) { m = d; b = tall[t] } } }
           if (b >= 0) { if (!G.has(b)) G.set(b, []); G.get(b).push(k) }
         }
+        return [[...G], [...OG]] };
+        const [G, OG] = big ? BOOTC.get(sig(o, 'i' + o.count + tag, A), calc) : calc();
         for (const [b, ks] of G) { list[b].ib.push({ o, ks, m: ks.map(k => A.slice(k * 16, k * 16 + 16)) }); hit = true }
         for (const [b, ks] of OG) { list[b].oldIb.push({ o, ks, m: ks.map(k => A.slice(k * 16, k * 16 + 16)) }); hit = true }
         continue;
       }
-      const at = o.geometry && o.geometry.attributes.position; if (!at || at.isInterleavedBufferAttribute || !at.array) continue; const A = at.array, n = at.count, G = new Map(); if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const wide = o.geometry.boundingSphere.radius > 800 && o.parent !== JN.done, far = tag ? 14 : wide ? .35 : 3;
+      const at = o.geometry && o.geometry.attributes.position; if (!at || at.isInterleavedBufferAttribute || !at.array) continue; const A = at.array, n = at.count; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const wide = o.geometry.boundingSphere.radius > 800 && o.parent !== JN.done, far = tag ? 14 : wide ? .35 : 3;
       if (o.geometry.boundingSphere.radius > 12000) continue;
       if (!wide && !tag && !o.userData.mix) { const c = o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld); let r = -1, m = 95; if (o.geometry.boundingSphere.radius * Math.max(Math.hypot(M[0], M[1], M[2]), Math.hypot(M[4], M[5], M[6])) < 330) list.forEach((b, k) => { if ((b.i.k !== 'l' && !YRD[b.n]) || b.fut) return; const d = Math.hypot(c.x - b.i.x, c.z - b.i.z); if (d < m) { m = d; r = k } }); if (r >= 0) { list[r].mb.push({ o, v: o.visible }); hit = true; continue } }
+      const calc = () => { const G = new Map();
       const iy = .8, [m0, m1, m2, , m4, m5, m6, , m8, m9, m10, , m12, m13, m14] = M; let own = null, lx = NaN, lz = NaN, lb = -1;
       for (let k = 0; k < n; k++) { const x0 = A[3 * k], y0 = A[3 * k + 1], z0 = A[3 * k + 2], y = m1 * x0 + m5 * y0 + m9 * z0 + m13; if (y < iy) continue; const x = m0 * x0 + m4 * y0 + m8 * z0 + m12, z = m2 * x0 + m6 * y0 + m10 * z0 + m14; if (x !== lx || z !== lz) { lx = x; lz = z; const u = Math.floor((x + HALF) / C), v = Math.floor((z + HALF) / C); lb = u < 0 || v < 0 || u >= N || v >= N || !cell[v * N + u] ? -1 : who(x, z, far, tag) } if (lb >= 0) { if (!own) own = new Int16Array(n).fill(-1); own[k] = lb } }
-      if (!own) continue;
+      if (!own) return [];
       if (!wide && !tag && o.geometry.boundingSphere.radius < 60) { const c = new Map(); for (let k = 0; k < n; k++) if (own[k] >= 0) c.set(own[k], (c.get(own[k]) || 0) + 1); for (const [q, m] of c) if (m > n * .6) own.fill(q) }
       if (o.isMesh || o.isLine) { const I = o.geometry.index ? o.geometry.index.array : null, m = I ? I.length : n, w = o.isMesh ? 3 : 2; for (let r = I ? 2 : 1; r--;)for (let t = 0; t + w <= m; t += w) { let q = -1; for (let j = 0; j < w; j++) { const v = own[I ? I[t + j] : t + j]; if (v >= 0) q = v } if (q >= 0) for (let j = 0; j < w; j++) { const v = I ? I[t + j] : t + j; if (own[v] < 0) own[v] = q } } }
       for (let k = 0; k < n; k++) if (own[k] >= 0) { let g = G.get(own[k]); if (!g) G.set(own[k], g = []); g.push(k) }
-      if (!G.size) continue; hit = true; let g = o.geometry; if (used.has(g) && used.get(g) !== o) { g = o.geometry = g.clone() } used.set(g, o); const p = g.attributes.position, sy = Math.hypot(M[4], M[5], M[6]) || 1;
-      for (const [b, ks] of G) { const idx = Uint32Array.from(ks), y = Float32Array.from(ks, k => p.array[3 * k + 1]); list[b].vb.push({ p, idx, y, low: (-60 - M[13]) / sy }) }
+      return Array.from(G, ([b, ks]) => [b, Uint32Array.from(ks)]) };
+      const G = n > 1500 ? BOOTC.get(sig(o, 'v' + wide + tag + !!o.isMesh + !!o.isLine, A, o.geometry.index && o.geometry.index.array), calc) : calc();
+      if (!G.length) continue; hit = true; let g = o.geometry; if (used.has(g) && used.get(g) !== o) { g = o.geometry = g.clone() } used.set(g, o); const p = g.attributes.position, sy = Math.hypot(M[4], M[5], M[6]) || 1;
+      for (const [b, idx] of G) { const y = Float32Array.from(idx, k => p.array[3 * k + 1]); list[b].vb.push({ p, idx, y, low: (-60 - M[13]) / sy }) }
     }
-    if (fh) FC.hide(true); return hit;
+    BOOTC.save(); if (fh) FC.hide(true); return hit;
   }
   function vis(b, on) {
     if (b.on === on && !b.dirty) return; b.on = on; b.dirty = false;

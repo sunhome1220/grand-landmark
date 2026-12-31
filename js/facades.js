@@ -28,13 +28,18 @@ const JNF = (() => {
   const C = {}, col = h => C[h] || (C[h] = new T.Color(h).convertSRGBToLinear());
   /* 有方向的方塊：中心 (x,y,z)、沿 (ux,uz) 長 L、高 H、厚 D（垂直方向） */
   const F6 = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  /* 全頁的細節幾乎都由這裡蓋出來，開頁時會呼叫幾萬次，所以全用純數字計算、不產生小陣列（結果和原本逐點計算完全相同） */
+  const T4 = F6.map(([a, b, d]) => (a ? [[0, -1, -1], [0, 1, -1], [0, 1, 1], [0, -1, 1]] : b ? [[-1, 0, -1], [1, 0, -1], [1, 0, 1], [-1, 0, 1]] : [[-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0]]).map(([p, q, r]) => [a || p, b || q, d || r]).flat()), VT = new Float64Array(12);
   function obox(o, x, y, z, ux, uz, L, H, D, c) {
-    const nx = -uz, nz = ux;
-    for (const [a, b, d] of F6) {
-      const N = [a * ux + d * nx, b, a * uz + d * nz], t = a ? [[0, -1, -1], [0, 1, -1], [0, 1, 1], [0, -1, 1]] : b ? [[-1, 0, -1], [1, 0, -1], [1, 0, 1], [-1, 0, 1]] : [[-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0]];
-      const v = t.map(([p, q, r]) => { const l = (a || p) * L / 2, h = (b || q) * H / 2, w = (d || r) * D / 2; return [x + ux * l + nx * w, y + h, z + uz * l + nz * w] });
-      const e1 = v[1].map((k, i) => k - v[0][i]), e2 = v[2].map((k, i) => k - v[0][i]), cr = (e1[1] * e2[2] - e1[2] * e2[1]) * N[0] + (e1[2] * e2[0] - e1[0] * e2[2]) * N[1] + (e1[0] * e2[1] - e1[1] * e2[0]) * N[2];
-      for (const i of cr > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) { o.pos.push(...v[i]); o.nor.push(...N); o.col.push(c.r, c.g, c.b) }
+    const nx = -uz, nz = ux, V = VT, P = o.pos, Q = o.nor, K = o.col, r = c.r, g = c.g, b = c.b;
+    for (let f = 0; f < 6; f++) {
+      const A = F6[f], t = T4[f], n0 = A[0] * ux + A[2] * nx, n1 = A[1], n2 = A[0] * uz + A[2] * nz;
+      for (let i = 0; i < 12; i += 3) { const l = t[i] * L / 2, h = t[i + 1] * H / 2, w = t[i + 2] * D / 2; V[i] = x + ux * l + nx * w; V[i + 1] = y + h; V[i + 2] = z + uz * l + nz * w }
+      const a0 = V[0], a1 = V[1], a2 = V[2], e0 = V[3] - a0, e1 = V[4] - a1, e2 = V[5] - a2, k0 = V[6] - a0, k1 = V[7] - a1, k2 = V[8] - a2;
+      const cr = (e1 * k2 - e2 * k1) * n0 + (e2 * k0 - e0 * k2) * n1 + (e0 * k1 - e1 * k0) * n2;
+      if (cr > 0) P.push(a0, a1, a2, V[3], V[4], V[5], V[6], V[7], V[8], a0, a1, a2, V[6], V[7], V[8], V[9], V[10], V[11]);
+      else P.push(a0, a1, a2, V[6], V[7], V[8], V[3], V[4], V[5], a0, a1, a2, V[9], V[10], V[11], V[6], V[7], V[8]);
+      Q.push(n0, n1, n2, n0, n1, n2, n0, n1, n2, n0, n1, n2, n0, n1, n2, n0, n1, n2); K.push(r, g, b, r, g, b, r, g, b, r, g, b, r, g, b, r, g, b)
     }
   }
   const cent = f => { let x = 0, z = 0; const n = f.length / 2; for (let i = 0; i < n; i++) { x += f[2 * i]; z += f[2 * i + 1] } return [x / n, z / n] };
