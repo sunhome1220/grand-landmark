@@ -340,7 +340,7 @@ const TL = (() => {
     st.sh = false; st.was = e
   }
   /* 標籤要讓開的介面：上方模式列、左上提示條。每半秒量一次位置，不必每格重排版 */
-  let obT = 0, obs = []; const block = () => { if (performance.now() - obT > 500) { obT = performance.now(); const o = view.getBoundingClientRect(); obs = ['tl-note', 'modesw'].map(i => document.getElementById(i)).filter(d => d && d.offsetWidth).map(d => { const r = d.getBoundingClientRect(); return [r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top] }) } return obs };
+  let obT = 0, obs = []; const block = () => { if (performance.now() - obT > 500) { obT = performance.now(); const o = view.getBoundingClientRect(); obs = ['modesw', 'tl-note'].map(i => document.getElementById(i)).filter(d => d && d.offsetWidth).map(d => { const r = d.getBoundingClientRect(); return [r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top] }) } return obs };
   /* 標籤：依年代顯示，重疊時留優先的。lead 的標籤用引線點到建築，擠在一起時往上疊；被提示條擋到的往下讓 */
   function labels3() {
     if (!st.lab) return; if (st.fr) return TREC.labels(LABS, X, eOf); const W = view.clientWidth, Hh = view.clientHeight, eo = new Map(ALL.map(P => [P, eOf(P)])), pr = l => l.X === X ? l.p : l.p + 10, used = [], F = st.fr || { x: 0, y: 0, w: W, h: Hh }, X0 = F.x, X1 = F.x + F.w, Y0 = F.y + 20, Y1 = st.fr ? F.y + F.h * (TREC.s.card === '0' ? .84 : .74) : Hh - pan.offsetHeight - 6; LABS.sort((a, b) => pr(a) - pr(b));   /* 目前地點的先放；另一個地點的靠近才出現 */
