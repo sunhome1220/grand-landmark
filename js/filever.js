@@ -1,5 +1,5 @@
 // 由 tools/bump_version.js 產生，請勿手動修改。每個檔案最後修改的版本號和內容指紋
-const SITE_VER = '2027-01-01.1848';
+const SITE_VER = '2027-01-01.1918';
 const FILEV = {
   "css/dinghe.css": "2026-12-31.2144-9cec39f1",
   "css/drone-game.css": "2027-01-01.1321-77108fe2",
@@ -10,10 +10,10 @@ const FILEV = {
   "css/panels.css": "2026-12-31.1719-a2f761d5",
   "css/parking.css": "2026-12-31.9999-a34b064a",
   "css/style.css": "2027-01-01.1157-17f63c83",
-  "css/timeline.css": "2026-12-31.2137-7a0c5675",
+  "css/timeline.css": "2027-01-01.1918-ed138745",
   "css/years.css": "2026-12-31.1856-268f1f0e",
   "data/canals.js": "2026-12-31.2027-b3abe6f4",
-  "data/changelog.js": "2027-01-01.1848-590c65d7",
+  "data/changelog.js": "2027-01-01.1918-80338bab",
   "data/city.js": "2026-12-31.9999-95e5330c",
   "data/citybq.js": "2027-01-01.1308-b4b5514e",
   "data/cityfar.js": "2027-01-01.1308-a7a410ec",
@@ -102,7 +102,7 @@ const FILEV = {
   "js/fc-court.js": "2027-01-01.0013-8218b026",
   "js/fc-gatehouse.js": "2026-12-31.9999-735a7120",
   "js/fc-life.js": "2027-01-01.1848-c696121f",
-  "js/fc-north.js": "2027-01-01.1848-8970563b",
+  "js/fc-north.js": "2027-01-01.1918-cf6bc07e",
   "js/fc-place.js": "2027-01-01.1826-880c5c25",
   "js/fc-rec.js": "2026-12-31.9999-8eed2054",
   "js/fc-skin.js": "2026-12-31.9999-102750b3",
@@ -133,7 +133,7 @@ const FILEV = {
   "js/gy-town.js": "2027-01-01.1308-634e2aa0",
   "js/gy-xie.js": "2026-12-31.9999-2c8954b9",
   "js/history-app.js": "2026-12-31.1719-3063c49a",
-  "js/history-find.js": "2026-12-31.2250-d4331ba5",
+  "js/history-find.js": "2027-01-01.1918-d152a252",
   "js/history-stub.js": "2026-12-31.9999-238adc59",
   "js/honganji-old.js": "2027-01-01.1221-0a4a9509",
   "js/honganji-wall.js": "2027-01-01.1221-daee17a1",
