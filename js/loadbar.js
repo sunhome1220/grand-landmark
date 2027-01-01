@@ -122,6 +122,7 @@ const LOADP = (() => {
     'js/refresh.js': '重新整理鈕',
     'js/history-find.js': '歷史地點搜尋',
     'js/drone.js': '空拍機',
+    'js/drone-game.js': '空拍機飛行遊戲',
     'js/drone-wall.js': '空拍機擋牆',
     'data/dronezone.js': '空拍機訊號範圍',
     'js/drone-zone.js': '空拍機隱形結界',
