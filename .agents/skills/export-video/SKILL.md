@@ -8,6 +8,7 @@ description: 產生、算圖並匯出 grand-landmark 的 3D 影片（歷史時�
 交付的是**可以下載的連結**，不是「影片在我電腦的某個資料夾」。照順序做完 5 步。指令都在 repo 根目錄執行，需要 Node 22 以上和 Chrome 或 Edge。
 
 ## 1. 寫運鏡腳本
+- 鏡頭怎麼設計、怎麼剪接，先讀 `skills/cinematic-camera/SKILL.md`。
 - 先讀 `DIRECTOR_PROMPT.md`（Director v2 的欄位、運鏡種類、地標名稱），把需求寫成 JSON。範例：`.agents/skills/export-video/examples/beimen-push-in.json`。
 - 已經有內建運鏡時不用重寫，看 `data/shots.js`，用 `--preset <名稱>`。
 - 使用者沒指定時：1080p、30 fps、直式和橫式都做（`"aspect": "both"`）。
@@ -45,8 +46,9 @@ node tools/render-video.js script.json --gpu --out ../gl-renders/final
 ## 4. 上傳並取得連結
 影片放在 `videos` 分支，每個主題一個英文資料夾（已有 `taipei-1945`、`xiezhai`、`zhongshan`）。這個分支和網站無關，推上去不會改到網站。
 ```
-node .agents/skills/export-video/scripts/publish.js <主題資料夾> ../gl-renders/final/01-push-in_16x9.mp4 ../gl-renders/final/01-push-in_9x16.mp4
+node .agents/skills/export-video/scripts/publish.js <主題資料夾> ../gl-renders/final/01-push-in-1920x1080-clean.mp4 ../gl-renders/final/01-push-in-1080x1920-clean.mp4
 ```
+上傳前先改檔名，和影片區現有的一致：`<編號>-<名稱>-<寬>x<高>-clean.mp4`，有字幕標籤的版本結尾用 `-labels`。
 程式會上傳、逐一確認連結真的能下載，再印出連結。
 - 在要走代理的雲端環境，指令前加 `NODE_USE_ENV_PROXY=1`，不然會確認不到連結。
 - **影片區是公開的**，有連結的人都能下載。畫面含個人資料或未授權素材時先問 Sean，不要上傳。
