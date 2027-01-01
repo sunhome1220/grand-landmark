@@ -69,14 +69,14 @@ const DRONE = (() => {
   function off(g) {   /* g＝落點；沒有就從目前的位置。落在城門旁邊就對準城門，面向城內 */
     if (on) return; if (g) { const c = gate(g.x, g.z, 18); if (c && c.out) { g = new T.Vector3(c.out.x, gy(c.out.x, c.out.z), c.out.z); g.at = c.out.y; g.yaw = c.yaw - Math.PI / 2 } else if (c) { g = new T.Vector3(c.x - Math.sin(c.yaw) * 2, g.y, c.z + Math.cos(c.yaw) * 2); g.yaw = c.yaw } } anim = null; if (tl()) { TL.st.cam = null; TL.st.view = ''; TL.flags() } if (typeof closeTogM === 'function') closeTogM();
     ctl.enabled = false; ctl.enableDamping = false; ctl.update(); ctl.enableDamping = true;   /* 清掉剛才拖曳留下的慣性 */
-    home = { p: cam.position.clone(), g: ctl.target.clone(), z: cam.zoom, tl: tl() }; on = true; y = g && g.yaw != null ? g.yaw : yawOf(); a = -.4; v.set(0, 0, 0); vy = va = ve = 0; was = []; flat = lev = false;
+    home = { p: cam.position.clone(), g: ctl.target.clone(), z: cam.zoom, near: cam.near, tl: tl() }; cam.near = .12; cam.updateProjectionMatrix(); on = true; y = g && g.yaw != null ? g.yaw : yawOf(); a = -.4; v.set(0, 0, 0); vy = va = ve = 0; was = []; flat = lev = false;
     if (g && g.at) { p.set(g.x, g.at, g.z); a = 0 } else if (g) p.set(g.x, Math.max(g.y + UP, roof(g.x, g.z) + 25), g.z); else { p.copy(cam.position); p.y = Math.max(p.y, gy(p.x, p.z) + UP) } p.y = Math.min(TOP, p.y); DZONE.from(p);
     document.body.classList.add('droning'); fly.hidden = false; btn.hidden = true; speed(lv); notch(); hud(true);
     go(p.clone(), aim(p, y, a), clamp(900 + cam.position.distanceTo(p) * .6, 1200, 2600)); $('h').classList.remove('gone'); clearTimeout(off.t); off.t = setTimeout(() => $('h').classList.add('gone'), 7000)
   }
   let gm = null, lv0 = 1;   /* 飛行遊戲（js/drone-game.js）：比賽中不能穿牆 */
   let thru = false, told = false, toldC = false, sig = 0, sigT = -1e9, sigN = 0;   /* 穿牆：每次打開網頁都先擋住 */
-  function quit() { play(null, null, null, true); on = false; rte = null; DWALL.reset(); DZONE.clear(); sig = 0; tw = null; keys.clear(); joy = [0, 0]; lift = 0; knob.style.transform = ''; document.body.classList.remove('droning', 'indoors'); menu(false); flat = inn = false; fly.hidden = true; ctl.enabled = true; cam.zoom = home.z; cam.updateProjectionMatrix(); home = null; notch(); if (bye) { const f = bye; bye = null; f() } if (tl()) TL.flags() }
+  function quit() { play(null, null, null, true); on = false; rte = null; DWALL.reset(); DZONE.clear(); sig = 0; tw = null; keys.clear(); joy = [0, 0]; lift = 0; knob.style.transform = ''; document.body.classList.remove('droning', 'indoors'); menu(false); flat = inn = false; fly.hidden = true; ctl.enabled = true; cam.zoom = home.z; cam.near = home.near || .3; cam.updateProjectionMatrix(); home = null; notch(); if (bye) { const f = bye; bye = null; f() } if (tl()) TL.flags() }
   function land() { if (!on || tw && tw.end) return; play(null, null, null, true); v.set(0, 0, 0); go(home.p, home.g, clamp(900 + cam.position.distanceTo(home.p) * .5, 1000, 2200), quit) }
   /* 飛到搜尋的地點：q＝{p 鏡頭位置, t 看的點}。方位和俯仰分開轉（走近的那一邊），遠的先拉高再下降；超出範圍就停在邊緣朝那裡看，傳回 true。end＝降落後要還原的事 */
   let bye = null;

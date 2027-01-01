@@ -7,10 +7,98 @@
 FC.FORT = (B, g, h, E, T0, bh, aw, ah) => {
   const C = GY.col, hw = g.w / 2, hd = g.d / 2, RD = C('#99382b'), RD2 = C('#8a3126'), GY1 = C('#8d8a82'), DK = C('#191513'), WH = C('#e5dfd1'), RF = C('#bd5532'), RF2 = C('#9d4124'), RC = C('#6e6b66'), RC2 = C('#d6d1c6'), GO = C('#e0b54a'), BK = C('#26211d');
   /* 石座錯縫砌石已移至 FC.gate 共用，北門專注於紅牆、閩南筒瓦、燕尾脊與承恩門匾額 */
-  /* 紅牆：接著石座往上收，牆頂跟著屋簷往兩端翹 */
-  const a0 = hw * .965, b0 = hd * .95, H = 4.6, k1 = .975, lift = .75, N = 10, top = t => bh + H - .15 + lift * .92 * Math.pow(Math.abs(t), 3); B.E = E[1];
-  const wall = (P, L) => { for (let i = 0; i < N; i++) { const a = -1 + 2 * i / N, b = -1 + 2 * (i + 1) / N; B.quad(P(a * L, bh, 1), P(b * L, bh, 1), P(b * L, top(b), k1), P(a * L, top(a), k1), RD); B.quad(P(a * L, top(a) - .18, k1 * 1.008), P(b * L, top(b) - .18, k1 * 1.008), P(b * L, top(b) + .05, k1 * 1.012), P(a * L, top(a) + .05, k1 * 1.012), WH) } };
-  for (const s of [-1, 1]) { wall((u, y, k) => h(u * k, y, s * b0 * k), a0); wall((u, y, k) => h(s * a0 * k, y, u * k), b0) }
+  /* 紅牆：雙面立體厚牆（外紅內暗紅，厚 tw=0.42），真開洞門窗與石框，空拍機可直飛入內室 */
+  const a0 = hw * .965, b0 = hd * .95, H = 4.6, k1 = .975, lift = .75, tw = .42, N = 10, top = t => bh + H - .15 + lift * .92 * Math.pow(Math.abs(t), 3); B.E = E[1];
+  const tk = yy => 1 + (k1 - 1) * Math.max(0, Math.min(1, (yy - bh) / (H - .15)));
+  const qBoth = (P, u0, y0, u1, y1, colIn = RD2) => {
+    B.quad(P(u0, y0, 0), P(u1, y0, 0), P(u1, y1, 0), P(u0, y1, 0), RD);
+    B.quad(P(u0, y0, -tw), P(u1, y0, -tw), P(u1, y1, -tw), P(u0, y1, -tw), colIn);
+  };
+  const qTopStrip = (P, L, yBot) => {
+    for (let i = 0; i < N; i++) {
+      const a = -1 + 2 * i / N, b = -1 + 2 * (i + 1) / N, u0 = a * L, u1 = b * L;
+      B.quad(P(u0, yBot, 0), P(u1, yBot, 0), P(u1, top(b), 0), P(u0, top(a), 0), RD);
+      B.quad(P(u0, yBot, -tw), P(u1, yBot, -tw), P(u1, top(b), -tw), P(u0, top(a), -tw), RD2);
+      B.quad(P(u0, top(a) - .18, .05), P(u1, top(b) - .18, .05), P(u1, top(b) + .05, .07), P(u0, top(a) + .05, .07), WH);
+    }
+  };
+  /* 矩形開口內壁厚度（四邊 jamb） */
+  const jambRect = (P, u0, y0, u1, y1, bot = true) => {
+    B.quad(P(u0, y0, 0), P(u0, y0, -tw), P(u0, y1, -tw), P(u0, y1, 0), RD2);
+    B.quad(P(u1, y0, 0), P(u1, y0, -tw), P(u1, y1, -tw), P(u1, y1, 0), RD2);
+    B.quad(P(u0, y1, 0), P(u1, y1, 0), P(u1, y1, -tw), P(u0, y1, -tw), RD2);
+    if (bot) B.quad(P(u0, y0, 0), P(u1, y0, 0), P(u1, y0, -tw), P(u0, y0, -tw), RD2);
+  };
+  /* 矩形鏤空石窗框 */
+  const stoneFrame = (P, u0, y0, u1, y1, f = .16, o = .04) => {
+    B.quad(P(u0 - f, y0 - f, o), P(u1 + f, y0 - f, o), P(u1 + f, y0, o), P(u0 - f, y0, o), GY1);
+    B.quad(P(u0 - f, y1, o), P(u1 + f, y1, o), P(u1 + f, y1 + f, o), P(u0 - f, y1 + f, o), GY1);
+    B.quad(P(u0 - f, y0, o), P(u0, y0, o), P(u0, y1, o), P(u0 - f, y1, o), GY1);
+    B.quad(P(u1, y0, o), P(u1 + f, y0, o), P(u1 + f, y1, o), P(u1, y1, o), GY1);
+  };
+  /* 四面立體牆座標函式（out=0 外皮，out=-tw 內皮） */
+  const P_N = (u, yy, o) => h(u * tk(yy), yy, b0 * tk(yy) + o);
+  const P_S = (u, yy, o) => h(u * tk(yy), yy, -b0 * tk(yy) - o);
+  const P_E = (u, yy, o) => h(a0 * tk(yy) + o, yy, u * tk(yy));
+  const P_W = (u, yy, o) => h(-a0 * tk(yy) - o, yy, u * tk(yy));
+  /* (1) 北側外牆：兩方窗 (1.0×1.2) + 正中圓窗 (直徑 1.24)，全透空 */
+  {
+    const wU = a0 * .5, yA = bh + 1.65, yB = bh + 2.85, yc = bh + 2.45, rIn = .62, rOut = .74;
+    const yL = yc - rOut, yT = bh + 3.19;
+    qBoth(P_N, -a0, bh, a0, yA);
+    qBoth(P_N, -wU + .5, yA, -rOut, yL); qBoth(P_N, rOut, yA, wU - .5, yL);
+    qBoth(P_N, -rOut, yA, rOut, yL);
+    qBoth(P_N, -a0, yA, -wU - .5, yB); qBoth(P_N, wU + .5, yA, a0, yB);
+    qBoth(P_N, -wU + .5, yL, -rOut, yB); qBoth(P_N, rOut, yL, wU - .5, yB);
+    qBoth(P_N, -a0, yB, -rOut, yT); qBoth(P_N, rOut, yB, a0, yT);
+    qTopStrip(P_N, a0, yT);
+    for (const u of [-wU, wU]) { jambRect(P_N, u - .5, yA, u + .5, yB); stoneFrame(P_N, u - .5, yA, u + .5, yB, .17, .04) }
+    /* 圓窗：起角 π/4 分 20 段，精準貼合外圍方格四頂點 */
+    const M = 20;
+    for (let i = 0; i < M; i++) {
+      const a = Math.PI / 4 + i * 6.2831853 / M, b = Math.PI / 4 + (i + 1) * 6.2831853 / M;
+      const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+      const ma = Math.max(Math.abs(ca), Math.abs(sa)), mb = Math.max(Math.abs(cb), Math.abs(sb));
+      const xi0 = ca * rIn, yi0 = yc + sa * rIn, xi1 = cb * rIn, yi1 = yc + sb * rIn;
+      const xs0 = ca / ma * rOut, ys0 = yc + sa / ma * rOut, xs1 = cb / mb * rOut, ys1 = yc + sb / mb * rOut;
+      B.quad(P_N(xi0, yi0, 0), P_N(xi1, yi1, 0), P_N(xs1, ys1, 0), P_N(xs0, ys0, 0), RD);
+      B.quad(P_N(xi0, yi0, -tw), P_N(xi1, yi1, -tw), P_N(xs1, ys1, -tw), P_N(xs0, ys0, -tw), RD2);
+      B.quad(P_N(xi0, yi0, 0), P_N(xi1, yi1, 0), P_N(xi1, yi1, -tw), P_N(xi0, yi0, -tw), RD2);
+      B.quad(P_N(xi0, yi0, .04), P_N(xi1, yi1, .04), P_N(cb * rOut, yc + sb * rOut, .04), P_N(ca * rOut, yc + sa * rOut, .04), GY1);
+    }
+  }
+  /* (2) 南側（朝城內）：中央大門 (1.7×2.6) 齊地 + 兩側方窗 (1.0×1.2)，全透空 */
+  {
+    const wU = a0 * .5, dW = .85, yF = bh + .3, yD = bh + 2.9, yA = bh + 1.6, yB = bh + 2.8;
+    qBoth(P_S, -a0, bh, a0, yF);
+    qBoth(P_S, -a0, yF, -dW, yA); qBoth(P_S, dW, yF, a0, yA);
+    qBoth(P_S, -a0, yA, -wU - .5, yB); qBoth(P_S, -wU + .5, yA, -dW, yB);
+    qBoth(P_S, dW, yA, wU - .5, yB); qBoth(P_S, wU + .5, yA, a0, yB);
+    qBoth(P_S, -a0, yB, -dW, yD); qBoth(P_S, dW, yB, a0, yD);
+    qTopStrip(P_S, a0, yD);
+    jambRect(P_S, -dW, yF, dW, yD, false);
+    stoneFrame(P_S, -dW, yF, dW, yD, .16, .04);
+    for (const u of [-wU, wU]) { jambRect(P_S, u - .5, yA, u + .5, yB); stoneFrame(P_S, u - .5, yA, u + .5, yB, .15, .04) }
+  }
+  /* (3) 東西側牆：中央窄拱窗 (0.64×2.55，底齊 2F 樓板) */
+  {
+    const arch = [[-.32, bh + .3], [-.32, bh + 2.3], [-.22, bh + 2.62], [0, bh + 2.85], [.22, bh + 2.62], [.32, bh + 2.3], [.32, bh + .3]];
+    const yF = bh + .3, yT = bh + 2.85;
+    for (const P of [P_E, P_W]) {
+      qBoth(P, -b0, bh, b0, yF);
+      qBoth(P, -b0, yF, -.32, yT); qBoth(P, .32, yF, b0, yT);
+      for (let i = 1; i < arch.length - 2; i++) {
+        const p0 = arch[i], p1 = arch[i + 1];
+        B.quad(P(p0[0], p0[1], 0), P(p1[0], p1[1], 0), P(p1[0], yT, 0), P(p0[0], yT, 0), RD);
+        B.quad(P(p0[0], p0[1], -tw), P(p1[0], p1[1], -tw), P(p1[0], yT, -tw), P(p0[0], yT, -tw), RD2);
+      }
+      for (let i = 0; i < arch.length - 1; i++) {
+        const p0 = arch[i], p1 = arch[i + 1];
+        B.quad(P(p0[0], p0[1], 0), P(p1[0], p1[1], 0), P(p1[0], p1[1], -tw), P(p0[0], p0[1], -tw), RD2);
+      }
+      qTopStrip(P, b0, yT);
+    }
+  }
   /* 屋頂：下圈四坡、上面人字脊，加上閩南橘紅筒瓦肋條與灰白燕尾脊 */
   const y = bh + H, a = a0 + .55, b = b0 + .55; GY.hip(B, h, 0, 0, y, a, b, a * .74, b * .5, 1.75, lift, RF, RC);
   GY.gable(B, h, -a * .8, a * .8, -b * .58, 0, b * .58, y + 1.35, y + 3.7, RF, { lift: .8, rh: .5, n: 22, ridge: RC, tail: 1.5 });
@@ -27,13 +115,8 @@ FC.FORT = (B, g, h, E, T0, bh, aw, ah) => {
   }
   for (const q of [-1, 1]) { B.tri(h(q * a * .77, y + 1.4, -b * .52), h(q * a * .77, y + 1.4, b * .52), h(q * a * .77, y + 3.6, 0), RD2); /* 垂脊：灰脊配白邊 */ for (const s of [-1, 1]) for (const uu of [a * .79, a * .42]) { const p = t => { const v = s * b * (.03 + .6 * t), e = 1 - t; return [q * uu, y + 1.35 + 2.35 * (e * .8 + e * e * .2) + .8 * Math.pow(uu / (a * .8), 3) + (t > .8 ? (t - .8) * 2.6 : 0), v] }; for (let i = 0; i < 6; i++) { const m = p(i / 6), n = p((i + 1) / 6); for (const d of [-.14, .14]) B.quad(h(m[0] + d, m[1], m[2]), h(n[0] + d, n[1], n[2]), h(n[0] + d, n[1] + .4, n[2]), h(m[0] + d, m[1] + .4, m[2]), RC); B.quad(h(m[0] - .14, m[1] + .42, m[2]), h(n[0] - .14, n[1] + .42, n[2]), h(n[0] + .14, n[1] + .42, n[2]), h(m[0] + .14, m[1] + .42, m[2]), RC2) } } }
   /* 四角翹起的脊尾 */ for (const q of [-1, 1]) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const p = (t, e) => h(q * (a * 1.03 + t * .75), y + lift + .1 + t * t * 1 + e, s * (b * 1.03 + t * .55)); B.quad(p(i / 3, 0), p((i + 1) / 3, 0), p((i + 1) / 3, .3 * (1 - (i + 1) / 3)), p(i / 3, .3 * (1 - i / 3)), RC2) }
-  /* 窗：外側兩方一圓，側面窄拱窗 */
-  const v = b0 * .99 + .06, box = (u, yy, w, t, c, o) => B.quad(h(u - w / 2, yy, v + o), h(u + w / 2, yy, v + o), h(u + w / 2, yy + t, v + o), h(u - w / 2, yy + t, v + o), c), y0 = bh;
-  B.g = .7; for (const u of [-a0 * .5, a0 * .5]) { B.g = 0; box(u, y0 + 1.5, 1.34, 1.5, GY1, .03); B.g = .7; box(u, y0 + 1.65, 1, 1.2, DK, .06) }
-  for (const [q, c, o] of [[.74, GY1, .03], [.62, DK, .06]]) { B.g = c === DK ? .7 : 0; for (let i = 0; i < 18; i++) { const A = i / 18 * 6.2832, D = (i + 1) / 18 * 6.2832; B.tri(h(0, y0 + 2.45, v + o), h(Math.cos(A) * q, y0 + 2.45 + Math.sin(A) * q, v + o), h(Math.cos(D) * q, y0 + 2.45 + Math.sin(D) * q, v + o), c) } }
-  for (const s of [-1, 1]) { const w = a0 * .99 + .06, P = [[-.32, .1], [.32, .1], [.32, 2.3], [.22, 2.62], [0, 2.85], [-.22, 2.62], [-.32, 2.3]]; for (let i = 1; i < P.length - 1; i++) B.tri(h(s * w, y0 + P[0][1], P[0][0]), h(s * w, y0 + P[i][1], P[i][0]), h(s * w, y0 + P[i + 1][1], P[i + 1][0]), DK) }
-  /* 內側（示意）：中間一道門、兩邊方窗 */
-  for (const [u, w, t, yy] of [[0, 1.7, 2.6, 0], [-a0 * .5, 1, 1.2, 1.6], [a0 * .5, 1, 1.2, 1.6]]) B.quad(h(u - w / 2, y0 + yy, -v - .05), h(u + w / 2, y0 + yy, -v - .05), h(u + w / 2, y0 + yy + t, -v - .05), h(u - w / 2, y0 + yy + t, -v - .05), DK); B.g = 0;
+  /* 門窗已改為真開洞（見上方雙面厚牆）；保留 y0 供門額與洗牆燈定位 */
+  const y0 = bh;
   /* 門額：灰石雕邊、黑底、金字＋暖金打燈 */
   if (g.face === 0) {
     const y1 = y0 + .02, z = b0 + .14; B.box(h, 0, z, y1, 3.2, .32, 1.42, GY1); B.box(h, 0, z + .17, y1 + .2, 2.6, .06, 1.0, BK); for (const q of [y1 + .04, y1 + 1.24]) B.box(h, 0, z + .18, q, 2.95, .08, .12, WH);
