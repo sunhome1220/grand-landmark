@@ -15,6 +15,16 @@ const HFIND = (() => {
   view.appendChild(p);
   const inp = p.querySelector('#hf-q'), ar = p.querySelector('#hf-a'), ls = p.querySelector('#hf-l');
   const mk = (tag, txt, on) => { const b = document.createElement(tag); if (tag === 'button') b.type = 'button'; if (txt) b.textContent = txt; if (on) b.addEventListener('click', on); return b };
+  const ctBtn = mk('button', '🏛 進入中庭', () => {
+    const c = typeof TPELM !== 'undefined' && TPELM.ntuhCourt; if (!c || !TL.on) return;
+    if (yearNow() < 1921) { if (window.__share) __share.toast('臺大醫院舊館中庭 1921 年完工，請先拉到 1921 年之後'); return }
+    TL.st.view = '';
+    TL.st.cam = { t0: performance.now(), p0: cam.position.clone(), g0: ctl.target.clone(), p1: new T.Vector3(...c.eye), g1: new T.Vector3(...c.look), ms: 1600 };
+    TL.flags();
+    ctBtn.hidden = true;
+    if (window.__share) __share.toast('臺大醫院舊館中庭（市定古蹟）・可拖曳環景欣賞');
+  });
+  ctBtn.id = 'hf-ct'; ctBtn.hidden = true; TL.ui.appendChild(ctBtn);
 
   const FAR = ['淡江大橋', '新北大橋', '觀音山 硬漢嶺', '七星山', '大屯山', '面天山'];
   function to3d(n) {
@@ -95,6 +105,7 @@ const HFIND = (() => {
     TL.st.view = ''; if (fly) out = DRONE.visit(pos, t); else TL.st.cam = { t0: performance.now(), p0: cam.position.clone(), g0: ctl.target.clone(), p1: pos, g1: t, ms: 1800 }; TL.flags();
     if (!mark) { const d = document.createElement('span'); d.className = 'hit'; mark = TL.addLab({ get t() { const s = this.o ? state(this.o, this.l) : ''; return this.o ? '📍 ' + this.o.n + (s ? `・${s}` : '') : '' }, d, gps: true, own: false, p: -1, a: -9, b: 9, v: new T.Vector3() }) }
     mark.gps = true; mark.X = TL.places[TL.place]; mark.o = o; mark.l = l; mark.v.set(x, top + 2, z);
+    ctBtn.hidden = !(!fly && o && o.n === '臺大醫院舊館' && yearNow() >= 1921 && typeof TPELM !== 'undefined' && TPELM.ntuhCourt);
     const w = state(o, l); if (w && !out && window.__share) __share.toast(`${o.n}：${w}`)
   }
   const shut = () => { p.hidden = true; inp.blur() };
@@ -105,7 +116,7 @@ const HFIND = (() => {
   inp.addEventListener('input', list);
   inp.addEventListener('keydown', e => { if (e.isComposing) return; if (e.key === 'Escape') shut(); else if (e.key === 'Enter' && nz(inp.value) && TL.on && all) { const r = find(inp.value)[0][0]; if (r) go(r) } });
   /* 按視角或地點鈕時，拿掉搜尋的標示 */
-  TL.ui.addEventListener('click', ev => { if (mark && ev.target.closest('[data-v],[data-p]')) { mark.gps = false; mark.a = mark.b = 99 } });
+  TL.ui.addEventListener('click', ev => { if (mark && ev.target.closest('[data-v],[data-p]')) { mark.gps = false; mark.a = mark.b = 99; ctBtn.hidden = true } });
   /* 點到地圖就收起 */
   R.domElement.addEventListener('pointerdown', () => { if (!p.hidden) shut() });
   return { open, shut, go, get items() { if (!all && TL.on) build(); return all } }
