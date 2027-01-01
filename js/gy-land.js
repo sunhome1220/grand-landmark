@@ -22,9 +22,11 @@ GY.land = () => {
     Object.assign(s.uniforms, U); s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vW=(modelMatrix*vec4(transformed,1.)).xyz;');
     s.fragmentShader = 'varying vec3 vW;uniform float uR,uC,uTn,uDd;uniform vec3 uG,uS;\n' + GY.NOI + s.fragmentShader.replace('#include <color_fragment>', `vec2 q=vW.xz-vec2(${OX}.,${OZ}.),p=vW.xz-vec2(${FC.OX}.,${FC.OZ}.),w=vec2(p.x*${n(Math.cos(FC.A))}+p.y*${n(Math.sin(FC.A))},-p.x*${n(Math.sin(FC.A))}+p.y*${n(Math.cos(FC.A))});float gn=gN(q*.03)*.65+gN(q*.13)*.35;
  float d1=length(vec2(max(0.,abs(q.x-20.)-205.),q.y)),d2=length(vec2(q.x,max(0.,abs(q.y-165.)-165.))),d3=length((q-vec2(288.,-12.))*vec2(.85,1.45))+(uR<30.?65.-uR*2.:0.);
- vec3 g=mix(uS,uG*(.8+.4*gn),smoothstep(uR*.75,uR*1.15+14.,min(min(d1,d3),d2+(uR<40.?60.-uR*1.5:0.))+(gn-.5)*30.)),ea=vec3(.42,.33,.2)*(.9+.2*gn);
- float tw=(1.-smoothstep(120.,330.,length((p-vec2(-90.,-250.))*vec2(1.,1.15))+(gn-.5)*120.))*uTn,mk=(1.-smoothstep(.85,1.15,length((p-vec2(-640.,-1330.))/vec2(210.,420.))+(gn-.5)*.3))*uDd,ins=step(max(abs(w.x)-${FC.HU.toFixed(1)},abs(w.y)-${FC.HV.toFixed(1)}),0.);
- diffuseColor.rgb=mix(mix(g,ea,max(tw*(.35+.65*ins),mk*.85)),vec3(.40,.39,.36)*(.95+.1*gn),uC);
+ /* 房子之間的空地：踩實的泥地夾著雜草，不是一整片淺色（Sean 2027/1/1）；接到近代時還原 */
+ float yd=gN(q*.055+5.)*.6+gN(q*.31)*.4;vec3 us=mix(mix(uS*vec3(.80,.77,.72)*(.84+.3*yd),uG*(.72+.35*gn),.16+smoothstep(.46,.68,yd)*.62),uS,uC);
+ vec3 g=mix(us,uG*(.8+.4*gn),smoothstep(uR*.75,uR*1.15+14.,min(min(d1,d3),d2+(uR<40.?60.-uR*1.5:0.))+(gn-.5)*30.)),ea=vec3(.42,.33,.2)*(.9+.2*gn);
+ float tw=(1.-smoothstep(120.,330.,length((p-vec2(-90.,-250.))*vec2(1.,1.15))+(gn-.5)*120.))*uTn,mk=(1.-smoothstep(.85,1.15,length((p-vec2(-235.,-1775.))/vec2(275.,640.))+(gn-.5)*.3))*uDd,ins=step(max(abs(w.x)-${FC.HU.toFixed(1)},abs(w.y)-${FC.HV.toFixed(1)}),0.);
+ diffuseColor.rgb=mix(mix(g,ea,max(tw*(.35+.65*ins),mk*(.5+.35*smoothstep(.65,.45,yd)))),vec3(.40,.39,.36)*(.95+.1*gn),uC);
 #include <color_fragment>`) }; m.customProgramCacheKey = () => 'gyland';
   const o = new T.Mesh(g, m); o.receiveShadow = true; GY.root.add(o);
   /* 基隆河截彎取直（data/keelung.js）：新河道開挖前、舊河道填平後補回陸地，沿河一段一段推進。aY＝[這裡挖開的年份, 這裡填平的年份] */
@@ -33,6 +35,7 @@ GY.land = () => {
   km.onBeforeCompile = s => { m.onBeforeCompile(s); s.uniforms.uKL = uY; s.vertexShader = 'attribute vec2 aY;varying vec2 vY;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vY=aY;'); s.fragmentShader = 'varying vec2 vY;uniform float uKL;\n' + s.fragmentShader.replace('vec2 q=vW.xz', 'if(uKL>vY.x&&uKL<vY.y)discard;vec2 q=vW.xz') }; km.customProgramCacheKey = () => 'gylandk';
   const ko = new T.Mesh(kg, km); ko.receiveShadow = true; GY.root.add(ko);
   const KR = []; for (const k of KEELUNG) for (const g of k.g) for (let i = 0; i < g[0].length; i += 2) KR.push([g[0][i], g[0][i + 1]]);
+  GY.roads();   /* 歷代的路面：js/gy-roads.js */
   /* 遠山：主頁的實際地形；城周圍 5 公里內壓平（高程資料把大樓算成小丘） */
   for (const m of S.children) if (m.isMesh && m.geometry.parameters && /Plane/.test(m.geometry.type) && m.geometry.parameters.widthSegments > 60 && m.geometry.parameters.widthSegments !== 80) { const g = m.geometry.clone(), P = g.attributes.position, o = new T.Mesh(g, m.material), v = new T.Vector3(), c = new T.Vector3(FC.OX - OX, 0, FC.OZ - OZ); o.position.copy(m.position).sub(GY.root.position); o.rotation.copy(m.rotation); o.scale.copy(m.scale); o.updateMatrix(); const iv = o.matrix.clone().invert(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrix); const d = Math.hypot(v.x - c.x, v.z - c.z); if (d < 6000) { v.y -= 260 * Math.min(1, (6000 - d) / 1200) } else if (v.y < 45 && KR.some(q => Math.hypot(v.x + OX - q[0], v.z + OZ - q[1]) < 420)) v.y = -20; /* 基隆河兩旁的平地也壓低，才看得到河 */ else continue; v.applyMatrix4(iv); P.setXYZ(i, v.x, v.y, v.z) } GY.root.add(o) }
 };
