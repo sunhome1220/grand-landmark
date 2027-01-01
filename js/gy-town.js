@@ -174,8 +174,129 @@ GY.town = () => {
     const g = at(31.6); GY.raise(GY, W, 1978.4, 1979.6, () => { W.box(g, 0, 0, 0, 13, 10.4, 15.5, C('#b98d6c')); W.g = .35; for (const y of [2, 6.6, 11.2]) W.box(g, 0, -5.3, y, 10, .3, 2.6, C('#6d3428')); W.g = 0; GY.hip(W, g, 0, 0, 15.6, 7.8, 6.6, 5.6, .6, 3.6, .8, C('#a3583c')) }); GY.site(GY, B, g, { w: 12.6, d: 10, h: 17, y0: 1978.2, y1: 1979.7, ...z }) }
   { /* 剝皮寮：廣州街、康定路口的街屋，清末到日治陸續蓋成；排數與面寬示意 */
     const W = new GY.Batch(); /* 改由 js/oldhouses-b.js 照真實輪廓畫；這裡只把亂數抽完，後面的房子才不會變 */ let x = 180; while (x < 272) { const w = 4.6 + r() * 1.2, f = GY.frame(x, 379, 0, true), wl = pick(BRICK), c = pick(ROOF); W.box(f, w / 2, 8, 0, w, 10, 3.2, wl); W.box(f, w / 2, 6.6, 3.2, w, 13, 3, wl); for (const u of [.25, w - .25]) W.box(f, u, .3, 0, .5, .5, 3.2, wl); W.g = .6; W.box(f, w / 2, 2.95, .1, w - 1, .1, 2.3, DK); for (const u of [w * .3, w * .7]) W.box(f, u, .06, 4, .8, .1, 1.4, DK); W.g = 0; W.box(f, w / 2, .1, 6.2, w, .3, .7, PLAS[0]); GY.gable(W, f, 0, w, .3, 6.6, 13, 6.3, 8.2, c, { ridge: PLAS[1] }); for (const u of [.05, w - .05]) W.tri(f(u, 6.2, .3), f(u, 6.2, 13), f(u, 8.1, 6.6), wl); x += w } }
-  { /* 新富町文化市場（新富市場）：1935 年，馬蹄形平面、中間天井；位置約略 */
-    W.E = [0, 9]; const up = GY.raising(GY, W, 1934.4, 1935.5), f = GY.frame(232, 480, 0), n = 22, c = C('#cdc4b2'), q = [], p = []; for (let i = 0; i <= n; i++) { const a = Math.PI * i / n; q.push([Math.cos(a) * 16, -Math.sin(a) * 16 - 3]); p.push([Math.cos(a) * 8, -Math.sin(a) * 8 - 3]) } q.unshift([16, 18]); p.unshift([8, 18]); q.push([-16, 18]); p.push([-8, 18]); const P = (a, y) => f(a[0], y, a[1]); for (let i = 0; i < q.length - 1; i++) { W.quad(P(q[i], 0), P(q[i + 1], 0), P(q[i + 1], 5.6), P(q[i], 5.6), c); W.quad(P(p[i], 0), P(p[i + 1], 0), P(p[i + 1], 5.6), P(p[i], 5.6), c); W.quad(P(q[i], 5.6), P(q[i + 1], 5.6), P(p[i + 1], 5.6), P(p[i], 5.6), C('#a9a294')); W.quad(P(q[i].map(v => v * 1.01), 3), P(q[i + 1].map(v => v * 1.01), 3), P(q[i + 1].map(v => v * 1.01), 4), P(q[i].map(v => v * 1.01), 4), C('#6f7f7d')) } for (const s of [-1, 1]) W.quad(P([s * 16, 18], 0), P([s * 8, 18], 0), P([s * 8, 18], 5.6), P([s * 16, 18], 5.6), c); up(); GY.site(GY, B, f, { v: -1, w: 33, d: 37, h: 5.6, y0: 1934.4, y1: 1935.5 }) }
+  { /* 新富町文化市場（新富市場）：1935 年馬蹄形平面、洗石子高窗、中央天井、東北角木造辦公室、2017 半月形清水模新棟（合建築）與北側東三水街傳統菜市場 */
+    const f = GY.frame(232, 480, 0), P = (a, y) => f(a[0], y, a[1]), n = 26;
+    const ST = C('#d4cbb9'), ST2 = C('#b8afa0'), CAP = C('#e4ddd0'), RF = C('#62696c'), RF2 = C('#4b5154'), GL = C('#4e6268'), BR = C('#9c4a38'), BR2 = C('#843b2c'), WOODC = C('#6d5039'), GRN = C('#2d6b4e'), CONC = C('#c3c4c0'), CONC2 = C('#a3a6a2'), PLZ = C('#d8d2c6'), LAW = C('#6f9452'), LITE = C('#ffe19c');
+    /* 1. 基地鋪面與 1935 馬蹄形洗石子主體（開口朝 +v 南側，圓弧面朝 -v 北側三水街） */
+    W.E = [0, 9];
+    const up = GY.raising(GY, W, 1934.4, 1935.5);
+    W.box(f, 0, 2, 0, 44, 48, .18, PLZ, PLZ);
+    const q = [], p = [];
+    for (let i = 0; i <= n; i++) {
+      const a = Math.PI * i / n;
+      q.push([Math.cos(a) * 16.4, -Math.sin(a) * 16.4 - 2.5]);
+      p.push([Math.cos(a) * 8.2, -Math.sin(a) * 8.2 - 2.5]);
+    }
+    q.unshift([16.4, 15.5]); p.unshift([8.2, 15.5]);
+    q.push([-16.4, 15.5]); p.push([-8.2, 15.5]);
+    const outPt = (a, k) => [a[0] * k, a[1] + (k - 1) * (a[1] < -2 ? -1.4 : 0)];
+    for (let i = 0; i < q.length - 1; i++) {
+      const q0 = q[i], q1 = q[i + 1], p0 = p[i], p1 = p[i + 1];
+      /* 內外洗石子主牆 */
+      W.quad(P(q0, .18), P(q1, .18), P(q1, 5.8), P(q0, 5.8), ST);
+      W.quad(P(p0, .18), P(p1, .18), P(p1, 5.8), P(p0, 5.8), ST);
+      /* 實心平緩屋頂與女兒牆壓頂（防空心） */
+      W.quad(P(q0, 5.8), P(q1, 5.8), P(p1, 5.8), P(p0, 5.8), RF);
+      W.quad(P(q0, 5.8), P(q1, 5.8), P(q1, 6.35), P(q0, 6.35), ST2);
+      W.quad(P(p0, 5.8), P(p1, 5.8), P(p1, 6.25), P(p0, 6.25), ST2);
+      W.quad(P(q0, 6.35), P(q1, 6.35), P(p1, 6.25), P(p0, 6.25), CAP);
+      /* 屋頂中央凸起通風氣窗帶 */
+      const m0 = [(q0[0] + p0[0]) / 2, (q0[1] + p0[1]) / 2], m1 = [(q1[0] + p1[0]) / 2, (q1[1] + p1[1]) / 2];
+      const v0 = [(q0[0] * .7 + p0[0] * .3), (q0[1] * .7 + p0[1] * .3)], v1 = [(q1[0] * .7 + p1[0] * .3), (q1[1] * .7 + p1[1] * .3)];
+      const w0 = [(q0[0] * .3 + p0[0] * .7), (q0[1] * .3 + p0[1] * .7)], w1 = [(q1[0] * .3 + p1[0] * .7), (q1[1] * .3 + p1[1] * .7)];
+      W.quad(P(v0, 5.82), P(v1, 5.82), P(v1, 6.85), P(v0, 6.85), ST2);
+      W.quad(P(w0, 5.82), P(w1, 5.82), P(w1, 6.85), P(w0, 6.85), ST2);
+      W.quad(P(v0, 6.85), P(v1, 6.85), P(w1, 6.85), P(w0, 6.85), RF2);
+      /* 離地 2.3 m 連續水平採光高窗與遮雨挑簷（內外雙側） */
+      W.g = .35;
+      W.quad(P(outPt(q0, 1.012), 2.55), P(outPt(q1, 1.012), 2.55), P(outPt(q1, 1.012), 4.05), P(outPt(q0, 1.012), 4.05), GL);
+      W.quad(P(outPt(p0, .978), 2.55), P(outPt(p1, .978), 2.55), P(outPt(p1, .978), 4.05), P(outPt(p0, .978), 4.05), GL);
+      W.g = 0;
+      W.quad(P(outPt(q0, 1.028), 4.05), P(outPt(q1, 1.028), 4.05), P(outPt(q1, 1.028), 4.35), P(outPt(q0, 1.028), 4.35), CAP);
+      W.quad(P(outPt(p0, .962), 4.05), P(outPt(p1, .962), 4.05), P(outPt(p1, .962), 4.35), P(outPt(p0, .962), 4.35), CAP);
+      void m0; void m1;
+    }
+    for (const s of [-1, 1]) {
+      W.quad(P([s * 16.4, 15.5], .18), P([s * 8.2, 15.5], .18), P([s * 8.2, 15.5], 6.35), P([s * 16.4, 15.5], 6.35), ST);
+      W.box(f, s * 12.3, 15.65, 2.55, 6.4, .22, 1.45, GL);
+      W.box(f, s * 12.3, 15.75, 4.05, 7.2, .55, .32, CAP);
+    }
+    /* 北側主入口山牆與臺北市公有市場綠色「北」字圓徽 */
+    W.box(f, 0, -19.2, .18, 9.2, 1.8, 7.8, ST, CAP);
+    W.box(f, 0, -20.15, .18, 4.6, .35, 3.8, C('#2f3638'));
+    W.box(f, 0, -20.2, 5.2, 1.9, .24, 1.9, GRN, GRN);
+    W.box(f, 0, -19.6, 8.0, 9.6, 2.2, .42, CAP, CAP);
+    /* 中央天井地坪、環狀石溝、綠植花台、圓潤樹冠、木椅與暖黃燈光 */
+    W.cyl(f, 0, -2.5, .18, 7.8, 7.8, .12, PLZ, 24);
+    W.cyl(f, 0, -2.5, .30, 3.2, 3.0, .38, CAP, 20);
+    W.cyl(f, 0, -2.5, .68, 2.75, 2.45, .16, LAW, 20);
+    W.cyl(f, 0, -2.5, .84, .32, .20, 3.4, WOODC, 8);
+    W.cyl(f, 0, -2.5, 3.85, 1.35, 2.15, 1.05, C('#4a753a'), 10);
+    W.cyl(f, 0, -2.5, 4.90, 2.15, 1.65, .95, C('#5d8b4a'), 10);
+    W.cyl(f, 0, -2.5, 5.85, 1.65, .75, .65, C('#6fa158'), 10);
+    for (const [bx, bz] of [[0, 6.8], [-5.0, 1.5], [5.0, 1.5]]) {
+      W.box(f, bx, bz, .30, Math.abs(bx) > 2 ? .65 : 2.6, Math.abs(bx) > 2 ? 2.6 : .65, .48, WOODC, WOODC);
+    }
+    W.g = 1.25;
+    for (const [lx, lz] of [[-4.8, -5.2], [4.8, -5.2], [-4.8, 7.6], [4.8, 7.6]]) {
+      W.box(f, lx, lz, .30, .14, .14, 2.6, C('#303638'));
+      W.box(f, lx, lz, 2.9, .32, .32, .34, LITE, LITE);
+    }
+    W.g = 0;
+    /* 四周 1.6 m 紅磚圍牆與東北角木造管理員辦公室 */
+    for (const sx of [-1, 1]) W.box(f, sx * 21.2, 2.0, .18, .55, 46, 1.55, BR2, CAP);
+    W.box(f, 0, 24.8, .18, 43, .55, 1.55, BR2, CAP);
+    W.box(f, 15.0, -19.2, .18, 9.6, 6.2, 3.6, WOODC, RF2);
+    GY.hip(W, f, 15.0, -19.2, 3.78, 5.4, 3.8, 3.2, .8, 2.0, 0, RF2, RF);
+    up();
+    GY.site(GY, B, f, { v: -1, w: 34, d: 38, h: 6.4, y0: 1934.4, y1: 1935.5 });
+
+    /* 2. 戰後鐵皮攤販與「半樓仔」夾層時期（1955–2016.2，重現市場一度被加蓋包圍的歷史變化） */
+    W.E = [GY.e(1955), GY.e(2016.2) + 80];
+    const TIN1 = C('#7f8a8e'), TIN2 = C('#9c715c'), TIN3 = C('#5d6e73');
+    W.box(f, -18.5, 4.0, .18, 4.2, 24.0, 3.2, TIN2, TIN1);
+    W.box(f, 18.5, 6.0, .18, 4.2, 20.0, 3.0, TIN3, TIN1);
+    W.box(f, 0, 19.2, .18, 24.0, 6.8, 3.1, TIN1, TIN2);
+    W.box(f, 0, 19.4, 3.28, 25.0, 7.6, .35, TIN3, TIN1);
+
+    /* 3. 2017 修復活化「合建築」：拆除鐵皮，南側空地增建半月形清水混凝土 B 棟新樓 */
+    W.E = [GY.e(2017.2), 9];
+    const upB = GY.raising(GY, W, 2016.3, 2017.2);
+    W.box(f, 0, 19.8, .18, 18.4, 5.8, 7.2, CONC, CONC2);
+    W.box(f, 0, 19.8, 7.38, 19.0, 6.2, .42, CONC2, CAP);
+    W.g = .55;
+    W.box(f, 0, 22.75, 4.2, 13.6, .16, 2.1, LITE);
+    W.box(f, 0, 16.85, 4.2, 13.6, .16, 2.1, LITE);
+    W.g = 0;
+    W.box(f, 0, 19.8, 3.6, 18.9, 6.3, .38, CAP, CONC2);
+    upB();
+
+    /* 4. 北側「東三水街市場」傳統菜市場（1950 起至今仍熱鬧賣菜；+80 緊密切換確保 1935 年完全不露邊） */
+    W.E = [GY.e(1950), 9 + 80];
+    const fM = GY.frame(232, 449, 0);
+    const ASPH = C('#5d6164'), SHED = C('#6c747a'), AWNS = [C('#d44b3c'), C('#2f78b4'), C('#4b9c5c'), C('#e3a73b'), C('#d96e3a')];
+    const VEG = [C('#5fa64a'), C('#df7c35'), C('#e8cb4e'), C('#c83e37')];
+    W.box(fM, 0, 0, 0, 74, 15.5, .18, ASPH, ASPH);
+    /* 連續遮雨棚架與鋼柱 */
+    for (const sz of [-1, 1]) {
+      W.box(fM, 0, sz * 5.1, 4.2, 72, 4.8, .32, SHED, C('#535a5f'));
+      for (let xu = -34; xu <= 34; xu += 6.8) W.box(fM, xu, sz * 3.1, .18, .22, .22, 4.05, C('#444a4e'));
+      /* 彩色帆布遮陽攤位與菜籃蔬果堆 */
+      for (let i = 0; i < 12; i++) {
+        const tx = -33 + i * 6.0;
+        const aw = AWNS[(i + (sz > 0 ? 2 : 0)) % AWNS.length];
+        W.box(fM, tx, sz * 4.5, 2.7, 5.2, 3.2, .18, aw, aw);
+        W.box(fM, tx, sz * 4.9, .18, 4.8, 2.2, .95, WOODC, WOODC);
+        for (let vi = -1; vi <= 1; vi++) W.box(fM, tx + vi * 1.45, sz * 4.6, 1.13, 1.1, 1.2, .45, VEG[(i + vi + 4) % VEG.length]);
+      }
+      /* 暖黃吊燈 */
+      W.g = 1.4;
+      for (let xu = -30; xu <= 30; xu += 10) W.box(fM, xu, sz * 4.0, 3.7, .35, .35, .28, LITE, LITE);
+      W.g = 0;
+    }
+    /* 中央挑高透光頂棚 */
+    W.box(fM, 0, 0, 5.0, 72, 5.6, .22, C('#9cb2ba'), C('#b3c7ce'));
+  }
 
   /* ---------- 1709：河邊的草屋、市集 ---------- */
   B.E = [-9, .45]; for (const [x, z, a] of [[-186, -9, .1], [-172, 24, 3], [-160, -7, .2], [-148, 25, 3.1], [-134, -5, 0], [-118, 24, 3.2], [-104, -6, .1], [-82, 20, 3], [-66, -9, .3], [-40, 16, 3.1], [-14, -13, 0], [18, 10, 3], [50, -17, .2], [-176, 52, 1.5], [-150, 58, 1.4], [-120, 60, 1.6], [-168, -34, .4]]) hut(GY.frame(x, z, a + (r() - .5) * .2), 5.5 + r() * 2.5, 4.4 + r() * 1.2);
@@ -279,6 +400,6 @@ GY.town = () => {
 
   /* ---------- 1908 → 今天：官方實測的量體，換年代時照工法蓋（js/fc-skin.js） ---------- */
   const SB = FC.plain(), BE = GY.bE = new Map();   /* bE＝每塊輪廓蓋好的 e，js/gy-today.js 的窗戶、招牌要等牆蓋好 */
-  { const FC = pal(['#cdc8be', '#bfbbb2', '#b3b1ab', '#c4baac', '#adb0b1', '#bda791', '#a89d93']), D = CITYWH.N, YR = GY.yrs('wh'), KP = SB, NIL = new GY.Batch(); let qi = -1; for (const b of D) { qi++; if (GYG.old(b.slice(2))) continue; const [zmx, zmz] = JNF.cent(b.slice(2)); if (zmx > 2619 && zmx < 2678 && zmz > -686 && zmz < -645) continue; const p = []; for (let i = 2; i < b.length; i += 2) p.push([b[i] - GY.OX, b[i + 1] - GY.OZ]); if (p.length < 3) continue; const B = XIE.own(b) || OLDH.own(b) || BKHIST.own(b) || GY.lungIn(b) ? NIL : KP;   /* 謝宅由 js/gy-xie.js 畫；亂數照抽，其他房子的顏色和年份才不會跟著變 */ const c = pick(FC); const m = p.reduce((s, v) => [s[0] + v[0] / p.length, s[1] + v[1] / p.length], [0, 0]); B.E = GY.built(GY, 'wh', YR(qi), b[0], r, B, y => B.prism(p.map(v => [m[0] + (v[0] - m[0]) * .97, m[1] + (v[1] - m[1]) * .97]), 0, y, c, c.clone().multiplyScalar(1.08))); BE.set(b, B.E[0]); B.prism(p, 0, b[0], c, c.clone().multiplyScalar(1.08)) } }
+  { const FC = pal(['#cdc8be', '#bfbbb2', '#b3b1ab', '#c4baac', '#adb0b1', '#bda791', '#a89d93']), D = CITYWH.N, YR = GY.yrs('wh'), KP = SB, NIL = new GY.Batch(); let qi = -1; for (const b of D) { qi++; if (GYG.old(b.slice(2))) continue; const [zmx, zmz] = JNF.cent(b.slice(2)); if (zmx > 2619 && zmx < 2678 && zmz > -686 && zmz < -645) continue; const shinfuIn = (zmx > 2553 && zmx < 2601 && zmz > -193 && zmz < -144) || (zmx > 2539 && zmx < 2615 && zmz > -211 && zmz < -191); const p = []; for (let i = 2; i < b.length; i += 2) p.push([b[i] - GY.OX, b[i + 1] - GY.OZ]); if (p.length < 3) continue; const B = shinfuIn || XIE.own(b) || OLDH.own(b) || BKHIST.own(b) || GY.lungIn(b) ? NIL : KP;   /* 謝宅與新富町文化市場／東三水街市場另外細畫；亂數照抽，其他房子的顏色和年份才不會跟著變 */ const c = pick(FC); const m = p.reduce((s, v) => [s[0] + v[0] / p.length, s[1] + v[1] / p.length], [0, 0]); B.E = GY.built(GY, 'wh', YR(qi), b[0], r, B, y => B.prism(p.map(v => [m[0] + (v[0] - m[0]) * .97, m[1] + (v[1] - m[1]) * .97]), 0, y, c, c.clone().multiplyScalar(1.08))); BE.set(b, B.E[0]); B.prism(p, 0, b[0], c, c.clone().multiplyScalar(1.08)) } }
   B.done([GY.root]); SB.done([GY.root]); W.done([GY.root, GY.today])
 };

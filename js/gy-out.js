@@ -5,7 +5,7 @@
 /* 實際輪廓 → 沿最長邊的方塊 [x, z, 寬, 深, 角度] */
 GY.boxOf = q => { let L = 0, a = 0; for (let i = 2; i < q.length; i += 2) { const j = i + 2 < q.length ? i + 2 : 2, dx = q[j] - q[i], dz = q[j + 1] - q[i + 1], l = Math.hypot(dx, dz); if (l > L) { L = l; a = Math.atan2(dz, dx) } } const c = Math.cos(a), s = Math.sin(a); let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (let i = 2; i < q.length; i += 2) { const u = q[i] * c + q[i + 1] * s, v = -q[i] * s + q[i + 1] * c; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v) } const u = (u0 + u1) / 2, v = (v0 + v1) / 2; return [u * c - v * s, u * s + v * c, u1 - u0, v1 - v0, a] };
 GY.out = async () => {
-  const N = GY, skip = (X, Z) => Math.hypot(X - 195, Z - 30) < 430 || FC.off(X + GY.OX, Z + GY.OZ) < 58;   /* 這兩塊有自己的細緻量體 */
+  const N = GY, skip = (X, Z) => Math.hypot(X - 195, Z - 30) < 430 || FC.off(X + GY.OX, Z + GY.OZ) < 58 || (X > 188 && X < 276 && Z > 438 && Z < 508);   /* 這兩塊與新富町文化市場／東三水街市場有自己的細緻量體 */
   try { await YROLD.need() } catch (_) { }   /* 年份沒載到就全部用分布抽 */
   const r = GY.rand(1973), LOW = ['#8f8a80', '#7d7a74', '#9a8474', '#8d7264', '#a39c8e', '#77736c', '#96908a'], TALL = ['#cdc8be', '#bfbbb2', '#b3b1ab', '#c4baac', '#adb0b1', '#bda791', '#a89d93'], RD = LITE ? 1500 : 2700, Q = [];
   /* 老街區：主頁座標的中心與半徑 */
