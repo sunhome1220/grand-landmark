@@ -10,7 +10,7 @@ const DRONE = (() => {
   const LV = [['慢', 12], ['一般', 35], ['快', 110]], UP = 60, TOP = 1500, DIR = ['北', '東北', '東', '東南', '南', '西南', '西', '西北'];   /* 名稱、每秒公尺；起飛高度；最高 */
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, tl = () => typeof TL !== 'undefined' && TL.on, clamp = (n, a, b) => Math.max(a, Math.min(b, n));
   const p = new T.Vector3(), v = new T.Vector3(), w = new T.Vector3(), q = new T.Vector3(), keys = new Set();
-  let on = false, y = 0, a = 0, vy = 0, va = 0, ve = 0, lv = 1, home = null, tw = null, joy = [0, 0], lift = 0, was = [], last = 0, flat = false, lev = false, inn = false, tip = .55;   /* tip：最多能抬頭多少；殿內可以抬頭看天花 */
+  let on = false, y = 0, a = 0, vy = 0, va = 0, ve = 0, lv = 1, home = null, tw = null, joy = [0, 0], lift = 0, was = [], last = 0, flat = false, lev = false, inn = false, tip = .55, wasPad = false, lastLit = '';   /* tip：最多能抬頭多少；殿內可以抬頭看天花 */
 
   /* ---------- 畫面元件 ---------- */
   const ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M13 15 21 21M35 15 27 21M13 33 21 27M35 33 27 27"/><ellipse cx="12" cy="13" rx="8" ry="3.4"/><ellipse cx="36" cy="13" rx="8" ry="3.4"/><ellipse cx="12" cy="34" rx="8" ry="3.4"/><ellipse cx="36" cy="34" rx="8" ry="3.4"/></g><rect x="17.5" y="17.5" width="13" height="13" rx="4.5" fill="currentColor"/><circle cx="24" cy="24.5" r="2.7" fill="#14181e"/></svg>';
@@ -18,9 +18,16 @@ const DRONE = (() => {
   el.innerHTML = `<button type="button" id="drn-b" aria-label="空拍機：拖到畫面上起飛" title="拖到畫面上起飛" hidden>${ICON}</button><div id="drn-g" hidden>${ICON}</div>
 <div id="drn-f" hidden><div id="drn-pad"></div><button type="button" id="drn-x">✕ 降落</button><button type="button" id="drn-q">🔍 搜尋</button><button type="button" id="drn-e" hidden>🏁 玩遊戲</button><div id="drn-s" role="status"></div><button type="button" id="drn-v"></button><button type="button" id="drn-o" aria-expanded="false" aria-controls="drn-m">⋯ 選項</button><div id="drn-m" hidden><button type="button" id="drn-y">🗓 年份</button><button type="button" id="drn-w" hidden>🎆 煙火</button><button type="button" id="drn-p" aria-pressed="false">🧱 穿牆：關</button><button type="button" id="drn-k" hidden>🔒 司法大廈密碼</button><button type="button" id="drn-n" hidden>🚶 走進去看公佈欄</button><button type="button" id="drn-t"></button></div>
 <div id="drn-j" aria-label="搖桿：前後與左右平移"><i></i></div><div id="drn-l"><button type="button" data-u="1" aria-label="上升">▲</button><button type="button" data-u="-1" aria-label="下降">▼</button></div>
+<div id="drn-ph" aria-hidden="true"><div class="drn-stk l"><div class="drn-sk" id="drn-sl"><i></i><b>L</b></div><span>升降 / 轉向</span></div><div class="drn-pt"><span data-pk="b6"><kbd>L2</kbd>俯視</span><span data-pk="b7"><kbd>R2</kbd>仰視</span><span class="tl-only" data-pk="b4"><kbd>L1</kbd>過去</span><span class="tl-only" data-pk="b5"><kbd>R1</kbd>未來</span></div><div class="drn-stk r"><div class="drn-sk" id="drn-sr"><i></i><b>R</b></div><span>前後 / 平移</span></div></div>
 <div id="drn-h"></div></div>`;
   view.appendChild(el);
-  const $ = id => el.querySelector('#drn-' + id), btn = $('b'), ghost = $('g'), fly = $('f'), knob = $('j').firstChild, say = m => { if (window.__share && __share.toast) __share.toast(m) };
+  const $ = id => el.querySelector('#drn-' + id), btn = $('b'), ghost = $('g'), fly = $('f'), knob = $('j').firstChild, slKnob = $('sl').firstChild, srKnob = $('sr').firstChild, phEl = $('ph'), pkEls = [...phEl.querySelectorAll('[data-pk]')], say = m => { if (window.__share && __share.toast) __share.toast(m) };
+  const syncPadUI = pOn => {
+    document.body.classList.toggle('drnpad', pOn);
+    phEl.classList.toggle('tl-on', !!(pOn && home && home.tl));
+    $('x').textContent = gm ? (pOn ? '結束' : '✕ 結束') : (pOn ? '降落' : '✕ 降落');
+    if (!pOn) { slKnob.style.transform = srKnob.style.transform = ''; lastLit = ''; for (const e of pkEls) e.classList.remove('lit') }
+  };
 
   /* ---------- 地面 ---------- */
   const gy = (x, z) => Math.max(0, TER.mesh(x, z), TER.at(x, z));
@@ -76,7 +83,7 @@ const DRONE = (() => {
   }
   let gm = null, lv0 = 1;   /* 飛行遊戲（js/drone-game.js）：比賽中不能穿牆 */
   let thru = false, told = false, toldC = false, sig = 0, sigT = -1e9, sigN = 0;   /* 穿牆：每次打開網頁都先擋住 */
-  function quit() { play(null, null, null, true); on = false; rte = null; DWALL.reset(); DZONE.clear(); sig = 0; tw = null; keys.clear(); joy = [0, 0]; lift = 0; knob.style.transform = ''; document.body.classList.remove('droning', 'indoors'); if (typeof DMAP !== 'undefined') DMAP.hide(); menu(false); flat = inn = false; fly.hidden = true; ctl.enabled = true; ctl.update(); cam.zoom = home.z; cam.updateProjectionMatrix(); home = null; notch(); if (bye) { const f = bye; bye = null; f() } if (tl()) TL.flags() }
+  function quit() { play(null, null, null, true); on = false; rte = null; DWALL.reset(); DZONE.clear(); sig = 0; tw = null; keys.clear(); joy = [0, 0]; lift = 0; knob.style.transform = ''; wasPad = false; syncPadUI(false); document.body.classList.remove('droning', 'indoors'); if (typeof DMAP !== 'undefined') DMAP.hide(); menu(false); flat = inn = false; fly.hidden = true; ctl.enabled = true; ctl.update(); cam.zoom = home.z; cam.updateProjectionMatrix(); home = null; notch(); if (bye) { const f = bye; bye = null; f() } if (tl()) TL.flags() }
   /* 原地降落退出：停在目前飛到的位置與朝向，平滑切回一般 3D 檢視，不飛回起點 */
   function land() {
     if (!on || tw && tw.end) return;
@@ -106,8 +113,8 @@ const DRONE = (() => {
   }
   /* 飛行遊戲接上來：g＝{step, cap, stop, end, lock, fix}，從 P 朝 look 開始；g＝null 是結束，接著自由飛 */
   function play(g, P, look, tell) {
-    if (!g) { if (!gm) return true; const o = gm; gm = null; $('x').textContent = '✕ 降落'; speed(lv0); told = false; if (tell) o.end(); return true }
-    if (on && tw && tw.end) return false; if (!on) off(); if (!on) return false; menu(false); if (finding()) unsearch(); if (!gm) lv0 = lv; gm = null; visit(P, look); speed(2); told = false; gm = g; $('x').textContent = '✕ 結束'; return true
+    if (!g) { if (!gm) return true; const o = gm; gm = null; $('x').textContent = wasPad ? '降落' : '✕ 降落'; speed(lv0); told = false; if (tell) o.end(); return true }
+    if (on && tw && tw.end) return false; if (!on) off(); if (!on) return false; menu(false); if (finding()) unsearch(); if (!gm) lv0 = lv; gm = null; visit(P, look); speed(2); told = false; gm = g; $('x').textContent = wasPad ? '結束' : '✕ 結束'; return true
   }
   const leave = () => { if (gm) gm.stop(); else land() };
   /* 照路線走：先飛到起點，再用走路的速度沿著路線前進，最後面向 look。一動搖桿、鍵盤或畫面就交還操作 */
@@ -143,9 +150,20 @@ const DRONE = (() => {
   function tick(dt) {
     COURT.tag(yr(), tl() && TL.st.e < 3.95 ? GY.H : S); if (!on) return; if (home.tl !== tl()) { quit(); return }   /* 飛行中換了模式：交還鏡頭 */
     anim = null; if (home.tl) TL.st.cam = null; if (cam.zoom !== 1) { cam.zoom = 1; cam.updateProjectionMatrix() }
+    /* 手把連線偵測與畫面虛擬 L／R 搖桿（美國手）即時連動，起飛轉場中也同步顯示按鍵符號 */
+    pad = null; try { pad = [...navigator.getGamepads()].find(g => g && g.connected && g.mapping === 'standard') || null } catch (_) { }
+    const padOn = !!pad;
+    if (padOn !== wasPad) { wasPad = padOn; syncPadUI(padOn) }
+    if (padOn) {
+      const k = 28;
+      slKnob.style.transform = `translate(${(clamp(pad.axes[0] || 0, -1, 1) * k).toFixed(1)}px,${(clamp(pad.axes[1] || 0, -1, 1) * k).toFixed(1)}px)`;
+      srKnob.style.transform = `translate(${(clamp(pad.axes[2] || 0, -1, 1) * k).toFixed(1)}px,${(clamp(pad.axes[3] || 0, -1, 1) * k).toFixed(1)}px)`;
+      const lit = (bv(6) > .1 ? '6' : '') + (bv(7) > .1 ? '7' : '') + (bv(4) > .1 ? '4' : '') + (bv(5) > .1 ? '5' : '');
+      if (lit !== lastLit) { lastLit = lit; for (const e of pkEls) e.classList.toggle('lit', lit.includes(e.dataset.pk[1])) }
+      const tlOn = !!(home && home.tl); if (phEl.classList.contains('tl-on') !== tlOn) phEl.classList.toggle('tl-on', tlOn);
+    }
     if (tw) { tw.t = Math.min(1, tw.t + dt * 1000 / tw.ms); const k = tw.t ** 3 * (tw.t * (tw.t * 6 - 15) + 10); cam.position.lerpVectors(tw.p0, tw.p1, k); ctl.target.lerpVectors(tw.g0, tw.g1, k); if (tw.turn) { const r = tw.turn; cam.position.y = Math.min(TOP, cam.position.y + Math.sin(Math.PI * k) * r.up); cam.position.y = Math.max(cam.position.y, gy(cam.position.x, cam.position.z) + 2); ctl.target.copy(aim(cam.position, r.y0 + r.dy * k, r.a0 + r.da * k)) } cam.lookAt(ctl.target); if (tw.t >= 1) { const e = tw.end; tw = null; if (e) e() } hud(); return }
     /* 手把和錄影模式的空拍機同一套配置（美國手）：左搖桿升降、轉向，右搖桿前後、平移，L2／R2 俯仰，○ 降落，□ 換速度 */
-    pad = null; try { pad = [...navigator.getGamepads()].find(g => g && g.connected && g.mapping === 'standard') || null } catch (_) { }
     const now = pad ? pad.buttons.map(b => b.pressed) : [], hit = n => was.length && now[n] && !was[n], o = hit(1), s = hit(2); was = now; if (s) speed(lv + 1); if (o) { leave(); return }
     const L0 = gm && gm.lock ? 0 : 1, fw = L0 * clamp(joy[1] - ax(3) + kk(1, 'KeyW', 'ArrowUp') - kk(1, 'KeyS', 'ArrowDown'), -1, 1), rt = L0 * clamp(joy[0] + ax(2) + kk(1, 'KeyD') - kk(1, 'KeyA'), -1, 1), up = L0 * clamp(lift - ax(1) + kk(1, 'KeyE', 'Space') - kk(1, 'KeyQ'), -1, 1), tn = L0 * clamp(ax(0) + kk(1, 'ArrowRight') - kk(1, 'ArrowLeft'), -1, 1), tl2 = L0 * (bv(7) - bv(6)), f = 1 - Math.exp(-dt / .25);
     if (rte) { if (fw || rt || up || tn || tl2) rte = null; else { step(dt); cam.position.copy(p); ctl.target.copy(aim(p, y, a)); cam.lookAt(ctl.target); hud(); return } }

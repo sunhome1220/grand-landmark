@@ -29,13 +29,43 @@ body.droning #drn{z-index:30}
 #drn-l button:active{background:#b8955a;color:#1a1408}
 #drn-h{position:absolute;left:50%;bottom:calc(max(var(--yb,0px),env(safe-area-inset-bottom,0px)) + 176px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 40px);padding:7px 14px;border-radius:12px;background:rgba(14,18,24,.72);color:#fff;font-size:13.5px;line-height:1.5;text-align:center;transition:opacity .6s}
 #drn-h.gone{opacity:0}
+/* 連上 PS5 手把時：隱藏單搖桿與上下鈕，顯示與實體美國手一致的 L／R 雙虛擬搖桿，並在按鈕加上 ○／□ 符號 */
+#drn-ph{display:none;position:absolute;left:calc(20px + var(--sl,0px));right:calc(20px + var(--sr,0px));bottom:calc(max(var(--yb,0px),env(safe-area-inset-bottom,0px)) + 18px);align-items:flex-end;justify-content:space-between;gap:10px;pointer-events:none}
+body.drnpad #drn-ph{display:flex}
+body.drnpad #drn-j,body.drnpad #drn-l,body.drnpad #drn-h{display:none!important}
+body.dgpan #drn-ph{visibility:hidden}
+.drn-stk{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none}
+.drn-sk{position:relative;width:104px;height:104px;border-radius:50%;border:1px solid rgba(255,255,255,.38);background:rgba(14,18,24,.48);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.drn-sk i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(255,255,255,.86);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.drn-sk b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 13px/1 "Noto Sans TC",sans-serif;color:#14181e;opacity:.55;pointer-events:none}
+.drn-stk span{font:600 12px/1.2 "Noto Sans TC",sans-serif;color:#f3ece0;background:rgba(14,18,24,.68);padding:2px 8px;border-radius:9px;white-space:nowrap}
+.drn-pt{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-width:340px;margin-bottom:2px}
+.drn-pt span{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:10px;background:rgba(14,18,24,.62);border:1px solid rgba(255,255,255,.2);color:#e8e2d5;font:500 12px/1.2 "Noto Sans TC",sans-serif;white-space:nowrap;transition:background .1s,border-color .1s,color .1s}
+.drn-pt span.lit{background:#ffd57a;border-color:#ffd57a;color:#1a1408}
+.drn-pt kbd{font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;padding:2px 5px;border-radius:5px;background:rgba(255,255,255,.16);color:#fff}
+.drn-pt span.lit kbd{background:rgba(26,20,8,.18);color:#1a1408}
+#drn-ph:not(.tl-on) .tl-only{display:none}
+body.drnpad #drn-x,body.drnpad #drn-v{display:inline-flex;align-items:center;gap:6px}
+body.drnpad #drn-x::before,body.drnpad #drn-v::before{display:inline-flex;align-items:center;justify-content:center;font:700 17px/1 "Noto Sans TC",sans-serif;flex:none}
+body.drnpad #drn-x::before{content:"○";color:#fff}
+body.drnpad #drn-v::before{content:"□";color:#f29bd4}
+@media (max-width:480px){
+ .drn-sk{width:92px;height:92px}.drn-sk i{width:38px;height:38px;margin:-19px}
+ .drn-pt{max-width:168px}
+}
 @media (any-pointer:coarse){#drn-j{display:block}}
 @media (any-pointer:fine) and (min-height:501px){#drn-h{bottom:calc(var(--yb,0px) + 28px)}}
 @media (max-height:500px) and (orientation:landscape){
  #drn-b{top:104px;width:44px;height:44px}
  #drn-s{top:calc(16px + env(safe-area-inset-top,0px))}
  #drn-e{top:calc(52px + env(safe-area-inset-top,0px))}
- #drn-j,#drn-l{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+ #drn-j,#drn-l{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+ /* 橫拿＋手把：L／R 搖桿固定貼左下與右下角，L2/R2/L1/R1 鍵位提示浮在時間軸面板上方，不與時間軸互卡 */
+ #drn-ph{left:calc(14px + var(--sl,0px));right:calc(14px + var(--sr,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+ .drn-sk{width:80px;height:80px}.drn-sk i{width:32px;height:32px;margin:-16px}
+ .drn-stk span{font-size:11px;padding:1px 6px}
+ .drn-pt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--yb,0px) + 6px);max-width:calc(100% - 250px);flex-wrap:nowrap;margin:0}
+ .drn-pt span{padding:3px 7px;font-size:11px}
  #drn-h{bottom:calc(var(--yb,0px) + 14px);max-width:calc(100% - 340px)}
 }
 /* 飛行中只留 3D 畫面、標籤和飛行按鈕 */
@@ -45,9 +75,11 @@ body.droning #tlui#tlui>*:not(#tl-lab):not(#tlp){display:none!important}
 body.droning #tlui{z-index:auto}body.droning #tlp,body.droning #yrp{z-index:31}
 body.droning #tlp .tl-pop,body.droning #tlp .tl-bar,body.droning #yrp small,body.droning #yr-r1{display:none}
 @media (max-height:500px) and (orientation:landscape){
- body.droning #tlp,body.droning #yrp{left:0;right:0;width:calc(100% - 340px);margin:0 auto;border-radius:14px 14px 0 0;padding:4px 12px 6px}
+ body.droning #tlp,body.droning #yrp{left:0;right:0;bottom:0;width:min(480px,calc(100% - 250px - var(--sl,0px) - var(--sr,0px)));box-sizing:border-box;margin:0 auto;border-radius:14px 14px 0 0;padding:4px 12px calc(10px + env(safe-area-inset-bottom,0px))}
  body.droning #tlp .tl-ys,body.droning #yrp .yr-b{display:none}
  body.droning #tlp .tl-rw{width:100%}body.droning #tl-min{display:none}
+ body.droning #tlp .tl-hd{height:28px;margin-bottom:2px}
+ body.droning #tlp #tl-r{height:24px}
 }
 body.droning #a2hs{display:none!important}
 /* 拖曳時下方面板變淡，面板後面的地面也能當落點 */
