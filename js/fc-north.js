@@ -1102,44 +1102,61 @@ FC.gatesEnv = B => {
     /* 中央主翼上方採光小尖塔 */
     B.box(f, 0, -15.5, 19.6, 7.2, 5.4, 3.0, WH, SL2);
     B.box(f, 0, -15.5, 22.6, 5.0, 3.6, 2.0, SL, SL2);
-    /* 中庭地景：十字步道、四區翠綠草坪、中央圓形噴水池與四棵椰子棕櫚 */
-    B.box(f, 0, 0, .18, 45.2, 21.2, .16, PLZ, PLZ);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      B.box(f, sx * 11.4, sz * 5.6, .34, 17.6, 7.2, .16, WH, WH);
-      B.box(f, sx * 11.4, sz * 5.6, .36, 16.8, 6.4, .22, GN, GN);
-      /* 熱帶棕櫚樹（錐柱樹幹＋立體葉冠） */
-      const tx = sx * 11.2, tz = sz * 5.4;
-      B.box(f, tx, tz, .58, .55, .55, 6.2, TRK, TRK);
-      B.box(f, tx, tz, 6.6, 3.8, 3.8, 1.1, GN2, GN);
-      for (const [dx, dz] of [[2.2, 0], [-2.2, 0], [0, 2.2], [0, -2.2]]) B.box(f, tx + dx, tz + dz, 6.1, 1.9, 1.9, .75, GN, GN);
-    }
-    /* 中央圓形石造噴水池 */
-    const fnSeg = 16, fR = 3.6, fR2 = 2.95, yB = .34;
-    for (let i = 0; i < fnSeg; i++) {
-      const a0 = i / fnSeg * Math.PI * 2, a1 = (i + 1) / fnSeg * Math.PI * 2;
-      const p0 = f(Math.cos(a0) * fR, yB + .75, Math.sin(a0) * fR), p1 = f(Math.cos(a1) * fR, yB + .75, Math.sin(a1) * fR);
-      const q0 = f(Math.cos(a0) * fR2, yB + .75, Math.sin(a0) * fR2), q1 = f(Math.cos(a1) * fR2, yB + .75, Math.sin(a1) * fR2);
-      B.tri(p0, p1, q1, WH); B.tri(p0, q1, q0, WH);
-      B.tri(f(0, yB + .58, 0), q0, q1, WT);
-      const b0 = f(Math.cos(a0) * fR, yB, Math.sin(a0) * fR), b1 = f(Math.cos(a1) * fR, yB, Math.sin(a1) * fR);
-      B.tri(b0, b1, p1, WH); B.tri(b0, p1, p0, WH);
-    }
-    B.box(f, 0, 0, yB, 1.2, 1.2, 1.65, WH, WH);
-    B.box(f, 0, 0, yB + 1.65, 2.2, 2.2, .35, WH, WT);
-    B.box(f, 0, 0, yB + 2.0, .6, .6, .9, WH, WT);
-    /* 中庭木質公園長椅與四角復古球燈 */
-    const WD = C('#7c5234'), IR = C('#2d3336'), GLOW = C('#ffe5a8');
-    for (const [bu, bv, rot] of [[0, 5.8, 0], [0, -5.8, 0], [-6.6, 0, 1], [6.6, 0, 1]]) {
-      const bw = rot ? .65 : 2.8, bd = rot ? 2.8 : .65;
-      B.box(f, bu, bv, .34, bw, bd, .48, WD, WD);
-      B.box(f, bu + (rot ? (bu < 0 ? -.25 : .25) : 0), bv + (rot ? 0 : (bv < 0 ? -.25 : .25)), .82, rot ? .14 : 2.8, rot ? 2.8 : .14, .46, WD, WD);
-    }
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      const lu = sx * 4.4, lv = sz * 4.4;
-      B.box(f, lu, lv, .34, .18, .18, 2.5, IR, IR);
-      B.g = 1.2;
-      B.box(f, lu, lv, 2.84, .38, .38, .38, GLOW, GLOW);
+    /* 中央南北向貫穿走廊棟（「丰」字形核心，將原大中庭自然分為東西兩座緊湊採光內院） */
+    B.box(f, 0, 0, 0, 10.8, 22.8, 16.5, BR, SL);
+    for (const y of [0, 4.4, 8.8, 13.0, 16.0]) B.box(f, 0, 0, y, 11.4, 23.2, y === 0 ? 2.6 : .50, WH, SL2);
+    for (const sx of [-1, 1]) {
+      /* 東西兩側一樓拱廊柱列與遮雨簷 */
+      for (let j = -2; j <= 2; j++) B.box(f, sx * 6.0, j * 4.0, 0, .56, .56, 4.4, WH);
+      B.box(f, sx * 6.2, 0, 4.3, 1.8, 22.0, .44, SL, SL2);
+      /* 面向兩座內院的二、三樓窗列 */
+      B.g = .35;
+      for (let j = -2; j <= 2; j++) for (const y of [5.2, 9.6, 13.6]) B.box(f, sx * 5.5, j * 4.0, y, .14, 1.9, y === 13.6 ? 1.8 : 2.7, DKW);
       B.g = 0;
+    }
+    GY.hip(B, f, 0, 0, 16.5, 5.9, 11.6, 2.2, 9.2, 3.4, 0, SL, SL2);
+    /* 東西雙座緊湊採光內院（各約 17×21 m）：十字步道、草坪、小噴水池／花台、棕櫚樹、長椅與球燈 */
+    B.box(f, 0, 0, .18, 45.2, 21.2, .16, PLZ, PLZ);
+    const WD = C('#7c5234'), IR = C('#2d3336'), GLOW = C('#ffe5a8');
+    for (const cS of [-1, 1]) {
+      const cu = cS * 14.0;
+      /* 南北兩區小草坪花圃與兩棵棕櫚 */
+      for (const sz of [-1, 1]) {
+        B.box(f, cu, sz * 6.4, .34, 11.6, 5.4, .16, WH, WH);
+        B.box(f, cu, sz * 6.4, .36, 10.9, 4.7, .22, GN, GN);
+        const tx = cu + cS * 2.8, tz = sz * 6.4;
+        B.box(f, tx, tz, .58, .48, .48, 5.8, TRK, TRK);
+        B.box(f, tx, tz, 6.2, 3.4, 3.4, 1.0, GN2, GN);
+        for (const [dx, dz] of [[1.9, 0], [-1.9, 0], [0, 1.9], [0, -1.9]]) B.box(f, tx + dx, tz + dz, 5.8, 1.7, 1.7, .68, GN, GN);
+      }
+      /* 內院中央小圓形噴水池 */
+      const fnSeg = 14, fR = cS < 0 ? 2.45 : 2.1, fR2 = fR - .48, yB = .34;
+      for (let i = 0; i < fnSeg; i++) {
+        const a0 = i / fnSeg * Math.PI * 2, a1 = (i + 1) / fnSeg * Math.PI * 2;
+        const p0 = f(cu + Math.cos(a0) * fR, yB + .68, Math.sin(a0) * fR), p1 = f(cu + Math.cos(a1) * fR, yB + .68, Math.sin(a1) * fR);
+        const q0 = f(cu + Math.cos(a0) * fR2, yB + .68, Math.sin(a0) * fR2), q1 = f(cu + Math.cos(a1) * fR2, yB + .68, Math.sin(a1) * fR2);
+        B.tri(p0, p1, q1, WH); B.tri(p0, q1, q0, WH);
+        B.tri(f(cu, yB + .52, 0), q0, q1, cS < 0 ? WT : GN);
+        const b0 = f(cu + Math.cos(a0) * fR, yB, Math.sin(a0) * fR), b1 = f(cu + Math.cos(a1) * fR, yB, Math.sin(a1) * fR);
+        B.tri(b0, b1, p1, WH); B.tri(b0, p1, p0, WH);
+      }
+      if (cS < 0) {
+        B.box(f, cu, 0, yB, .9, .9, 1.35, WH, WH);
+        B.box(f, cu, 0, yB + 1.35, 1.65, 1.65, .28, WH, WT);
+        B.box(f, cu, 0, yB + 1.63, .45, .45, .65, WH, WT);
+      } else {
+        B.cyl(f, cu, 0, yB + .52, 1.2, .9, .9, GN2, 8);
+      }
+      /* 木質長椅與復古球燈 */
+      for (const bv of [-3.2, 3.2]) {
+        B.box(f, cu - cS * 3.8, bv, .34, .65, 2.4, .46, WD, WD);
+        B.box(f, cu - cS * 4.05, bv, .80, .14, 2.4, .44, WD, WD);
+        const lu = cu + cS * 4.0;
+        B.box(f, lu, bv, .34, .16, .16, 2.4, IR, IR);
+        B.g = 1.2;
+        B.box(f, lu, bv, 2.74, .34, .34, .34, GLOW, GLOW);
+        B.g = 0;
+      }
     }
     /* 南側常德街迎賓前庭廣場、紅磚白頂矮牆、門柱、花圃與老樹路燈 */
     B.box(f, 0, 38.0, 0, 82, 22, .16, PLZ, PLZ);
@@ -1199,7 +1216,7 @@ FC.gatesEnv = B => {
     /* 匯出中庭眼高欣賞座標供搜尋面板與空拍機一鍵進入 */
     if (typeof TPELM !== 'undefined') {
       const w3 = q => [q[0] + FC.OX, q[1], q[2] + FC.OZ];
-      const eye = w3(f(-19.2, 2.6, 0.2)), look = w3(f(6.0, 4.6, -1.2)), ctr = w3(f(0, 1.0, 0));
+      const eye = w3(f(-20.4, 2.9, 1.2)), look = w3(f(-11.0, 2.4, -0.4)), ctr = w3(f(-14.0, 1.0, 0));
       TPELM.ntuhCourt = { x: ctr[0], y: ctr[1], z: ctr[2], eye, look, yaw: ang };
     }
     up();
