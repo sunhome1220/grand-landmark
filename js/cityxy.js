@@ -164,7 +164,7 @@ const CITYNEAR = (() => {
     const roadOff = qY !== null && qY < 1970;
     if (roadOff !== hiddenRoads && near.length >= 3) {
       hiddenRoads = roadOff;
-      if (near[2]) near[2].visible = !roadOff && st.on;
+      if (near[2]) near[2].visible = !roadOff;
     }
     if (!im || !meta.length) return;
     const A = im.instanceMatrix.array;
@@ -192,12 +192,10 @@ const CITYNEAR = (() => {
 
   function build() {
     const D = CITYXY, bin = s => new DataView(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer); let sd = 57; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647, lin = h => new T.Color(h).convertSRGBToLinear();
-    const mat = (c, k = .42) => { const m = new T.MeshStandardMaterial({ color: c, roughness: 1 }); dimN(m, k); return m }, put = (P, m, ds) => { const g = new T.BufferGeometry(), N = new Float32Array(P.length); for (let i = 1; i < N.length; i += 3) N[i] = 1; g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); if (ds) m.side = T.DoubleSide; const o = new T.Mesh(g, m); S.add(o); return o };
+    const mat = (c, k = .42) => { const m = new T.MeshStandardMaterial({ color: new T.Color(c).convertSRGBToLinear(), roughness: 1 }); m.__lin = 1; dimN(m, k); return m }, put = (P, m, ds) => { const g = new T.BufferGeometry(), N = new Float32Array(P.length); for (let i = 1; i < N.length; i += 3) N[i] = 1; g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); if (ds) m.side = T.DoubleSide; const o = new T.Mesh(g, m); S.add(o); return o };
     const flat = (list, y, m) => { const P = []; for (const rs of list) { const v = r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push(new T.Vector2(r[i], r[i + 1])); return o }, ct = v(rs[0]), hs = rs.slice(1).map(v); if (T.ShapeUtils.isClockWise(ct)) ct.reverse(); hs.forEach(h => { if (!T.ShapeUtils.isClockWise(h)) h.reverse() }); const a = ct.concat(...hs); for (const t of T.ShapeUtils.triangulateShape(ct, hs)) for (const i of [t[0], t[2], t[1]]) P.push(a[i].x, y, a[i].y) } return put(P, m) };
     near.push(flat(D.L, .3, mat(0x7c9c54)), flat(D.F, .3, mat(0x55803f))); flat(D.W, .5, M.water);
-    { const P = [], Q = []; for (const p of D.R) { const w = p[0] / 2; for (let i = 1; i + 3 < p.length; i += 2) { let [a, b, c, d] = p.slice(i, i + 4); const L = Math.hypot(c - a, d - b) || 1, ux = (c - a) / L, uz = (d - b) / L, nx = -uz * w, nz = ux * w; a -= ux * w * .4; c += ux * w * .4; b -= uz * w * .4; d += uz * w * .4; const y = .7 + w * .02; for (const [x, z] of [[a + nx, b + nz], [c + nx, d + nz], [a - nx, b - nz], [a - nx, b - nz], [c + nx, d + nz], [c - nx, d - nz]]) P.push(x, y, z);
-        if (w > 5) for (let t = 0; t < L; t += w > 9 ? 34 : 46) for (const s of [-1, 1]) Q.push(a + ux * t + nx * s * .9, 9, b + uz * t + nz * s * .9) } }
-      near.push(put(P, mat(0x6a6c70, .4), true)); lamps(Q, null, 1.7, [1, .72, .4]) }
+    { const G = new T.Group(); S.add(G); near.push(G); lamps(TWRD.build(G), null, 1.7, [1, .72, .4]) }   /* 車道、分隔島：js/twroads.js */
     const v = bin(D.B), n = v.byteLength / 8, bg = new T.BoxGeometry(1, 1, 1); bg.translate(0, .5, 0); { const ix = [...bg.index.array]; ix.splice(18, 6); bg.setIndex(ix); bg.clearGroups() }
     const reps = typeof FUTW !== 'undefined' ? FUTW.filter(o => o.rep).map(o => o.rep) : [];
     const CORRIDOR_REPS = [
@@ -224,10 +222,10 @@ const CITYNEAR = (() => {
   }
   /* 夜間燈點 */
   function lamps(P, C, size, rgb) { const win = !!C; if (!C) { C = []; for (let i = 0; i < P.length; i += 3) C.push(...rgb) } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); const m = new T.PointsMaterial({ size, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false }), o = new T.Points(g, m); o.visible = false; if (win) NP.pts(o); S.add(o); let e = 0; nightMats.push({ get emissiveIntensity() { return e }, set emissiveIntensity(q) { e = q; o.visible = q > .03; m.opacity = Math.min(1, q * 1.3) } }); if (typeof night !== 'undefined' && night) { o.visible = true; m.opacity = .9 } }
-  function tick() { if (!im) return; const on = cam.position.x > 2200 || (typeof TL !== 'undefined' && TL.on); if (on === st.on) return; st.on = on; im.count = on ? all : tall; near.forEach((o, idx) => { o.visible = on && !(idx === 2 && hiddenRoads) }) }
+  function tick() { if (!im) return; const on = cam.position.x > 2200 || (typeof TL !== 'undefined' && TL.on); if (on === st.on) return; st.on = on; im.count = on ? all : tall; /* 草地、樹林、車道一直都在：鏡頭繞到河西邊再轉回來，路才不會整批消失（Sean 2027/1/1） */ near.forEach((o, i) => { o.visible = i === 2 ? !hiddenRoads : i < 2 || on }) }
   st.tick = tick; st.setYear = setYear; st.mountHist = mountHist; st.list = () => (sync(), meta); st.getStats = () => ({ metaN: meta.length, curYr, hiddenRoads, farmEast: !!(farmS && (farmS.farmEastW.visible || farmS.farmEastE.visible)), farmEastW: !!(farmS && farmS.farmEastW.visible), farmEastE: !!(farmS && farmS.farmEastE.visible), farmXinyi: !!(farmS && farmS.farmXinyi.visible), arsenal44: !!(farmS && farmS.arsenal44.visible), visibleCount: meta.filter(m => m && m.on).length });
   /* show＝使用者正在等這一區，顯示進度條；背景先載時不打擾 */
   st.load = show => { const p = load(); if (show && !im) { const P = LOADP.pill('台北市區建物載入中', ['data/cityxy.js']); P.at('data/cityxy.js'); p.catch(() => { }).then(P.done) } return p };
-  const load = () => st.ready || (st.ready = new Promise((ok, no) => { const s = document.createElement('script'); s.src = fileUrl('data/cityxy.js'); s.onload = async () => { if (document.querySelector('.lb-pill')) await LOADP.paint(); try { build(); ok() } catch (e) { console.error(e); no(e) } }; s.onerror = () => { st.ready = null; no(new Error('cityxy')) }; document.head.appendChild(s) }));
+  const load = () => st.ready || (st.ready = new Promise((ok, no) => { const r = document.createElement('script'); r.src = fileUrl('data/twroads.js'); const rd = new Promise((a, b) => { r.onload = a; r.onerror = b }); document.head.appendChild(r); const s = document.createElement('script'); s.src = fileUrl('data/cityxy.js'); s.onload = async () => { if (document.querySelector('.lb-pill')) await LOADP.paint(); try { if (typeof TWROADS === 'undefined') await rd; build(); ok() } catch (e) { console.error(e); no(e) } }; s.onerror = () => { st.ready = null; no(new Error('cityxy')) }; document.head.appendChild(s) }));
   return st
 })();
