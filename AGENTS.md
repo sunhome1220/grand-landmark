@@ -27,3 +27,6 @@
 
 ## 共用運鏡與剪輯 Skill
 - 設計影片分鏡、組合運鏡手法或使用 `tools/render-video.js` 匯出片段前，先閱讀 [skills/cinematic-camera/SKILL.md](skills/cinematic-camera/SKILL.md)（涵蓋 8 大通用運鏡手法、剪輯節奏、1 秒靜止頭尾、乾淨匯出與 `videos` 分支交付規範）。
+
+## 產生影片並給連結
+- 要做影片、匯出 MP4 或給影片下載連結時，先讀 `.agents/skills/export-video/SKILL.md` 並照步驟做：寫腳本、試算看畫面、正式算圖、上傳到 `videos` 分支、回覆連結。運鏡設計看上一節的 cinematic-camera，這份管算圖、檢查和交付。

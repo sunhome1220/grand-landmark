@@ -1,0 +1,13 @@
+{
+  "name": "北門推近",
+  "file": "01-push-in",
+  "aspect": "both",
+  "fps": 30,
+  "resolution": 1080,
+  "scene": "timeline",
+  "segments": [
+    { "name": "開頭靜止", "sec": 1, "move": "hold", "drift": "none", "at": { "at": "北門", "dist": 200, "az": 330, "height": 70 }, "look": "北門", "year": 1884 },
+    { "name": "推近", "sec": 4, "move": "fly", "ease": "smooth", "to": { "at": "北門", "dist": 75, "az": 320, "height": 22, "look": "北門" }, "year": 1884 },
+    { "name": "結尾靜止", "sec": 1, "move": "hold", "drift": "none", "year": 1884 }
+  ]
+}
