@@ -1,5 +1,5 @@
 // 由 tools/bump_version.js 產生，請勿手動修改。每個檔案最後修改的版本號和內容指紋
-const SITE_VER = '2027-01-01.1918';
+const SITE_VER = '2027-01-01.2030';
 const FILEV = {
   "css/dinghe.css": "2026-12-31.2144-9cec39f1",
   "css/drone-game.css": "2027-01-01.1321-77108fe2",
@@ -13,7 +13,7 @@ const FILEV = {
   "css/timeline.css": "2027-01-01.1918-ed138745",
   "css/years.css": "2026-12-31.1856-268f1f0e",
   "data/canals.js": "2026-12-31.2027-b3abe6f4",
-  "data/changelog.js": "2027-01-01.1918-80338bab",
+  "data/changelog.js": "2027-01-01.2030-83465b83",
   "data/city.js": "2026-12-31.9999-95e5330c",
   "data/citybq.js": "2027-01-01.1308-b4b5514e",
   "data/cityfar.js": "2027-01-01.1308-a7a410ec",
@@ -102,7 +102,7 @@ const FILEV = {
   "js/fc-court.js": "2027-01-01.0013-8218b026",
   "js/fc-gatehouse.js": "2026-12-31.9999-735a7120",
   "js/fc-life.js": "2027-01-01.1848-c696121f",
-  "js/fc-north.js": "2027-01-01.1918-cf6bc07e",
+  "js/fc-north.js": "2027-01-01.2030-071b9312",
   "js/fc-place.js": "2027-01-01.1826-880c5c25",
   "js/fc-rec.js": "2026-12-31.9999-8eed2054",
   "js/fc-skin.js": "2026-12-31.9999-102750b3",
@@ -113,7 +113,7 @@ const FILEV = {
   "js/fc-zhongshan.js": "2026-12-31.9999-b2bfeb53",
   "js/find-items.js": "2026-12-31.2250-f84fe67f",
   "js/find-sight.js": "2026-12-31.9999-fcd9088a",
-  "js/find-view.js": "2027-01-01.1848-1e7de3bb",
+  "js/find-view.js": "2027-01-01.2030-b16a1bce",
   "js/find.js": "2027-01-01.1848-ca732083",
   "js/fireworks.js": "2026-12-31.2231-11144ff2",
   "js/futuretw.js": "2026-12-31.9999-0b2b3fe0",
