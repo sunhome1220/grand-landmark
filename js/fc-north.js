@@ -112,6 +112,7 @@ FC.plaques = (targets, timeline) => {
     const tx = new T.CanvasTexture(cv); tx.encoding = T.sRGBEncoding; tx.anisotropy = 4;
     return faceTx = tx
   };
+  FC.faceMap = faceMap;
   let faceM = null; const wallFace = g => {
     const tx = faceMap(), o = { map: tx, roughness: .8, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .3, transparent: true, side: T.DoubleSide };
     const m = faceM = faceM || (timeline ? GY.patch(new T.MeshStandardMaterial(Object.assign(o, { vertexColors: true })), FC.uE) : new T.MeshStandardMaterial(o));
