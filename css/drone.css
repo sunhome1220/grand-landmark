@@ -19,6 +19,20 @@ body.droning #drn{z-index:30}
 #drn-q{position:absolute;left:calc(12px + var(--sl,0px));top:calc(62px + env(safe-area-inset-top,0px) + var(--st,0px));height:44px;padding:0 12px;border-radius:22px}
 /* 不能放在左上小空拍機的位置：點它起飛後，同一下點擊會落到這顆鈕上 */
 #drn-e{position:absolute;left:50%;transform:translateX(-50%);top:calc(102px + env(safe-area-inset-top,0px) + var(--st,0px));height:44px;padding:0 18px;border-radius:22px;color:#ffd57a!important}
+/* 飛到國語實小司令台附近的揚琴演奏鈕與浮動迷你 YouTube 播放器 */
+#drn-mu{position:absolute;left:50%;transform:translateX(-50%);top:calc(152px + env(safe-area-inset-top,0px) + var(--st,0px));height:44px;padding:0 18px;border-radius:22px;background:rgba(120,52,28,.9)!important;border-color:#ffd57a!important;color:#fff4dc!important;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+#drn-yt{position:absolute;left:calc(12px + var(--sl,0px));top:calc(114px + env(safe-area-inset-top,0px) + var(--st,0px));width:min(310px,calc(100vw - 24px));border-radius:14px;overflow:hidden;background:rgba(16,18,24,.94);border:1px solid rgba(255,213,122,.45);box-shadow:0 10px 28px rgba(0,0,0,.5);pointer-events:auto;z-index:35;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.drn-yth{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 12px;color:#fff4dc;font:600 13px/1.2 "Noto Sans TC",sans-serif}
+.drn-yth span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drn-yth a{flex:none;color:#ffd57a;font:500 12px/1 "Noto Sans TC",sans-serif;text-decoration:none;padding:5px 8px;border-radius:8px;border:1px solid rgba(255,213,122,.4)}
+.drn-yth a:hover{background:rgba(255,213,122,.16)}
+#drn #drn-ytx{flex:none;width:28px;height:28px;padding:0;border-radius:50%;font-size:13px;line-height:1;background:rgba(255,255,255,.1)}
+#drn-ytb{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+#drn-ytb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media (max-height:500px) and (orientation:landscape){
+ #drn-mu{top:calc(100px + env(safe-area-inset-top,0px))}
+ #drn-yt{width:248px;top:calc(58px + env(safe-area-inset-top,0px))}
+}
 #drn #drn-w.on,#drn #drn-p.on{background:#ffd9a0;border-color:#ffd9a0;color:#1a1408}
 #drn-s{position:absolute;left:50%;top:calc(62px + env(safe-area-inset-top,0px) + var(--st,0px));transform:translateX(-50%);padding:4px 13px;border-radius:12px;background:rgba(14,18,24,.6);color:#fff;font-size:14px;line-height:1.5;white-space:nowrap;font-variant-numeric:tabular-nums}
 #drn-s.weak{color:#ffc23d}
