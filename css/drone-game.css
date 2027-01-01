@@ -4,10 +4,11 @@
 #dgm button{font:600 15px/1.35 "Noto Sans TC",sans-serif;color:#fff;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.28);background:rgba(14,18,24,.78);cursor:pointer;pointer-events:auto;touch-action:manipulation}
 #dgm button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #dgm-t{position:absolute;left:calc(12px + var(--sl,0px));right:calc(12px + var(--sr,0px));top:calc(62px + env(safe-area-inset-top,0px) + var(--st,0px));display:flex;flex-direction:column;align-items:center;gap:8px}
-#dgm-c{padding:3px 16px;border-radius:14px;background:rgba(14,18,24,.78);font-size:22px;font-weight:700;line-height:1.5;white-space:nowrap;font-variant-numeric:tabular-nums}
+#dgm-c{display:flex;align-items:baseline;gap:10px;padding:3px 16px;border-radius:14px;background:rgba(14,18,24,.78);font-size:22px;line-height:1.5;white-space:nowrap;font-variant-numeric:tabular-nums}
 #dgm-j{box-sizing:border-box;width:100%;max-width:440px;padding:9px 16px;border-radius:14px;background:rgba(14,18,24,.78);line-height:1.5}
-#dgm-j b,#dgm-j span,#dgm-j small{display:block}
-#dgm-j b{font-size:18px}#dgm-j span{font-size:14.5px}#dgm-j small{font-size:13.5px;color:#ffd57a;font-variant-numeric:tabular-nums}
+#dgm-c small{font-size:13.5px;color:#ffd57a}
+#dgm-j b,#dgm-j span{display:block}
+#dgm-j b{font-size:18px}#dgm-j span{font-size:14.5px}
 body.dgrace #dgm-j,body.dgrace #dgm-hi{display:none}
 #dgm-r{display:flex;justify-content:space-between;width:100%;max-width:440px}
 body.dgrace #dgm-r{justify-content:center}
@@ -34,8 +35,14 @@ body.dgame #drn-q,body.dgame #drn-e,body.dgame #drn-o,body.dgame #drn-s,body.dga
 body.dgame #view>#yrp#yrp#yrp{display:none!important}
 body.dgship #hud,body.dgship #hud *{visibility:hidden!important}
 body.dgpan #drn-j,body.dgpan #drn-l{visibility:hidden}
+/* 橫拿（Sean 2027/1/1：「橫向的UI優化」）：時間和任務併成上面一條，重來、提示移到兩側，中間留給畫面 */
 @media (max-height:500px) and (orientation:landscape){
- #dgm-t{top:calc(10px + env(safe-area-inset-top,0px) + var(--st,0px));left:130px;right:130px;gap:5px}
- #dgm-c{font-size:18px}#dgm-j{padding:5px 14px}#dgm-j b{display:inline;font-size:16px}#dgm-j small{display:inline;margin-left:10px}
- #dgm-a,#dgm-n{top:60%}#dgm-h{top:auto;bottom:96px}#dgm-b{width:60px;bottom:8px}#dgm-a svg{width:52px;height:52px}
+ #dgm-t{top:calc(8px + env(safe-area-inset-top,0px));left:calc(112px + var(--sl,0px));right:calc(124px + var(--sr,0px));flex-flow:row wrap;justify-content:center;align-items:stretch;gap:6px 0}
+ #dgm-c{flex-direction:column;justify-content:center;align-items:center;gap:0;padding:4px 13px;font-size:18px;line-height:1.25}#dgm-c small{font-size:12px}
+ #dgm-j{flex:0 1 auto;width:auto;max-width:none;min-width:0;padding:4px 14px 4px 12px;border-radius:0 14px 14px 0;line-height:1.35}#dgm-j b{font-size:15px}#dgm-j span{font-size:13px}
+ body.dgship #dgm-c{border-radius:14px 0 0 14px;border-right:1px solid rgba(255,255,255,.18)}
+ #dgm-r{display:contents}#dgm-r button{position:absolute;top:52px;padding:0 14px}
+ #dgm-re{left:-100px}#dgm-hi{right:-112px}
+ #dgm-d{position:absolute;top:calc(100% + 6px)}
+ #dgm-a{top:52%}#dgm-n{top:56%}#dgm-a svg{width:52px;height:52px}#dgm-h{top:auto;bottom:88px}#dgm-b{width:54px;bottom:6px}
 }

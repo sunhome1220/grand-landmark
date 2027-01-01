@@ -71,12 +71,12 @@ const DRONE = (() => {
     ctl.enabled = false; ctl.enableDamping = false; ctl.update(); ctl.enableDamping = true;   /* 清掉剛才拖曳留下的慣性 */
     home = { p: cam.position.clone(), g: ctl.target.clone(), z: cam.zoom, tl: tl() }; on = true; y = g && g.yaw != null ? g.yaw : yawOf(); a = -.4; v.set(0, 0, 0); vy = va = ve = 0; was = []; flat = lev = false;
     if (g && g.at) { p.set(g.x, g.at, g.z); a = 0 } else if (g) p.set(g.x, Math.max(g.y + UP, roof(g.x, g.z) + 25), g.z); else { p.copy(cam.position); p.y = Math.max(p.y, gy(p.x, p.z) + UP) } p.y = Math.min(TOP, p.y); DZONE.from(p);
-    document.body.classList.add('droning'); fly.hidden = false; btn.hidden = true; speed(lv); hud(true);
+    document.body.classList.add('droning'); fly.hidden = false; btn.hidden = true; speed(lv); notch(); hud(true);
     go(p.clone(), aim(p, y, a), clamp(900 + cam.position.distanceTo(p) * .6, 1200, 2600)); $('h').classList.remove('gone'); clearTimeout(off.t); off.t = setTimeout(() => $('h').classList.add('gone'), 7000)
   }
   let gm = null, lv0 = 1;   /* 飛行遊戲（js/drone-game.js）：比賽中不能穿牆 */
   let thru = false, told = false, toldC = false, sig = 0, sigT = -1e9, sigN = 0;   /* 穿牆：每次打開網頁都先擋住 */
-  function quit() { play(null, null, null, true); on = false; rte = null; DWALL.reset(); DZONE.clear(); sig = 0; tw = null; keys.clear(); joy = [0, 0]; lift = 0; knob.style.transform = ''; document.body.classList.remove('droning', 'indoors'); menu(false); flat = inn = false; fly.hidden = true; ctl.enabled = true; cam.zoom = home.z; cam.updateProjectionMatrix(); home = null; if (bye) { const f = bye; bye = null; f() } if (tl()) TL.flags() }
+  function quit() { play(null, null, null, true); on = false; rte = null; DWALL.reset(); DZONE.clear(); sig = 0; tw = null; keys.clear(); joy = [0, 0]; lift = 0; knob.style.transform = ''; document.body.classList.remove('droning', 'indoors'); menu(false); flat = inn = false; fly.hidden = true; ctl.enabled = true; cam.zoom = home.z; cam.updateProjectionMatrix(); home = null; notch(); if (bye) { const f = bye; bye = null; f() } if (tl()) TL.flags() }
   function land() { if (!on || tw && tw.end) return; play(null, null, null, true); v.set(0, 0, 0); go(home.p, home.g, clamp(900 + cam.position.distanceTo(home.p) * .5, 1000, 2200), quit) }
   /* 飛到搜尋的地點：q＝{p 鏡頭位置, t 看的點}。方位和俯仰分開轉（走近的那一邊），遠的先拉高再下降；超出範圍就停在邊緣朝那裡看，傳回 true。end＝降落後要還原的事 */
   let bye = null;
@@ -144,6 +144,11 @@ const DRONE = (() => {
     ve += ((clamp(kk(1, 'KeyX') - kk(1, 'KeyZ') + bv(5) - bv(4), -1, 1)) * .32 - ve) * (1 - Math.exp(-dt / .3)); if (home.tl && Math.abs(ve) > 1e-3) { const s = TL.st; s.tw = null; s.e = clamp(s.e + ve * dt, 0, 5) }
     cam.position.copy(p); ctl.target.copy(aim(p, y, a)); cam.lookAt(ctl.target); hud(); if (gm) gm.step(dt, p, v, y, stat())
   }
+  /* 有的手機瀏覽器（iPhone 的 Chrome 橫拿）已經把網頁讓開瀏海，卻照樣回報瀏海寬度，左邊按鈕會多縮一截（Sean 2027/1/1 的截圖）：少掉的寬度超過兩倍瀏海時不再重複讓。推估的判斷法 */
+  function notch() {
+    const B = document.body.style; B.removeProperty('--sl'); B.removeProperty('--sr'); if (!on || innerWidth < innerHeight) return; const g = (n, k) => (parseFloat(getComputedStyle($(n))[k]) || 12) - 12, l = g('x', 'left'), r = g('o', 'right'), m = Math.max(l, r); if (m > 20 && Math.max(screen.width, screen.height) - innerWidth >= m * 2) { B.setProperty('--sl', '0px'); B.setProperty('--sr', '0px') }
+  }
+  addEventListener('resize', () => setTimeout(notch, 60));
   /* 直拿時搖桿和提示讓到年代面板上方：面板高度寫進 --yb */
   function room() { let h = 0; for (const n of ['tlp', 'yrp']) { const e = document.getElementById(n); if (e) h = Math.max(h, e.offsetHeight) } h += 'px'; if (room.h !== h) el.style.setProperty('--yb', room.h = h); const n = tl() || typeof YRS === 'undefined' || document.body.classList.contains('yrs'); if ($('y').hidden !== n) $('y').hidden = n; const ng = typeof DGAME === 'undefined' || tl(); if ($('e').hidden !== ng) $('e').hidden = ng; const wh = tl() || typeof fwBtn === 'undefined' || !fwBtn, w = $('w'); if (w.hidden !== wh) w.hidden = wh; if (!wh) w.classList.toggle('on', FW.on) }
   const stat = () => { const c = cam.position; return sig ? '📶 訊號不好' : `離地 ${Math.max(0, Math.round(c.y - gy(c.x, c.z)))} m・朝${DIR[Math.round(((yawOf() * 180 / Math.PI + 360) % 360) / 45) % 8]}` };

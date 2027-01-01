@@ -38,7 +38,7 @@ const DGAME = (() => {
 
   /* ---------- 畫面 ---------- */
   const el = document.createElement('div'); el.id = 'dgm';
-  el.innerHTML = `<div id="dgm-t" hidden><div id="dgm-c" role="timer"></div><div id="dgm-j"><b></b><span></span><small></small></div><div id="dgm-r"><button type="button" id="dgm-re">↻ 重來</button><button type="button" id="dgm-hi">💡 提示 +${PEN} 秒</button></div><div id="dgm-d" role="status"></div></div>
+  el.innerHTML = `<div id="dgm-t" hidden><div id="dgm-c" role="timer"><b></b><small></small></div><div id="dgm-j"><b></b><span></span></div><div id="dgm-r"><button type="button" id="dgm-re">↻ 重來</button><button type="button" id="dgm-hi">💡 提示 +${PEN} 秒</button></div><div id="dgm-d" role="status"></div></div>
 <div id="dgm-a" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 40 40 24 32 8 40Z"/></svg><b></b></div><div id="dgm-n" aria-live="assertive" hidden></div><div id="dgm-h" hidden><i></i><b></b></div>
 <div id="dgm-b" hidden aria-hidden="true"><svg viewBox="0 0 96 120"><path d="M36 0 30 50M60 0 66 50" stroke="#20242a" stroke-width="2.5"/><path d="M48 40 90 56 48 74 6 56Z" fill="#e2bd86"/><path d="M6 56 48 74V118L6 98Z" fill="#b98a52"/><path d="M90 56 48 74V118L90 98Z" fill="#9c7140"/><path d="M27 48 69 65V109L62 112V68L20 51Z" fill="#f2e6cc" opacity=".85"/></svg></div>
 <div id="dgm-p" role="dialog" aria-labelledby="dgm-pt" hidden><div class="dgm-h"><b id="dgm-pt"></b><button type="button" data-a="x" aria-label="關閉">✕</button></div><div id="dgm-pb"></div></div>`;
@@ -89,7 +89,7 @@ const DGAME = (() => {
   function end() { if (!G) return; G = null; if (rings) S.remove(rings); if (beam) S.remove(beam); document.body.classList.remove('dgame', 'dgrace', 'dgship'); for (const n of ['t', 'a', 'n', 'h', 'b']) show(n, false) }   /* 空拍機那邊收工時也會叫 */
   function stop(quiet) { if (!G) return; end(); DRONE.play(null); if (!quiet) menu() }
   function done() { const g = G, old = best(g.k); if (!old || g.sp[g.sp.length - 1] < old[old.length - 1]) keep(g.k, g.sp); stop(true); DRONE.brake(); result(g, old) }
-  const clock = () => txt($('c'), fmt(G.t) + (G.race ? `　光圈 ${Math.min(G.i + 1, RINGS.length)}/${RINGS.length}` : G.legs.length > 2 ? `　第 ${(G.i >> 1) + 1}/${G.legs.length >> 1} 趟` : ''));
+  const clock = s => { txt($('c').firstChild, fmt(G.t)); txt($('c').lastChild, G.race ? `光圈 ${Math.min(G.i + 1, RINGS.length)}/${RINGS.length}` : (G.legs.length > 2 ? `第 ${(G.i >> 1) + 1}/${G.legs.length >> 1} 趟・` : '') + (s || '朝北')) };
   function card() { if (G.race) return; const [s, n, put] = G.legs[G.i], j = $('j'); txt(j.children[0], put ? `把${n}送到 ${s[0]}` : `去 ${s[0]} 取${n}`); txt(j.children[1], '線索：' + s[4]) }
   function split(t) { const g = G, i = g.sp.length; g.sp.push(Math.round(t * 100) / 100); if (g.cmp) { const d = g.sp[i] - g.cmp[i]; txt($('d'), diff(d, g.who)); $('d').className = d <= 0 ? 'up' : 'dn'; g.msg = 3 } }
   function cap(p) { if (!G || G.race) return null; const s = G.legs[G.i][0], d = Math.hypot(p.x - s[1], p.z - s[2]), h = p.y - s[3]; return h > 90 || d > 140 ? null : [7 + 103 * clamp((d - rad(s)) / 125, 0, 1) ** 1.3, d < 40 ? 5 + Math.max(0, h - 4) * .9 : 999] }   /* 靠近落點自動放慢：水平、下降 */
@@ -101,7 +101,7 @@ const DGAME = (() => {
     const g = G; if (!g) return; if (g.st === 'fly') { g.st = 'count'; show('n', true) }
     if (g.st === 'count') { g.cd -= dt; const n = Math.ceil(g.cd - .2); if (n > 0) { txt($('n'), String(Math.min(3, n))); return } g.st = 'run'; g.lock = false; g.gone = .8; txt($('n'), '出發！'); g.last = p.clone(); return }
     if (g.gone > 0 && (g.gone -= dt) <= 0) show('n', false); g.t += dt; if (g.msg > 0 && (g.msg -= dt) <= 0) txt($('d'), '');
-    if (g.race) race(g, dt, p, yaw); else ship(g, dt, p, v, yaw, status); if (G) { g.last.copy(p); clock() }
+    if (g.race) race(g, dt, p, yaw); else ship(g, dt, p, v, yaw); if (G) { g.last.copy(p); clock(status) }
   }
   function race(g, dt, p, yaw) {
     const r = RINGS[g.i], n = nor[g.i], a = q0.copy(g.last).sub(r.p).dot(n), b = q1.copy(p).sub(r.p).dot(n);
@@ -109,9 +109,9 @@ const DGAME = (() => {
       if (d < RR) { split(g.t - dt * (1 - k)); g.i++; if (g.i >= RINGS.length) { done(); return } paint(g.i); g.warn = 0 } else if (d < 220 && g.t - g.warn > 4) { g.warn = g.t; say('沒有穿到光圈，回頭再穿一次') } }
     const t = RINGS[g.i].p; q0.copy(t).project(cam); const out = q0.z > 1 || Math.abs(q0.x) > .92 || Math.abs(q0.y) > .92; show('a', out); if (out) arrow(t.x, t.z, yaw, p, far(t.x, t.z, p))
   }
-  function ship(g, dt, p, v, yaw, status) {
+  function ship(g, dt, p, v, yaw) {
     const [s, , put] = g.legs[g.i], R0 = rad(s), d = Math.hypot(p.x - s[1], p.z - s[2]), h = p.y - s[3], o = clamp((SEE - Math.hypot(d, Math.max(0, h - 80))) / 120, 0, 1);
-    txt($('j').children[2], status); beam.visible = o > 0; if (o > 0) { beam.position.set(s[1], s[3], s[2]); beam.children[0].scale.x = beam.children[0].scale.z = R0; beam.children[1].scale.set(R0, R0, 1); beam.children[0].material.opacity = .32 * o * clamp((d + 4) / 24, .35, 1); beam.children[1].material.opacity = .9 * o }
+    beam.visible = o > 0; if (o > 0) { beam.position.set(s[1], s[3], s[2]); beam.children[0].scale.x = beam.children[0].scale.z = R0; beam.children[1].scale.set(R0, R0, 1); beam.children[0].material.opacity = .32 * o * clamp((d + 4) / 24, .35, 1); beam.children[1].material.opacity = .9 * o }
     const inn = d < R0 && h < 15, calm = Math.hypot(v.x, v.z) < 5; g.hold = inn && calm ? g.hold + dt : 0; show('h', d < R0 + 15 && h < 60);
     if (d < R0 + 15 && h < 60) { txt($('h').lastChild, !inn ? d < R0 ? '再降低一點' : '移到光柱裡' : calm ? put ? '放貨中…' : '取貨中…' : '停住不動'); $('h').firstChild.style.transform = `scaleX(${clamp(g.hold / HOLD, 0, 1)})` }
     if (g.hold >= HOLD) { split(g.t); g.hold = g.hint = 0; g.i++; show('h', false); if (g.i >= g.legs.length) { done(); return } show('b', !put); card(); say(put ? '送到了，接下一趟' : `取到${g.legs[g.i][1]}了`); return }
