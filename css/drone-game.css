@@ -30,7 +30,7 @@ body.dgrace #dgm-r{justify-content:center}
 #dgm-pb .big b{grid-column:1/-1;font-size:16px}#dgm-pb .big span{font-size:13.5px;font-weight:400;color:#c5ced3}
 #dgm-pb button.main{background:#c99a3f;border-color:#e6c57f;color:#1a1408}
 /* 比賽中只留飛行要用的按鈕；送貨賽收起地名標籤 */
-body.dgame #drn-q,body.dgame #drn-o,body.dgame #drn-s,body.dgame #drn-h,body.dgrace #drn-v{display:none}
+body.dgame #drn-q,body.dgame #drn-e,body.dgame #drn-o,body.dgame #drn-s,body.dgame #drn-h,body.dgrace #drn-v{display:none}
 body.dgame #view>#yrp#yrp#yrp{display:none!important}
 body.dgship #hud,body.dgship #hud *{visibility:hidden!important}
 body.dgpan #drn-j,body.dgpan #drn-l{visibility:hidden}

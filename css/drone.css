@@ -17,6 +17,8 @@ body.droning #drn{z-index:30}
 #drn-m{position:absolute;right:calc(12px + var(--sr,0px));top:calc(114px + env(safe-area-inset-top,0px) + var(--st,0px));display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:18px;background:rgba(14,18,24,.72);pointer-events:auto}
 #drn-m button{height:44px;padding:0 16px;border-radius:14px;text-align:left}
 #drn-q{position:absolute;left:calc(12px + var(--sl,0px));top:calc(62px + env(safe-area-inset-top,0px) + var(--st,0px));height:44px;padding:0 12px;border-radius:22px}
+/* 不能放在左上小空拍機的位置：點它起飛後，同一下點擊會落到這顆鈕上 */
+#drn-e{position:absolute;left:50%;transform:translateX(-50%);top:calc(102px + env(safe-area-inset-top,0px) + var(--st,0px));height:44px;padding:0 18px;border-radius:22px;color:#ffd57a!important}
 #drn #drn-w.on,#drn #drn-p.on{background:#ffd9a0;border-color:#ffd9a0;color:#1a1408}
 #drn-s{position:absolute;left:50%;top:calc(62px + env(safe-area-inset-top,0px) + var(--st,0px));transform:translateX(-50%);padding:4px 13px;border-radius:12px;background:rgba(14,18,24,.6);color:#fff;font-size:14px;line-height:1.5;white-space:nowrap;font-variant-numeric:tabular-nums}
 #drn-s.weak{color:#ffc23d}
@@ -32,6 +34,7 @@ body.droning #drn{z-index:30}
 @media (max-height:500px) and (orientation:landscape){
  #drn-b{top:104px;width:44px;height:44px}
  #drn-s{top:calc(16px + env(safe-area-inset-top,0px))}
+ #drn-e{top:calc(52px + env(safe-area-inset-top,0px))}
  #drn-j,#drn-l{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
  #drn-h{bottom:calc(var(--yb,0px) + 14px);max-width:calc(100% - 340px)}
 }

@@ -1,5 +1,5 @@
 /* ---------- 空拍機飛行遊戲（Sean 2027/1/1：「可以來玩無人機飛行競賽」「任務說要去哪裡取貨，然後把貨送到哪裡」「兩種模式：簡單的計時賽、考驗認路能力的送貨賽」） ----------
-   從空拍機的「⋯ 選項 → 🏁 飛行遊戲」或別人的挑戰連結進來；只有 3D 頁有，歷史場景沒有。
+   起飛後按上方「🏁 玩遊戲」，或從別人的挑戰連結（gm=成績）、直達選單的連結（gm=menu）進來；只有 3D 頁有，歷史場景沒有。
    計時賽：固定用「快」，依序穿過 10 個光圈，從小南門到 101。
    送貨賽：只給地名和一句線索，標籤收起來；飛近了才看得到光柱，降進去停 2 秒取貨或放貨。取貨與送貨點只用細部做過的景點。
    飛行本身（操作、擋牆、訊號範圍）在 js/drone.js，這裡用 DRONE.play() 接上去：每一格 step()，要不要鎖住 lock、固定速度 fix、靠近時放慢 cap()。
@@ -122,6 +122,6 @@ const DGAME = (() => {
   $('hi').addEventListener('click', e => { e.currentTarget.blur(); const g = G; if (!g || g.race || g.st !== 'run' || g.hint > 0) return; g.hint = 3; g.hints++; g.t += PEN });
   addEventListener('keydown', e => { if (e.code !== 'Escape' || $('p').hidden) return; shut(); e.preventDefault(); e.stopImmediatePropagation() }, true);
   /* 挑戰連結：等畫面還原好再跳出來 */
-  if (typeof SHARE !== 'undefined' && SHARE.q && SHARE.opened) { const d = parse(SHARE.q.get('gm')); if (d) { const t = setInterval(() => { if (!window.__share || !__share.ready || document.getElementById('load')) return; clearInterval(t); invite(d) }, 200) } }
+  if (typeof SHARE !== 'undefined' && SHARE.q && SHARE.opened) { const c = SHARE.q.get('gm'), d = parse(c); if (d || c === 'menu') { const t = setInterval(() => { if (!window.__share || !__share.ready || document.getElementById('load')) return; clearInterval(t); if (d) invite(d); else menu() }, 200) } }
   return { menu, start, parse, code, RINGS, SPOT, JOBS, get on() { return !!G }, get state() { return G && { k: G.k, t: G.t, i: G.i, st: G.st, hints: G.hints, sp: G.sp } } }
 })();
