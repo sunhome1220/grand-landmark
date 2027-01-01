@@ -171,7 +171,7 @@
   function ntuhCourt() {
     const i = st.cur; if (!isNtuh(i)) return;
     st.view = 'court';
-    const c = (typeof TPELM !== 'undefined' && TPELM.ntuhCourt) || { eye: [4090.5, 2.6, -827.1], look: [4115.1, 4.6, -821.5] };
+    const c = (typeof TPELM !== 'undefined' && TPELM.ntuhCourt) || { eye: [4089.0, 2.9, -826.4], look: [4098.5, 2.4, -825.4] };
     const q = FP(c.eye, c.look); q.zoom = .92; lift(q, .36);
     indoor(); for (const l of L) l.blk = false;
     if (typeof closeTogM === 'function') closeTogM();
