@@ -21,10 +21,10 @@ const CLOUD = (() => {
     fragmentShader: `varying vec3 vD;uniform sampler2D uN;uniform vec2 uO;uniform vec3 uS;uniform float uA;
 float den(vec2 p){float b=texture2D(uN,p).r,m=texture2D(uN,p*.23+.31).r,e=texture2D(uN,p*3.7+.17).r;return b*.62+e*.13+(m-.5)*.45;}
 void main(){vec3 d=normalize(vD);if(d.y<.015)discard;
- vec2 p=d.xz/(d.y+.16)*.2+uO;float n=den(p),c=smoothstep(.41,.62,n)*smoothstep(.02,.11,d.y);
- float s=clamp(.5+(n-den(p+normalize(uS.xz+1e-4)*.012))*3.2,0.,1.);
- vec3 w=mix(vec3(.80,.85,.91),vec3(1.),s);float t=smoothstep(.02,.75,d.y)*.55,a=c*.82;
- vec3 k=mix(vec3(.30,.55,.85),w,a/max(a+t*(1.-a),1e-3));gl_FragColor=vec4(k,(a+t*(1.-a))*uA);}`
+ vec2 p=d.xz/(d.y+.16)*.2+uO;float n=den(p),c=smoothstep(.50,.72,n)*smoothstep(.02,.11,d.y);
+ float s=clamp(.5+(n-den(p+normalize(uS.xz+1e-4)*.012))*3.4,0.,1.);
+ vec3 w=mix(vec3(.82,.87,.93),vec3(1.),s);float t=smoothstep(.02,.72,d.y)*.62,a=c*.88;
+ vec3 k=mix(vec3(.20,.48,.84),w,a/max(a+t*(1.-a),1e-3));gl_FragColor=vec4(k,(a+t*(1.-a))*uA);}`
   }), geo = new T.SphereGeometry(1, 32, 24), list = [];
   const here = [Math.random(), Math.random()], fix = [SEED, SEED * 1.7 % 1];
   function add(sc) {

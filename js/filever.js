@@ -1,5 +1,5 @@
 // 由 tools/bump_version.js 產生，請勿手動修改。每個檔案最後修改的版本號和內容指紋
-const SITE_VER = '2027-01-01.2307';
+const SITE_VER = '2027-01-02.0752';
 const FILEV = {
   "css/camera-grammar.css": "2027-01-01.2307-6490a628",
   "css/dinghe.css": "2026-12-31.2144-9cec39f1",
@@ -14,7 +14,7 @@ const FILEV = {
   "css/timeline.css": "2027-01-01.1918-ed138745",
   "css/years.css": "2026-12-31.1856-268f1f0e",
   "data/canals.js": "2026-12-31.2027-b3abe6f4",
-  "data/changelog.js": "2027-01-01.2307-b30dddc2",
+  "data/changelog.js": "2027-01-02.0752-bed08278",
   "data/city.js": "2026-12-31.9999-95e5330c",
   "data/citybq.js": "2027-01-01.1308-b4b5514e",
   "data/cityfar.js": "2027-01-01.1308-a7a410ec",
@@ -79,7 +79,7 @@ const FILEV = {
   "js/cityxy.js": "2027-01-01.1308-a6dc1471",
   "js/cksdeck.js": "2027-01-01.1124-101814da",
   "js/ckshall.js": "2027-01-01.1124-9315b000",
-  "js/clouds.js": "2026-12-31.9999-a98be003",
+  "js/clouds.js": "2027-01-02.0752-51c1fe24",
   "js/core.js": "2026-12-31.9999-ad8613ca",
   "js/court-lock.js": "2027-01-01.0013-5aa2dce7",
   "js/dadaocheng.js": "2026-12-31.9999-28fbf25a",
@@ -132,7 +132,7 @@ const FILEV = {
   "js/gy-stages.js": "2026-12-31.9999-7c7b5688",
   "js/gy-temple.js": "2027-01-01.1221-be24bbc2",
   "js/gy-today.js": "2026-12-31.9999-cc4969f0",
-  "js/gy-town.js": "2027-01-01.2255-06ec1fd9",
+  "js/gy-town.js": "2027-01-02.0752-90437430",
   "js/gy-xie.js": "2026-12-31.9999-2c8954b9",
   "js/history-app.js": "2026-12-31.1719-3063c49a",
   "js/history-find.js": "2027-01-01.1918-d152a252",

@@ -174,9 +174,9 @@ GY.town = () => {
     const g = at(31.6); GY.raise(GY, W, 1978.4, 1979.6, () => { W.box(g, 0, 0, 0, 13, 10.4, 15.5, C('#b98d6c')); W.g = .35; for (const y of [2, 6.6, 11.2]) W.box(g, 0, -5.3, y, 10, .3, 2.6, C('#6d3428')); W.g = 0; GY.hip(W, g, 0, 0, 15.6, 7.8, 6.6, 5.6, .6, 3.6, .8, C('#a3583c')) }); GY.site(GY, B, g, { w: 12.6, d: 10, h: 17, y0: 1978.2, y1: 1979.7, ...z }) }
   { /* 剝皮寮：廣州街、康定路口的街屋，清末到日治陸續蓋成；排數與面寬示意 */
     const W = new GY.Batch(); /* 改由 js/oldhouses-b.js 照真實輪廓畫；這裡只把亂數抽完，後面的房子才不會變 */ let x = 180; while (x < 272) { const w = 4.6 + r() * 1.2, f = GY.frame(x, 379, 0, true), wl = pick(BRICK), c = pick(ROOF); W.box(f, w / 2, 8, 0, w, 10, 3.2, wl); W.box(f, w / 2, 6.6, 3.2, w, 13, 3, wl); for (const u of [.25, w - .25]) W.box(f, u, .3, 0, .5, .5, 3.2, wl); W.g = .6; W.box(f, w / 2, 2.95, .1, w - 1, .1, 2.3, DK); for (const u of [w * .3, w * .7]) W.box(f, u, .06, 4, .8, .1, 1.4, DK); W.g = 0; W.box(f, w / 2, .1, 6.2, w, .3, .7, PLAS[0]); GY.gable(W, f, 0, w, .3, 6.6, 13, 6.3, 8.2, c, { ridge: PLAS[1] }); for (const u of [.05, w - .05]) W.tri(f(u, 6.2, .3), f(u, 6.2, 13), f(u, 8.1, 6.6), wl); x += w } }
-  { /* 新富町文化市場（新富市場）：1935 年馬蹄形平面、洗石子高窗、中央天井、東北角木造辦公室、2017 半月形清水模新棟（合建築）與北側東三水街傳統菜市場 */
-    const f = GY.frame(232, 480, 0), P = (a, y) => f(a[0], y, a[1]), n = 26;
-    const ST = C('#d4cbb9'), ST2 = C('#b8afa0'), CAP = C('#e4ddd0'), RF = C('#62696c'), RF2 = C('#4b5154'), GL = C('#4e6268'), BR = C('#9c4a38'), BR2 = C('#843b2c'), WOODC = C('#6d5039'), GRN = C('#2d6b4e'), CONC = C('#c3c4c0'), CONC2 = C('#a3a6a2'), PLZ = C('#d8d2c6'), LAW = C('#6f9452'), LITE = C('#ffe19c');
+  { /* 新富町文化市場（新富市場）：1935 年馬蹄形平面、洗石子雙層深凹木框窗、紅棕落水管與碎石溝天井、東北角木造辦公室、2017 B 棟清水模新樓、北側東三水街彩繪牌樓與周邊萬華鄰房 */
+    const f = GY.frame(232, 480, 0), P = (a, y) => f(a[0], y, a[1]), n = 28;
+    const ST = C('#c7cacb'), ST2 = C('#a8adb0'), BASE = C('#8b9094'), CAP = C('#d9dcde'), RF = C('#5c6366'), RF2 = C('#464c4f'), GL = C('#30393e'), WOODW = C('#8c5832'), PIPE = C('#6e3d30'), GRVL = C('#596064'), CONCP = C('#bfc3c7'), BR = C('#9c4a38'), BR2 = C('#843b2c'), WOODC = C('#6d5039'), GRN = C('#2d6b4e'), CONC = C('#c0c2be'), CONC2 = C('#9fa39f'), PLZ = C('#d2cec4'), LITE = C('#ffe19c');
     /* 1. 基地鋪面與 1935 馬蹄形洗石子主體（開口朝 +v 南側，圓弧面朝 -v 北側三水街） */
     W.E = [0, 9];
     const up = GY.raising(GY, W, 1934.4, 1935.5);
@@ -192,64 +192,90 @@ GY.town = () => {
     const outPt = (a, k) => [a[0] * k, a[1] + (k - 1) * (a[1] < -2 ? -1.4 : 0)];
     for (let i = 0; i < q.length - 1; i++) {
       const q0 = q[i], q1 = q[i + 1], p0 = p[i], p1 = p[i + 1];
-      /* 內外洗石子主牆 */
-      W.quad(P(q0, .18), P(q1, .18), P(q1, 5.8), P(q0, 5.8), ST);
-      W.quad(P(p0, .18), P(p1, .18), P(p1, 5.8), P(p0, 5.8), ST);
+      /* 內外洗石子主牆（外牆保留歷史米灰，天井內牆採實景冷灰洗石子＋踢腳帶） */
+      W.quad(P(q0, .18), P(q1, .18), P(q1, 6.2), P(q0, 6.2), ST);
+      W.quad(P(p0, .18), P(p1, .18), P(p1, 1.35), P(p0, 1.35), BASE);
+      W.quad(P(p0, 1.35), P(p1, 1.35), P(p1, 6.2), P(p0, 6.2), ST2);
       /* 實心平緩屋頂與女兒牆壓頂（防空心） */
-      W.quad(P(q0, 5.8), P(q1, 5.8), P(p1, 5.8), P(p0, 5.8), RF);
-      W.quad(P(q0, 5.8), P(q1, 5.8), P(q1, 6.35), P(q0, 6.35), ST2);
-      W.quad(P(p0, 5.8), P(p1, 5.8), P(p1, 6.25), P(p0, 6.25), ST2);
-      W.quad(P(q0, 6.35), P(q1, 6.35), P(p1, 6.25), P(p0, 6.25), CAP);
+      W.quad(P(q0, 6.2), P(q1, 6.2), P(p1, 6.2), P(p0, 6.2), RF);
+      W.quad(P(q0, 6.2), P(q1, 6.2), P(q1, 6.75), P(q0, 6.75), ST2);
+      W.quad(P(p0, 6.2), P(p1, 6.2), P(p1, 6.65), P(p0, 6.65), ST2);
+      W.quad(P(q0, 6.75), P(q1, 6.75), P(p1, 6.65), P(p0, 6.65), CAP);
       /* 屋頂中央凸起通風氣窗帶 */
-      const m0 = [(q0[0] + p0[0]) / 2, (q0[1] + p0[1]) / 2], m1 = [(q1[0] + p1[0]) / 2, (q1[1] + p1[1]) / 2];
       const v0 = [(q0[0] * .7 + p0[0] * .3), (q0[1] * .7 + p0[1] * .3)], v1 = [(q1[0] * .7 + p1[0] * .3), (q1[1] * .7 + p1[1] * .3)];
       const w0 = [(q0[0] * .3 + p0[0] * .7), (q0[1] * .3 + p0[1] * .7)], w1 = [(q1[0] * .3 + p1[0] * .7), (q1[1] * .3 + p1[1] * .7)];
-      W.quad(P(v0, 5.82), P(v1, 5.82), P(v1, 6.85), P(v0, 6.85), ST2);
-      W.quad(P(w0, 5.82), P(w1, 5.82), P(w1, 6.85), P(w0, 6.85), ST2);
-      W.quad(P(v0, 6.85), P(v1, 6.85), P(w1, 6.85), P(w0, 6.85), RF2);
-      /* 離地 2.3 m 連續水平採光高窗與遮雨挑簷（內外雙側） */
-      W.g = .35;
-      W.quad(P(outPt(q0, 1.012), 2.55), P(outPt(q1, 1.012), 2.55), P(outPt(q1, 1.012), 4.05), P(outPt(q0, 1.012), 4.05), GL);
-      W.quad(P(outPt(p0, .978), 2.55), P(outPt(p1, .978), 2.55), P(outPt(p1, .978), 4.05), P(outPt(p0, .978), 4.05), GL);
+      W.quad(P(v0, 6.22), P(v1, 6.22), P(v1, 7.2), P(v0, 7.2), ST2);
+      W.quad(P(w0, 6.22), P(w1, 6.22), P(w1, 7.2), P(w0, 7.2), ST2);
+      W.quad(P(v0, 7.2), P(v1, 7.2), P(w1, 7.2), P(w0, 7.2), RF2);
+      /* 外環連續水平採光高窗與遮雨挑簷 */
+      W.g = .3;
+      W.quad(P(outPt(q0, 1.012), 2.75), P(outPt(q1, 1.012), 2.75), P(outPt(q1, 1.012), 4.25), P(outPt(q0, 1.012), 4.25), GL);
       W.g = 0;
-      W.quad(P(outPt(q0, 1.028), 4.05), P(outPt(q1, 1.028), 4.05), P(outPt(q1, 1.028), 4.35), P(outPt(q0, 1.028), 4.35), CAP);
-      W.quad(P(outPt(p0, .962), 4.05), P(outPt(p1, .962), 4.05), P(outPt(p1, .962), 4.35), P(outPt(p0, .962), 4.35), CAP);
-      void m0; void m1;
+      W.quad(P(outPt(q0, 1.028), 4.25), P(outPt(q1, 1.028), 4.25), P(outPt(q1, 1.028), 4.55), P(outPt(q0, 1.028), 4.55), CAP);
+      /* 內天井：三道厚實混凝土水平凸出遮簷帶（對應實景照片深凹層次） */
+      for (const ry of [2.55, 4.15, 5.75]) {
+        const pi0 = outPt(p0, .93), pi1 = outPt(p1, .93);
+        W.quad(P(p0, ry), P(p1, ry), P(pi1, ry), P(pi0, ry), CAP);
+        W.quad(P(pi0, ry), P(pi1, ry), P(pi1, ry + .26), P(pi0, ry + .26), ST2);
+        W.quad(P(pi0, ry + .26), P(pi1, ry + .26), P(p1, ry + .26), P(p0, ry + .26), ST);
+      }
+      /* 內天井：雙層深內凹木框方窗（每隔一段開窗，分隔垂直混凝土翼牆） */
+      if (i % 2 === 1 && i < q.length - 2) {
+        const wp0 = [(p0[0] * .85 + p1[0] * .15), (p0[1] * .85 + p1[1] * .15)];
+        const wp1 = [(p0[0] * .15 + p1[0] * .85), (p0[1] * .15 + p1[1] * .85)];
+        for (const wy of [2.88, 4.48]) {
+          /* 木窗框外沿 */
+          W.quad(P(outPt(wp0, .988), wy), P(outPt(wp1, .988), wy), P(outPt(wp1, .988), wy + 1.18), P(outPt(wp0, .988), wy + 1.18), WOODW);
+          /* 深色窗玻 */
+          const gp0 = [(wp0[0] * .84 + wp1[0] * .16), (wp0[1] * .84 + wp1[1] * .16)];
+          const gp1 = [(wp0[0] * .16 + wp1[0] * .84), (wp0[1] * .16 + wp1[1] * .84)];
+          W.g = .25;
+          W.quad(P(outPt(gp0, .982), wy + .14), P(outPt(gp1, .982), wy + .14), P(outPt(gp1, .982), wy + 1.04), P(outPt(gp0, .982), wy + 1.04), GL);
+          W.g = 0;
+        }
+      }
     }
     for (const s of [-1, 1]) {
-      W.quad(P([s * 16.4, 15.5], .18), P([s * 8.2, 15.5], .18), P([s * 8.2, 15.5], 6.35), P([s * 16.4, 15.5], 6.35), ST);
-      W.box(f, s * 12.3, 15.65, 2.55, 6.4, .22, 1.45, GL);
-      W.box(f, s * 12.3, 15.75, 4.05, 7.2, .55, .32, CAP);
+      W.quad(P([s * 16.4, 15.5], .18), P([s * 8.2, 15.5], .18), P([s * 8.2, 15.5], 6.75), P([s * 16.4, 15.5], 6.75), ST);
+      W.box(f, s * 12.3, 15.65, 2.75, 6.4, .22, 1.45, GL);
+      W.box(f, s * 12.3, 15.75, 4.25, 7.2, .55, .32, CAP);
     }
-    /* 北側主入口山牆與臺北市公有市場綠色「北」字圓徽 */
-    W.box(f, 0, -19.2, .18, 9.2, 1.8, 7.8, ST, CAP);
+    /* 天井實景靈魂：弧壁正中央＋兩側共三條紅棕色直立排水落水管＋頂部集水斗＋極簡混凝土鋪面與環繞碎石排水溝 */
+    for (const [px, pz] of [[0, -10.35], [-7.92, -1.6], [7.92, -1.6]]) {
+      W.cyl(f, px, pz, .28, .12, .12, 6.0, PIPE, 8);
+      W.box(f, px, pz, 5.95, .44, .34, .38, PIPE, PIPE);
+    }
+    /* 左右兩側敞開的暖棕木格紋門（呼應仰拍實景照：上格玻璃、下實木板） */
+    for (const sx of [-1, 1]) {
+      const dx = sx * 8.18, dz = 1.6;
+      // 深色門洞
+      W.box(f, dx, dz, .28, .16, 1.55, 2.38, C('#212628'));
+      // 向天井內敞開的門片（微斜角度）
+      const df = (u, y, v) => f(sx * (7.9 - u * .92), y, dz + .75 - v * .36);
+      W.box(df, .65, 0, .28, 1.35, .10, 1.15, WOODW, WOODW); // 下半實木板
+      W.box(df, .65, 0, 1.43, 1.35, .10, 1.18, WOODW, WOODW); // 上半窗框外邊
+      W.g = .25;
+      W.box(df, .65, 0, 1.52, 1.05, .14, .98, GL); // 門上玻璃
+      W.g = 0;
+      for (const gy of [1.85, 2.18]) W.box(df, .65, 0, gy, 1.15, .16, .06, WOODW);
+      W.box(df, .65, 0, 1.48, .06, .16, 1.05, WOODW);
+    }
+    W.box(f, 0, 5.2, .18, 16.2, 23.0, .06, GRVL, GRVL); // 環繞邊緣深灰碎石排水溝
+    W.cyl(f, 0, -2.5, .24, 7.25, 7.25, .08, CONCP, 26); // 弧形平整混凝土鋪面
+    W.box(f, 0, 6.6, .24, 14.5, 18.2, .08, CONCP, CONCP);
+    /* 北側主入口山牆與臺北市公有市場綠色「北」字圓徽＋入口雨庇 */
+    W.box(f, 0, -19.2, .18, 9.2, 1.8, 8.2, ST, CAP);
     W.box(f, 0, -20.15, .18, 4.6, .35, 3.8, C('#2f3638'));
-    W.box(f, 0, -20.2, 5.2, 1.9, .24, 1.9, GRN, GRN);
-    W.box(f, 0, -19.6, 8.0, 9.6, 2.2, .42, CAP, CAP);
-    /* 中央天井地坪、環狀石溝、綠植花台、圓潤樹冠、木椅與暖黃燈光 */
-    W.cyl(f, 0, -2.5, .18, 7.8, 7.8, .12, PLZ, 24);
-    W.cyl(f, 0, -2.5, .30, 3.2, 3.0, .38, CAP, 20);
-    W.cyl(f, 0, -2.5, .68, 2.75, 2.45, .16, LAW, 20);
-    W.cyl(f, 0, -2.5, .84, .32, .20, 3.4, WOODC, 8);
-    W.cyl(f, 0, -2.5, 3.85, 1.35, 2.15, 1.05, C('#4a753a'), 10);
-    W.cyl(f, 0, -2.5, 4.90, 2.15, 1.65, .95, C('#5d8b4a'), 10);
-    W.cyl(f, 0, -2.5, 5.85, 1.65, .75, .65, C('#6fa158'), 10);
-    for (const [bx, bz] of [[0, 6.8], [-5.0, 1.5], [5.0, 1.5]]) {
-      W.box(f, bx, bz, .30, Math.abs(bx) > 2 ? .65 : 2.6, Math.abs(bx) > 2 ? 2.6 : .65, .48, WOODC, WOODC);
-    }
-    W.g = 1.25;
-    for (const [lx, lz] of [[-4.8, -5.2], [4.8, -5.2], [-4.8, 7.6], [4.8, 7.6]]) {
-      W.box(f, lx, lz, .30, .14, .14, 2.6, C('#303638'));
-      W.box(f, lx, lz, 2.9, .32, .32, .34, LITE, LITE);
-    }
-    W.g = 0;
+    W.box(f, 0, -20.4, 4.0, 5.4, 1.1, .28, CAP, RF2);
+    W.box(f, 0, -20.2, 5.4, 1.9, .24, 1.9, GRN, GRN);
+    W.box(f, 0, -19.6, 8.4, 9.6, 2.2, .42, CAP, CAP);
     /* 四周 1.6 m 紅磚圍牆與東北角木造管理員辦公室 */
     for (const sx of [-1, 1]) W.box(f, sx * 21.2, 2.0, .18, .55, 46, 1.55, BR2, CAP);
     W.box(f, 0, 24.8, .18, 43, .55, 1.55, BR2, CAP);
     W.box(f, 15.0, -19.2, .18, 9.6, 6.2, 3.6, WOODC, RF2);
     GY.hip(W, f, 15.0, -19.2, 3.78, 5.4, 3.8, 3.2, .8, 2.0, 0, RF2, RF);
     up();
-    GY.site(GY, B, f, { v: -1, w: 34, d: 38, h: 6.4, y0: 1934.4, y1: 1935.5 });
+    GY.site(GY, B, f, { v: -1, w: 34, d: 38, h: 6.7, y0: 1934.4, y1: 1935.5 });
 
     /* 2. 戰後鐵皮攤販與「半樓仔」夾層時期（1955–2016.2，重現市場一度被加蓋包圍的歷史變化） */
     W.E = [GY.e(1955), GY.e(2016.2) + 80];
@@ -259,7 +285,7 @@ GY.town = () => {
     W.box(f, 0, 19.2, .18, 24.0, 6.8, 3.1, TIN1, TIN2);
     W.box(f, 0, 19.4, 3.28, 25.0, 7.6, .35, TIN3, TIN1);
 
-    /* 3. 2017 修復活化「合建築」：拆除鐵皮，南側空地增建半月形清水混凝土 B 棟新樓 */
+    /* 3. 2017 修復活化「合建築」：拆除鐵皮，南側空地增建清水混凝土 B 棟新樓＋木格柵立面 */
     W.E = [GY.e(2017.2), 9];
     const upB = GY.raising(GY, W, 2016.3, 2017.2);
     W.box(f, 0, 19.8, .18, 18.4, 5.8, 7.2, CONC, CONC2);
@@ -268,6 +294,10 @@ GY.town = () => {
     W.box(f, 0, 22.75, 4.2, 13.6, .16, 2.1, LITE);
     W.box(f, 0, 16.85, 4.2, 13.6, .16, 2.1, LITE);
     W.g = 0;
+    for (let lu = -6.0; lu <= 6.0; lu += 1.5) {
+      W.box(f, lu, 22.88, 3.9, .18, .16, 3.1, WOODW, WOODW);
+      W.box(f, lu, 16.72, 3.9, .18, .16, 3.1, WOODW, WOODW);
+    }
     W.box(f, 0, 19.8, 3.6, 18.9, 6.3, .38, CAP, CONC2);
     upB();
 
@@ -296,6 +326,94 @@ GY.town = () => {
     }
     /* 中央挑高透光頂棚 */
     W.box(fM, 0, 0, 5.0, 72, 5.6, .22, C('#9cb2ba'), C('#b3c7ce'));
+    /* 東三水街入口：U 型不鏽鋼防機車欄杆、左側蒸汽小吃攤＋棕色雨庇、右側水果攤 */
+    for (const bx of [-1.4, 1.4]) W.box(fM, -36.8, bx, .18, .12, .75, .95, C('#c8cdd0'));
+    W.box(fM, -36.5, -5.2, 2.8, 2.4, 5.4, .22, C('#5c463c'), C('#4b3830'));
+    W.box(fM, -36.2, -5.0, .18, 1.6, 3.8, .92, C('#a8adb0'));
+    W.box(fM, -36.2, 5.0, .18, 2.2, 4.6, .95, WOODC);
+    for (let vi = -1; vi <= 1; vi++) W.box(fM, -36.4, 5.0 + vi * 1.35, 1.13, 1.4, 1.15, .52, VEG[(vi + 4) % VEG.length]);
+    /* 東三水街市場／新富市場黑色金字彩繪半圓大牌樓（CanvasTexture，面向西側巷口） */
+    {
+      const cv = document.createElement('canvas'); cv.width = 512; cv.height = 320;
+      const g = cv.getContext('2d');
+      g.clearRect(0, 0, 512, 320);
+      // 半圓弧形深藍黑主體
+      g.beginPath(); g.arc(256, 250, 212, Math.PI, 0, false); g.closePath();
+      g.fillStyle = '#151924'; g.fill();
+      g.lineWidth = 5; g.strokeStyle = '#d7ad53'; g.stroke();
+      // 彩繪浮雕意象：五花肉、鮮魚、鳳梨、藍衣、紅花、湯麵碗
+      g.fillStyle = '#cf6d56'; g.beginPath(); g.ellipse(98, 222, 42, 20, .35, 0, 6.28); g.fill();
+      g.fillStyle = '#7ea3bd'; g.beginPath(); g.ellipse(158, 118, 18, 42, -.35, 0, 6.28); g.fill();
+      g.fillStyle = '#e0b84c'; g.beginPath(); g.ellipse(212, 72, 20, 28, -.1, 0, 6.28); g.fill();
+      g.fillStyle = '#538c4e'; g.fillRect(204, 34, 16, 22);
+      g.fillStyle = '#6db8d1'; g.beginPath(); g.ellipse(298, 86, 26, 22, 0, 0, 6.28); g.fill();
+      g.fillStyle = '#c8503f'; g.beginPath(); g.ellipse(348, 118, 28, 24, .2, 0, 6.28); g.fill();
+      g.fillStyle = '#d7c99f'; g.beginPath(); g.ellipse(408, 215, 34, 24, 0, 0, 6.28); g.fill();
+      // 中央金色倒三角飾片
+      g.fillStyle = '#d9b355'; g.beginPath(); g.moveTo(240, 48); g.lineTo(272, 48); g.lineTo(256, 138); g.closePath(); g.fill();
+      // 金色大字標題
+      g.fillStyle = '#f2ce74'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = '700 32px "Noto Sans TC", sans-serif'; g.fillText('東三水街市場', 256, 178);
+      g.font = '700 30px "Noto Sans TC", sans-serif'; g.fillText('新富市場', 256, 214);
+      g.fillStyle = '#d8c9a8'; g.font = '500 13px sans-serif'; g.fillText('Dongsanshui Street Market / Xinfu Market', 256, 238);
+      // 下方黑色 LED 跑馬燈看板
+      g.fillStyle = '#0c1014'; g.fillRect(108, 254, 296, 48);
+      g.strokeStyle = '#384048'; g.lineWidth = 3; g.strokeRect(108, 254, 296, 48);
+      g.fillStyle = '#6fe6ff'; g.font = '700 20px "Noto Sans TC", sans-serif'; g.fillText('歡迎光臨萬華東三水街市場', 256, 278);
+      const tex = new T.CanvasTexture(cv); tex.encoding = T.sRGBEncoding;
+      const archM = new T.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: .15, side: T.DoubleSide, fog: true });
+      const arch = new T.Mesh(new T.PlaneGeometry(12.8, 8.0), archM);
+      arch.position.set(192.8, 5.8, 449.0);
+      arch.rotation.y = -Math.PI / 2;
+      arch.renderOrder = 3;
+      GY.root.add(arch);
+      if (typeof GY.today !== 'undefined') { const a2 = arch.clone(); GY.today.add(a2); }
+    }
+
+    /* 5. 周邊萬華鄰房與巷弄街屋（呼應入口照片：右側深灰直格柵大樓＋7-ELEVEN、左側米灰老宅＋鐵皮斜頂、兩側連棟街屋） */
+    const mkHouse = (cx, cz, w, d, h, wallC, roofC, winC = GL, stripes = false, has711 = false) => {
+      const fh = GY.frame(cx, cz, 0);
+      W.box(fh, 0, 0, 0, w, d, h, wallC, roofC);
+      W.box(fh, 0, 0, h, w + .5, d + .5, .45, roofC, roofC);
+      W.g = .28;
+      for (let fy = 3.6; fy < h - 1.2; fy += 3.1) {
+        const nw = Math.max(1, Math.floor(w / 4.2));
+        for (let wi = 0; wi < nw; wi++) {
+          const wu = -w / 2 + (wi + .5) * (w / nw);
+          W.box(fh, wu, d / 2 + .08, fy, 1.5, .12, 1.35, winC);
+          W.box(fh, wu, -d / 2 - .08, fy, 1.5, .12, 1.35, winC);
+        }
+        const nd = Math.max(1, Math.floor(d / 4.2));
+        for (let di = 0; di < nd; di++) {
+          const dv = -d / 2 + (di + .5) * (d / nd);
+          W.box(fh, w / 2 + .08, dv, fy, .12, 1.5, 1.35, winC);
+          W.box(fh, -w / 2 - .08, dv, fy, .12, 1.5, 1.35, winC);
+        }
+      }
+      W.g = 0;
+      if (stripes) {
+        for (let su = -w / 2 + 1.0; su < w / 2 - .5; su += 1.6) {
+          W.box(fh, su, -d / 2 - .12, 3.6, .35, .22, h - 3.8, C('#2c3135'));
+          W.box(fh, su, d / 2 + .12, 3.6, .35, .22, h - 3.8, C('#2c3135'));
+        }
+      }
+      if (has711) {
+        // 一樓便利商店橘綠紅三色招牌帶
+        W.box(fh, -w / 2 - .18, 0, 2.75, .22, d * .85, .36, C('#f28522'));
+        W.box(fh, -w / 2 - .18, 0, 3.11, .22, d * .85, .36, C('#1b874b'));
+        W.box(fh, -w / 2 - .18, 0, 3.47, .22, d * .85, .30, C('#e03a2d'));
+      }
+    };
+    /* 東三水街入口右側深灰直條紋格柵大樓＋7-ELEVEN（1990 後）與左側米灰老宅＋鐵皮斜頂 */
+    mkHouse(201, 468, 12.5, 13.5, 17.5, C('#4a4e52'), C('#3c4044'), GL, true, true);
+    mkHouse(201, 431.5, 13.0, 10.5, 10.5, C('#c7c0b3'), C('#6c747a'), GL, false, false);
+    GY.hip(W, GY.frame(201, 431.5, 0), 0, 0, 10.95, 6.8, 5.5, 4.0, 1.8, 2.0, 0, C('#5d6569'), C('#7a8286'));
+    /* 新富町東西兩側萬華傳統加強磚造連棟街屋（重現隱身老社區巷弄感） */
+    mkHouse(198, 486, 11.5, 18.0, 9.6, C('#b9a796'), C('#636a6e'));
+    mkHouse(198, 502, 11.0, 12.0, 12.2, C('#c9c3b8'), C('#585e62'));
+    mkHouse(266, 466, 12.0, 14.0, 11.0, C('#c4bdb0'), C('#5f666a'));
+    mkHouse(266, 482, 12.5, 16.0, 13.8, C('#a89b8d'), C('#6b5a52'));
+    mkHouse(266, 498, 11.8, 13.0, 8.8, C('#c9b8a4'), C('#5c6366'));
   }
 
   /* ---------- 1709：河邊的草屋、市集 ---------- */
