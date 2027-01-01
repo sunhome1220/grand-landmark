@@ -130,7 +130,7 @@ const HGJ = (() => {
 
   /* 範圍：周邊方塊、隨機街屋與樹讓開（主頁座標）。S＝寺地，FAR＝主頁城市輪廓裡的粗略方塊，FCN＝data/cityfc.js 裡由這裡重畫的三塊 */
   const LOT = [3000, 3108, -720, -576], FAR = [[3025, -670], [3023, -661], [3010, -665], [3017, -663], [3081, -682], [3098, -673], [3061, -603]];
-  const FRONT = [3105, -695, 3111, -694, 3101.5, -651, 3095, -651];   /* 外牆前面 3.5 m：樹冠會插進牆裡，照片上牆前也沒有樹 */
+  const FRONT = [3105, -695, 3114, -693, 3105, -650, 3095, -651];   /* 外牆前面約 7 m：樹冠會插進牆裡，照片上牆前也沒有樹 */
   const SITE = [3016, -690, 3044, -697, 3104, -699, 3098, -652, 3088, -622, 3071, -578, 3064, -580, 3063, -597, 3044, -599, 3010, -606, 3013, -646, 3006, -676], inP = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) if ((p[i + 1] > z) !== (p[j + 1] > z) && x < (p[j] - p[i]) * (z - p[i + 1]) / (p[j + 1] - p[i + 1]) + p[i]) c = !c; return c };
   return { Q, AX, EW, C, TY, HW, HD, BH, MH, KA, KB, kit, base, hondo, byoBase, byo, mound, bellBase, bell, hallWalls, hallRoof, hallPorch, rinban, kuri, gate, LOT, FAR, SITE, inP, far: (x, z) => FAR.some(p => p[0] === x && p[1] === z), fcOwn: (x, z) => Math.abs(x - 3079) < 3 && Math.abs(z + 681) < 3 || Math.abs(x - 3096) < 3 && Math.abs(z + 669) < 3 || Math.abs(x - 3066) < 3 && Math.abs(z + 604) < 3, tree: (x, z) => inP(SITE, x, z) || inP(FRONT, x, z), park: (x, z) => x > LOT[0] && x < LOT[1] && z > LOT[2] && z < LOT[3] }
 })();
