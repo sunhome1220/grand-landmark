@@ -123,5 +123,7 @@ const DGAME = (() => {
   addEventListener('keydown', e => { if (e.code !== 'Escape' || $('p').hidden) return; shut(); e.preventDefault(); e.stopImmediatePropagation() }, true);
   /* 挑戰連結：等畫面還原好再跳出來 */
   if (typeof SHARE !== 'undefined' && SHARE.q && SHARE.opened) { const c = SHARE.q.get('gm'), d = parse(c); if (d || c === 'menu') { const t = setInterval(() => { if (!window.__share || !__share.ready || document.getElementById('load')) return; clearInterval(t); if (d) invite(d); else menu() }, 200) } }
-  return { menu, start, parse, code, RINGS, SPOT, JOBS, get on() { return !!G }, get state() { return G && { k: G.k, t: G.t, i: G.i, st: G.st, hints: G.hints, sp: G.sp } } }
+  /* 給小地圖（js/drone-map.js）：計時賽是還沒穿過的光圈；送貨賽只說哪個名字要藏起來，按提示的幾秒才給位置 */
+  const mark = () => { if (!G) return null; if (G.race) return { pts: RINGS.slice(G.i).map(r => [r.p.x, r.p.z]) }; const s = G.legs[G.i][0]; return G.hint > 0 ? { pts: [[s[1], s[2]]] } : { hide: s[0] } };
+  return { menu, start, parse, code, RINGS, SPOT, JOBS, get mark() { return mark() }, get on() { return !!G }, get state() { return G && { k: G.k, t: G.t, i: G.i, st: G.st, hints: G.hints, sp: G.sp } } }
 })();
