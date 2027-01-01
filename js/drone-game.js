@@ -118,7 +118,7 @@ const DGAME = (() => {
     if (!$('b').hidden) { const c = Math.cos(yaw), n = Math.sin(yaw), rt = v.x * c + v.z * n; g.sw = (g.sw || 0) + (clamp(-rt * .35, -22, 22) - (g.sw || 0)) * (1 - Math.exp(-dt * 3)); $('b').style.transform = `translateX(-50%) rotate(${(-g.sw).toFixed(1)}deg)` }
     if (g.hint > 0) { g.hint -= dt; arrow(s[1], s[2], yaw, p, far(s[1], s[2], p)) } show('a', g.hint > 0)
   }
-  $('re').addEventListener('click', e => { e.currentTarget.blur(); if (G) start(G.k) });
+  $('re').addEventListener('click', e => { e.currentTarget.blur(); if (DRONE.locked) { DRONE.lockWarn(); return } if (G) start(G.k) });
   $('hi').addEventListener('click', e => { e.currentTarget.blur(); const g = G; if (!g || g.race || g.st !== 'run' || g.hint > 0) return; g.hint = 3; g.hints++; g.t += PEN });
   addEventListener('keydown', e => { if (e.code !== 'Escape' || $('p').hidden) return; shut(); e.preventDefault(); e.stopImmediatePropagation() }, true);
   /* 挑戰連結：等畫面還原好再跳出來 */

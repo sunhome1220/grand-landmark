@@ -1,10 +1,10 @@
 // 由 tools/bump_version.js 產生，請勿手動修改。每個檔案最後修改的版本號和內容指紋
-const SITE_VER = '2027-01-01.1806';
+const SITE_VER = '2027-01-01.1817';
 const FILEV = {
   "css/dinghe.css": "2026-12-31.2144-9cec39f1",
   "css/drone-game.css": "2027-01-01.1321-77108fe2",
   "css/drone-map.css": "2027-01-01.1458-75a98027",
-  "css/drone.css": "2027-01-01.1806-fef63062",
+  "css/drone.css": "2027-01-01.1817-c2b838b5",
   "css/layout.css": "2026-12-31.9999-b4cf4f0e",
   "css/light101.css": "2026-12-31.2137-cb17f3ce",
   "css/panels.css": "2026-12-31.1719-a2f761d5",
@@ -13,7 +13,7 @@ const FILEV = {
   "css/timeline.css": "2026-12-31.2137-7a0c5675",
   "css/years.css": "2026-12-31.1856-268f1f0e",
   "data/canals.js": "2026-12-31.2027-b3abe6f4",
-  "data/changelog.js": "2027-01-01.1806-d7d17203",
+  "data/changelog.js": "2027-01-01.1817-ab13dbe4",
   "data/city.js": "2026-12-31.9999-95e5330c",
   "data/citybq.js": "2027-01-01.1308-b4b5514e",
   "data/cityfar.js": "2027-01-01.1308-a7a410ec",
@@ -88,11 +88,11 @@ const FILEV = {
   "js/dinghe-gate.js": "2026-12-31.2316-b2ce2295",
   "js/dinghe.js": "2026-12-31.2144-439d3246",
   "js/director.js": "2026-12-31.9999-15c7cc02",
-  "js/drone-game.js": "2027-01-01.1458-9fdd93ed",
+  "js/drone-game.js": "2027-01-01.1817-afe6f46b",
   "js/drone-map.js": "2027-01-01.1458-6a32e410",
   "js/drone-wall.js": "2026-12-31.2307-290b4d38",
   "js/drone-zone.js": "2027-01-01.0013-8e285d0b",
-  "js/drone.js": "2027-01-01.1806-cc6105ec",
+  "js/drone.js": "2027-01-01.1817-c9b0c078",
   "js/facades-nb.js": "2026-12-31.9999-ce5a90ee",
   "js/facades-one.js": "2026-12-31.9999-1b45394e",
   "js/facades-park.js": "2026-12-31.9999-a1c639df",

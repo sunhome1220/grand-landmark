@@ -12,6 +12,12 @@ body.droning #drn{z-index:30}
 #drn-f{position:absolute;inset:0}
 #drn-pad{position:absolute;inset:0;pointer-events:auto;touch-action:none;cursor:grab}
 #drn-x{position:absolute;left:calc(12px + var(--sl,0px));top:calc(10px + env(safe-area-inset-top,0px) + var(--st,0px));height:44px;padding:0 18px;border-radius:22px;background:#c8794a!important;color:#1b0f08!important}
+/* 飛行遊戲防誤觸鎖定鈕 */
+#drn-lk{position:absolute;left:calc(106px + var(--sl,0px));top:calc(10px + env(safe-area-inset-top,0px) + var(--st,0px));height:44px;padding:0 14px;border-radius:22px;overflow:hidden;background:rgba(14,18,24,.82)!important;border-color:rgba(255,213,122,.6)!important;color:#fff4dc!important;font-size:13.5px!important;white-space:nowrap}
+#drn-lk .drn-lkp{position:absolute;inset:0;background:rgba(255,194,61,.55);transform-origin:left;transform:scaleX(0);pointer-events:none}
+#drn-lk span{position:relative}
+body.dgmlock #drn-x,body.dgmlock #dgm-re{opacity:.45}
+body.drnpad #drn-lk{left:calc(112px + var(--sl,0px))}
 #drn-v{position:absolute;right:calc(12px + var(--sr,0px));top:calc(10px + env(safe-area-inset-top,0px) + var(--st,0px));height:44px;padding:0 16px;border-radius:22px}
 #drn-o{position:absolute;right:calc(12px + var(--sr,0px));top:calc(62px + env(safe-area-inset-top,0px) + var(--st,0px));height:44px;padding:0 16px;border-radius:22px}
 #drn-m{position:absolute;right:calc(12px + var(--sr,0px));top:calc(114px + env(safe-area-inset-top,0px) + var(--st,0px));display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:18px;background:rgba(14,18,24,.72);pointer-events:auto}
@@ -59,10 +65,12 @@ body.dgpan #drn-ph{visibility:hidden}
 .drn-pt kbd{font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;padding:2px 5px;border-radius:5px;background:rgba(255,255,255,.16);color:#fff}
 .drn-pt span.lit kbd{background:rgba(26,20,8,.18);color:#1a1408}
 #drn-ph:not(.tl-on) .tl-only{display:none}
-body.drnpad #drn-x,body.drnpad #drn-v{display:inline-flex;align-items:center;gap:6px}
-body.drnpad #drn-x::before,body.drnpad #drn-v::before{display:inline-flex;align-items:center;justify-content:center;font:700 17px/1 "Noto Sans TC",sans-serif;flex:none}
+body.dgame #drn-ph .free-only{display:none}
+body.drnpad #drn-x,body.drnpad #drn-v,body.drnpad #drn-mu{display:inline-flex;align-items:center;gap:6px}
+body.drnpad #drn-x::before,body.drnpad #drn-v::before,body.drnpad #drn-mu::before{display:inline-flex;align-items:center;justify-content:center;font:700 17px/1 "Noto Sans TC",sans-serif;flex:none}
 body.drnpad #drn-x::before{content:"○";color:#fff}
 body.drnpad #drn-v::before{content:"□";color:#f29bd4}
+body.drnpad #drn-mu::before{content:"✕";color:#6bb6ff}
 @media (max-width:480px){
  .drn-sk{width:92px;height:92px}.drn-sk i{width:38px;height:38px;margin:-19px}
  .drn-pt{max-width:168px}
