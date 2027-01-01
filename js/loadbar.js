@@ -114,6 +114,9 @@ const LOADP = (() => {
     'data/dates.js': '建築開工、完工日期',
     'js/years-old.js': '老房子的年份',
     'js/years.js': '年份切換',
+    'js/xnm-street.js': '桂林路、小南門周邊',
+    'js/nanhai-road.js': '南海路與國語實小',
+    'js/twtrees.js': '台北市行道樹',
     'js/river-streaks.js': '河面燈光',
     'js/river.js': '河面倒影',
     'js/refresh.js': '重新整理鈕',
@@ -245,6 +248,7 @@ const LOADP = (() => {
    more: {
     'data/years-old.js': '老房子的完工年',
     'data/cityxy.js': '台北 101 周邊街區',
+    'data/twtrees.js': '台北市行道樹',
     'data/danjiang.js': '淡水河口兩岸'
    }
   };

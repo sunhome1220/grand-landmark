@@ -645,11 +645,9 @@ FC.gatesEnv = B => {
     B.cyl(f, 0, 0, .42, 23.2, 22.8, .30, CURB, 28);
     B.cyl(f, 0, 0, .72, 22.3, 18.5, .28, GR1, 28);
     B.cyl(f, 0, 0, 1.00, 18.5, 13.5, .14, GR0, 24);
-    for (let i = 0; i < 8; i++) {
-      const a = i / 8 * Math.PI * 2;
-      B.cyl(f, Math.cos(a) * 16.2, Math.sin(a) * 16.2, .94, 2.4, 2.0, .20, i % 2 ? FLR : FLY, 8);
-      tree(f, Math.cos(a + .39) * 18.2, Math.sin(a + .39) * 18.2, .85, 2.3, 1.85, i % 2 ? GR1 : GR2);
-    }
+    /* 外圈灰色金屬圍欄、城門四角修剪過的大灌木：照 Sean 2027/1/1 的實景照（灌木位置是目測） */
+    { const RL = C('#a9adae'), R0 = 20.6, n = 44; for (let i = 0; i < n; i++) { const a = (i + .5) / n * Math.PI * 2, e = (u, y, v) => { const c = Math.cos(a), s = Math.sin(a); return f(R0 * c + u * c - v * s, y, R0 * s + u * s + v * c) }; for (const y of [.95, 1.5, 2.02]) B.box(e, 0, 0, y, .05, 2.94, .06, RL); for (let j = 0; j < 7; j++) B.box(e, 0, -1.47 + j * .42, .9, j ? .03 : .09, j ? .03 : .09, 1.2, RL) } }
+    for (const [u, v] of [[-12, -8.6], [12, -8.6], [-12, 8.6], [12, 8.6]]) { B.cyl(f, u, v, .9, 2.7, 3.1, 1.3, C('#3f5a2c'), 10); B.cyl(f, u, v, 2.2, 3.1, 1.7, 1.2, C('#48652f'), 10); B.cyl(f, u * .86, v * 1.25, .9, 1.7, 1.2, 1.5, GR1, 8) }
     B.g = 1.25;
     for (let i = 0; i < 6; i++) {
       const a = i / 6 * Math.PI * 2;
@@ -690,9 +688,12 @@ FC.gatesEnv = B => {
     for (const u of [-23, 23]) {
       for (let i = -4; i <= 4; i++) B.box(f, u, i * 1.6, .44, 3.6, .68, .025, LN);
     }
-    B.box(f, 0, 0, .42, 36, 20, .28, CURB, GR1);
-    B.box(f, 0, 0, .70, 34, 18, .12, GR0);
-    for (const [u, v] of [[-12, -5], [12, -5], [-12, 5], [12, 5]]) tree(f, u, v, .78, 2.5, 2.0, GR1);
+    /* 橢圓草地、城門兩側的矮石牆與綠籬：照 Sean 2027/1/1 的實景照（石牆長度是目測） */
+    const ov = (u, y, v) => f(u * 1.62, y, v), STN = C('#6f6c66'), HDG = C('#3f5f2c');
+    B.cyl(ov, 0, 0, .42, 12.2, 12.2, .28, CURB, 40); B.cyl(ov, 0, 0, .70, 11.8, 11.8, .1, GR0, 40);
+    for (const s of [-1, 1]) for (const t of [-1, 1]) {
+      B.box(f, s * 10.2, t * 6.6, .75, 7.6, .7, 1.15, STN); B.box(f, s * 13.8, t * 4.4, .75, .7, 4.4, 1.15, STN); B.box(f, s * 10, t * 5.3, .75, 6.6, 1.5, 1.5, HDG); B.box(f, s * 4.4, t * 8.2, .75, 2.6, 1.3, 1.2, HDG);
+    }
     B.g = 1.25;
     for (const [u, v] of [[-8.5, -6.5], [8.5, -6.5], [-8.5, 6.5], [8.5, 6.5]]) B.box(f, u, v, .75, .42, .42, .26, LITE);
     B.g = 0;
