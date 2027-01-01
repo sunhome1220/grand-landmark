@@ -60,9 +60,9 @@ const OLDH = (() => {
   const BP = [2512, -320, 2547, -317.5, 2560, -306, 2600, -305, 2632, -300, 2642, -296.5, 2650, -288, 2648.5, -260, 2512, -260], CI = [2568.5, -665.2, 2566.6, -655.4, 2570.5, -649.7, 2577.2, -648.5, 2579.7, -662.3, 2578.8, -662.5, 2578.9, -663.4], CI2 = [2583.4, -661.5, 2583.3, -660.7, 2580.2, -661.2, 2577.7, -648.4, 2586.5, -646.9, 2588.5, -660.6];
   const FAR = [[2202, 84], [2486, 5], [2485, 5], [2478, 6], [2493, 7]], inP = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) if ((p[i + 1] > z) !== (p[j + 1] > z) && x < (p[j] - p[i]) * (z - p[i + 1]) / (p[j + 1] - p[i + 1]) + p[i]) c = !c; return c };
   /* old：主頁的城市輪廓（x,z＝中心）；own：data/citywh.js 的一塊（歷史場景用；主頁的慈惠醫院那兩塊由 js/zushi.js 排除） */
-  const old = (x, z) => FAR.some(p => p[0] === x && p[1] === z) || inP(BP, x, z), own = b => { const [x, z] = JNF.cent(b.slice(2)); return inP(BP, x, z) || b[2] === CI[0] && b[3] === CI[1] || b[2] === CI2[0] && b[3] === CI2[1] };
+  const old = (x, z) => HGJ.far(x, z) || FAR.some(p => p[0] === x && p[1] === z) || inP(BP, x, z), own = b => { const [x, z] = JNF.cent(b.slice(2)); return inP(BP, x, z) || b[2] === CI[0] && b[3] === CI[1] || b[2] === CI2[0] && b[3] === CI2[1] };
   /* 歷史場景的隨機房子和樹：回傳這塊地開始由這裡畫的年份，不在範圍內就是 0（主頁座標，m＝多讓幾公尺） */
-  const ZONE = [[2512, 2650, -321, -259, 1799], [2566, 2588, -666, -646, 1860], [2187, 2213, 75, 93, 1870], [2470, 2502, -4, 17, 1880]], since = (x, z, m = 0) => { const q = ZONE.find(q => x > q[0] - m && x < q[1] + m && z > q[2] - m && z < q[3] + m); return q ? q[4] : 0 };
+  const ZONE = [[2512, 2650, -321, -259, 1799], [2566, 2588, -666, -646, 1860], [2187, 2213, 75, 93, 1870], [2470, 2502, -4, 17, 1880], [3000, 3108, -720, -576, 1900]], since = (x, z, m = 0) => { const q = ZONE.find(q => x > q[0] - m && x < q[1] + m && z > q[2] - m && z < q[3] + m); return q ? q[4] : 0 };
 
   /* ---------- 今天的場景 ---------- */
   const now = new T.Group(); now.name = 'oldhouses';   /* 時間軸打開時關掉，改由 js/gy-oldhouses.js 的同一份模型畫，1981–2026 淡接時年代才對 */
@@ -74,9 +74,9 @@ const OLDH = (() => {
       s.draw(D); Z.done();
       if (GK.pos.length) { const G = new T.BufferGeometry(); for (const [n, v] of [['position', GK.pos], ['normal', GK.nor], ['color', GK.col]]) G.setAttribute(n, new T.Float32BufferAttribute(v, 3)); const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .5, emissive: 0xffb865, emissiveIntensity: 0, side: T.DoubleSide }); nightMats.push({ get emissiveIntensity() { return m.emissiveIntensity / .55 }, set emissiveIntensity(v) { m.emissiveIntensity = v * .55 } }); const o = new T.Mesh(G, m); o.receiveShadow = true; grp.add(o) }
       if (D.signs.length) { const { G, map } = atlas(D.signs); const m = new T.MeshStandardMaterial({ map, roughness: .7, side: T.DoubleSide, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0 }); nightMats.push({ get emissiveIntensity() { return m.emissiveIntensity / .5 }, set emissiveIntensity(v) { m.emissiveIntensity = v * .5 } }); grp.add(new T.Mesh(G, m)) }
-      grp.name = 'oldh-' + k; grp.traverse(o => { o.userData.mix = true }); now.add(grp); LMK.push(s.lmk)
+      grp.name = 'oldh-' + k; grp.traverse(o => { o.userData.mix = true }); now.add(grp); LMK.push(s.lmk, ...(s.more || []))
     }
-    S.add(now)
+    HGJWALL.add([now], 0, 0, [0, 9]); S.add(now)
   }
   return { SITE, Q, hx, hash, ctx, atlas, old, own, since, CI, CI2, now, build }
 })();
