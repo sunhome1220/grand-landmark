@@ -1,0 +1,32 @@
+/* 運鏡手法組合面板（js/camera-grammar.js） */
+#cgm{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(10,12,16,.66);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:"Noto Sans TC",sans-serif;color:#f4eee4;box-sizing:border-box}
+#cgm[hidden]{display:none!important}
+.cgm-box{width:min(640px,100%);max-height:min(90vh,780px);display:flex;flex-direction:column;gap:10px;padding:14px 16px 16px;border-radius:18px;background:rgba(20,24,30,.97);border:1px solid rgba(255,213,122,.35);box-shadow:0 16px 44px rgba(0,0,0,.55);overflow-y:auto;box-sizing:border-box}
+.cgm-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cgm-hd b{font-size:17px;color:#ffd9a0}
+#cgm-x{width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:17px;cursor:pointer}
+.cgm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cgm-row label{font-size:13px;color:#cfc7ba;display:flex;align-items:center;gap:6px}
+.cgm-row select,.cgm-row input[type="number"]{height:38px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(8,12,16,.8);color:#fff;font:500 13.5px "Noto Sans TC",sans-serif}
+.cgm-row input[type="number"]{width:76px}
+.cgm-chk{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:10px;background:rgba(255,255,255,.06);font-size:13px;color:#eee;cursor:pointer}
+.cgm-chk input{accent-color:#e0ad58;width:16px;height:16px}
+.cgm-sec{font-size:12.5px;color:#ffd9a0;margin-top:2px}
+.cgm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.cgm-grid button{min-height:54px;padding:7px 9px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#f4eee4;text-align:left;cursor:pointer;font:500 13px/1.3 "Noto Sans TC",sans-serif;transition:background .15s,border-color .15s}
+.cgm-grid button small{display:block;font-size:11px;font-weight:400;color:#b9b2a6;margin-top:2px}
+.cgm-grid button.on{background:rgba(224,173,88,.22);border-color:#ffd57a;color:#fff4dc}
+.cgm-seq{display:flex;flex-direction:column;gap:5px}
+.cgm-it{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);font-size:13px}
+.cgm-it span{flex:1;min-width:0}
+.cgm-it b{color:#ffd9a0;margin-right:4px}
+.cgm-it input[type="number"]{width:56px;height:30px;padding:0 6px;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.45);color:#fff;font-size:12.5px}
+.cgm-it button{width:30px;height:30px;border:0;border-radius:8px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;font-size:13px}
+#cgm-out{width:100%;min-height:118px;box-sizing:border-box;padding:9px 11px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(8,12,16,.85);color:#dce4e8;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.cgm-act{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.cgm-act button{height:42px;padding:0 16px;border-radius:21px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.09);color:#fff;font:600 13.5px "Noto Sans TC",sans-serif;cursor:pointer}
+.cgm-act .pri{background:#c99a3f;border-color:#e6c57f;color:#1a1408}
+@media (max-width:520px){
+ .cgm-grid{grid-template-columns:1fr 1fr}
+ .cgm-act button{flex:1;min-width:120px}
+}

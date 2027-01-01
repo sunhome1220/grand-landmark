@@ -24,3 +24,6 @@
 - 新增或修改大樓後，除了啟動檢查，也要跑 `tools/check-render.js`（可用 `0/3`、`1/3`、`2/3` 分三份同時跑）。任何一棟出現「要修」就不要上線。
 - 用 `on()` 只貼外牆時，一定要另外用 `prism()` 蓋屋頂，否則從頂樓往下看會看到大樓內側。
 - 防閃爍的深度規則在 `js/core.js` 開頭，全頁材質共用；自寫著色器的材質要保留 `#include <color_fragment>` 與 logdepthbuf 片段才會生效。
+
+## 共用運鏡與剪輯 Skill
+- 設計影片分鏡、組合運鏡手法或使用 `tools/render-video.js` 匯出片段前，先閱讀 [skills/cinematic-camera/SKILL.md](skills/cinematic-camera/SKILL.md)（涵蓋 8 大通用運鏡手法、剪輯節奏、1 秒靜止頭尾、乾淨匯出與 `videos` 分支交付規範）。
