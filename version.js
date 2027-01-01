@@ -1,4 +1,4 @@
 // 由 tools/sync.sh（tools/bump_version.js）產生，請勿手動修改
-const VERSION = '2027-01-01.0549';
-const HASH = 'df9c3428';
-const NOTE = "1945 年台北大空襲動畫補上投彈，受損地點增加到 29 處，最後拉高看全城，飛機飛遠才慢慢變小；歷史地標的標籤引線會接到當年的屋頂；龍山寺觀音像改成實際大小。炸彈大小、數量與受損位置是示意。";
+const VERSION = '2027-01-01.1124';
+const HASH = '16ef4357';
+const NOTE = "中正紀念堂主殿可以飛進去，三層平台都做好了";

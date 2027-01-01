@@ -47,6 +47,8 @@ const LOADP = (() => {
     'js/facades-nb.js': '建案完工外觀',
     'js/tpelm.js': '台北 101、中正紀念堂等地標|15',
     'js/nanhai.js': '南海學園',
+    'js/ckshall.js': '中正紀念堂主殿',
+    'js/cksdeck.js': '中正紀念堂三層平台',
     'js/pier.js': '三重忠孝碼頭',
     'js/xumu.js': '三輝序慕|20',
     'js/bangka-park.js': '艋舺公園',
