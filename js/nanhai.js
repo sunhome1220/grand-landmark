@@ -119,7 +119,9 @@ const NANHAI = (() => {
     G.box(-3.85, 0, 4.4, 7.7, 9.78, 8, Wl); G.box(-3.8, 0, 12.4, 7.9, 9.98, .5, Wb); G.box(.02, 0, 4.3, .3, 9.9, .8, Wb);
     for (let k = 0; k < 2; k++) for (let i = 0; i < 3; i++) G.box(.04, -3.1 + i * 3.1, 6.1 + k * 3.1, .12, 2.3, 1.6, Gl);
     const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .85 }); dimN(m, .5); const g = G.mesh(m); g.castShadow = g.receiveShadow = true;
-    [[-.75, -2.5, 12], [-.45, 0, 0], [-.75, 2.5, -12]].forEach(([u, v, r]) => prop(G.W(u, 0, v), 165 + r, H))
+    { const c = G.W(-1.2, H, 0); TPELM.gsAt = { x: c[0], y: H, z: c[2] } }
+    /* 揚琴長邊應朝向演奏者（舞台內側）、短邊朝操場觀眾，故方位轉 180°（165 → 345），後方各擺一張演奏椅 */
+    [[-.75, -2.5, 12], [-.45, 0, 0], [-.75, 2.5, -12]].forEach(([u, v, r]) => prop(G.W(u, 0, v), 345 + r, H))
   }
   function prop([x, , z], az, y0) {
     const K = TPELM.kit(...ll(x, z), az), Y = y => y0 + (y - .07) * 1.15, Fr = C('#5a2418'), F2 = C('#7a3524'), Tp = C('#d9b078'), Br = C('#f0e6cf'), Bk = C('#33201a'), St = C('#b98f56'), Mt = C('#c9ccd0'), Bm = C('#e2c98e');
@@ -137,6 +139,13 @@ const NANHAI = (() => {
     for (let i = 0; i < 18; i++) { const u = -.23 + i * .0272; b(u, 0, .737, .0045, (hw(u) - .08) * 2, .003, i % 2 ? Mt : Bm) }
     /* 兩支細竹棒 */
     for (const s of [-1, 1]) { const A = [.3, .752, s * .1], B = [-.06, .77, s * .19], w = .007; for (const [d, e] of [[w, 0], [0, w]]) { const p = [A[0], A[1] + d, A[2] + e], r = [A[0], A[1] - d, A[2] - e], o = [B[0], B[1] + d, B[2] + e], n = [B[0], B[1] - d, B[2] - e]; for (const g of [1, -1]) { const up = d ? [0, 0, g] : [0, g, 0], S3 = t => [t[0], Y(t[1]), t[2]]; K.tri(S3(p), S3(r), S3(n), Bm, up); K.tri(S3(p), S3(n), S3(o), Bm, up) } } b(B[0] - .01, B[2], B[1] - .012, .045, .016, .022, Bk) }
+    /* 演奏椅（放在揚琴長邊後方 u = +0.62，面向琴身與操場） */
+    for (const su of [-1, 1]) for (const sv of [-1, 1]) b(.62 + su * .16, sv * .18, .07, .038, .038, .35, Fr);
+    for (const sv of [-1, 1]) b(.62, sv * .18, .19, .34, .028, .028, Fr);
+    b(.62, 0, .41, .40, .44, .032, Fr);
+    b(.62, 0, .442, .38, .42, .052, Bk);
+    for (const sv of [-1, 1]) b(.79, sv * .18, .44, .034, .034, .34, Fr);
+    b(.79, 0, .64, .038, .40, .14, Fr);
     const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .5 }); dimN(m, .5); const g = K.mesh(m); g.castShadow = g.receiveShadow = true
   }
   function build() {
