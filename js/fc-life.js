@@ -13,9 +13,9 @@ FC.life = () => {
   const GE = (a, b) => [GY.e(a), (b == null ? 9 : GY.e(b) - .01) + 40];
   const r = GY.rand(18841229);
 
-  /* ---------- 行走擺臂跨步材質（保留 GY.patch 年代縮放 + anti-flicker / logdepthbuf） ---------- */
+  /* ---------- 多關節仿真人行走與跑步材質（髖/膝/踝＋肩/肘＋軀幹起伏與反向扭轉＋保留 GY.dis / logdepthbuf） ---------- */
   const uWalkT = { value: 0 };
-  const mkWalkMat = (uE, isDepth) => {
+  const mkWalkMat = (uE, isDepth, runMode = 0) => {
     const m = isDepth
       ? new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide })
       : new T.MeshStandardMaterial({ vertexColors: true, roughness: .88, side: T.DoubleSide });
@@ -23,25 +23,60 @@ FC.life = () => {
       GY.dis(s, uE);
       s.uniforms.uN = GY.uN;
       s.uniforms.uWalkT = uWalkT;
-      s.vertexShader = 'attribute vec3 aE;attribute float aLimb;uniform float uE,uWalkT;varying float vGy;\n'
+      s.uniforms.uRun = { value: runMode };
+      s.vertexShader = 'attribute vec3 aE;attribute float aLimb;uniform float uE,uWalkT,uRun;varying float vGy;\n'
+        + 'vec2 gyR2(vec2 p,float pv,float a){float c=cos(a),s=sin(a),dy=p.y-pv;return vec2(p.x*c-dy*s,pv+p.x*s+dy*c);}\n'
         + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
  {
   float ss=step(60.,aE.y),fs=step(20.,aE.y)*(1.-ss),ye=aE.y-fs*40.-ss*80.,rp=ss>.5?.002:fs>.5?.012:abs(ye-8.)<.1?.05:${GY.RAMP},rq=ss>.5?.002:fs>.5?.012:${GY.RAMP},wm=ss>.5?.002:fs>.5?.012:.28;vGk=vec2(gyF(uE-aE.x+rp*.5,wm),1.-gyF(uE-ye-rq*.5,wm));
-  if (abs(aLimb) > 0.5) {
-    float ph = uWalkT * 5.2;
-    #ifdef USE_INSTANCING
-      ph += instanceMatrix[3].x * 0.43 + instanceMatrix[3].z * 0.37;
-    #endif
-    float isLeg = step(abs(aLimb), 1.5);
-    float sgn = aLimb > 0.0 ? 1.0 : -1.0;
-    float ang = (isLeg > 0.5 ? 0.42 : -0.35) * sgn * sin(ph);
-    float pv = isLeg > 0.5 ? 0.78 : 1.30;
-    float dy = transformed.y - pv;
-    float dx = transformed.x;
-    float cs = cos(ang), sn = sin(ang);
-    transformed.x = dx * cs - dy * sn;
-    transformed.y = pv + dx * sn + dy * cs;
+  float ph = uWalkT * mix(5.4, 9.2, uRun);
+  #ifdef USE_INSTANCING
+    ph += instanceMatrix[3].x * 0.43 + instanceMatrix[3].z * 0.37;
+  #endif
+  float lb = abs(aLimb);
+  float sgn = aLimb >= 0.0 ? 1.0 : -1.0;
+  float lean = mix(0.035, 0.18, uRun);
+  float twist = mix(0.055, 0.11, uRun) * sin(ph);
+  /* 走路：單腳支撐最高、跨步最低；跑步：騰空最高、著地緩衝最低 */
+  float bobY = mix(0.028 * abs(cos(ph)) - 0.010, 0.082 * abs(sin(ph)) - 0.022, uRun);
+  if (lb > 0.5 && lb < 3.5) {
+    float phS = ph + (sgn > 0.0 ? 0.0 : 3.1415926);
+    float hAng = mix(0.42 * sin(phS) + 0.04, 0.82 * sin(phS) + 0.14, uRun);
+    float swingK = max(0.0, cos(phS - 0.35));
+    float stanceK = max(0.0, sin(phS - 0.40)) * 0.25;
+    float kAng = -mix(0.08 + 0.72 * swingK + 0.14 * stanceK, 0.16 + 1.38 * swingK + 0.30 * stanceK, uRun);
+    float aAng = mix(0.18, 0.30, uRun) * sin(phS + 0.45) - 0.08 * uRun;
+    vec2 px = vec2(transformed.x, transformed.y);
+    if (lb > 2.5) px = gyR2(px, 0.08, aAng);
+    if (lb > 1.5) px = gyR2(px, 0.42, kAng);
+    px = gyR2(px, 0.80, hAng);
+    transformed.x = px.x; transformed.y = px.y;
+  } else if (lb > 3.5 && lb < 5.5) {
+    float phS = ph + (sgn > 0.0 ? 0.0 : 3.1415926);
+    float phA = phS + 3.1415926;
+    float sAng = mix(0.34 * sin(phA), 0.78 * sin(phA) - 0.08, uRun);
+    float eAng = mix(0.22 + 0.30 * max(0.0, sin(phA) + 0.30), 1.35 + 0.35 * sin(phA), uRun);
+    vec2 px = vec2(transformed.x, transformed.y);
+    if (lb > 4.5) px = gyR2(px, 1.04, eAng);
+    px = gyR2(px, 1.30, sAng);
+    float ct = cos(twist), st = sin(twist);
+    transformed.x = px.x * ct - transformed.z * st;
+    transformed.z = px.x * st + transformed.z * ct;
+    transformed.y = px.y;
+    vec2 tp = gyR2(vec2(transformed.x, transformed.y), 0.80, -lean);
+    transformed.x = tp.x; transformed.y = tp.y;
+  } else if (lb > 5.5) {
+    float hFactor = clamp((transformed.y - 0.80) / 0.50, 0.0, 1.0);
+    float isHead = step(1.36, transformed.y);
+    float tw = twist * mix(hFactor, 0.18, isHead);
+    float ct = cos(tw), st = sin(tw);
+    float tx = transformed.x * ct - transformed.z * st;
+    float tz = transformed.x * st + transformed.z * ct;
+    transformed.x = tx; transformed.z = tz;
+    vec2 tp = gyR2(vec2(transformed.x, transformed.y), 0.80, -lean);
+    transformed.x = tp.x; transformed.y = tp.y;
   }
+  transformed.y += bobY;
   vGy = aE.z;
   vGh = 0.;
   if (min(vGk.x, vGk.y) < .003) transformed = vec3(0., -60., 0.);
@@ -51,12 +86,16 @@ FC.life = () => {
           + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vGy*uN*vec3(1.,.6,.26)*(.35+vColor.rgb);');
       }
     };
-    m.customProgramCacheKey = () => 'gyWalk' + (isDepth ? 'D' : 'M');
+    m.customProgramCacheKey = () => 'gyWalk2_' + (runMode ? 'R' : 'W') + (isDepth ? 'D' : 'M');
     return m;
   };
   const walkMats = {
-    fc: { mat: mkWalkMat(FC.uE, false), depth: mkWalkMat(FC.uE, true) },
-    gy: { mat: mkWalkMat(GY.uE, false), depth: mkWalkMat(GY.uE, true) }
+    fc: { mat: mkWalkMat(FC.uE, false, 0), depth: mkWalkMat(FC.uE, true, 0) },
+    gy: { mat: mkWalkMat(GY.uE, false, 0), depth: mkWalkMat(GY.uE, true, 0) }
+  };
+  const runMats = {
+    fc: { mat: mkWalkMat(FC.uE, false, 1), depth: mkWalkMat(FC.uE, true, 1) },
+    gy: { mat: mkWalkMat(GY.uE, false, 1), depth: mkWalkMat(GY.uE, true, 1) }
   };
 
   /* 支援 aLimb 的 Batch，用於組裝細緻可動人偶 */
@@ -219,18 +258,31 @@ FC.life = () => {
     const hatWide = opt.hatWide || 0;
     const anim = opt.anim !== false;
 
-    // 雙腿與鞋（aLimb: 左腿 +1, 右腿 -1）
-    for (const [sv, lb] of [[-.10, 1], [.10, -1]]) {
-      setLimb(Q, anim ? lb : 0);
-      Q.box(f, u + .04, v + sv, 0, .23, .11, .08, shoeCol);         // 鞋底與鞋頭
-      Q.cyl(f, u, v + sv, .08, .058, .068, .34, pantCol, 6);          // 小腿
-      Q.cyl(f, u, v + sv, .42, .072, .082, .38, robe ? bodyCol : pantCol, 6); // 大腿
+    const shorts = !!opt.shorts;
+    const shinCol = shorts ? skin : pantCol;
+    const thighCol = robe ? bodyCol : pantCol;
+    const jCap = (x, z, y, r0, col) => Q.cyl(f, x, z, y - r0 * .75, r0 * .95, r0 * .95, r0 * 1.5, col, 6);
+
+    // 雙腿（aLimb: ±1 大腿, ±2 小腿, ±3 腳掌；左 + / 右 -）
+    for (const [sv, sgn] of [[-.10, 1], [.10, -1]]) {
+      setLimb(Q, anim ? sgn * 3 : 0);
+      Q.box(f, u + .04, v + sv, 0, .24, .11, .08, shoeCol);           // 鞋底與鞋頭
+      jCap(u, v + sv, .08, .058, shinCol);                            // 踝關節
+      setLimb(Q, anim ? sgn * 2 : 0);
+      Q.cyl(f, u, v + sv, .08, .056, .068, .34, shinCol, 6);          // 小腿
+      jCap(u, v + sv, .42, .071, shorts ? skin : pantCol);            // 膝關節補圓
+      setLimb(Q, anim ? sgn * 1 : 0);
+      Q.cyl(f, u, v + sv, .42, .072, .084, .38, thighCol, 6);         // 大腿
+      jCap(u, v + sv, .80, .080, thighCol);                           // 髖關節補圓
     }
 
-    // 軀幹、腰帶、頸肩與頭（aLimb: 0）
+    // 骨盆與腰帶（aLimb: 0）
     setLimb(Q, 0);
     if (robe) Q.cyl(f, u, v, .50, .22, .19, .30, bodyCol, 8);          // 長衫／洋裝下擺
     Q.box(f, u, v, .78, .22, .36, .08, beltCol);                       // 腰帶
+
+    // 上半身、胸背、頸肩、頭帽與後背包（aLimb: 6，隨步行／跑步前傾並反向微扭）
+    setLimb(Q, anim ? 6 : 0);
     Q.cyl(f, u, v, .86, .165, .205, .44, bodyCol, 8);                  // 胸背上衣
     Q.box(f, u, v, 1.24, .20, .42, .11, bodyCol);                      // 肩線
     Q.cyl(f, u, v, 1.34, .058, .054, .09, skin, 6);                    // 頸部
@@ -257,20 +309,22 @@ FC.life = () => {
     } else {
       Q.cyl(f, u, v, 1.59, .120, .085, .10, hatCol || hairCol, 8);
     }
-    // 配件（後背包／公事包／斜背包）
     if (opt.bag === 'pack') {
       Q.box(f, u - .18, v, .92, .14, .28, .36, opt.bagCol || C('#3d4c5c'));
     } else if (opt.bag === 'brief') {
-      setLimb(Q, anim ? 2 : 0);
+      setLimb(Q, anim ? -5 : 0);
       Q.box(f, u + .02, v + .28, .66, .32, .08, .24, opt.bagCol || C('#5c3e2b'));
-      setLimb(Q, 0);
+      setLimb(Q, anim ? 6 : 0);
     }
 
-    // 雙臂（aLimb: 右臂 +2, 左臂 -2）
-    for (const [sv, lb] of [[.25, 2], [-.25, -2]]) {
-      setLimb(Q, anim ? lb : 0);
+    // 雙臂（aLimb: ±4 上臂, ±5 前臂與手；左 + / 右 -）
+    for (const [sv, sgn] of [[-.25, 1], [.25, -1]]) {
       const ax = opt.armFwd ? u + .18 : u;
+      setLimb(Q, anim ? sgn * 4 : 0);
+      jCap(ax, v + sv, 1.29, .063, bodyCol);                          // 肩關節補圓
       Q.cyl(f, ax, v + sv, 1.04, .052, .062, .26, bodyCol, 6);        // 上臂衣袖
+      jCap(ax, v + sv, 1.04, .052, shorts ? skin : bodyCol);          // 肘關節補圓
+      setLimb(Q, anim ? sgn * 5 : 0);
       Q.cyl(f, ax, v + sv, .84, .042, .050, .20, skin, 6);            // 前臂
       Q.box(f, ax, v + sv, .77, .07, .06, .08, skin);                 // 手掌
     }
@@ -284,16 +338,17 @@ FC.life = () => {
   const qCarry = geoLimb((Q, f) => {
     const BAM = C('#b89352'), BSK = C('#8a653d');
     person(Q, f, 0, 0, { body: C('#7b5f42'), pant: C('#332c26'), hat: C('#cca95e'), hatWide: .42, anim: true });
-    setLimb(Q, 0);
+    setLimb(Q, 6);
     Q.box(f, 0, 0, 1.32, 1.9, .07, .07, BAM);
     for (const u of [-.86, .86]) {
       Q.box(f, u, 0, .74, .04, .04, .58, BAM);
       Q.cyl(f, u, 0, .38, .21, .31, .36, BSK, 7);
     }
+    setLimb(Q, 0);
   });
   const qGuard = geoLimb((Q, f) => {
     person(Q, f, 0, 0, { body: C('#9e3428'), pant: C('#26282e'), hat: C('#c4a04c'), hatWide: .34, robe: true });
-    setLimb(Q, 2);
+    setLimb(Q, -5);
     Q.box(f, .18, .26, .20, .05, .05, 2.05, C('#6d5036'));
     Q.box(f, .18, .26, 2.25, .08, .04, .34, C('#c8cfd4'));
     setLimb(Q, 0);
@@ -362,6 +417,9 @@ FC.life = () => {
   const mPed = geoLimb((Q, f) => person(Q, f, 0, 0, { body: C('#2d4d6e'), pant: C('#22262e'), bag: 'brief' }));
   const mPed2 = geoLimb((Q, f) => person(Q, f, 0, 0, { body: C('#c86848'), pant: C('#333e4c'), hatType: 'long', robe: true, belt: C('#4a3428') }));
   const mPed3 = geoLimb((Q, f) => person(Q, f, 0, 0, { body: C('#e0dbd0'), pant: C('#3b4652'), hatType: 'cap', hat: C('#3a4a5e'), bag: 'pack', bagCol: C('#2d3740') }));
+  // 現代慢跑者（運動背心／短褲／跑鞋）
+  const mRun1 = geoLimb((Q, f) => person(Q, f, 0, 0, { body: C('#e05a3a'), pant: C('#232a33'), shoe: C('#f0f2f4'), belt: C('#232a33'), hatType: 'cap', hat: C('#e8ecee'), shorts: true }));
+  const mRun2 = geoLimb((Q, f) => person(Q, f, 0, 0, { body: C('#2ea89c'), pant: C('#242930'), shoe: C('#f4d23c'), belt: C('#242930'), hatType: 'long', shorts: true }));
   const mCar = GY.geo((Q, f) => {
     const BD = C('#dfe3e6'), GL = C('#273642'), TI = C('#181a1d'), HL = C('#fff5d6'), TL = C('#d93025');
     Q.box(f, 0, 0, .36, 4.3, 1.72, .64, BD);
@@ -442,7 +500,8 @@ FC.life = () => {
     if (!items.length) return;
     const meshes = GY.inst(geo, items, sets);
     if (isWalk) {
-      const wm = isGy ? walkMats.gy : walkMats.fc;
+      const bank = isWalk === 2 ? runMats : walkMats;
+      const wm = isGy ? bank.gy : bank.fc;
       for (const m of meshes) { m.material = wm.mat; m.customDepthMaterial = wm.depth; m.frustumCulled = false }
     } else {
       for (const m of meshes) m.frustumCulled = false;
@@ -631,12 +690,12 @@ FC.life = () => {
   ];
 
   // 1. 清代台北城（1882–1903）：細緻可動行人＋不對撞城門人車
-  makeGroup('fc-q-ped1', qPed, spawn(fcQingAll, 24, FE(1882, 1903), 1.45, 1.15, false, 6), fcSets, 1882, 1903, false, .025, false, true);
-  makeGroup('fc-q-ped2', qPed2, spawn(fcQingAll, 20, FE(1882, 1903), 1.38, 1.35, false, 6), fcSets, 1882, 1903, false, .025, false, true);
-  makeGroup('fc-q-carry', qCarry, spawn(gatePaths, 12, FE(1882, 1903), 1.32, 1.25, false, 9), fcSets, 1882, 1903, false, .02, false, true);
+  makeGroup('fc-q-ped1', qPed, spawn(fcQingAll, 24, FE(1882, 1903), 1.45, 1.15, false, 6), fcSets, 1882, 1903, false, 0, false, 1);
+  makeGroup('fc-q-ped2', qPed2, spawn(fcQingAll, 20, FE(1882, 1903), 1.38, 1.35, false, 6), fcSets, 1882, 1903, false, 0, false, 1);
+  makeGroup('fc-q-carry', qCarry, spawn(gatePaths, 12, FE(1882, 1903), 1.32, 1.25, false, 9), fcSets, 1882, 1903, false, 0, false, 1);
   makeGroup('fc-q-sedan', qSedan, spawn(gatePaths, 8, FE(1883, 1903), 2.3, .72, false, 18), fcSets, 1883, 1903, false, .04);
   makeGroup('fc-q-ox', qOx, spawn(gatePaths, 8, FE(1883, 1903), 1.85, .82, false, 20), fcSets, 1883, 1903, false, 0);
-  makeGroup('fc-q-guard', qGuard, spawn(wallGuardPaths, 16, FE(1884, 1901), 1.0, 0, false, 20), fcSets, 1884, 1901, false, .02, false, true);
+  makeGroup('fc-q-guard', qGuard, spawn(wallGuardPaths, 16, FE(1884, 1901), 1.0, 0, false, 20), fcSets, 1884, 1901, false, 0, false, 1);
 
   // 護城河與西北角引水道：避開 5 座石橋與沒入淡水河斜坡，正值水線偏移雙向不對撞
   const mPt = (s, t) => { const p = FC.side(s)(t, .08, 34.5); return [p[0], .08, p[2]] };
@@ -653,17 +712,19 @@ FC.life = () => {
   makeGroup('fc-q-sampan', mSampan, spawn(moatPaths, 12, FE(1884, 1902.5), 1.8, 1.7, false, 26), fcSets, 1883.5, 1903, false, .04, true);
 
   // 2. 日治台北城（1896–1948）：三線路切開城門，車走車道、人走人行道
-  makeGroup('fc-j-ped', jPed, spawn(fcJPPed, 26, FE(1896, 1948), 1.48, 0, false, 9), fcSets, 1896, 1948, false, .025, false, true);
-  makeGroup('fc-j-ped2', jPed2, spawn(fcJPPed, 18, FE(1896, 1948), 1.38, .45, false, 11), fcSets, 1896, 1948, false, .025, false, true);
+  makeGroup('fc-j-ped', jPed, spawn(fcJPPed, 26, FE(1896, 1948), 1.48, 0, false, 9), fcSets, 1896, 1948, false, 0, false, 1);
+  makeGroup('fc-j-ped2', jPed2, spawn(fcJPPed, 18, FE(1896, 1948), 1.38, .45, false, 11), fcSets, 1896, 1948, false, 0, false, 1);
   makeGroup('fc-j-rick', jRick, spawn(fcJPVeh, 16, FE(1898, 1946), 3.6, 1.9, false, 22), fcSets, 1898, 1946, false, .03);
   makeGroup('fc-j-bike', jBike, spawn(fcJPVeh, 16, FE(1910, 1966), 4.9, 3.0, false, 18), fcSets, 1910, 1966, false, 0);
   makeGroup('fc-j-car', jCar, spawn(threeLinesVeh, 14, FE(1922, 1956), 7.6, 1.6, false, 28), fcSets, 1922, 1956, false, 0);
   makeGroup('fc-j-bus', mBus, spawn(threeLinesVeh, 8, FE(1928, 1956), 6.4, 3.4, false, 36), fcSets, 1928, 1956, false, 0);
 
   // 3. 戰後與現代台北城（1948–2036）：真實馬路分道＋避開建物人行道
-  makeGroup('fc-m-ped1', mPed, spawn(modSidewalkPed, 24, FE(1948, null), 1.46, 0, false, 8), fcSets, 1948, 2040, false, .025, false, true);
-  makeGroup('fc-m-ped3', mPed3, spawn(modSidewalkPed, 20, FE(1975, null), 1.56, .65, false, 9), fcSets, 1975, 2040, false, .025, false, true);
-  makeGroup('fc-m-ped2', mPed2, spawn(plazaPaths, 14, FE(2017.6, null), 1.25, .6, false, 6), fcSets, 2017, 2040, false, .025, false, true);
+  makeGroup('fc-m-ped1', mPed, spawn(modSidewalkPed, 24, FE(1948, null), 1.46, 0, false, 8), fcSets, 1948, 2040, false, 0, false, 1);
+  makeGroup('fc-m-ped3', mPed3, spawn(modSidewalkPed, 20, FE(1975, null), 1.56, .65, false, 9), fcSets, 1975, 2040, false, 0, false, 1);
+  makeGroup('fc-m-ped2', mPed2, spawn(plazaPaths, 14, FE(2017.6, null), 1.25, .6, false, 6), fcSets, 2017, 2040, false, 0, false, 1);
+  makeGroup('fc-m-run1', mRun1, spawn(modSidewalkPed, 12, FE(1985, null), 3.2, .35, false, 14), fcSets, 1985, 2040, false, 0, false, 2);
+  makeGroup('fc-m-run2', mRun2, spawn(plazaPaths, 8, FE(2017.6, null), 3.0, .25, false, 10), fcSets, 2017, 2040, false, 0, false, 2);
   // 單向多車道幹道（汽車內線 0m、公車中線 +3.4m、機車慢車道 +6.4m）
   makeGroup('fc-m-car-ow', mCar, spawn(modOneWayCar, 26, FE(1956, null), 10.8, 0, true, 24), fcSets, 1956, 2040, false, 0);
   makeGroup('fc-m-bus-ow', mBus, spawn(modOneWayBus, 12, FE(1955, null), 8.2, 3.4, true, 38), fcSets, 1955, 2040, false, 0);
@@ -686,19 +747,20 @@ FC.life = () => {
   const gyNewPaths = [prepPath(gyNewPts), gyXiyuan];
 
   // 清代番薯市街（1720–1908）
-  makeGroup('gy-q-ped', qPed, spawn(gyOldPaths, 18, GE(1720, 1908), 1.45, 1.55, false, 7), gySets, 1715, 1909, true, .025, false, true);
-  makeGroup('gy-q-carry', qCarry, spawn(gyOldPaths, 12, GE(1720, 1908), 1.32, 1.30, false, 10), gySets, 1715, 1909, true, .02, false, true);
+  makeGroup('gy-q-ped', qPed, spawn(gyOldPaths, 18, GE(1720, 1908), 1.45, 1.55, false, 7), gySets, 1715, 1909, true, 0, false, 1);
+  makeGroup('gy-q-carry', qCarry, spawn(gyOldPaths, 12, GE(1720, 1908), 1.32, 1.30, false, 10), gySets, 1715, 1909, true, 0, false, 1);
   makeGroup('gy-q-sedan', qSedan, spawn([gyOldPaths[0]], 4, GE(1750, 1908), 2.2, .62, false, 24), gySets, 1745, 1909, true, .04);
   makeGroup('gy-q-ox', qOx, spawn([gyOldPaths[0]], 4, GE(1740, 1908), 1.8, .66, false, 28), gySets, 1735, 1909, true, 0);
 
   // 日治歡慈市街（1908–1948）
-  makeGroup('gy-j-ped', jPed, spawn(gyNewPaths, 16, GE(1908, 1948), 1.45, 4.1, false, 8), gySets, 1907, 1949, true, .025, false, true);
+  makeGroup('gy-j-ped', jPed, spawn(gyNewPaths, 16, GE(1908, 1948), 1.45, 4.1, false, 8), gySets, 1907, 1949, true, 0, false, 1);
   makeGroup('gy-j-rick', jRick, spawn(gyNewPaths, 8, GE(1908, 1946), 3.6, 1.8, false, 22), gySets, 1907, 1947, true, .03);
   makeGroup('gy-j-bike', jBike, spawn(gyNewPaths, 8, GE(1912, 1966), 4.8, 2.8, false, 18), gySets, 1911, 1967, true, 0);
   makeGroup('gy-j-car', jCar, spawn([gyNewPaths[0]], 4, GE(1924, 1956), 6.8, 1.5, false, 28), gySets, 1923, 1957, true, 0);
 
   // 戰後與現代貴陽街（1948–2036）
-  makeGroup('gy-m-ped', mPed2, spawn(gyNewPaths, 16, GE(1948, null), 1.42, 4.9, false, 8), gySets, 1947, 2040, true, .025, false, true);
+  makeGroup('gy-m-ped', mPed2, spawn(gyNewPaths, 16, GE(1948, null), 1.42, 4.9, false, 8), gySets, 1947, 2040, true, 0, false, 1);
+  makeGroup('gy-m-run', mRun1, spawn(gyNewPaths, 6, GE(1985, null), 3.1, 4.2, false, 16), gySets, 1985, 2040, true, 0, false, 2);
   makeGroup('gy-m-car', mCar, spawn(gyNewPaths, 8, GE(1956, 2025), 8.2, 1.8, false, 24), [GY.root], 1955, 2026, true, 0);
   makeGroup('gy-m-scoot', mScoot, spawn(gyNewPaths, 10, GE(1968, 2025), 9.0, 3.3, false, 18), [GY.root], 1967, 2026, true, 0);
   // 今天的貴陽街二段是單行道，只往東（Sean 2027/1/1；哪一年改的沒查，較早年代先不動）；西園路維持雙向
@@ -742,6 +804,6 @@ FC.life = () => {
       for (const m of grp.meshes) m.instanceMatrix.needsUpdate = true;
     }
   };
-  FC.KIT = { person, geoLimb, walkMats, prepPath };   /* js/timeline-evt.js 的進城隊伍用同一套人偶 */
+  FC.KIT = { person, geoLimb, walkMats, runMats, prepPath };   /* js/timeline-evt.js 的進城隊伍用同一套人偶 */
   FC.tick(0);
 };
