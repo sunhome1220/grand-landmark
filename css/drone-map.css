@@ -1,0 +1,17 @@
+/* 空拍機小地圖（js/drone-map.js） */
+#drn #dmap{position:absolute;right:calc(12px + var(--sr,0px));bottom:calc(max(var(--yb,0px),env(safe-area-inset-bottom,0px)) + 168px);width:124px;height:124px;padding:0;overflow:hidden;border-radius:16px;border:1.5px solid rgba(255,255,255,.55);background:#2b333c;backdrop-filter:none;-webkit-backdrop-filter:none;touch-action:manipulation}
+#dmap canvas{display:block;width:100%;height:100%}
+#dmap span{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:0 7px;border-radius:0 0 8px 8px;background:rgba(14,18,24,.78);color:#ffd57a;font-size:12px;line-height:1.45;white-space:nowrap}
+#drn #dmap.big{left:12px;right:12px;width:auto;height:min(400px,calc(100% - var(--yb,0px) - env(safe-area-inset-top,0px) - var(--st,0px) - 424px));min-height:200px;max-width:560px;margin:0 auto}
+#dmap.big span{top:auto;bottom:0;border-radius:8px 8px 0 0;font-size:13.5px;padding:2px 12px}
+#drn-m{z-index:2}body.dgpan #dmap,body.dmapbig #dgm-b{visibility:hidden}
+body.dmapon #drn-h{bottom:calc(max(var(--yb,0px),env(safe-area-inset-bottom,0px)) + 304px)}
+@media (min-width:900px) and (min-height:501px){#drn #dmap{width:180px;height:180px}#drn #dmap.big{bottom:calc(var(--yb,0px) + 20px);height:min(460px,calc(100% - var(--yb,0px) - 270px))}}
+@media (any-pointer:fine) and (min-height:501px){body.dmapon #drn-h{bottom:calc(var(--yb,0px) + 28px)}}
+/* 橫拿：在升降鈕左邊；年份面板打開時讓位 */
+@media (max-height:500px) and (orientation:landscape){
+ #drn #dmap{right:calc(94px + var(--sr,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:132px;height:104px}
+ #drn #dmap.big{left:calc(162px + var(--sl,0px));right:calc(156px + var(--sr,0px));width:auto;height:auto;min-height:0;max-width:none;top:calc(64px + env(safe-area-inset-top,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+ body.dmapon #drn-h{bottom:14px;left:calc(162px + var(--sl,0px));right:calc(238px + var(--sr,0px));width:auto;max-width:none;transform:none}
+ body.yrs #drn #dmap{display:none}
+}

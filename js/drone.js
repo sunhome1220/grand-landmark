@@ -4,7 +4,7 @@
    飛行中也能換年代（Sean 2026/12/30）：時間軸留下原本的年代滑桿與按鈕，3D 頁按「🗓 年份」叫出年份面板。
    飛行中也能搜尋（Sean 2026/12/31）：按「🔍 搜尋」開原本的搜尋面板（3D 頁 js/find.js、時間軸 js/history-find.js），選了就飛過去，仍在空拍機模式。
    會讓開地面；碰到房子會擋住（js/drone-wall.js），「⋯ 選項」可打開穿牆。起降和搜尋的自動飛行不擋。沒有房子的地方飛不過去（js/drone-zone.js）。速度、起飛高度是示意。
-   飛行遊戲（計時賽、送貨賽）在 js/drone-game.js，用 play() 接進來。
+   飛行遊戲（計時賽、送貨賽）在 js/drone-game.js，用 play() 接進來。小地圖在 js/drone-map.js，hud() 會叫它重畫。
    錄影模式裡用手把操作、能記航點的是另一支 js/timeline-fly.js。 */
 const DRONE = (() => {
   const LV = [['慢', 12], ['一般', 35], ['快', 110]], UP = 60, TOP = 1500, DIR = ['北', '東北', '東', '東南', '南', '西南', '西', '西北'];   /* 名稱、每秒公尺；起飛高度；最高 */
@@ -76,7 +76,7 @@ const DRONE = (() => {
   }
   let gm = null, lv0 = 1;   /* 飛行遊戲（js/drone-game.js）：比賽中不能穿牆 */
   let thru = false, told = false, toldC = false, sig = 0, sigT = -1e9, sigN = 0;   /* 穿牆：每次打開網頁都先擋住 */
-  function quit() { play(null, null, null, true); on = false; rte = null; DWALL.reset(); DZONE.clear(); sig = 0; tw = null; keys.clear(); joy = [0, 0]; lift = 0; knob.style.transform = ''; document.body.classList.remove('droning', 'indoors'); menu(false); flat = inn = false; fly.hidden = true; ctl.enabled = true; cam.zoom = home.z; cam.updateProjectionMatrix(); home = null; notch(); if (bye) { const f = bye; bye = null; f() } if (tl()) TL.flags() }
+  function quit() { play(null, null, null, true); on = false; rte = null; DWALL.reset(); DZONE.clear(); sig = 0; tw = null; keys.clear(); joy = [0, 0]; lift = 0; knob.style.transform = ''; document.body.classList.remove('droning', 'indoors'); if (typeof DMAP !== 'undefined') DMAP.hide(); menu(false); flat = inn = false; fly.hidden = true; ctl.enabled = true; cam.zoom = home.z; cam.updateProjectionMatrix(); home = null; notch(); if (bye) { const f = bye; bye = null; f() } if (tl()) TL.flags() }
   function land() { if (!on || tw && tw.end) return; play(null, null, null, true); v.set(0, 0, 0); go(home.p, home.g, clamp(900 + cam.position.distanceTo(home.p) * .5, 1000, 2200), quit) }
   /* 飛到搜尋的地點：q＝{p 鏡頭位置, t 看的點}。方位和俯仰分開轉（走近的那一邊），遠的先拉高再下降；超出範圍就停在邊緣朝那裡看，傳回 true。end＝降落後要還原的事 */
   let bye = null;
@@ -152,7 +152,7 @@ const DRONE = (() => {
   /* 直拿時搖桿和提示讓到年代面板上方：面板高度寫進 --yb */
   function room() { let h = 0; for (const n of ['tlp', 'yrp']) { const e = document.getElementById(n); if (e) h = Math.max(h, e.offsetHeight) } h += 'px'; if (room.h !== h) el.style.setProperty('--yb', room.h = h); const n = tl() || typeof YRS === 'undefined' || document.body.classList.contains('yrs'); if ($('y').hidden !== n) $('y').hidden = n; const ng = typeof DGAME === 'undefined' || tl(); if ($('e').hidden !== ng) $('e').hidden = ng; const wh = tl() || typeof fwBtn === 'undefined' || !fwBtn, w = $('w'); if (w.hidden !== wh) w.hidden = wh; if (!wh) w.classList.toggle('on', FW.on) }
   const stat = () => { const c = cam.position; return sig ? '📶 訊號不好' : `離地 ${Math.max(0, Math.round(c.y - gy(c.x, c.z)))} m・朝${DIR[Math.round(((yawOf() * 180 / Math.PI + 360) % 360) / 45) % 8]}` };
-  function hud(now) { const t = performance.now(); if (!now && t - last < 150) return; last = t; room(); const s = stat(); $('s').classList.toggle('weak', sig > 0); if ($('s').textContent !== s) $('s').textContent = s }
+  function hud(now) { const t = performance.now(); if (!now && t - last < 150) return; last = t; room(); if (typeof DMAP !== 'undefined') { const c = tw ? cam.position : p; DMAP.draw(c.x, c.z, tw ? yawOf() : y) } const s = stat(); $('s').classList.toggle('weak', sig > 0); if ($('s').textContent !== s) $('s').textContent = s }
 
   /* ---------- 拖放 ---------- */
   let dg = null; const LIFT = 46;   /* 觸控時空拍機浮在手指上方，才看得到落點 */
@@ -197,5 +197,5 @@ const DRONE = (() => {
     return MODE === 'full' && !B.contains('deco') && !IG.visible && tower.visible && curK !== 'lobby' && !(curK === 'bld' && /^(win|obs)$/.test(FIND.state.view))
   }
   setInterval(() => { if (on || dg) return; const h = !can(); if (btn.hidden !== h) btn.hidden = h }, 250);
-  return { play, brake() { v.multiplyScalar(.15) }, get year() { return yr() }, get walking() { return !!rte }, tick, land, visit, follow, swap, can, ground, gy, lim, get on() { return on }, get pose() { return { x: p.x, y: p.y, z: p.z, yaw: y, tilt: a, busy: !!tw } } }
+  return { play, look() { hud(true) }, brake() { v.multiplyScalar(.15) }, get year() { return yr() }, get walking() { return !!rte }, tick, land, visit, follow, swap, can, ground, gy, lim, get on() { return on }, get pose() { return { x: p.x, y: p.y, z: p.z, yaw: y, tilt: a, busy: !!tw } } }
 })();
