@@ -9,7 +9,7 @@ const DRONE = (() => {
   const LV = [['慢', 12], ['一般', 35], ['快', 110]], UP = 60, TOP = 1500, DIR = ['北', '東北', '東', '東南', '南', '西南', '西', '西北'];   /* 名稱、每秒公尺；起飛高度；最高 */
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, tl = () => typeof TL !== 'undefined' && TL.on, clamp = (n, a, b) => Math.max(a, Math.min(b, n));
   const p = new T.Vector3(), v = new T.Vector3(), w = new T.Vector3(), q = new T.Vector3(), keys = new Set();
-  let on = false, y = 0, a = 0, vy = 0, va = 0, ve = 0, lv = 1, home = null, tw = null, joy = [0, 0], lift = 0, was = [], last = 0, flat = false, lev = false, inn = false;
+  let on = false, y = 0, a = 0, vy = 0, va = 0, ve = 0, lv = 1, home = null, tw = null, joy = [0, 0], lift = 0, was = [], last = 0, flat = false, lev = false, inn = false, tip = .55;   /* tip：最多能抬頭多少；殿內可以抬頭看天花 */
 
   /* ---------- 畫面元件 ---------- */
   const ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M13 15 21 21M35 15 27 21M13 33 21 27M35 33 27 27"/><ellipse cx="12" cy="13" rx="8" ry="3.4"/><ellipse cx="36" cy="13" rx="8" ry="3.4"/><ellipse cx="12" cy="34" rx="8" ry="3.4"/><ellipse cx="36" cy="34" rx="8" ry="3.4"/></g><rect x="17.5" y="17.5" width="13" height="13" rx="4.5" fill="currentColor"/><circle cx="24" cy="24.5" r="2.7" fill="#14181e"/></svg>';
@@ -47,7 +47,13 @@ const DRONE = (() => {
   function mark(g) { const sc = tl() && TL.st.e < 3.95 ? GY.H : S; if (!g) { if (spot.parent) spot.parent.remove(spot); return } if (spot.parent !== sc) sc.add(spot); spot.position.set(g.x, g.y + .5, g.z); spot.scale.setScalar(Math.max(3, cam.position.distanceTo(g) * .075 / cam.zoom)) }
 
   /* ---------- 城門與大廳：台北城的城樓只有十幾公尺寬，靠近時自動放慢；從上面降下去會停在二樓，不會一路穿到地面 ---------- */
+  /* 中正紀念堂主殿（js/ckshall.js）：有真的拱門，牆照樣擋；在附近起飛就從正門外、對著門開始。降落圈放在整棟範圍內都算 */
+  function hallG(x, z, far) {
+    const h = TPELM.cksAt; if (!h || tl() && TL.st.e < 3.95) return null; const dx = x - h.x, dz = z - h.z, u = dx * h.U[0] + dz * h.U[1], v = dx * h.V[0] + dz * h.V[1], d = Math.hypot(u, v); if (far < 30 ? Math.abs(u) > 48 || Math.abs(v) > 48 : d > 75) return null;
+    return { d, solid: true, x: h.x, z: h.z, yaw: Math.atan2(-h.U[0], h.U[1]) + Math.PI / 2, up: h.floor + 1.7, out: { x: h.x + h.U[0] * 58, z: h.z + h.U[1] * 58, y: h.floor + 7 }, in: Math.abs(u) < 23.5 && Math.abs(v) < 22 }
+  }
   function gate(x, z, far) {
+    const k = hallG(x, z, far); if (k) return k;
     if (typeof FC === 'undefined' || !FC.GATES || !(tl() || FC.homeG)) return null; const Y = tl() ? TL.G.year(TL.st.e) : 2026; let r = null;
     for (const g of FC.GATES) { if (Y < 1884 || g.gone && Y > 1900) continue; const c = FC.w(g.u, 0, g.v), X = c[0] + FC.OX, Z = c[2] + FC.OZ, d = Math.hypot(x - X, z - Z); if (d > far || r && r.d < d) continue; const s = FC.side(g.face)(0, 0, 0), e = FC.side(g.face)(1, 0, 0), o = FC.side(g.face)(0, 0, 1), ux = e[0] - s[0], uz = e[2] - s[2]; r = { d, x: X, z: Z, yaw: Math.atan2(s[0] - o[0], o[2] - s[2]), up: (g.k === 'grand' ? 6 : 5.6) + 1.9, in: Math.abs((x - X) * ux + (z - Z) * uz) < g.w / 2 - .6 && Math.abs((z - Z) * ux - (x - X) * uz) < g.d / 2 - .6 } }
     /* 司法大廈的大廳（js/fc-court.js）：同樣放慢、停在室內 */
@@ -60,10 +66,10 @@ const DRONE = (() => {
   const aim = (P, Y, A) => { const c = Math.cos(A); return new T.Vector3(P.x + Math.sin(Y) * c * 60, P.y + Math.sin(A) * 60, P.z - Math.cos(Y) * c * 60) };
   const go = (P, G, ms, end) => { tw = { t: 0, ms: still ? 1 : ms, p0: cam.position.clone(), g0: ctl.target.clone(), p1: P, g1: G, end } };
   function off(g) {   /* g＝落點；沒有就從目前的位置。落在城門旁邊就對準城門，面向城內 */
-    if (on) return; if (g) { const c = gate(g.x, g.z, 18); if (c && c.out) { g = new T.Vector3(c.out.x, gy(c.out.x, c.out.z), c.out.z); g.yaw = c.yaw - Math.PI / 2 } else if (c) { g = new T.Vector3(c.x - Math.sin(c.yaw) * 2, g.y, c.z + Math.cos(c.yaw) * 2); g.yaw = c.yaw } } anim = null; if (tl()) { TL.st.cam = null; TL.st.view = ''; TL.flags() } if (typeof closeTogM === 'function') closeTogM();
+    if (on) return; if (g) { const c = gate(g.x, g.z, 18); if (c && c.out) { g = new T.Vector3(c.out.x, gy(c.out.x, c.out.z), c.out.z); g.at = c.out.y; g.yaw = c.yaw - Math.PI / 2 } else if (c) { g = new T.Vector3(c.x - Math.sin(c.yaw) * 2, g.y, c.z + Math.cos(c.yaw) * 2); g.yaw = c.yaw } } anim = null; if (tl()) { TL.st.cam = null; TL.st.view = ''; TL.flags() } if (typeof closeTogM === 'function') closeTogM();
     ctl.enabled = false; ctl.enableDamping = false; ctl.update(); ctl.enableDamping = true;   /* 清掉剛才拖曳留下的慣性 */
     home = { p: cam.position.clone(), g: ctl.target.clone(), z: cam.zoom, tl: tl() }; on = true; y = g && g.yaw != null ? g.yaw : yawOf(); a = -.4; v.set(0, 0, 0); vy = va = ve = 0; was = []; flat = lev = false;
-    if (g) p.set(g.x, Math.max(g.y + UP, roof(g.x, g.z) + 25), g.z); else { p.copy(cam.position); p.y = Math.max(p.y, gy(p.x, p.z) + UP) } p.y = Math.min(TOP, p.y); DZONE.from(p);
+    if (g && g.at) { p.set(g.x, g.at, g.z); a = 0 } else if (g) p.set(g.x, Math.max(g.y + UP, roof(g.x, g.z) + 25), g.z); else { p.copy(cam.position); p.y = Math.max(p.y, gy(p.x, p.z) + UP) } p.y = Math.min(TOP, p.y); DZONE.from(p);
     document.body.classList.add('droning'); fly.hidden = false; btn.hidden = true; speed(lv); hud(true);
     go(p.clone(), aim(p, y, a), clamp(900 + cam.position.distanceTo(p) * .6, 1200, 2600)); $('h').classList.remove('gone'); clearTimeout(off.t); off.t = setTimeout(() => $('h').classList.add('gone'), 7000)
   }
@@ -117,15 +123,15 @@ const DRONE = (() => {
     const now = pad ? pad.buttons.map(b => b.pressed) : [], hit = n => was.length && now[n] && !was[n], o = hit(1), s = hit(2); was = now; if (s) speed(lv + 1); if (o) { land(); return }
     const fw = clamp(joy[1] - ax(3) + kk(1, 'KeyW', 'ArrowUp') - kk(1, 'KeyS', 'ArrowDown'), -1, 1), rt = clamp(joy[0] + ax(2) + kk(1, 'KeyD') - kk(1, 'KeyA'), -1, 1), up = clamp(lift - ax(1) + kk(1, 'KeyE', 'Space') - kk(1, 'KeyQ'), -1, 1), tn = clamp(ax(0) + kk(1, 'ArrowRight') - kk(1, 'ArrowLeft'), -1, 1), tl2 = bv(7) - bv(6), f = 1 - Math.exp(-dt / .25);
     if (rte) { if (fw || rt || up || tn || tl2) rte = null; else { step(dt); cam.position.copy(p); ctl.target.copy(aim(p, y, a)); cam.lookAt(ctl.target); hud(); return } }
-    w.set(Math.sin(y) * fw + Math.cos(y) * rt, 0, Math.sin(y) * rt - Math.cos(y) * fw); if (w.length() > 1) w.normalize(); const G = gate(p.x, p.z, 45), cap = G ? 3 + 107 * Math.max(clamp((G.d - 12) / 33, 0, 1), clamp((p.y - 18) / 40, 0, 1)) ** 1.5 : 999, sp = Math.min(LV[lv][1], cap); w.multiplyScalar(sp); w.y = up * Math.min(LV[lv][1] * .6, cap); v.lerp(w, 1 - Math.exp(-dt / .4)); if (v.lengthSq() < 1e-4) v.set(0, 0, 0); 
+    w.set(Math.sin(y) * fw + Math.cos(y) * rt, 0, Math.sin(y) * rt - Math.cos(y) * fw); if (w.length() > 1) w.normalize(); const G = gate(p.x, p.z, 45), cap = G && G.solid ? 5 + 105 * Math.max(clamp((G.d - 30) / 40, 0, 1), clamp((p.y - 72) / 40, 0, 1)) ** 1.5 : G ? 3 + 107 * Math.max(clamp((G.d - 12) / 33, 0, 1), clamp((p.y - 18) / 40, 0, 1)) ** 1.5 : 999, sp = Math.min(LV[lv][1], cap); w.multiplyScalar(sp); w.y = up * Math.min(LV[lv][1] * .6, cap); v.lerp(w, 1 - Math.exp(-dt / .4)); if (v.lengthSq() < 1e-4) v.set(0, 0, 0); 
     /* 城門樓、司法大廈大廳附近照原本的方式飛進去，不擋 */
-    if (!thru && !(G && G.d < 24) && DWALL.hold(home.tl && TL.st.e < 3.95 ? GY.H : S, p, v, dt) && !told) { told = true; say('碰到牆了。想穿過去，按「⋯ 選項」打開穿牆') }
+    if (!thru && !(G && !G.solid && G.d < 24) && DWALL.hold(home.tl && TL.st.e < 3.95 ? GY.H : S, p, v, dt) && !told) { told = true; say('碰到牆了。想穿過去，按「⋯ 選項」打開穿牆') }
     { const was = sig; sig = DZONE.hold(p, v); if (sig === 2 && was !== 2) weak() }
     q.copy(p); p.addScaledVector(v, dt); if (court()) v.multiplyScalar(.6);
     if (!thru && (tl() || typeof FC !== 'undefined' && FC.homeG) && COURT.wall(p, q, yr())) { v.multiplyScalar(.6); if (!toldC) { toldC = true; say('這面牆過不去，司法大廈從重慶南路的正門進去') } }
-    vy += (tn * .95 - vy) * f; va += (tl2 * .6 - va) * f; y += vy * dt; a = clamp(a + va * dt, -1.5, .55);
+    vy += (tn * .95 - vy) * f; va += (tl2 * .6 - va) * f; y += vy * dt; a = clamp(a + va * dt, -1.5, tip);
     const [X, Z, L] = lim(), dx = p.x - X, dz = p.z - Z, d = Math.hypot(dx, dz); if (d > L) { p.x = X + dx * L / d; p.z = Z + dz * L / d; if (sig !== 2) { sig = 2; weak() } }
-    const fl = G && G.in && p.y > G.up - 1.2, lo = fl ? G.up : gy(p.x, p.z) + 2; if (fl && !flat && p.y < G.up + .3) { flat = true; lev = true } else if (!fl) flat = false; if (flat !== inn) document.body.classList.toggle('indoors', inn = flat); if (lev) { a += (.02 - a) * f * .5; if (Math.abs(a - .02) < .01 || va || !fl) lev = false } if (p.y < lo) { p.y = lo; if (v.y < 0) v.y = 0 } if (p.y > TOP) { p.y = TOP; if (v.y > 0) v.y = 0 }
+    const hall = !!G && !!G.solid && G.in && p.y < 40 && p.y > G.up - 1.2, fl = G && G.in && p.y > G.up - 1.2, lo = fl ? G.up : gy(p.x, p.z) + 2; if (fl && !G.solid && !flat && p.y < G.up + .3) { flat = true; lev = true } else if (!fl || G.solid) flat = false; if ((flat || hall) !== inn) document.body.classList.toggle('indoors', inn = flat || hall); tip = hall ? 1.3 : Math.max(.55, tip - dt); if (lev) { a += (.02 - a) * f * .5; if (Math.abs(a - .02) < .01 || va || !fl) lev = false } if (p.y < lo) { p.y = lo; if (v.y < 0) v.y = 0 } if (p.y > TOP) { p.y = TOP; if (v.y > 0) v.y = 0 }
     /* 年代：Z 回到過去、X 走向未來，手把 L1／R1（和錄影模式的空拍機相同） */
     ve += ((clamp(kk(1, 'KeyX') - kk(1, 'KeyZ') + bv(5) - bv(4), -1, 1)) * .32 - ve) * (1 - Math.exp(-dt / .3)); if (home.tl && Math.abs(ve) > 1e-3) { const s = TL.st; s.tw = null; s.e = clamp(s.e + ve * dt, 0, 5) }
     cam.position.copy(p); ctl.target.copy(aim(p, y, a)); cam.lookAt(ctl.target); hud()
@@ -150,7 +156,7 @@ const DRONE = (() => {
 
   /* ---------- 飛行操作 ---------- */
   { const P = $('pad'); let id = null, x0 = 0, y0 = 0; P.addEventListener('pointerdown', e => { menu(false); if (!tw) rte = null; if (finding()) unsearch(); if (id !== null) return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; P.setPointerCapture(id) });
-    P.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const k = cam.fov * Math.PI / 180 / view.clientHeight * 1.15; if (!tw) { y -= (e.clientX - x0) * k; a = clamp(a + (e.clientY - y0) * k, -1.5, .55) } x0 = e.clientX; y0 = e.clientY });
+    P.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const k = cam.fov * Math.PI / 180 / view.clientHeight * 1.15; if (!tw) { y -= (e.clientX - x0) * k; a = clamp(a + (e.clientY - y0) * k, -1.5, tip) } x0 = e.clientX; y0 = e.clientY });
     const end = e => { if (e.pointerId === id) id = null }; P.addEventListener('pointerup', end); P.addEventListener('pointercancel', end); fly.addEventListener('wheel', e => e.preventDefault(), { passive: false }) }
   { const J = $('j'); let id = null; const set = e => { const r = J.getBoundingClientRect(), R = r.width / 2, x = (e.clientX - r.left - R) / (R * .7), z = (e.clientY - r.top - R) / (R * .7), l = Math.max(1, Math.hypot(x, z)), c = n => Math.abs(n) < .12 ? 0 : n; joy = [c(x / l), -c(z / l)]; knob.style.transform = `translate(${x / l * R * .6}px,${z / l * R * .6}px)` };
     J.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; J.setPointerCapture(id); set(e) }); J.addEventListener('pointermove', e => { if (e.pointerId === id) set(e) });
