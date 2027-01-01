@@ -243,11 +243,12 @@ async function main() {
     console.log(`🌐 載入場景 ${targetUrl}（${useTaipei ? '大台北歷史專版' : '看房主版'}${opts.gpu ? '｜GPU 加速' : '｜軟體算圖'}）`);
     await cdp.send('Page.navigate', { url: targetUrl }, sessionId);
 
-    // 等待 #load 移除與 TL 就緒
+    // 等待 #load 移除與 TL 就緒。歷史頁開頁後會自己進入時間軸，要等到 TL.on；
+    // 太早載入腳本會算到今天的主場景（年份字卡是 1884，畫面卻是現代馬路）
     const tBoot = Date.now();
     let ready = false;
     while (Date.now() - tBoot < 150000) {
-      ready = await cdp.eval(sessionId, `Boolean(!document.getElementById('load') && typeof TL !== 'undefined' && typeof TL.loadRec === 'function')`, false);
+      ready = await cdp.eval(sessionId, `Boolean(!document.getElementById('load') && typeof TL !== 'undefined' && typeof TL.loadRec === 'function'${useTaipei ? ' && TL.on' : ''})`, false);
       if (ready) break;
       await new Promise(r => setTimeout(r, 400));
     }
@@ -269,7 +270,7 @@ async function main() {
         const info = await cdp.eval(sessionId, `window.__DIRECTOR_CLI.prepare(${JSON.stringify({ aspect: ak, fps, res, maxSec: opts.maxSec })})`);
         const outFile = path.join(opts.out, `${info.fileBase}.mp4`);
         console.log(`▶ [ffmpeg] ${ak} ${info.width}×${info.height} @ ${fps}fps，共 ${info.totalFrames} 格 → ${outFile}`);
-        const ff = spawn('ffmpeg', ['-y', '-f', 'image2pipe', '-vcodec', 'png', '-r', String(fps), '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '17', '-movflags', '+faststart', outFile], { stdio: ['pipe', 'ignore', 'pipe'] });
+        const ff = spawn('ffmpeg', ['-y', '-f', 'image2pipe', '-vcodec', 'png', '-r', String(fps), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-crf', '17', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', outFile], { stdio: ['pipe', 'ignore', 'pipe'] });
         let ffErr = '';
         ff.stderr.on('data', d => { ffErr += d.toString() });
         for (let i = 0; i < info.totalFrames; i++) {
