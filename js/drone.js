@@ -76,8 +76,26 @@ const DRONE = (() => {
   }
   let gm = null, lv0 = 1;   /* 飛行遊戲（js/drone-game.js）：比賽中不能穿牆 */
   let thru = false, told = false, toldC = false, sig = 0, sigT = -1e9, sigN = 0;   /* 穿牆：每次打開網頁都先擋住 */
-  function quit() { play(null, null, null, true); on = false; rte = null; DWALL.reset(); DZONE.clear(); sig = 0; tw = null; keys.clear(); joy = [0, 0]; lift = 0; knob.style.transform = ''; document.body.classList.remove('droning', 'indoors'); if (typeof DMAP !== 'undefined') DMAP.hide(); menu(false); flat = inn = false; fly.hidden = true; ctl.enabled = true; cam.zoom = home.z; cam.updateProjectionMatrix(); home = null; notch(); if (bye) { const f = bye; bye = null; f() } if (tl()) TL.flags() }
-  function land() { if (!on || tw && tw.end) return; play(null, null, null, true); v.set(0, 0, 0); go(home.p, home.g, clamp(900 + cam.position.distanceTo(home.p) * .5, 1000, 2200), quit) }
+  function quit() { play(null, null, null, true); on = false; rte = null; DWALL.reset(); DZONE.clear(); sig = 0; tw = null; keys.clear(); joy = [0, 0]; lift = 0; knob.style.transform = ''; document.body.classList.remove('droning', 'indoors'); if (typeof DMAP !== 'undefined') DMAP.hide(); menu(false); flat = inn = false; fly.hidden = true; ctl.enabled = true; ctl.update(); cam.zoom = home.z; cam.updateProjectionMatrix(); home = null; notch(); if (bye) { const f = bye; bye = null; f() } if (tl()) TL.flags() }
+  /* 原地降落退出：停在目前飛到的位置與朝向，平滑切回一般 3D 檢視，不飛回起點 */
+  function land() {
+    if (!on || tw && tw.end) return;
+    play(null, null, null, true); v.set(0, 0, 0);
+    const P = cam.position.clone(), gnd = gy(P.x, P.z), h = Math.max(2, P.y - gnd);
+    const fx = Math.sin(y), fz = -Math.cos(y);
+    let G;
+    if (inn) {
+      const a1 = clamp(a, -.4, .15), c = Math.cos(a1);
+      G = new T.Vector3(P.x + fx * c * 12, P.y + Math.sin(a1) * 12, P.z + fz * c * 12);
+    } else if (a < -.12) {
+      const d = clamp(h / Math.tan(-a), 20, 280);
+      G = new T.Vector3(P.x + fx * d, gy(P.x + fx * d, P.z + fz * d), P.z + fz * d);
+    } else {
+      const d = clamp(h * 1.4, 24, 180);
+      G = new T.Vector3(P.x + fx * d, gy(P.x + fx * d, P.z + fz * d) + Math.min(h * .2, 10), P.z + fz * d);
+    }
+    go(P, G, 380, quit);
+  }
   /* 飛到搜尋的地點：q＝{p 鏡頭位置, t 看的點}。方位和俯仰分開轉（走近的那一邊），遠的先拉高再下降；超出範圍就停在邊緣朝那裡看，傳回 true。end＝降落後要還原的事 */
   let bye = null;
   function visit(P, G, end) {
