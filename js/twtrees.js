@@ -2,7 +2,7 @@
    位置、樹種、樹高：臺北市公園路燈工程管理處「臺北市行道樹分布圖」「臺北市公園樹木」（data/twtrees.js，2026/12 版）。全部行道樹都收，公園只收會開花、變色的。
    花期、變色月份：公園處與各報導整理（洋紅風鈴木 1–3 月、山櫻花 1–3 月、流蘇 3–4 月、阿勃勒 5–7 月、臺灣欒樹 9–10 月黃花、10–11 月紅褐蒴果、楓香與無患子 12–1 月…）。
    示意：同一種樹每棵早晚不同，用固定亂數決定哪幾棵已經開；顏色深淺、樹形胖瘦是概略的。
-   頁面閒下來才載入；載入後 data/streetside.js 萬華、中正那批重複的樹先收起來，時間軸模式再換回去 */
+   頁面閒下來才載入；載入後 data/streetside.js 萬華、中正那批重複的樹先收起來，時間軸模式只在「今天」之後顯示，更早的年代換回去 */
 window.STREETT = (() => {
   /* 每一種：樹冠寬、樹冠高（1＝一般）、平常的葉色；月份：顏色、開的比例；前面加 * ＝花開在葉子上面（樹冠下半還是綠的）。順序和資料檔一致，不能調換 */
   const SP = [
@@ -54,7 +54,7 @@ window.STREETT = (() => {
       let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of a) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z) }
       const gy = a.map(t => Math.max(0, TER.mesh(t[0], t[1]))), top = Math.max(...gy), M = new Map(a.map((t, i) => [t[0] + ',' + t[1], gy[i]])), sp = new T.Sphere(new T.Vector3((x0 + x1) / 2, top / 2 + 8, (z0 + z1) / 2), Math.hypot(x1 - x0, z1 - z0, top) / 2 + 14);
       const geo = LV.map(g => { const q = new T.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(g.index); q.boundingSphere = sp; return q }), im = new T.InstancedMesh(geo[2], LEAFV, a.length);
-      im.frustumCulled = true; im.raycast = () => { }; im.userData.noRefl = true; im.instanceMatrix.setUsage(T.StaticDrawUsage); G.add(im); const z = { a, im, geo, sp, g: (x, y) => M.get(x + ',' + y) || 0, lv: -1 }; paint(z); return z
+      im.frustumCulled = true; im.raycast = () => { }; im.userData.noRefl = im.userData.twt = true; im.instanceMatrix.setUsage(T.StaticDrawUsage); G.add(im); const z = { a, im, geo, sp, g: (x, y) => M.get(x + ',' + y) || 0, lv: -1 }; paint(z); return z
     });
     /* 鏡頭附近：樹幹，以及開在葉子上的花 */
     trunk = new T.InstancedMesh(new T.CylinderGeometry(.16, .24, 1, 5), M.trunk, LITE ? 500 : 1800); cap = new T.InstancedMesh(crownGeo('far'), LEAFV, LITE ? 200 : 900); rich = new T.InstancedMesh(crownGeo('round'), LEAFV, LITE ? 40 : IOS ? 90 : 160); for (const q of [cap, rich]) q.setColorAt(0, c.set(0xffffff));
@@ -70,7 +70,7 @@ window.STREETT = (() => {
   const swap = on => { for (const [q, L] of TH) { const e = q.instanceMatrix.array; for (let i = 0; i < L.length; i += 2) e[L[i] + 13] = on ? -900 : L[i + 1]; q.instanceMatrix.needsUpdate = true } if (STSIDE.wh) STSIDE.wh.visible = !on };
   const v0 = new T.Vector3();
   function tick(force) {
-    if (!Z.length) return; const on = !(typeof TL !== 'undefined' && TL.on); if (on !== st.on) { st.on = on; G.visible = on; swap(on) } if (!on) return;
+    if (!Z.length) return; const on = !(typeof TL !== 'undefined' && TL.on) || TL.st.e >= 3.98; if (on !== st.on) { st.on = on; G.visible = on; swap(on) } if (!on) return;
     const k = Math.tan(cam.fov * Math.PI / 360) / Math.tan(Math.PI / 8) / (cam.zoom || 1), P = cam.position, lim = LITE ? .55 : IOS ? .75 : 1;
     for (const z of Z) {
       const d = Math.max(0, v0.copy(z.sp.center).distanceTo(P) - z.sp.radius) * k / lim, w = z.lv < 0 || force === true ? 0 : .08, f = (a, l) => d > a * (1 + (z.lv < l ? w : -w)), l = f(3800, 3) ? 3 : f(1100, 2) ? 2 : f(160, 1) ? 1 : 0;
@@ -101,6 +101,7 @@ window.STREETT = (() => {
   st.m = real();
   if (sel) { sel.options[0].textContent = `今天（${st.m} 月）`; for (const q of [...sel.options]) if (+q.value === st.m) q.remove(); sel.addEventListener('change', () => month(+sel.value || real())) }
   const load = () => st.ready || (st.ready = new Promise((ok, no) => { const s = document.createElement('script'); s.src = fileUrl('data/twtrees.js'); s.onload = () => { try { build(); tick(true); setInterval(tick, 250); ok() } catch (e) { console.error(e); no(e) } }; s.onerror = () => { st.ready = null; s.remove(); no(new Error('twtrees')) }; document.head.appendChild(s) }));
-  setTimeout(() => load().catch(() => { }), 3800);
+  /* 歷史頁沒有季節選單：拉到「今天」才載 */
+  if (sel) setTimeout(() => load().catch(() => { }), 3800); else { const t = setInterval(() => { if (typeof TL !== 'undefined' && TL.on && TL.st.e > 3.9) { clearInterval(t); load().catch(() => { }) } }, 600) }
   return { st, load, tick, month, code: () => st.m === real() ? 0 : st.m }
 })();

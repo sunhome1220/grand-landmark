@@ -699,8 +699,13 @@ FC.life = () => {
 
   // 戰後與現代貴陽街（1948–2036）
   makeGroup('gy-m-ped', mPed2, spawn(gyNewPaths, 16, GE(1948, null), 1.42, 4.9, false, 8), gySets, 1947, 2040, true, .025, false, true);
-  makeGroup('gy-m-car', mCar, spawn(gyNewPaths, 8, GE(1956, null), 8.2, 1.8, false, 24), gySets, 1955, 2040, true, 0);
-  makeGroup('gy-m-scoot', mScoot, spawn(gyNewPaths, 10, GE(1968, null), 9.0, 3.3, false, 18), gySets, 1967, 2040, true, 0);
+  makeGroup('gy-m-car', mCar, spawn(gyNewPaths, 8, GE(1956, 2025), 8.2, 1.8, false, 24), [GY.root], 1955, 2026, true, 0);
+  makeGroup('gy-m-scoot', mScoot, spawn(gyNewPaths, 10, GE(1968, 2025), 9.0, 3.3, false, 18), [GY.root], 1967, 2026, true, 0);
+  // 今天的貴陽街二段是單行道，只往東（Sean 2027/1/1；哪一年改的沒查，較早年代先不動）；西園路維持雙向
+  makeGroup('gy-n-car', mCar, spawn([gyNewPaths[0]], 5, GE(2025, null), 8.2, 1.8, true, 24), gySets, 2024, 2040, true, 0);
+  makeGroup('gy-n-scoot', mScoot, spawn([gyNewPaths[0]], 6, GE(2025, null), 9.0, 3.3, true, 18), gySets, 2024, 2040, true, 0);
+  makeGroup('gy-n-car2', mCar, spawn([gyXiyuan], 4, GE(2025, null), 8.2, 1.8, false, 24), gySets, 2024, 2040, true, 0);
+  makeGroup('gy-n-scoot2', mScoot, spawn([gyXiyuan], 5, GE(2025, null), 9.0, 3.3, false, 18), gySets, 2024, 2040, true, 0);
 
   /* ---------- 串接每格更新 ---------- */
   FC.lifeStats = groups.map(g => ({ name: g.name, count: g.items.length, y0: g.y0, y1: g.y1 }));
