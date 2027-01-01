@@ -36,7 +36,7 @@ body.droning #drn{z-index:30}
  #drn-h{bottom:calc(var(--yb,0px) + 14px);max-width:calc(100% - 340px)}
 }
 /* 飛行中只留 3D 畫面、標籤和飛行按鈕 */
-body.droning #view>*:not(canvas):not(#hud):not(#tlui):not(#toast):not(#drn):not(#yrp):not(#findp):not(#hfp){display:none!important}
+body.droning #view>*:not(canvas):not(#hud):not(#tlui):not(#toast):not(#drn):not(#dgm):not(#yrp):not(#findp):not(#hfp){display:none!important}
 body.droning #tlui#tlui>*:not(#tl-lab):not(#tlp){display:none!important}
 /* 年代面板留著，只剩年份、滑桿、年代按鈕；疊在拖曳轉向的那一層上面，標籤在它下面 */
 body.droning #tlui{z-index:auto}body.droning #tlp,body.droning #yrp{z-index:31}
