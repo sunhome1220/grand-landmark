@@ -11,6 +11,7 @@
     a('v', curK); if (MODE !== 'full') a('m', MODE); if (curT !== 'ext') a('t', curT); if (curT === 'a7' && decoCat !== 'decor') a('g', decoCat); if (inside() || curK === 'home' || MODE !== 'full' || (MOON.state.on && !MOON.state.x && MOON.state.spot === 'a7')) a('u', UF + UU);   /* 樓層戶號只在畫面用得到時才帶，看外觀或其他建案不帶 */
     a('c', [f(P.x, dg), f(P.y, dg), f(P.z, dg), f(Math.atan2(d.x, -d.z) * D, 2), f(Math.asin(d.y / L) * D, 2), f(L, L < 2 ? 2 : 0)].join(',')); if (Math.abs(cam.zoom - 1) > .01) a('z', f(cam.zoom, 2));
     const moon = MOON.state.on; if (night && !moon) a('n', 1); if (FW.on) a('fw', 1); if (LIGHT101.code()) a('lt', encodeURIComponent(LIGHT101.code()));   /* 101 點燈文字 */
+    if (STREETT.code()) a('tm', STREETT.code());   /* 路樹的月份；沒有這一項＝今天的月份 */
     if (!JN.todo.visible) a('jn', 0); if (YB.visible) a('yb', 1); if (lblM()) a('l', lblM());
     const b = FIND.code(); if (b) { a('b', b[0]); a('w', b[1]) }
     if (curK === 'home') a('hv', MYHOME.state.view); if (moon && !MOON.state.x) a('mo', MOON.state.t + '.' + MOON.state.spot);
@@ -36,6 +37,7 @@
       else if (!isI(k) && k !== 'moon') go(k);
       modeUI()
     }
+    if (/^([1-9]|1[0-3])$/.test(g('tm'))) STREETT.month(+g('tm'), true);
     if (g('lt')) LIGHT101.restore(g('lt'));   /* 時間軸連結也帶 101 點燈的字 */
     if (g('gy')) { TL.enter({ code: g('gy'), cam: g('c'), place: g('gp') || 'gy' }); return }
     const mo = g('mo').match(/^(\d{4})\.(roof|a7)$/); if (mo && +mo[1] >= 1050 && +mo[1] <= 1320) { MOON.state.t = +mo[1]; MOON.state.spot = mo[2]; $('v-moon').click() }

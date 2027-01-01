@@ -73,6 +73,7 @@ body.mmbig #tog{visibility:hidden}   /* 放大平面圖時，右上按鈕會蓋�
 #npr{display:flex;gap:4px}#npr[hidden]{display:none!important}#togm #npr button{flex:1;justify-content:center;padding:0 7px;font-size:11.5px;white-space:nowrap}
 #togm button{display:flex;align-items:center;justify-content:flex-start;text-align:left;border-radius:10px;border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.06);min-height:32px;padding:0 10px;font-size:12.5px}
 #togm button.on{background:#b8955a;border-color:#b8955a;color:#1a1408}
+#treel{display:flex;align-items:center;gap:8px;justify-content:space-between;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);min-height:32px;padding:0 6px 0 10px;font-size:12.5px;color:#fff;white-space:nowrap}#treel select{font:inherit;font-size:16px;max-width:118px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:#1a2029;color:#fff}
 #airbar[hidden]{display:none!important}
 #airbar{position:absolute;left:10px;top:10px;right:64px;z-index:12;display:flex;flex-wrap:wrap;align-items:center;gap:5px;pointer-events:auto}
 #airbar .ab-tag{padding:4px 10px;border-radius:14px;background:rgba(24,132,224,.30);border:1px solid rgba(70,184,255,.65);color:#bfe6ff;font:700 12px "Noto Sans TC",sans-serif;backdrop-filter:blur(8px);white-space:nowrap}
