@@ -11,6 +11,7 @@ GY.oldh = () => {
   }
   BKHIST.gy();   /* 艋舺公園那塊地：js/bangka-park-hist.js */
   B.done(sets).forEach(m => { m.userData.mix = true });
+  HGJWALL.add(sets, GY.OX, GY.OZ, [e(2004.18), 88.996], true);   /* 西本願寺外牆的石刻 */
   const { G, map } = OLDH.atlas(signs); G.setAttribute('color', new T.BufferAttribute(new Float32Array(G.attributes.position.count * 3).fill(1), 3));
   const m = GY.patch(new T.MeshStandardMaterial({ map, vertexColors: true, roughness: .7, side: T.DoubleSide }), GY.uE); m.customProgramCacheKey = () => 'gyOldh'; for (const g of sets) { const o = new T.Mesh(G, m); o.name = 'gy-oldh-signs'; o.userData.mix = true; g.add(o) }
 };
