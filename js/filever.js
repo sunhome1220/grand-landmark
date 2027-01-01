@@ -1,6 +1,7 @@
 // 由 tools/bump_version.js 產生，請勿手動修改。每個檔案最後修改的版本號和內容指紋
-const SITE_VER = '2027-01-01.2255';
+const SITE_VER = '2027-01-01.2307';
 const FILEV = {
+  "css/camera-grammar.css": "2027-01-01.2307-6490a628",
   "css/dinghe.css": "2026-12-31.2144-9cec39f1",
   "css/drone-game.css": "2027-01-01.1321-77108fe2",
   "css/drone-map.css": "2027-01-01.1458-75a98027",
@@ -13,7 +14,7 @@ const FILEV = {
   "css/timeline.css": "2027-01-01.1918-ed138745",
   "css/years.css": "2026-12-31.1856-268f1f0e",
   "data/canals.js": "2026-12-31.2027-b3abe6f4",
-  "data/changelog.js": "2027-01-01.2255-3ce6f340",
+  "data/changelog.js": "2027-01-01.2307-b30dddc2",
   "data/city.js": "2026-12-31.9999-95e5330c",
   "data/citybq.js": "2027-01-01.1308-b4b5514e",
   "data/cityfar.js": "2027-01-01.1308-a7a410ec",
@@ -68,6 +69,7 @@ const FILEV = {
   "js/bangka-park-old.js": "2026-12-31.9999-41de086e",
   "js/bangka-park.js": "2026-12-31.9999-dd4d1ad3",
   "js/boot-cache.js": "2026-12-31.1743-5fab7425",
+  "js/camera-grammar.js": "2027-01-01.2307-ac75c481",
   "js/campus.js": "2026-12-31.9999-95a5f302",
   "js/canals.js": "2026-12-31.2027-2218ce96",
   "js/caption.js": "2026-12-31.2148-6f5e2b2f",
@@ -87,7 +89,7 @@ const FILEV = {
   "js/dinghe-drive.js": "2026-12-31.2144-66e06a73",
   "js/dinghe-gate.js": "2026-12-31.2316-b2ce2295",
   "js/dinghe.js": "2026-12-31.2144-439d3246",
-  "js/director.js": "2026-12-31.9999-15c7cc02",
+  "js/director.js": "2027-01-01.2307-5ff8738d",
   "js/drone-game.js": "2027-01-01.1817-afe6f46b",
   "js/drone-map.js": "2027-01-01.1458-6a32e410",
   "js/drone-wall.js": "2026-12-31.2307-290b4d38",
