@@ -201,7 +201,7 @@ FC.life = () => {
   };
   const gateCircles = FC.GATES.filter(g => !g.gone).map(g => {
     const p = FC.w(g.u, 0, g.v);
-    const rad = g.face === 1 ? 45 : g.face === 2 && g.k === 'grand' ? 39 : g.face === 0 ? 37 : 33;
+    const rad = g.face === 1 ? 40 : g.face === 2 && g.k === 'grand' ? 33 : g.face === 0 ? 27 : 25;
     return [p[0], p[2], rad];
   });
   const hitGate = (x, z, pad = 0) => gateCircles.some(([gx, gz, gr]) => Math.hypot(x - gx, z - gz) < gr + pad);
@@ -608,7 +608,7 @@ FC.life = () => {
   const addOneWay = (rObj, wantDirSign) => {
     if (!rObj || rObj.pts.length < 2) return;
     const p0 = rObj.pts[0], p1 = rObj.pts[rObj.pts.length - 1];
-    const segs = clipRoad(rObj, (x, z) => hitGate(x, z, 2) || hitBld(x, z, 1.5), 55);
+    const segs = clipRoad(rObj, (x, z) => hitGate(x, z, 0) || hitBld(x, z, 1.5), 55);
     for (const seg of segs) {
       modOneWayCar.push(seg);
       modOneWayBus.push(seg);
@@ -661,7 +661,7 @@ FC.life = () => {
     if (!found.length) continue;
     // 取最長的一條避免重複重疊
     const best = found.sort((a, b) => b.pts.length - a.pts.length)[0];
-    const segs = clipRoad(best, (x, z) => hitGate(x, z, 2) || hitBld(x, z, 1.5), 45);
+    const segs = clipRoad(best, (x, z) => hitGate(x, z, 0) || hitBld(x, z, 1.5), 45);
     modTwoWayCar.push(...segs);
     modTwoWayScoot.push(...segs);
     // 兩側人行道
@@ -735,6 +735,51 @@ FC.life = () => {
   // 北門高架橋（1978.8–2016.08）：靠右分道，汽車 +2.8m、公車 +6.2m
   makeGroup('fc-ov-car', mCar, spawn(overpassPath, 16, FE(1978.8, 2016.08), 13.0, 2.8, false, 24), fcSets, 1978, 2016.2, false, 0);
   makeGroup('fc-ov-bus', mBus, spawn(overpassPath, 6, FE(1978.8, 2016.08), 10.6, 6.2, false, 36), fcSets, 1978, 2016.2, false, 0);
+
+  // 城門圓環連續逆時針車流（台灣靠右行駛：東門、南門、小南門 1966 起；北門 1978.8–2016.08 拆高架橋前）
+  const ringLoop = (cx, cz, rx, rz, y, rot = 0, seg = 48) => {
+    const c = Math.cos(rot), s = Math.sin(rot), pts = [];
+    for (let i = 0; i <= seg; i++) {
+      // 在 (x 東, z 南) 座標系下，遞減角度為逆時針行駛
+      const a = -i / seg * Math.PI * 2;
+      const u = Math.cos(a) * rx, v = Math.sin(a) * rz;
+      pts.push([cx + u * c - v * s, y, cz + u * s + v * c]);
+    }
+    return prepPath(pts);
+  };
+  {
+    const gE = FC.GATES[1], pE = FC.w(gE.u, 0, gE.v);
+    const eInner = [ringLoop(pE[0], pE[2], 28.2, 28.2, .42, 0, 56)];
+    const eOuter = [ringLoop(pE[0], pE[2], 34.8, 34.8, .42, 0, 64)];
+    const eScoot = [ringLoop(pE[0], pE[2], 37.3, 37.3, .42, 0, 64)];
+    makeGroup('fc-re-car1', mCar, spawn(eInner, 6, FE(1966, null), 7.6, 0, true, 18), fcSets, 1966, 2040, false, 0);
+    makeGroup('fc-re-car2', mCar2, spawn(eOuter, 6, FE(1966, null), 8.2, 0, true, 20), fcSets, 1966, 2040, false, 0);
+    makeGroup('fc-re-bus', mBus, spawn(eOuter, 2, FE(1966, null), 6.8, 0, true, 48), fcSets, 1966, 2040, false, 0);
+    makeGroup('fc-re-scoot', mScoot, spawn(eScoot, 6, FE(1968, null), 8.0, 0, true, 16), fcSets, 1968, 2040, false, 0);
+  }
+  {
+    const gS = FC.GATES[2], pS = FC.w(gS.u, 0, gS.v);
+    const sInner = [ringLoop(pS[0], pS[2], 23.2, 23.2, .42, 0, 48)];
+    const sOuter = [ringLoop(pS[0], pS[2], 28.6, 28.6, .42, 0, 52)];
+    const sScoot = [ringLoop(pS[0], pS[2], 30.8, 30.8, .42, 0, 56)];
+    makeGroup('fc-rs-car1', mCar, spawn(sInner, 4, FE(1966, null), 7.2, 0, true, 18), fcSets, 1966, 2040, false, 0);
+    makeGroup('fc-rs-car2', mCar2, spawn(sOuter, 5, FE(1966, null), 7.8, 0, true, 18), fcSets, 1966, 2040, false, 0);
+    makeGroup('fc-rs-scoot', mScoot, spawn(sScoot, 5, FE(1968, null), 7.6, 0, true, 16), fcSets, 1968, 2040, false, 0);
+  }
+  {
+    const gX = FC.GATES[3], pX = FC.w(gX.u, 0, gX.v);
+    const xCar = [ringLoop(pX[0], pX[2], 22.2, 14.0, .42, FC.A, 48)];
+    const xScoot = [ringLoop(pX[0], pX[2], 24.2, 15.6, .42, FC.A, 48)];
+    makeGroup('fc-rx-car', mCar, spawn(xCar, 4, FE(1966, null), 6.8, 0, true, 18), fcSets, 1966, 2040, false, 0);
+    makeGroup('fc-rx-scoot', mScoot, spawn(xScoot, 4, FE(1968, null), 7.0, 0, true, 16), fcSets, 1968, 2040, false, 0);
+  }
+  {
+    const gB = FC.GATES[0], pB = FC.w(gB.u, 0, gB.v);
+    const bCar = [ringLoop(pB[0], pB[2] + 1, 18.8, 18.8, .30, 0, 40)];
+    const bScoot = [ringLoop(pB[0], pB[2] + 1, 21.8, 21.8, .30, 0, 44)];
+    makeGroup('fc-rb-car', mCar2, spawn(bCar, 4, FE(1978.8, 2016.08), 6.6, 0, true, 18), fcSets, 1978.5, 2016.2, false, 0);
+    makeGroup('fc-rb-scoot', mScoot, spawn(bScoot, 4, FE(1978.8, 2016.08), 6.9, 0, true, 16), fcSets, 1978.5, 2016.2, false, 0);
+  }
 
   /* ========== 貴陽街／艋舺路線（GY 區域座標）：止於 x=242 不撞祖師廟，嚴格分道 ========== */
   const gySets = [GY.root, GY.today];

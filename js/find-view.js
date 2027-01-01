@@ -86,7 +86,7 @@
   /* 把目標往上移，避開下方面板：k＝目標在畫面的高度（0 上緣、.5 正中） */
   const lift = (q, k) => { const [x, y, z] = q.p, dx = q.t[0] - x, dz = q.t[2] - z, L = Math.hypot(dx, dz), half = Math.atan(Math.tan(cam.fov * Math.PI / 360) / q.zoom), a = Math.atan2(q.t[1] - y, L) - Math.atan((1 - 2 * k) * Math.tan(half)); q.t = [q.t[0], y + Math.tan(a) * L, q.t[2]]; return q };
   function show(v, n) {
-    const i = st.cur; if (!i) return; if (i.x > 4200) CITYNEAR.load(true).catch(() => window.__share.toast('台北市區的建物沒載到，請檢查網路')); if (i === T101I && v !== 'out') { obs(OB.f, OB.d); return } if (v === 'deck' && isTw(i)) { twDeck(n != null ? n : TWD.d); return } st.view = v; if (v !== 'out' && i.alt && i.alt.win) i.alt.set(1); if (v !== 'mn') { if (MOON.state.x) MOON.exit() } if (v !== 'sr') { if (SUNSET.state.x) SUNSET.exit() } if (v === 'win') { FINDX.rail = drop(FINDX.rail); winInit(i); winGo(false); return } indoor(); if (mine0(i)) tower.visible = true; for (const l of L) l.blk = false; let q, msg = '';
+    const i = st.cur; if (!i) return; if (i.x > 4200) CITYNEAR.load(true).catch(() => window.__share.toast('台北市區的建物沒載到，請檢查網路')); if (i === T101I && v !== 'out') { obs(OB.f, OB.d); return } if (v === 'deck' && isTw(i)) { twDeck(n != null ? n : TWD.d); return } if (v === 'court' && isNtuh(i)) { ntuhCourt(); return } st.view = v; if (v !== 'out' && i.alt && i.alt.win) i.alt.set(1); if (v !== 'mn') { if (MOON.state.x) MOON.exit() } if (v !== 'sr') { if (SUNSET.state.x) SUNSET.exit() } if (v === 'win') { FINDX.rail = drop(FINDX.rail); winInit(i); winGo(false); return } indoor(); if (mine0(i)) tower.visible = true; for (const l of L) l.blk = false; let q, msg = '';
     if (v === 'out') { q = outside(i); msg = [i.s, i.k === 'p' ? '' : i === T101I ? '高 508 m' : `高約 ${Math.round(i.h)} m`, dist(i)].filter(Boolean).join('・'); const g = JNF.get(i.n, 0); for (const t of [STAGE[i.n], g && g.guess, i.note, i.alt && i.alt.note()]) if (t) msg += '\n' + t }
     else if (v === 'mn' || v === 'sr') { photo(i, v, n); return }
     else {
@@ -166,6 +166,20 @@
     if (FINDX.lab) FINDX.lab.mx = 0;
     FINDX.ui('10F 空中綠化觀景平台（離地約 45 m）・看' + nm + '，可拖曳 360° 環景');
   }
+  /* ---- 臺大醫院舊館（西址）紅磚拱廊中庭一鍵進入 ---- */
+  const isNtuh = i => i && i.n === '臺大醫院舊館';
+  function ntuhCourt() {
+    const i = st.cur; if (!isNtuh(i)) return;
+    st.view = 'court';
+    const c = (typeof TPELM !== 'undefined' && TPELM.ntuhCourt) || { eye: [4090.5, 2.6, -827.1], look: [4115.1, 4.6, -821.5] };
+    const q = FP(c.eye, c.look); q.zoom = .92; lift(q, .36);
+    indoor(); for (const l of L) l.blk = false;
+    if (typeof closeTogM === 'function') closeTogM();
+    V.bld = q; go('bld');
+    if (FINDX.mk) FINDX.mk.visible = false;
+    if (FINDX.lab) FINDX.lab.mx = 0;
+    FINDX.ui('臺大醫院舊館中庭（市定古蹟）・紅磚拱廊迴廊與噴水池，可拖曳 360° 環景');
+  }
   const CD8 = a => ['北', '東北', '東', '東南', '南', '西南', '西', '西北'][Math.round((((a * 180 / Math.PI) + 360) % 360) / 45) % 8];
-  Object.assign(FINDX, { CT, W, bnm, glow, beam, unmark, PT, T101I, OB, OD, obs, isTw, TWD, TWDD, twDeck, CD8 });
+  Object.assign(FINDX, { CT, W, bnm, glow, beam, unmark, PT, T101I, OB, OD, obs, isTw, TWD, TWDD, twDeck, isNtuh, ntuhCourt, CD8 });
 })();
