@@ -215,6 +215,8 @@ const LOADP = (() => {
     'js/fc-zhongshan.js': '中山堂',
     'js/fc-1945.js': '1945 年的台北',
     'js/gy-land.js': '歷史地形',
+    'data/oldroads.js': '1904 年的道路位置',
+    'js/gy-roads.js': '歷年的路面',
     'js/gy-lungshan.js': '龍山寺',
     'js/gy-town.js': '貴陽街街屋',
     'js/gy-xie.js': '歷年的艋舺謝宅',
