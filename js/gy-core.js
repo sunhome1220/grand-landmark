@@ -45,7 +45,7 @@ GY.bankD = (x, z) => { const b = GY.BANK; let d = 1e9, g = 1; for (let i = 0; i 
    low(高)＝畫低矮房子；回傳實際高度那一塊的 E。消失值 8＝完工前約 3 年換成大樓（其他東西約 16 年）；消失值加 40＝出現和消失都在約 1.5 年內（js/fc-west.js） */
 GY.YQ = { fc: [[22, 1965, 1970, 1976, 1983], [30, 1972, 1978, 1982, 1988], [45, 1973, 1977, 1984, 1994], [70, 1981, 1997, 2003, 2012], [999, 1990, 1994, 1995, 2000]], wh: [[22, 1971, 1974, 1978, 1984], [30, 1979, 1982, 1985, 1989], [45, 1983, 1987, 1993, 2007], [70, 2004, 2007, 2012, 2017], [999, 2014, 2017, 2017, 2020]] };
 GY.yrs = k => { const s = typeof CITYYR !== 'undefined' && CITYYR[k] ? atob(CITYYR[k]) : ''; return i => { const v = s.charCodeAt(i) || 0; return v ? 1900 + v : 0 } };
-GY.built = (N, k, y, h, r, B, low) => { const a = 3.36 + r() * .22, u = r() * 3, w = r(); if (!y) { if (h <= 16) return [a, 9]; const q = GY.YQ[k].find(q => h <= q[0]), i = Math.min(2, Math.floor(u)); y = q[1 + i] + (q[2 + i] - q[1 + i]) * (u - i) } const b = N.e(y); if (y > 1955 && h > 9) { B.E = [Math.min(a, b), b]; low(4 + w * 5) } return [b, 8] };
+GY.built = (N, k, y, h, r, B, low) => { const a = 3.42 + r() * .18, u = r() * 3, w = r(); if (!y) { if (h <= 16) return [a, 49]; const q = GY.YQ[k].find(q => h <= q[0]), i = Math.min(2, Math.floor(u)); y = q[1 + i] + (q[2 + i] - q[1 + i]) * (u - i) } const b = N.e(y); if (y > 1955 && h > 9) { B.E = [Math.min(a, b), b + 40]; low(4 + w * 5) } return [b, 48] };
 
 /* ---------- 合併網格：this.E＝目前這批東西的 [出現, 消失]，this.g＝夜燈亮度 ---------- */
 GY.Batch = class {
