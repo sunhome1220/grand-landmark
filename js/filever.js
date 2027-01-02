@@ -1,5 +1,5 @@
 // 由 tools/bump_version.js 產生，請勿手動修改。每個檔案最後修改的版本號和內容指紋
-const SITE_VER = '2027-01-02.1126';
+const SITE_VER = '2027-01-02.1836';
 const FILEV = {
   "css/camera-grammar.css": "2027-01-01.2307-6490a628",
   "css/dinghe.css": "2026-12-31.2144-9cec39f1",
@@ -14,7 +14,7 @@ const FILEV = {
   "css/timeline.css": "2027-01-02.1126-cd766ad4",
   "css/years.css": "2026-12-31.1856-268f1f0e",
   "data/canals.js": "2026-12-31.2027-b3abe6f4",
-  "data/changelog.js": "2027-01-02.1126-c39eb469",
+  "data/changelog.js": "2027-01-02.1836-679245ee",
   "data/city.js": "2026-12-31.9999-95e5330c",
   "data/citybq.js": "2027-01-01.1308-b4b5514e",
   "data/cityfar.js": "2027-01-01.1308-a7a410ec",
@@ -130,7 +130,7 @@ const FILEV = {
   "js/gy-river.js": "2026-12-31.2027-3130cde7",
   "js/gy-roads.js": "2027-01-01.1308-3da18171",
   "js/gy-stages.js": "2026-12-31.9999-7c7b5688",
-  "js/gy-temple.js": "2027-01-02.0822-b16faa07",
+  "js/gy-temple.js": "2027-01-02.1836-54e1f924",
   "js/gy-today.js": "2026-12-31.9999-cc4969f0",
   "js/gy-town.js": "2027-01-02.1055-1af184d3",
   "js/gy-xie.js": "2026-12-31.9999-2c8954b9",
@@ -170,8 +170,8 @@ const FILEV = {
   "js/nanhai.js": "2027-01-01.1806-e35f6908",
   "js/nanhaiduan.js": "2026-12-31.9999-6755597b",
   "js/oldhouses-a.js": "2026-12-31.9999-61c8dbe0",
-  "js/oldhouses-b.js": "2027-01-02.0822-bbe9abbe",
-  "js/oldhouses.js": "2027-01-02.0822-3aab1727",
+  "js/oldhouses-b.js": "2027-01-02.1836-e3bacdf7",
+  "js/oldhouses.js": "2027-01-02.1836-80330b2a",
   "js/oldtowers.js": "2026-12-31.9999-db69dfe3",
   "js/panels.js": "2026-12-31.9999-fcea13a9",
   "js/parking-model.js": "2026-12-31.9999-3d12ad35",
@@ -205,7 +205,7 @@ const FILEV = {
   "js/timeline-out.js": "2026-12-31.9999-f513974e",
   "js/timeline-rec.js": "2026-12-31.1952-248c3117",
   "js/timeline-shot.js": "2026-12-31.9999-3da9acde",
-  "js/timeline.js": "2027-01-02.1022-67b99390",
+  "js/timeline.js": "2027-01-02.1836-4e1f6c13",
   "js/tower.js": "2026-12-31.9999-46080345",
   "js/tpelm.js": "2027-01-01.1124-5738719b",
   "js/traffic.js": "2026-12-31.9999-71e2ce5f",
