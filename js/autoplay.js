@@ -9,27 +9,38 @@ const AUTOP = (() => {
   try { const n = +localStorage.getItem(KEY); if (SPD.includes(n)) sp = n } catch (_) { }
   const mk = (box, c, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = c; b.addEventListener('click', f); box.appendChild(b); return b };
   function add(box, o) {
-    let raf = 0, last = 0, acc = 0, y = 0, seen = NaN;
-    const bp = mk(box, 'ap-go', () => raf ? stop() : go()), bs = mk(o.box2 || box, 'ap-sp', () => { sp = SPD[(SPD.indexOf(sp) + 1) % SPD.length]; try { localStorage.setItem(KEY, sp) } catch (_) { } all.forEach(a => a.sync()) });
+    let raf = 0, last = 0, acc = 0, y = 0, seen = NaN, dir = 1;
+    const bp = mk(box, 'ap-go', () => raf ? stop() : go());
+    const br = mk(box, 'ap-dir', () => { dir = -dir; sync(); if (!raf) go() });
+    const bs = mk(o.box2 || box, 'ap-sp', () => { sp = SPD[(SPD.indexOf(sp) + 1) % SPD.length]; try { localStorage.setItem(KEY, sp) } catch (_) { } all.forEach(a => a.sync()) });
     const sync = () => {
-      if (o.icon) bp.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="${raf ? 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z' : 'M8 4.8v14.4L19.5 12z'}"/></svg>`; else bp.textContent = raf ? '⏸ 暫停' : '▶ 播放'; bp.classList.toggle('on', !!raf); bp.setAttribute('aria-label', raf ? '暫停年代播放' : '自動播放年代');
+      if (o.icon) bp.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="${raf ? 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z' : dir < 0 ? 'M16 4.8v14.4L4.5 12z' : 'M8 4.8v14.4L19.5 12z'}"/></svg>`;
+      else bp.textContent = raf ? '⏸ 暫停' : dir < 0 ? '◀ 倒退' : '▶ 播放';
+      bp.classList.toggle('on', !!raf); bp.setAttribute('aria-label', raf ? '暫停年代播放' : dir < 0 ? '倒退播放年代' : '自動播放年代');
+      br.innerHTML = o.icon ? `<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="${dir < 0 ? 'M11 6v12l-7-6zm9 0v12l-7-6z' : 'M4 6v12l7-6zm9 0v12l7-6z'}"/></svg>` : (dir < 0 ? '⏪ 倒退' : '⏩ 正向');
+      br.classList.toggle('on', dir < 0);
+      br.title = dir < 0 ? '目前：倒退播放（點擊切回正向）' : '目前：正向播放（點擊改為倒退）';
+      br.setAttribute('aria-label', br.title);
       bs.textContent = `每秒 ${sp} 年`; bs.setAttribute('aria-label', `播放速度：每秒 ${sp} 年，按一下換速度`)
     };
     const stop = () => { if (!raf) return; cancelAnimationFrame(raf); raf = 0; sync() };
     const put = v => { y = v; o.set(v); seen = o.get() };
     function go() {
       if (o.start) o.start(); if (!o.ok()) return;
-      const v = o.get(); if (v == null || v >= o.max() - .05) put(o.min()); else { y = v; seen = v }
+      const v = o.get();
+      if (dir > 0) { if (v == null || v >= o.max() - .05) put(o.min()); else { y = v; seen = v } }
+      else { if (v == null || v <= o.min() + .05) put(o.max()); else { y = v; seen = v } }
       last = performance.now(); acc = 0; raf = requestAnimationFrame(run); sync()
     }
     function run(now) {
       if (!o.ok()) return stop(); raf = requestAnimationFrame(run);
       const dt = Math.min(.25, Math.max(0, (now - last) / 1000)); last = now; if (o.hold && o.hold()) { acc = 0; return }
       const v = o.get(); if (v == null) return stop(); if (Math.abs(v - seen) > 1e-6) { y = seen = v }   /* 使用者自己換了年份 */
-      acc += dt; if (acc * 1000 < (o.gap || 0)) return; const n = y + acc * sp; acc = 0;
-      if (n >= o.max()) { put(o.max()); stop() } else put(n)
+      acc += dt; if (acc * 1000 < (o.gap || 0)) return; const n = y + acc * sp * dir; acc = 0;
+      if (dir > 0) { if (n >= o.max()) { put(o.max()); stop() } else put(n) }
+      else { if (n <= o.min()) { put(o.min()); stop() } else put(n) }
     }
-    const a = { get on() { return !!raf }, stop, sync }; all.push(a); sync(); return a
+    const a = { get on() { return !!raf }, get dir() { return dir }, setDir(d) { dir = d < 0 ? -1 : 1; sync() }, stop, sync }; all.push(a); sync(); return a
   }
   return { add }
 })();

@@ -136,6 +136,43 @@ const TL = (() => {
   document.addEventListener('pointerdown', e => { if (document.body.classList.contains('tlpop') && !e.target.closest('.tl-pop,[data-o]')) pop() }, true); addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('tlpop')) pop() });
   const note = $('div', { id: 'tl-note' }, '歷史場景為示意，非精確復原'), wait = $('div', { id: 'tl-wait', class: 'lb', hidden: '' }), fade = $('div', { id: 'tl-fade' }); ui.append(lay, note, pan, wait, fade); view.appendChild(ui);
   { const b = $('button', { type: 'button', 'data-m': 'time', 'aria-pressed': 'false', title: '貴陽街二段、台北城的歷史時間軸' }, '🕰 時間軸'); document.getElementById('modesw').appendChild(b) }
+  /* 三層事件焦點：1. 單一景點（點擊標籤切換）→ 2. 區域事件 → 3. 拉高俯瞰全城大事件（cam.position.y > 260） */
+  const MACRO_EV = [
+    [1709, '【臺北】漢人墾殖，番薯市街形成'],
+    [1738, '【臺北】艋舺龍山寺創建'],
+    [1860, '【臺北】淡水開港，貿易北移大稻埕'],
+    [1884, '【臺北】臺北府城竣工，五座城門落成'],
+    [1895, '【臺北】日治開始，臺灣總督府設立'],
+    [1908, '【臺北】市區改正，拆除城牆闢建三線道'],
+    [1945, '【臺北】台北大空襲'],
+    [1968, '【臺北】華江橋通車，現代都市擴張'],
+    [1993, '【臺北】捷運工程展開，舊商場陸續拆除'],
+    [2016, '【臺北】北門廣場重現，西區門戶計畫啟動'],
+    [2026, '【臺北】今日臺北']
+  ];
+  const MACRO_M = MACRO_EV.map(e => e[0]);
+  const LM_EV = {
+    '新富町': [[1935, '新富町食料品小賣市場落成（6/28 開業）'], [1955, '戰後周邊攤販聚集、加蓋鐵皮'], [2006, '指定為臺北市定古蹟'], [2013, '古蹟本館空間修復完工'], [2015, '東三水街入口意象微改造'], [2017, '「新富町文化市場」正式對外開放']],
+    '剝皮寮': [[1799, '清代地契出現福地寮街名'], [1908, '市區改正，廣州街側改建牌樓厝'], [1941, '劃為老松公學校用地，從此限建保存'], [1999, '強制遷離圍籬，居民爭取保留'], [2006, '東側修復完成'], [2009, '全區驗收開放為歷史街區']],
+    '老松國小': [[1896, '創校（日治國語學校附屬學校）'], [1920, '興建 RC 三翼 U 型古蹟校舍與大草地操場'], [2006, '校舍登錄臺北市定古蹟']],
+    '慈惠醫院': [[1930, '醫師王式玉開設慈惠醫院'], [1945, '戰後關閉，一樓改作小吃店面'], [2023, '登錄臺北市歷史建築']],
+    '西本願寺': [[1901, '第一代本堂（朝南）落成'], [1931, '原地改建第二代本堂（朝東）'], [1945, '挺過台北大空襲，戰後改作警總／理教公所'], [1975, '大火焚毀本堂與庫裡，僅餘基座與殘牆'], [2013, '修復完成，開放西本願寺廣場']],
+    '北門': [[1884, '承恩門（北門）竣工'], [1908, '城牆拆除，保留北門'], [1976, '忠孝橋引道包夾北門'], [2016, '拆除忠孝橋引道，重現北門廣場']],
+    '東門': [[1884, '景福門（東門）竣工'], [1966, '改建為北方宮殿式'], [2026, '現況景福門圓環']],
+    '南門': [[1884, '麗正門（南門）竣工'], [1966, '改建為北方宮殿式']],
+    '小南門': [[1884, '重熙門（小南門）竣工'], [1966, '改建為北方宮殿式'], [1978, '愛國西路高架橋經過上方'], [2001, '高架橋拆除']],
+    '臺大醫院': [[1916, '臺大醫院舊館（西址）落成'], [1991, '東址新大樓啟用'], [1998, '舊館指定為臺北市定古蹟']]
+  };
+  const findLmEv = name => { if (!name) return null; for (const k in LM_EV) if (name.includes(k)) return { key: k, EV: LM_EV[k], M: LM_EV[k].map(e => e[0]) }; return null };
+  const activeTier = () => {
+    const h = typeof cam !== 'undefined' ? cam.position.y : 0;
+    if (h > 260) return { kind: 'macro', EV: MACRO_EV, M: MACRO_M, tag: '' };
+    if (st.lmSel && st.lmSel.EV) return { kind: 'lm', EV: st.lmSel.EV, M: st.lmSel.M, tag: `［${st.lmSel.key}］` };
+    const fo = foc();
+    if (fo) return { kind: 'foc', EV: fo.EV, M: fo.M, tag: '' };
+    return { kind: 'reg', EV: X.EV, M: MILESTONES[X.k] || [], tag: '' };
+  };
+  let lastTierKey = '';
   const foc = () => X.VW[st.focus] && FOC[st.focus] || null;   /* 目前視角自己的年表，沒有就是 null */
   const now = e => e > 3.97 && e < 4.03;   /* 4 今天、5 2036；4 之後是未來（年份由 js/years.js 接手） */
   const q = s => ui.querySelector(s), rng = q('#tl-r'), ticksEl = q('#tl-ticks');
@@ -146,7 +183,8 @@ const TL = (() => {
     let g = null;
     try { g = X.G } catch (_) { }
     if (!g || !g.e) return;
-    const fo = foc(), ys = fo ? fo.M : (MILESTONES[X.k] || []), kept = [];
+    const tr = activeTier(), ys = tr.M, kept = [];
+    lastTierKey = tr.kind + ':' + (tr.tag || X.k);
     for (const y of ys) {
       const ev = Math.max(0, Math.min(5, g.e(y)));
       if (!kept.some(o => Math.abs(o.e - ev) < .0165)) kept.push({ y, e: ev });
@@ -168,7 +206,7 @@ const TL = (() => {
   };
   /* 年代與視角的按鈕跟著地點換 */
   const face = () => { const zm = typeof GY !== 'undefined' && GY.e && (X.k !== 'fc' || typeof FC !== 'undefined' && FC.e) && foc(); q('.tl-ys').style.gridTemplateColumns = zm ? `repeat(${zm.YR.length},1fr)` : 'repeat(7,1fr)'; q('.tl-ys').classList.toggle('n7', !zm || zm.YR.length > 6); q('.tl-ys').innerHTML = zm ? zm.YR.map(y => `<button type="button" data-e="${y === 2026 ? 4 : X.G.e(y).toFixed(4)}">${y === 2026 ? '今天' : y}</button>`).join('') : X.YR.map((y, i) => `<button type="button" data-e="${i}">${i < 4 ? y : '今天'}</button>${i === 3 ? `<button type="button" data-e="${(3 + (1945 - y) / (2026 - y)).toFixed(4)}">1945</button>` : ''}`).join('') + '<button type="button" data-e="5">2036</button>'; buildTicks() }; face();
-  const sync = () => { const e = st.e, y = Math.round(X.G.year(e)), zm = foc(), evList = zm ? zm.EV : X.EV; q('#tl-y').textContent = now(e) ? '今天' : y; let t = evList[0][1]; for (const v of evList) if (y >= v[0]) t = v[1]; if (e > 4.03 && !zm) t = '未來：依公布時程，多為預計或推估'; if (q('#tl-ev').textContent !== t) q('#tl-ev').textContent = t; if (document.activeElement !== rng || st.tw || play && play.on) rng.value = e; ui.querySelectorAll('[data-e]').forEach(b => { const o = Math.abs(e - b.dataset.e) < (st.focus === 'ls' || st.focus === 'gg' ? .004 : .02); b.classList.toggle('on', o); b.setAttribute('aria-pressed', o) }); note.hidden = e > 3.9 && e < 4.03; note.textContent = e > 4 ? '未來時程為預計或推估，樣子為示意' : '歷史場景為示意，非精確復原'; fwUi(); evUi() };
+  const sync = () => { const e = st.e, y = Math.round(X.G.year(e)), tr = activeTier(), tk = tr.kind + ':' + (tr.tag || X.k); if (tk !== lastTierKey) buildTicks(); const evList = tr.EV; q('#tl-y').textContent = now(e) ? '今天' : y; let t = evList[0][1]; for (const v of evList) if (y >= v[0]) t = v[1]; if (e > 4.03 && tr.kind !== 'lm') t = '未來：依公布時程，多為預計或推估'; const fullT = tr.tag && !t.startsWith('［') ? tr.tag + t : t; if (q('#tl-ev').textContent !== fullT) q('#tl-ev').textContent = fullT; if (document.activeElement !== rng || st.tw || play && play.on) rng.value = e; ui.querySelectorAll('[data-e]').forEach(b => { const o = Math.abs(e - b.dataset.e) < (st.focus === 'ls' || st.focus === 'gg' ? .004 : .02); b.classList.toggle('on', o); b.setAttribute('aria-pressed', o) }); note.hidden = e > 3.9 && e < 4.03; note.textContent = e > 4 ? '未來時程為預計或推估，樣子為示意' : '歷史場景為示意，非精確復原'; fwUi(); evUi() };
   const LT = { am: '☀️ 上午', dusk: '🌇 黃昏', night: '🌙 夜間' }, LK = Object.keys(LT);
   const syncMenuBtn = (id, on, lbl) => { const b = document.getElementById(id); if (!b) return; b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = lbl };
   const flags = () => {
@@ -219,7 +257,7 @@ const TL = (() => {
   /* 換年代：1.8 秒連續過渡，不跳換 */
   function to(e, ms = 1800) { st.tw = ms ? { a: st.e, b: e, t0: performance.now(), ms } : null; if (!ms) st.e = e }
   const pose = k => { const v = X.VW[k] || X.VW.all, nw = v[3] && (st.tw ? st.tw.b : st.e) > 3.7, p = V3(v[nw ? 3 : 1]), t = V3(v[nw ? 4 : 2]); if (view.clientWidth < view.clientHeight && X.far[k]) p.sub(t).multiplyScalar(X.far[k]).add(t); const o = V3([X.G.OX, 0, X.G.OZ]); return { p: p.add(o), t: t.add(o) } };
-  function look(k, ms = 1800) { const w = pose(k), pf = st.focus; st.view = k; st.focus = X.VW[k] && FOC[k] ? k : ''; if (ms) st.cam = { t0: performance.now(), p0: cam.position.clone(), g0: ctl.target.clone(), p1: w.p, g1: w.t, ms }; else { st.cam = null; cam.position.copy(w.p); ctl.target.copy(w.t) } if (st.focus !== pf) { face(); sync() } flags() }
+  function look(k, ms = 1800) { const w = pose(k), pf = st.focus; st.lmSel = null; st.view = k; st.focus = X.VW[k] && FOC[k] ? k : ''; if (ms) st.cam = { t0: performance.now(), p0: cam.position.clone(), g0: ctl.target.clone(), p1: w.p, g1: w.t, ms }; else { st.cam = null; cam.position.copy(w.p); ctl.target.copy(w.t) } if (st.focus !== pf) { face(); sync() } else buildTicks(); flags() }
   ui.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.id === 'tl-go') pop(); else if (b.dataset.o) pop(b.dataset.o); else if (b.dataset.e) to(+b.dataset.e); else if (b.dataset.v) { pop(); if (b.dataset.g !== X.k) swap(b.dataset.g, true); look(b.dataset.v, 2000) } else if (b.dataset.l) { light(LK[(LK.indexOf(TLSUN.k) + 1) % 3]); flags() } else if (b.dataset.fw) toggleFw(); else if (b.dataset.lt) { pop(); LIGHT101.ask() } else if (b.dataset.ev) TLEV.play(); else if (b.dataset.cn) { st.canalGhost = !st.canalGhost; put('canal-ghost', st.canalGhost ? '1' : '0'); flags() } else if (b.dataset.t) { st[b.dataset.t] = !st[b.dataset.t]; put(b.dataset.t, st[b.dataset.t] ? '1' : '0'); flags() } else if (b.id === 'tl-min') { pop(); st.min = !st.min; pan.classList.toggle('min', st.min); b.textContent = st.min ? '▴' : '▾'; b.setAttribute('aria-label', st.min ? '展開控制列' : '收合控制列') } });
   rng.addEventListener('input', () => {
     st.tw = null;
@@ -285,7 +323,7 @@ const TL = (() => {
       const N = X.G;
       /* 半透明量體 */
       X.ghosts = N.LM.map(l => { if (!l.box) return null; const [x, z, w, d, h] = l.box, g = new T.Group(), bx = new T.BoxGeometry(w, h, d), m = new T.Mesh(bx, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .2, depthWrite: false })), ln = new T.LineSegments(new T.EdgesGeometry(bx), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .75 })); g.add(m, ln); g.position.set(x, h / 2 + .1, z); g.visible = false; N.root.add(g); return g });
-      LABS.push(...[...X.LB.map(l => ({ t: l[0], at: l[1], a: l[2], b: l[3], p: l[4], own: l[5], onlyView: l[6] || '', lead: !!l[7] })), ...N.LM.map(l => ({ t: l.n, lm: l, at: l.at, a: l.E[0] - (l.f ? .01 : .14), b: l.E[1] + (l.f ? 0 : .14), p: /車站|高架橋|商場/.test(l.n) ? 1.1 : /門（/.test(l.n) ? 1.2 : /宮|廟|寺/.test(l.n) ? 1.5 : 4 }))].map(l => { l.X = X; l.t0 = l.t; l.n0 = X.k; l.d = $('span', l.lm ? { class: 'lm', role: 'button', tabindex: '0', title: `飛往「${l.t}」` } : {}); l.d.textContent = l.t; l.v = V3(l.at).add(V3([N.OX, 0, N.OZ])); if (l.lm) { const goLm = ev => { if (!l.on || !st.on) return; ev.stopPropagation(); const bx = l.lm.box, span = bx ? Math.max(bx[2] || 30, bx[3] || 30) : 34, dist = Math.max(46, Math.min(135, span * 1.45)), tx = l.v.x, tz = l.v.z, ty = Math.max(2, l.v.y * .35); st.tw = st.tw || null; st.view = ''; st.cam = { t0: performance.now(), p0: cam.position.clone(), g0: ctl.target.clone(), p1: new T.Vector3(tx - dist * .58, Math.max(26, dist * .68), tz + dist * .95), g1: new T.Vector3(tx, ty, tz), ms: 1200 }; flags() }; l.d.addEventListener('click', goLm); l.d.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') goLm(ev) }) } return l })); S.add(N.today); N.today.visible = false
+      LABS.push(...[...X.LB.map(l => ({ t: l[0], at: l[1], a: l[2], b: l[3], p: l[4], own: l[5], onlyView: l[6] || '', lead: !!l[7] })), ...N.LM.map(l => ({ t: l.n, lm: l, at: l.at, a: l.E[0] - (l.f ? .01 : .14), b: l.E[1] + (l.f ? 0 : .14), p: /車站|高架橋|商場/.test(l.n) ? 1.1 : /門（/.test(l.n) ? 1.2 : /宮|廟|寺/.test(l.n) ? 1.5 : 4 }))].map(l => { l.X = X; l.t0 = l.t; l.n0 = X.k; l.d = $('span', l.lm ? { class: 'lm', role: 'button', tabindex: '0', title: `飛往「${l.t}」` } : {}); l.d.textContent = l.t; l.v = V3(l.at).add(V3([N.OX, 0, N.OZ])); if (l.lm) { const goLm = ev => { if (!l.on || !st.on) return; ev.stopPropagation(); st.lmSel = findLmEv(l.t); buildTicks(); const bx = l.lm.box, span = bx ? Math.max(bx[2] || 30, bx[3] || 30) : 34, dist = Math.max(46, Math.min(135, span * 1.45)), tx = l.v.x, tz = l.v.z, ty = Math.max(2, l.v.y * .35); st.tw = st.tw || null; st.view = ''; st.cam = { t0: performance.now(), p0: cam.position.clone(), g0: ctl.target.clone(), p1: new T.Vector3(tx - dist * .58, Math.max(26, dist * .68), tz + dist * .95), g1: new T.Vector3(tx, ty, tz), ms: 1200 }; sync(); flags() }; l.d.addEventListener('click', goLm); l.d.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') goLm(ev) }) } return l })); S.add(N.today); N.today.visible = false
     }
     if (typeof CANAL !== 'undefined') { CANAL.initHist(); CANAL.initNow(); for (const c of CANAL.labelDefs()) { const d = $('span', { class: 'cn' }); d.textContent = c.text; LABS.push({ t: c.text, d, X: PLS.gy, canal: true, own: false, p: 2.2, a: GY.e(c.openYr), b: GY.e(c.closeYr), v: new T.Vector3(c.x, c.y, c.z) }) } }
     lay.replaceChildren(...LABS.map(l => l.d)); mixM = new T.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false }); mixS = new T.Scene(); mixC = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); { const m = new T.Mesh(new T.PlaneGeometry(2, 2), mixM); m.frustumCulled = false; mixS.add(m) }
