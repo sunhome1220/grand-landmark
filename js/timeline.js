@@ -281,9 +281,31 @@ const TL = (() => {
     if (best) { st.e = best.e; rng.value = best.e; flashTick(best) }
     else { const n = Math.round(st.e); if (Math.abs(st.e - n) < .06) st.e = n }
   });
-  /* 自動播放：手指按著滑桿、正在飛往某一年時先等一下；開錄影工具就停。事件動畫播到一半按播放，動畫先收掉 */
-  { let held = false; rng.addEventListener('pointerdown', () => { held = true }); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { held = false }, true);
-    play = AUTOP.add(q('.tl-go1'), { box2: q('.tl-sp1'), icon: true, get: () => X.G.year(st.e), set: y => { st.lastSnap = null; st.e = Math.max(0, Math.min(5, X.G.e(y))) }, min: () => X.YR[0], max: () => 2036, ok: () => st.on && !TREC.s.open && !TLEV.on, hold: () => held || !!st.tw, start: () => { if (st.on && TLEV.on) TLEV.stop() } }) }
+  /* 自動播放：手指按著滑桿、正在飛往某一年時先等一下；開錄影工具就停。播到 1945 年自動減速停頓 2.5 秒並顯示台北大空襲精簡提示（不搶鏡頭，正倒退皆支援） */
+  { let held = false, raidHoldUntil = 0, raidDone = false, lastPlayY = null;
+    const rfx = $('div', { id: 'tl-raid-fx', 'aria-hidden': 'true' }), rcap = $('div', { id: 'tl-raid-cap', 'aria-hidden': 'true' }, '1945/5/31 台北大空襲 — 117 架 B-24 轟炸台北');
+    document.body.append(rfx, rcap);
+    const triggerRaidPulse = () => {
+      raidDone = true; raidHoldUntil = performance.now() + 2500;
+      rfx.classList.remove('on'); void rfx.offsetWidth; rfx.classList.add('on'); rcap.classList.add('on');
+      setTimeout(() => { rfx.classList.remove('on'); rcap.classList.remove('on') }, 2500);
+    };
+    rng.addEventListener('pointerdown', () => { held = true }); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { held = false }, true);
+    play = AUTOP.add(q('.tl-go1'), {
+      box2: q('.tl-sp1'), icon: true,
+      get: () => X.G.year(st.e),
+      set: y => {
+        if (lastPlayY != null && ((lastPlayY < 1945 && y >= 1945) || (lastPlayY > 1945 && y <= 1945)) && !raidDone && !TREC.s.open) {
+          y = 1945; triggerRaidPulse();
+        }
+        if (Math.abs(y - 1945) > 3) raidDone = false;
+        lastPlayY = y; st.lastSnap = null; st.e = Math.max(0, Math.min(5, X.G.e(y)));
+      },
+      min: () => X.YR[0], max: () => 2036,
+      ok: () => st.on && !TREC.s.open && !TLEV.on,
+      hold: () => held || !!st.tw || performance.now() < raidHoldUntil,
+      start: () => { lastPlayY = X.G.year(st.e); if (st.on && TLEV.on) TLEV.stop() }
+    }) }
   R.domElement.addEventListener('pointerdown', () => { if (st.on) { st.cam = null; st.view = ''; flags() } }); view.addEventListener('pointerup', e => { if (st.on) e.lbl = 1 }, true); view.addEventListener('dblclick', e => { if (st.on && e.target === R.domElement) e.stopImmediatePropagation() }, true);
   { const rb = document.getElementById('v-rec'); if (rb) rb.addEventListener('click', () => { if (typeof closeTogM === 'function') closeTogM(); openMainRec() }) }
   { const cb = document.getElementById('v-canal'); if (cb) cb.addEventListener('click', async () => { try { await loadCanals(); const on = CANAL.toggleMainGhost(); cb.classList.toggle('on', on); cb.textContent = on ? '💧 舊水圳疊圖：開' : '💧 舊水圳疊圖'; if (window.__share) __share.toast(on ? '已顯示雙北 6 大舊水圳疊圖（瑠公、霧裡薛、大坪林、大安、永豐、後村）' : '已關閉舊水圳疊圖') } catch (e) { console.warn('水圳載入失敗', e); window.__share && __share.toast('水圳圖層載入失敗，請檢查網路後再試') } }) }
