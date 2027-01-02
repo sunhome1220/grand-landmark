@@ -1,5 +1,5 @@
 // 由 tools/bump_version.js 產生，請勿手動修改。每個檔案最後修改的版本號和內容指紋
-const SITE_VER = '2027-01-02.0957';
+const SITE_VER = '2027-01-02.1022';
 const FILEV = {
   "css/camera-grammar.css": "2027-01-01.2307-6490a628",
   "css/dinghe.css": "2026-12-31.2144-9cec39f1",
@@ -11,10 +11,10 @@ const FILEV = {
   "css/panels.css": "2026-12-31.1719-a2f761d5",
   "css/parking.css": "2026-12-31.9999-a34b064a",
   "css/style.css": "2027-01-01.1157-17f63c83",
-  "css/timeline.css": "2027-01-02.0957-341ed1a6",
+  "css/timeline.css": "2027-01-02.1022-1283f165",
   "css/years.css": "2026-12-31.1856-268f1f0e",
   "data/canals.js": "2026-12-31.2027-b3abe6f4",
-  "data/changelog.js": "2027-01-02.0957-3a8b248e",
+  "data/changelog.js": "2027-01-02.1022-9e8af605",
   "data/city.js": "2026-12-31.9999-95e5330c",
   "data/citybq.js": "2027-01-01.1308-b4b5514e",
   "data/cityfar.js": "2027-01-01.1308-a7a410ec",
@@ -121,7 +121,7 @@ const FILEV = {
   "js/futuretw.js": "2026-12-31.9999-0b2b3fe0",
   "js/greenery.js": "2026-12-31.9999-8da68694",
   "js/guiyang-gates.js": "2026-12-31.9999-dac2390c",
-  "js/gy-core.js": "2026-12-31.9999-86ed70c0",
+  "js/gy-core.js": "2027-01-02.1022-c11f91e0",
   "js/gy-land.js": "2027-01-01.1308-182db72c",
   "js/gy-light.js": "2026-12-31.9999-5d7881ee",
   "js/gy-lungshan.js": "2027-01-01.0549-716dc28f",
@@ -137,7 +137,7 @@ const FILEV = {
   "js/history-app.js": "2026-12-31.1719-3063c49a",
   "js/history-find.js": "2027-01-01.1918-d152a252",
   "js/history-stub.js": "2026-12-31.9999-238adc59",
-  "js/honganji-old.js": "2027-01-02.0910-2fcb55f7",
+  "js/honganji-old.js": "2027-01-02.1022-129cc70f",
   "js/honganji-wall.js": "2027-01-01.1221-daee17a1",
   "js/honganji.js": "2027-01-01.1221-dac3db54",
   "js/hq.js": "2026-12-31.9999-aed3aab7",
@@ -205,7 +205,7 @@ const FILEV = {
   "js/timeline-out.js": "2026-12-31.9999-f513974e",
   "js/timeline-rec.js": "2026-12-31.1952-248c3117",
   "js/timeline-shot.js": "2026-12-31.9999-3da9acde",
-  "js/timeline.js": "2027-01-02.0957-a1aae923",
+  "js/timeline.js": "2027-01-02.1022-67b99390",
   "js/tower.js": "2026-12-31.9999-46080345",
   "js/tpelm.js": "2027-01-01.1124-5738719b",
   "js/traffic.js": "2026-12-31.9999-71e2ce5f",
