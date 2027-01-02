@@ -44,7 +44,7 @@ const TER={};
  const[x0,z0]=GEO(HF.la1,HF.lo0),[x1,z1]=GEO(HF.la0,HF.lo1);
  const geo=new T.PlaneGeometry(x1-x0,z1-z0,HF.NX-1,HF.NZ-1);geo.rotateX(-Math.PI/2);
  const p=geo.attributes.position,cols=new Float32Array(p.count*3),c=new T.Color(),cx=(x0+x1)/2,cz=(z0+z1)/2;
- const ramp=[[0,0x7e9a5c],[150,0x5f8148],[450,0x4c6b3d],[800,0x55633f],[1100,0x7a7458]];
+ const ramp=[[0,0x5f8a52],[150,0x447551],[420,0x37645e],[760,0x3f6070],[1120,0x526b80]];   /* 遠山層次：低坡翠綠→中坡青翠→高嶺青黛藍灰 */
  /* 山頂細緻地形 data/peaks.js（Sean 2026/12/23 要求確認山的位置）：250 m 網格會把山頂畫偏 100–200 m、矮 30–50 m，這兩區改用約 90–105 m 網格；粗網格在該區往下壓，邊緣三格漸變接合 */
  const FP=typeof PEAKS_HF!=='undefined'?Object.values(PEAKS_HF):[],inP=(la,lo,m)=>FP.some(q=>la>q.la0+m&&la<q.la1-m&&lo>q.lo0+m&&lo<q.lo1-m);
  const coarse=(la,lo)=>{const u=(lo-HF.lo0)/(HF.lo1-HF.lo0)*(HF.NX-1),v=(HF.la1-la)/(HF.la1-HF.la0)*(HF.NZ-1),i=Math.min(HF.NX-2,u|0),j=Math.min(HF.NZ-2,v|0),a=u-i,b=v-j,g=(x,y)=>H[y*HF.NX+x];return(g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b};
