@@ -75,26 +75,113 @@ OLDH.SITE.bp = (() => {
     c: [2580, -288],
     lmk: { name: '剝皮寮歷史街區', x: 2580, z: -280, top: 9, y0: .01, r: 38, a: '北皮寮 福地寮街 歷史建築群 鄉土教育中心 康定路 173 巷 廣州街 101 號 昆明街 老松國小 萬華', va: 2.9, vd: 85, ch: 5 },
     draw(D) {
-      const { B, Q, era, hash } = D, BR = [Q.bk, Q.b2, Q.bo, Q.rd], PL = [Q.cr, Q.wh, Q.co], WD = [Q.w2, Q.wd, Q.gn], mul = (c, k) => c.clone().multiplyScalar(k);
+      const { B, Q, era, hash } = D, mul = (c, k) => c.clone().multiplyScalar(k);
+      /* 剝皮寮特色：每棟（每開間）風格、材質、色調與山牆皆略有不同 */
+      const WX = OLDH.hx({
+        br1: '#9f4a36', br2: '#b35c44', br3: '#7e4335', br4: '#a96248',
+        ws1: '#9d9d97', ws2: '#b2afa6', pl1: '#dcd3c1', pl2: '#cbb997', pl3: '#d8c7a3',
+        wd1: '#5d3e2c', wd2: '#465446', wd3: '#6f4b34', wd4: '#3b4a52',
+        rf1: '#b85337', rf2: '#8e402f', rf3: '#685952', rf4: '#524b47',
+        lt: '#d93829', lt2: '#f2b84b'
+      });
+      const BR = [WX.br1, WX.br2, WX.br3, WX.br4, Q.bk, Q.b2, Q.bo, Q.rd];
+      const PL = [WX.pl1, WX.pl2, WX.pl3, WX.ws1, WX.ws2, Q.cr, Q.wh, Q.co];
+      const WD = [WX.wd1, WX.wd2, WX.wd3, WX.wd4, Q.w2, Q.wd, Q.gn];
+      const RFS = [[WX.rf1, Q.tp], [WX.rf2, Q.ta], [WX.rf3, WX.rf4], [Q.to, Q.tp]];
       /* 一排房子：mode low＝1908 年以前的平房、old＝整修前、new＝整修後 */
       const row = (r, ri, mode) => {
         const P = [0, 1, 2, 3].map(i => px(r[i * 2], r[i * 2 + 1])), g = D.patch(...P), n = r[8], low = mode === 'low', A = r[10] === 'A' && !low, U = r[10] === 'U', back = r[10] === 'B', ye0 = low ? 3 : r[9], nw = mode === 'new', dep = Math.hypot(P[3][0] - P[0][0], P[3][1] - P[0][1]), k = nw ? 1 : .8;
         for (let i = 0; i < n; i++) {
-          const h = hash(ri + 1, i + 1), h2 = hash(ri + 7, i + 3), s0 = i / n, s1 = (i + 1) / n, u = (s, t) => g(s0 + (s1 - s0) * s, t), cn = [u(0, 0), u(1, 0), u(1, 1), u(0, 1)], C = u(.5, .5), ye = ye0 + (A ? 0 : (h - .5) * .5), rise = Math.min(2.1, dep * .2), W = D.wall(cn[0], cn[1], C), L = W.L, m = L / 2, wall = mul(h2 < .62 || A ? BR[h * 4 | 0] : PL[h * 3 | 0], k), pl = mul(PL[h2 * 3 | 0], k), wd = WD[h2 * 2.4 | 0], rf = nw ? [Q.to, Q.tp] : [mul(Q.ta, .9 + h * .2), Q.tb];
-          if (A) { const t = 2.7 / dep; D.prism([u(0, t), u(1, t), cn[2], cn[3]], 0, 3.3, pl); D.prism(cn, 3.3, ye, wall) } else D.prism(cn, 0, ye, wall);
-          D.gable(u, ye, ye + rise, rf[0], rf[1], wall, { ov: A ? .02 : .06, k: Math.max(2, Math.round(L / 1.3)) });
-          { const e = D.wall(cn[0], cn[3], C), q = [[0, ye], [.5, ye + rise], [1, ye]].map(([t, y]) => { const p = u(0, t); return D.P(p[0], y + .16, p[1]) }); for (const j of [0, 1]) D.bar(q[j], q[j + 1], .13, pl) }   /* 隔火牆的壓頂 */
-          if (back) { if (i % 2 === 0) D.win(W, m, .9, 1.1, 1.3, { fr: pl, mu: wd, fw: .08 }); continue }
+          const h = hash(ri + 1, i + 1), h2 = hash(ri + 7, i + 3), h3 = hash(ri + 13, i + 5), s0 = i / n, s1 = (i + 1) / n, u = (s, t) => g(s0 + (s1 - s0) * s, t), cn = [u(0, 0), u(1, 0), u(1, 1), u(0, 1)], C = u(.5, .5);
+          /* 即使是廣州街牌樓厝，也保留些微高度錯落，避免一整條變成單調平板 */
+          const ye = ye0 + (A ? (h - .5) * .9 : (h - .5) * .65), rise = Math.min(2.2, dep * (.18 + h3 * .06)), W = D.wall(cn[0], cn[1], C), L = W.L, m = L / 2;
+          /* 毎開間獨立決定主牆材質（清水紅磚／洗石子／灰泥白牆／土黃粉刷）與飾條 */
+          const matPick = h3 < .44 ? BR[(h * 8) | 0] : h3 < .68 ? PL[(h2 * 5) | 0] : h3 < .86 ? (h > .5 ? WX.ws1 : WX.ws2) : WX.pl2;
+          const wall = mul(matPick, k * (.92 + h2 * .16)), pl = mul(PL[((h2 * 7) + i) % PL.length | 0], k), trim = mul(h3 < .5 ? Q.cr : WX.ws1, k), wd = WD[((h2 * 6) + i) % WD.length | 0];
+          const rfPair = nw ? RFS[((ri * 3 + i) + (h3 * 4 | 0)) % RFS.length] : [mul(Q.ta, .85 + h * .28), Q.tb];
+          const arcType = (ri * 5 + i + (h * 4 | 0)) % 4;      /* 0 圓拱、1 平弧拱＋拱心石、2 平梁＋木託座、3 雙窄拱 */
+          const gabType = (ri * 3 + i + (h2 * 5 | 0)) % 5;     /* 0 巴洛克圓弧、1 階梯馬背、2 三角山牆、3 平頂匾額、4 雙層弧頂 */
+          if (A) { const t = 2.7 / dep; D.prism([u(0, t), u(1, t), cn[2], cn[3]], 0, 3.3, mul(h3 > .5 ? pl : wall, .95)); D.prism(cn, 3.3, ye, wall) } else D.prism(cn, 0, ye, wall);
+          D.gable(u, ye, ye + rise, rfPair[0], rfPair[1], wall, { ov: A ? .02 : .06, k: Math.max(2, Math.round(L / 1.25)) });
+          { const q = [[0, ye], [.5, ye + rise], [1, ye]].map(([t, y]) => { const p = u(0, t); return D.P(p[0], y + .16, p[1]) }); for (const j of [0, 1]) D.bar(q[j], q[j + 1], .13, trim) }   /* 隔火牆的壓頂 */
+          if (back) { if (i % 2 === 0) D.win(W, m, .9, 1.1, 1.3, { fr: trim, mu: wd, fw: .08 }); continue }
           if (A) {
-            const I = D.wall(u(0, 2.7 / dep), u(1, 2.7 / dep), C), lit = i % 3 ? .55 : 0; D.win(I, I.L / 2, .1, L - 1, 2.6, { gl: lit ? Q.gl : Q.w2, mu: wd, fr: wd, nx: 3, ny: 3, g: lit, sill: 0, fw: .05 });
-            for (const t of [.28, L - .28]) { B.box(W, t, -.26, 0, .5, .52, 3.3, wall); B.box(W, t, -.26, 0, .6, .6, .6, Q.st) }
-            /* 騎樓拱或平梁 */
-            if (h < .5) { const w = L - 1.05, a = 7; for (let j = 0; j < a; j++) { const x0 = -w / 2 + w * j / a, x1 = x0 + w / a, y = x => 2.55 + .7 * Math.sqrt(Math.max(0, 1 - (x / (w / 2)) ** 2)); B.quad(W(m + x0, y(x0), .02), W(m + x1, y(x1), .02), W(m + x1, 3.35, .02), W(m + x0, 3.35, .02), wall) } } else B.box(W, m, -.1, 2.95, L - .9, .3, .4, pl);
-            B.box(W, m, .06, 3.3, L, .2, .3, pl); const nw2 = L > 4.3 ? 3 : 2; for (let j = 0; j < nw2; j++) D.win(W, L * (j + .5) / nw2 + (nw2 === 3 ? 0 : 0), 4.05, L / nw2 - .6, 1.45, { arch: h2 > .55, fr: pl, mu: wd, nx: 1, ny: 1, g: (i + j) % 4 === 1 ? .5 : 0, fw: .1 });
-            /* 牌樓：簷口線、女兒牆、中央高起的山頭 */
-            B.box(W, m, .08, ye - .1, L, .32, .2, pl); B.box(W, m, .02, ye + .1, L, .24, .72, wall); B.box(W, m, .04, ye + .82, L + .06, .36, .13, pl); B.box(W, m, .15, ye + .22, L * .5, .06, .46, pl); if (h < .62) { B.box(W, m, .02, ye + .9, L * .46, .26, .5, wall); if (h2 < .5) { D.disc(W, m, ye + 1.38, .15, L * .2, pl, 0, Math.PI, 10); D.disc(W, m, ye + 1.38, -.11, L * .2, pl, 0, Math.PI, 10) } else B.box(W, m, .04, ye + 1.4, L * .5, .36, .12, pl) } for (const t of [.2, L - .2]) B.box(W, t, .04, ye + .1, .36, .34, 1.1, pl)
+            const I = D.wall(u(0, 2.7 / dep), u(1, 2.7 / dep), C), lit = i % 3 ? .55 : 0;
+            /* 騎樓內店面木門窗：依開間變換格數與色系 */
+            D.win(I, I.L / 2, .1, L - 1, 2.65, { gl: lit ? Q.gl : Q.w2, mu: wd, fr: wd, nx: 2 + (i % 2), ny: 2 + ((i + ri) % 2), g: lit, sill: 0, fw: .06 });
+            for (const t of [.28, L - .28]) {
+              B.box(W, t, -.26, 0, .52, .54, 3.3, h2 > .4 ? wall : trim);
+              B.box(W, t, -.26, 0, .64, .64, .62, h3 > .5 ? Q.st : WX.ws1);
+              B.box(W, t, -.26, 2.85, .6, .6, .16, trim);
+            }
+            /* 四種騎樓拱形變化 */
+            if (arcType === 0) {
+              const w = L - 1.05, a = 8; for (let j = 0; j < a; j++) { const x0 = -w / 2 + w * j / a, x1 = x0 + w / a, y = x => 2.48 + .76 * Math.sqrt(Math.max(0, 1 - (x / (w / 2)) ** 2)); B.quad(W(m + x0, y(x0), .02), W(m + x1, y(x1), .02), W(m + x1, 3.35, .02), W(m + x0, 3.35, .02), wall) }
+              B.box(W, m, .05, 3.12, .22, .18, .28, trim);   /* 拱心石 */
+            } else if (arcType === 1) {
+              const w = L - 1.05, a = 8; for (let j = 0; j < a; j++) { const x0 = -w / 2 + w * j / a, x1 = x0 + w / a, y = x => 2.78 + .42 * Math.sqrt(Math.max(0, 1 - (x / (w / 2)) ** 2)); B.quad(W(m + x0, y(x0), .02), W(m + x1, y(x1), .02), W(m + x1, 3.35, .02), W(m + x0, 3.35, .02), trim) }
+              B.box(W, m, .08, 3.08, .28, .2, .3, Q.st);
+            } else if (arcType === 2) {
+              B.box(W, m, -.08, 2.94, L - .9, .32, .42, pl);
+              for (const t of [.72, L - .72]) B.box(W, t, -.12, 2.68, .26, .24, .32, wd);
+            } else {
+              B.box(W, m, -.26, 0, .38, .48, 3.3, wall); B.box(W, m, -.26, 0, .48, .54, .55, Q.st);
+              const hw = (L - 1.45) / 2;
+              for (const s of [-1, 1]) { const cx = m + s * (hw / 2 + .22); for (let j = 0; j < 6; j++) { const x0 = -hw / 2 + hw * j / 6, x1 = x0 + hw / 6, y = x => 2.55 + .62 * Math.sqrt(Math.max(0, 1 - (x / (hw / 2)) ** 2)); B.quad(W(cx + x0, y(x0), .02), W(cx + x1, y(x1), .02), W(cx + x1, 3.35, .02), W(cx + x0, 3.35, .02), wall) } }
+            }
+            /* 二樓腰帶、窗戶（混搭圓拱窗與木格直窗＋窗台） */
+            B.box(W, m, .08, 3.3, L, .24, .28, trim);
+            if (h > .45) B.box(W, m, .1, 3.62, L - .18, .12, .12, h2 > .5 ? pl : Q.b2);
+            const nw2 = L > 4.3 ? 3 : 2;
+            for (let j = 0; j < nw2; j++) {
+              const wx = L * (j + .5) / nw2;
+              D.win(W, wx, 4.02, Math.max(.85, L / nw2 - .62), 1.48 + (gabType % 2) * .12, { arch: (h2 > .48 && gabType !== 1) || (gabType === 0 && j === (nw2 >> 1)), fr: trim, mu: wd, nx: 1, ny: (i + j) % 2 + 1, g: (i + j) % 4 === 1 ? .5 : 0, fw: .1, hood: h3 > .55 ? 1 : 0 });
+            }
+            /* 五種牌樓山頭變化 */
+            B.box(W, m, .1, ye - .1, L, .36, .22, trim);
+            B.box(W, m, .02, ye + .12, L, .26, .68, wall);
+            B.box(W, m, .06, ye + .8, L + .08, .38, .14, trim);
+            for (const t of [.22, L - .22]) { B.box(W, t, .04, ye + .12, .38, .36, 1.05, trim); if (gabType === 0 || gabType === 4) D.ball(W, t, .06, ye + 1.18, .13, trim) }
+            if (gabType === 0) {
+              /* 巴洛克圓弧山頭 */
+              B.box(W, m, .02, ye + .94, L * .5, .28, .42, wall);
+              D.disc(W, m, ye + 1.36, .16, L * .22, trim, 0, Math.PI, 12);
+              D.disc(W, m, ye + 1.36, -.12, L * .22, trim, 0, Math.PI, 12);
+              D.disc(W, m, ye + 1.36, .18, L * .1, wall, 0, Math.PI, 10);
+              B.box(W, m, .15, ye + .24, L * .48, .08, .44, trim);
+            } else if (gabType === 1) {
+              /* 階梯狀山牆 */
+              B.box(W, m, .02, ye + .94, L * .64, .26, .34, wall);
+              B.box(W, m, .04, ye + 1.28, L * .4, .28, .32, wall);
+              B.box(W, m, .06, ye + 1.6, L * .22, .3, .2, trim);
+            } else if (gabType === 2) {
+              /* 三角山牆＋圓窗 */
+              for (const v of [.16, -.12]) B.tri(W(m - L * .28, ye + .94, v), W(m + L * .28, ye + .94, v), W(m, ye + 1.68, v), wall);
+              D.bar(W(m - L * .3, ye + .94, .18), W(m, ye + 1.72, .18), .08, trim);
+              D.bar(W(m + L * .3, ye + .94, .18), W(m, ye + 1.72, .18), .08, trim);
+              D.disc(W, m, ye + 1.22, .19, .18, Q.dk, 0, Math.PI * 2, 10);
+            } else if (gabType === 3) {
+              /* 平頂女兒牆＋匾額框＋齒飾 */
+              B.box(W, m, .14, ye + .24, L * .6, .08, .46, trim);
+              for (let dx = -L * .35; dx <= L * .35; dx += .45) B.box(W, m + dx, .2, ye - .18, .16, .12, .14, trim);
+            } else {
+              /* 雙層弧頂牌樓 */
+              B.box(W, m, .02, ye + .94, L * .58, .26, .38, pl);
+              B.box(W, m, .06, ye + 1.32, L * .62, .34, .1, trim);
+              D.disc(W, m, ye + 1.42, .14, L * .18, pl, 0, Math.PI, 10);
+              D.disc(W, m, ye + 1.42, -.12, L * .18, pl, 0, Math.PI, 10);
+            }
+            /* 整修後（2009+）騎樓下懸掛紅／金暖燈籠 */
+            if (nw && (ri + i) % 2 === 0) {
+              D.bar(W(m, 2.75, -.18), W(m, 2.48, -.18), .02, Q.dk);
+              D.ball(W, m, -.18, 2.22, .16, i % 3 ? WX.lt : WX.lt2);
+            }
           } else {
-            const o = h2 > .5 ? 1 : -1; B.box(W, m, .03, 0, L, .1, .55, Q.st); D.win(W, m + o * L * .2, .1, 1.35, 2.35, { gl: wd, mu: Q.dk, fr: pl, nx: 1, ny: 0, sill: 0, fw: .09 }); D.win(W, m - o * L * .24, .95, Math.min(1.5, L * .32), 1.25, { fr: pl, mu: wd, nx: 2, ny: 1, g: i % 3 === 1 ? .6 : 0, fw: .08 }); if (U && !low) { B.box(W, m, .06, 2.85, L, .16, .16, pl); for (const t of [.28, .72]) D.win(W, L * t, 3.55, 1, 1.35, { fr: pl, mu: wd, nx: 1, ny: 1, g: h > .6 ? .4 : 0, fw: .08 }) }
+            const o = h2 > .5 ? 1 : -1;
+            B.box(W, m, .03, 0, L, .1, .55 + h3 * .2, h3 > .4 ? Q.st : WX.ws1);
+            D.win(W, m + o * L * .2, .1, 1.35, 2.35, { gl: wd, mu: Q.dk, fr: trim, nx: 1, ny: 0, sill: 0, fw: .09 });
+            D.win(W, m - o * L * .24, .95, Math.min(1.5, L * .32), 1.25, { fr: trim, mu: wd, nx: 2, ny: 1, g: i % 3 === 1 ? .6 : 0, fw: .08, arch: h3 > .72 });
+            if (U && !low) { B.box(W, m, .06, 2.85, L, .16, .16, trim); for (const t of [.28, .72]) D.win(W, L * t, 3.55, 1, 1.35, { fr: trim, mu: wd, nx: 1, ny: 1, g: h > .6 ? .4 : 0, fw: .08 }) }
           }
         }
       };
@@ -123,3 +210,212 @@ OLDH.SITE.bp = (() => {
     }
   }
 })();
+
+/* ---------- 老松國小（桂林路 64 號，臺北市定古蹟） ----------
+   依據：1896 年創校、1920 年代興建 RC 三翼 U 型校舍；輪廓取自 data/citywh.js 真實 22 點 U 型多邊形。
+   Sean 2027/1/2 特別提醒：中央是大片草地操場、裡面沒有樹；本身是古蹟，加強由南往北（剝皮寮 → 老松國小）視角的立面與屋頂細節。 */
+OLDH.SITE.ls = {
+  c: [2620, -370],
+  lmk: { name: '老松國小', x: 2620, z: -368, top: 14, y0: .01, r: 78, a: '臺北市老松國民小學 老松公學校 市定古蹟 桂林路 64 號 剝皮寮 萬華 操場', va: 2.8, vd: 135, ch: 5 },
+  draw(D) {
+    const { B, Q, era } = D, q = OLDH.hx({
+      tan: '#cbb38a', tan2: '#b89e76', cream: '#dfd3b9', dado: '#8f4c3a', trim: '#d5cbb6',
+      roof: '#4d4843', roof2: '#5f5750', ridge: '#38332f', win: '#2d353a', frame: '#614632',
+      grass: '#5d8a47', grass2: '#6b9852', track: '#a85d4b', line: '#e8e5dc', pav: '#b9b4a8',
+      brick: '#944a38', pillar: '#bfb4a0', gate: '#2c3135'
+    });
+    /* 真實 U 型三翼座標（由 data/citywh.js 22 點輪廓整理） */
+    const W_WING = [[2533.3, -323.1], [2547.3, -320.2], [2563.9, -403.6], [2550.4, -408.3]];
+    const N_WING = [[2548.2, -408.7], [2711.3, -375.7], [2714.1, -389.5], [2551.5, -422.5]];
+    const E_WING = [[2679.2, -316.7], [2693.1, -313.9], [2705.7, -376.8], [2691.6, -378.5]];
+    const FIELD = [[2550, -324], [2676, -320], [2689, -378], [2566, -402]];
+    const FIELD_C = [2620, -356];
+
+    /* 畫一翼兩層樓 1920 年代古蹟校舍：拱形迴廊、腰帶、實心瓦頂 */
+    const drawWing = (pts, innerEdgeIdx, outerEdgeIdx, { hasClock = false, southEnd = false } = {}) => {
+      const H = 9.0, RISE = 3.2;
+      /* 樓體主量體＋紅磚基座裙牆 */
+      D.prism(pts, 0, 1.4, q.dado, q.tan);
+      D.prism(pts, 1.4, H, q.tan, q.roof);
+      /* 屋頂：沿長軸方向兩坡深瓦斜頂（兩端封三角山牆，防空心） */
+      const g = D.patch(pts[0], pts[1], pts[2], pts[3]);
+      if (Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) > Math.hypot(pts[3][0] - pts[0][0], pts[3][1] - pts[0][1])) {
+        D.gable(g, H, H + RISE, q.roof, q.roof2, q.tan2, { ov: .25, os: .02, k: 18 });
+      } else {
+        const gR = D.patch(pts[1], pts[2], pts[3], pts[0]);
+        D.gable(gR, H, H + RISE, q.roof, q.roof2, q.tan2, { ov: .25, os: .02, k: 12 });
+      }
+      /* 內側（面對操場）半圓拱形迴廊＋二樓拱窗；外側（面向街道）立面窗列 */
+      const buildArcade = (edgePts, isInner) => {
+        const w = D.wall(edgePts[0], edgePts[1], FIELD_C);
+        const L = w.L, m = L / 2;
+        const flip = isInner ? 1 : -1;
+        /* 水平腰帶與簷口線 */
+        B.box(w, m, flip * .08, 4.35, L + .2, .26, .28, q.trim);
+        B.box(w, m, flip * .1, 8.72, L + .3, .36, .32, q.trim);
+        B.box(w, m, flip * .06, 0, L + .1, .2, 1.25, q.dado);
+        /* 一二樓拱廊柱列與深色教室窗 */
+        const bayW = 5.4, n = Math.max(4, Math.floor((L - 3) / bayW)), step = (L - 2) / n;
+        for (let i = 0; i <= n; i++) {
+          const t = 1 + i * step;
+          B.box(w, t, flip * .12, 0, .58, .3, H - .25, q.cream);
+          B.box(w, t, flip * .14, 0, .68, .34, 1.0, q.dado);
+          B.box(w, t, flip * .16, 4.2, .68, .36, .24, q.trim);
+        }
+        for (let i = 0; i < n; i++) {
+          const cx = 1 + (i + .5) * step, wOpen = Math.min(3.5, step - 1.1);
+          /* 一樓半圓拱形陰影開口 */
+          B.box(w, cx, flip * .05, .2, wOpen, .12, 2.7, q.win);
+          D.disc(w, cx, 2.9, flip * .09, wOpen * .5, q.win, 0, Math.PI, 8);
+          /* 拱券外框 */
+          D.disc(w, cx, 2.9, flip * .07, wOpen * .5 + .18, q.cream, 0, Math.PI, 8);
+          /* 二樓雙併高窗（略帶暖光） */
+          D.win(w, cx, 5.05, wOpen * .85, 2.6, { v: flip * .04, arch: 1, fr: q.cream, mu: q.frame, gl: q.win, nx: 2, ny: 2, g: (i % 5 === 1 ? .35 : 0), fw: .12, hood: 1 });
+        }
+      };
+      const E = [
+        [pts[0], pts[1]], [pts[1], pts[2]], [pts[2], pts[3]], [pts[3], pts[0]]
+      ];
+      buildArcade(E[innerEdgeIdx], true);
+      buildArcade(E[outerEdgeIdx], false);
+
+      /* 南面端牆（剝皮寮往北看第一眼會看到的山牆與窗） */
+      if (southEnd) {
+        const sw = D.wall(pts[0], pts[1], [pts[0][0], pts[0][1] - 10]);
+        const sm = sw.L / 2;
+        B.box(sw, sm, .08, 4.35, sw.L + .2, .26, .28, q.trim);
+        B.box(sw, sm, .1, 8.72, sw.L + .3, .36, .32, q.trim);
+        B.box(sw, sm, .06, 0, sw.L + .1, .2, 1.3, q.dado);
+        for (const t of [sm - 2.6, sm + 2.6]) {
+          D.win(sw, t, 1.5, 1.7, 2.3, { arch: 1, fr: q.cream, mu: q.frame, nx: 1, ny: 2, fw: .12 });
+          D.win(sw, t, 5.1, 1.7, 2.5, { arch: 1, fr: q.cream, mu: q.frame, nx: 1, ny: 2, fw: .12, hood: 1 });
+        }
+        /* 端牆圓形氣窗 */
+        D.disc(sw, sm, H + 1.35, .12, .72, q.cream, 0, Math.PI * 2, 12);
+        D.disc(sw, sm, H + 1.35, .16, .48, q.win, 0, Math.PI * 2, 12);
+      }
+
+      /* 北翼中央凸出玄關與古典山牆（含時鐘，往南多推出避免與斜瓦屋頂穿插） */
+      if (hasClock) {
+        const nw = D.wall(pts[0], pts[1], FIELD_C);
+        const nm = nw.L / 2;
+        B.box(nw, nm, 2.2, 0, 14, 4.6, H + 1.2, q.cream);
+        B.box(nw, nm, 2.2, 0, 14.3, 4.8, 1.35, q.dado);
+        B.box(nw, nm, 2.3, 4.35, 14.4, 4.9, .3, q.trim);
+        B.box(nw, nm, 2.3, H + 1.1, 14.8, 5.2, .35, q.trim);
+        /* 頂部三角山牆＋時鐘 */
+        for (const v of [4.55, 0.2]) B.tri(nw(nm - 7.1, H + 1.4, v), nw(nm + 7.1, H + 1.4, v), nw(nm, H + 4.4, v), q.cream);
+        B.quad(nw(nm - 7.1, H + 1.4, 4.55), nw(nm, H + 4.4, 4.55), nw(nm, H + 4.4, 0.2), nw(nm - 7.1, H + 1.4, 0.2), q.roof);
+        B.quad(nw(nm + 7.1, H + 1.4, 4.55), nw(nm, H + 4.4, 4.55), nw(nm, H + 4.4, 0.2), nw(nm + 7.1, H + 1.4, 0.2), q.roof2);
+        D.disc(nw, nm, H + 2.35, 4.62, .95, q.trim, 0, Math.PI * 2, 16);
+        D.disc(nw, nm, H + 2.35, 4.66, .76, q.line, 0, Math.PI * 2, 16);
+        /* 中央拱門與門廳 */
+        for (const dx of [-3.6, 0, 3.6]) {
+          D.win(nw, nm + dx, 5.1, 1.9, 2.7, { v: 4.35, arch: 1, fr: q.trim, mu: q.frame, nx: 1, ny: 2, fw: .12, hood: 1 });
+        }
+        B.box(nw, nm, 4.3, .15, 4.2, .3, 3.3, q.win);
+        D.disc(nw, nm, 3.45, 4.48, 2.1, q.win, 0, Math.PI, 10);
+      }
+    };
+
+    /* 1896–1920 早期校舍示意 */
+    era(1896, 1920, () => {
+      D.poly(FIELD, .04, q.grass);
+      for (const pts of [N_WING, W_WING]) {
+        D.prism(pts, 0, 4.2, q.brick, q.roof);
+        const g = D.patch(pts[0], pts[1], pts[2], pts[3]);
+        if (Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) > Math.hypot(pts[3][0] - pts[0][0], pts[3][1] - pts[0][1]))
+          D.gable(g, 4.2, 6.2, q.roof, q.roof2, q.brick, { ov: .2, k: 12 });
+        else { const gR = D.patch(pts[1], pts[2], pts[3], pts[0]); D.gable(gR, 4.2, 6.2, q.roof, q.roof2, q.brick, { ov: .2, k: 8 }); }
+      }
+    });
+
+    /* 1920 年至今：市定古蹟 U 型 RC 校舍 ＋ 中央大片無樹草地操場 */
+    era(1920, 0, () => {
+      /* 中央大片草地操場（完全不放樹，y 抬高到地面與白框之上避免 z-fighting 或被蓋住） */
+      const polyUp = (pts, y, col) => {
+        for (const t of T.ShapeUtils.triangulateShape(pts.map(v => new T.Vector2(...v)), [])) {
+          const a = D.P(pts[t[0]][0], y, pts[t[0]][1]), b = D.P(pts[t[1]][0], y, pts[t[1]][1]), c = D.P(pts[t[2]][0], y, pts[t[2]][1]);
+          const ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
+          if (ny >= 0) B.tri(a, b, c, col); else B.tri(a, c, b, col);
+        }
+      };
+      polyUp(FIELD, .24, q.grass);
+      const fc = D.wall([2556, -327], [2670, -324], FIELD_C);
+      /* 操場內縮紅土跑道外框與白色邊線 */
+      const inset = (k) => FIELD.map(p => [FIELD_C[0] + (p[0] - FIELD_C[0]) * k, FIELD_C[1] + (p[1] - FIELD_C[1]) * k]);
+      const trkOut = inset(.92), trkIn = inset(.77), grassIn = inset(.74);
+      polyUp(trkOut, .27, q.track);
+      polyUp(trkIn, .30, q.grass2);
+      polyUp(grassIn, .32, q.grass);
+      /* 跑道白色分道線與操場中線 */
+      for (let i = 0; i < trkIn.length; i++) {
+        const a = trkIn[i], b = trkIn[(i + 1) % trkIn.length];
+        D.bar(D.P(a[0], .34, a[1]), D.P(b[0], .34, b[1]), .16, q.line);
+      }
+      D.bar(D.P(FIELD_C[0], .35, -334), D.P(FIELD_C[0], .35, -378), .16, q.line);
+      /* 操場北側升旗台 */
+      B.box(fc, fc.L / 2, -62, 0, 10, 4.2, .75, q.pav);
+      D.bar(D.P(FIELD_C[0], .75, -386), D.P(FIELD_C[0], 11.5, -386), .07, q.line);
+
+      /* U 型三翼古蹟校舍 */
+      drawWing(N_WING, 0, 2, { hasClock: true });
+      drawWing(W_WING, 1, 3, { southEnd: true });
+      drawWing(E_WING, 3, 1, { southEnd: true });
+
+      /* 南側面向剝皮寮：矮紅磚圍牆＋校門柱＋「臺北市老松國民小學」牌匾 */
+      const SG = D.wall([2548, -319.5], [2678, -316.5], [2620, -340]);
+      const gateL = SG.L * .42, gateR = SG.L * .58;
+      /* 左右矮牆 */
+      for (const [a, b] of [[0, gateL], [gateR, SG.L]]) {
+        const m = (a + b) / 2, len = b - a;
+        B.box(SG, m, 0, 0, len, .45, 1.35, q.dado);
+        B.box(SG, m, 0, 1.35, len + .08, .55, .14, q.trim);
+      }
+      /* 校門四柱與校名牌 */
+      for (const t of [gateL, gateR]) {
+        B.box(SG, t, 0, 0, 1.25, 1.25, 3.3, q.pillar);
+        B.box(SG, t, 0, 0, 1.4, 1.4, .75, q.dado);
+        B.box(SG, t, 0, 3.3, 1.45, 1.45, .28, q.trim);
+      }
+      D.sign('臺北市老松國民小學', SG, gateL - 10, gateL - .8, 1.6, 2.55, .36, '#dfd3b9', '#5a3a28', { lit: .25, kai: 1 });
+      D.sign('老松國小', SG, gateR + .8, gateR + 6.8, 1.6, 2.55, .36, '#5a3a28', '#e9d6a3', { lit: .25, kai: 1 });
+    });
+  }
+};
+
+/* ---------- 康定路／廣州街知名老店招牌與騎樓店面 ----------
+   位置依 data/citywh.js 實際街廓：
+   1. 好味老店珍珠餛飩（康定路 302-1 號，近廣州街口）
+   2. 一甲子餐飲（康定路 79 號，祖師廟牌樓旁）
+   3. 周記肉粥店（廣州街 104 號，剝皮寮正對面）
+   4. 金好吃純正花枝焿（廣州街 116 號，剝皮寮對面） */
+OLDH.SITE.kdshop = {
+  c: [2555, -252],
+  lmk: { name: '康定路老店群', x: 2555, z: -252, top: 8, y0: .01, r: 42, a: '好味老店珍珠餛飩 一甲子餐飲 周記肉粥店 金好吃純正花枝焿 康定路 廣州街 萬華美食', va: 1.5, vd: 50, ch: 5 },
+  draw(D) {
+    const { B, Q, era } = D, q = OLDH.hx({ aw1: '#8f3028', aw2: '#2f5d7a', aw3: '#9c7830', dark: '#2c2926' });
+    const shopFront = (w, a, b, label, bg, fg, awCol) => {
+      const m = (a + b) / 2, len = b - a;
+      /* 騎樓橫向招牌＋雨棚 */
+      D.sign(label, w, a, b, 3.25, 4.15, .42, bg, fg, { lit: .65 });
+      B.quad(w(a - .2, 3.2, .12), w(b + .2, 3.2, .12), w(b + .2, 2.75, 1.35), w(a - .2, 2.75, 1.35), awCol);
+      /* 暖色店內櫥窗 */
+      D.glow(.5, () => B.box(w, m, .06, .1, len * .88, .12, 2.65, q.dark));
+    };
+    era(1975, 0, () => {
+      /* 周記肉粥店（廣州街 104 號，面向北側剝皮寮） */
+      const gz1 = D.wall([2560, -251.4], [2571.2, -251.4], [2565.6, -246]);
+      shopFront(gz1, 1.2, 7.6, '周記肉粥店', '#b82a22', '#fff4d6', q.aw1);
+      /* 金好吃純正花枝焿（廣州街 116 號，面向北側剝皮寮） */
+      const gz2 = D.wall([2538.3, -252.1], [2549.2, -252.1], [2543.7, -247]);
+      shopFront(gz2, 1.0, 8.2, '金好吃純正花枝焿', '#1d4f7a', '#ffea70', q.aw2);
+      /* 好味老店珍珠餛飩（康定路 302-1 號，面向西側康定路） */
+      const kd1 = D.wall([2509.1, -242.5], [2509.1, -252.8], [2515, -247]);
+      shopFront(kd1, 1.0, 8.2, '好味老店珍珠餛飩', '#e8c43d', '#8f1f18', q.aw3);
+      /* 一甲子餐飲（康定路 79 號，祖師廟旁） */
+      const kd2 = D.wall([2570.1, -677.2], [2569.3, -671.2], [2575, -674]);
+      shopFront(kd2, .4, 5.6, '一甲子餐飲 焢肉飯', '#a8261e', '#ffefb0', q.aw1);
+    });
+  }
+};

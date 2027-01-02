@@ -29,7 +29,7 @@
     for (const [g, a, e] of [[new T.IcosahedronGeometry(1, 0), 0, near], [new T.OctahedronGeometry(1.15, 0), near, n]]) {
       if (e <= a) continue; g.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); const I = new T.InstancedMesh(g, LEAFV, e - a);
       for (let i = a; i < e; i++) {
-        const s = 3.1 * (.75 + rn() * .6); o.position.set(X(i), Math.max(0, TER.mesh(X(i), Z(i))) + 1.6 + s * .8, Z(i)); o.rotation.set(0, rn() * 6.28, 0); o.scale.set(s, s * (1 + rn() * .25), s); if (HGJ.park(X(i), Z(i))) o.scale.setScalar(0);   /* 西本願寺的樹在 js/honganji-old.js */ o.updateMatrix(); I.setMatrixAt(i - a, o.matrix);
+        const s = 3.1 * (.75 + rn() * .6); o.position.set(X(i), Math.max(0, TER.mesh(X(i), Z(i))) + 1.6 + s * .8, Z(i)); o.rotation.set(0, rn() * 6.28, 0); o.scale.set(s, s * (1 + rn() * .25), s); if (HGJ.park(X(i), Z(i)) || (typeof OLDH !== 'undefined' && OLDH.laosongTree && OLDH.laosongTree(X(i), Z(i)))) o.scale.setScalar(0);   /* 西本願寺的樹在 js/honganji-old.js；老松國小操場中央無樹 */ o.updateMatrix(); I.setMatrixAt(i - a, o.matrix);
         I.setColorAt(i - a, c.setHSL(.27 + (rn() - .5) * .05, .33 + (rn() - .5) * .1, .27 + (rn() - .5) * .08).convertSRGBToLinear())
       }
       I.frustumCulled = false; S.add(I)

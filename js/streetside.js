@@ -16,7 +16,7 @@ const STSIDE = (() => {
   /* 樹：樹冠大小跟著樹高 */
   function trees(k, par, near) {
     let a = D.T[k]; if (k === 'hf' || k === 'gq') a = a.filter((_, i) => { const j = i - i % 3; return !inPoly(a[j] / 2, a[j + 1] / 2, [[-70, -46], [-3, -74], [1, -66], [-42, -9]]) });   /* 資訊公園的樹在 js/infopark.js */
-    if (k === 'wh') a = a.filter((_, i) => { const j = i - i % 3; return !inPoly(a[j] / 2, a[j + 1] / 2, [[3066, -1785], [3144, -1764], [3140, -1746], [3090, -1751], [3083, -1735], [3058, -1742]]) && !BKPARK.mine(a[j] / 2, a[j + 1] / 2) && !HGJ.tree(a[j] / 2, a[j + 1] / 2) });   /* 官方座標偏到玉泉公園游泳館屋頂上的樹；艋舺公園的樹在 js/bangka-park.js */
+    if (k === 'wh') a = a.filter((_, i) => { const j = i - i % 3; return !inPoly(a[j] / 2, a[j + 1] / 2, [[3066, -1785], [3144, -1764], [3140, -1746], [3090, -1751], [3083, -1735], [3058, -1742]]) && !BKPARK.mine(a[j] / 2, a[j + 1] / 2) && !HGJ.tree(a[j] / 2, a[j + 1] / 2) && !(typeof OLDH !== 'undefined' && OLDH.laosongTree && OLDH.laosongTree(a[j] / 2, a[j + 1] / 2)) });   /* 官方座標偏到玉泉公園游泳館屋頂上的樹；艋舺公園的樹在 js/bangka-park.js；老松國小操場中央無樹 */
     if (k === 'wh') { const g = new T.Group(); par.add(g); par = STSIDE.wh = g }   /* 全市實際的樹（js/twtrees.js）載入後整批收起來 */
     const n = a.length / 3; if (!n) return; let sd = 23; const rn = () => (sd = sd * 16807 % 2147483647) / 2147483647, o = new T.Object3D(), c = new T.Color(), A = [], B = [];
     for (let i = 0; i < n; i++) { const x = a[i * 3] / 2, z = a[i * 3 + 1] / 2; (near && Math.hypot(x - SITE.x, z - SITE.z) < near ? A : B).push([x, z, a[i * 3 + 2]]) }
