@@ -33,7 +33,7 @@ window.STREETT = (() => {
       const cx = v.getInt16(p, true) * 256, cz = v.getInt16(p + 2, true) * 256, c = v.getInt16(p + 4, true); p += 6;
       for (let i = 0; i < c; i++) {
         id++; const x = cx + b[p + i], z = cz + b[p + c + i], k = b[p + 2 * c + i];
-        if (BKPARK.mine(x, z) || HGJ.tree(x, z) || inPoly(x, z, [[3066, -1785], [3144, -1764], [3140, -1746], [3090, -1751], [3083, -1735], [3058, -1742]])) continue;   /* 艋舺公園的樹在 js/bangka-park.js；玉泉公園這幾棵官方座標偏到泳池屋頂 */
+        if (BKPARK.mine(x, z) || HGJ.tree(x, z) || (typeof OLDH !== 'undefined' && OLDH.laosongTree && OLDH.laosongTree(x, z)) || inPoly(x, z, [[3066, -1785], [3144, -1764], [3140, -1746], [3090, -1751], [3083, -1735], [3058, -1742]])) continue;   /* 艋舺公園的樹在 js/bangka-park.js；老松國小操場中央無樹；玉泉公園這幾棵官方座標偏到泳池屋頂 */
         const q = Math.floor(x / ZONE) + ',' + Math.floor(z / ZONE); if (!L.has(q)) L.set(q, []); L.get(q).push([x, z, k, hash(id)]); n++
       } p += 3 * c
     } st.n = n; return [...L.values()]

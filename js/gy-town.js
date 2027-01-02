@@ -272,10 +272,31 @@ GY.town = () => {
     /* 四周 1.6 m 紅磚圍牆與東北角木造管理員辦公室 */
     for (const sx of [-1, 1]) W.box(f, sx * 21.2, 2.0, .18, .55, 46, 1.55, BR2, CAP);
     W.box(f, 0, 24.8, .18, 43, .55, 1.55, BR2, CAP);
-    W.box(f, 15.0, -19.2, .18, 9.6, 6.2, 3.6, WOODC, RF2);
-    GY.hip(W, f, 15.0, -19.2, 3.78, 5.4, 3.8, 3.2, .8, 2.0, 0, RF2, RF);
+    /* 東北角木造管理員辦公室（1935 年興建；含基座、木格柵窗、黑瓦四坡頂） */
+    W.box(f, 15.0, -19.2, .18, 9.8, 6.4, .48, BASE, CONCP);
+    W.box(f, 15.0, -19.2, .66, 9.6, 6.2, 3.12, C('#7d4f2e'), RF2);
+    /* 南面左側木格柵窗與深色室內開口 */
+    W.box(f, 12.1, -16.05, 1.45, 2.2, .14, 1.45, C('#2c2420'));
+    for (let lx = -1.0; lx <= 1.0; lx += .33) W.box(f, 12.1 + lx, -15.96, 1.45, .05, .08, 1.45, WOODW);
+    for (let ly = 1.65; ly <= 2.75; ly += .36) W.box(f, 12.1, -15.96, ly, 2.2, .08, .05, WOODW);
+    W.box(f, 16.4, -16.04, .66, 5.2, .14, 2.28, C('#261f1c'));
+    GY.hip(W, f, 15.0, -19.2, 3.8, 5.5, 3.9, 3.2, .9, 2.0, 0, C('#42464a'), C('#565b60'));
     up();
     GY.site(GY, B, f, { v: -1, w: 34, d: 38, h: 6.7, y0: 1934.4, y1: 1935.5 });
+
+    /* 2017 修復活化後：木造事務所門口四片灰褐長暖簾與階前盆栽（依 2025/2 街景照） */
+    W.E = [GY.e(2017.2), 9];
+    for (let ni = 0; ni < 4; ni++) {
+      W.box(f, 14.35 + ni * 1.28, -15.92, 1.18, 1.12, .05, 1.78, ni % 2 ? C('#786a62') : C('#6a5d55'));
+    }
+    for (let pi = 0; pi < 4; pi++) {
+      W.box(f, 13.6 + pi * 1.9, -15.5, .66, .42, .42, .38, C('#9c8b78'));
+      W.cyl(f, 13.6 + pi * 1.9, -15.5, 1.04, .34, .18, .55, C('#4e753d'), 6);
+    }
+    /* 走廊暖黃紙燈籠（2017 後） */
+    W.g = 1.1;
+    for (let li = 0; li < 4; li++) W.cyl(f, 8.8, -15.8 - li * 1.6, 2.75, .24, .24, .38, LITE, 7);
+    W.g = 0;
 
     /* 2. 戰後鐵皮攤販與「半樓仔」夾層時期（1955–2016.2，重現市場一度被加蓋包圍的歷史變化） */
     W.E = [GY.e(1955), GY.e(2016.2) + 80];
@@ -361,8 +382,13 @@ GY.town = () => {
       g.strokeStyle = '#384048'; g.lineWidth = 3; g.strokeRect(108, 254, 296, 48);
       g.fillStyle = '#6fe6ff'; g.font = '700 20px "Noto Sans TC", sans-serif'; g.fillText('歡迎光臨萬華東三水街市場', 256, 278);
       const tex = new T.CanvasTexture(cv); tex.encoding = T.sRGBEncoding;
-      const archM = new T.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: .15, side: T.DoubleSide, fog: true });
-      const arch = new T.Mesh(new T.PlaneGeometry(12.8, 8.0), archM);
+      /* 東三水街入口意象彩繪牌樓與 LED 跑馬燈：2015 年「市場小學／入口意象微改造」後才出現（不可在 1947 年等早期年份出現） */
+      const archM = GY.patch(new T.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: .15, side: T.DoubleSide, fog: true }), GY.uE);
+      archM.customProgramCacheKey = () => 'gyArch';
+      const archG = new T.PlaneGeometry(12.8, 8.0);
+      const ae = []; for (let i = 0; i < archG.attributes.position.count; i++) ae.push(GY.e(2015), 89, 0);
+      archG.setAttribute('aE', new T.Float32BufferAttribute(ae, 3));
+      const arch = new T.Mesh(archG, archM);
       arch.position.set(192.8, 5.8, 449.0);
       arch.rotation.y = -Math.PI / 2;
       arch.renderOrder = 3;
@@ -404,8 +430,10 @@ GY.town = () => {
         W.box(fh, -w / 2 - .18, 0, 3.47, .22, d * .85, .30, C('#e03a2d'));
       }
     };
-    /* 東三水街入口右側深灰直條紋格柵大樓＋7-ELEVEN（1990 後）與左側米灰老宅＋鐵皮斜頂 */
+    /* 東三水街入口右側深灰直條紋格柵大樓＋7-ELEVEN（1990 後）與左側米灰老宅＋鐵皮斜頂（1960 後） */
+    W.E = [GY.e(1990), 89];
     mkHouse(201, 468, 12.5, 13.5, 17.5, C('#4a4e52'), C('#3c4044'), GL, true, true);
+    W.E = [GY.e(1960), 89];
     mkHouse(201, 431.5, 13.0, 10.5, 10.5, C('#c7c0b3'), C('#6c747a'), GL, false, false);
     GY.hip(W, GY.frame(201, 431.5, 0), 0, 0, 10.95, 6.8, 5.5, 4.0, 1.8, 2.0, 0, C('#5d6569'), C('#7a8286'));
     /* 新富町東西兩側萬華傳統加強磚造連棟街屋（重現隱身老社區巷弄感） */
