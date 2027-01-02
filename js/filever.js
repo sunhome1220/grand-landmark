@@ -1,5 +1,5 @@
 // 由 tools/bump_version.js 產生，請勿手動修改。每個檔案最後修改的版本號和內容指紋
-const SITE_VER = '2027-01-02.0927';
+const SITE_VER = '2027-01-02.0957';
 const FILEV = {
   "css/camera-grammar.css": "2027-01-01.2307-6490a628",
   "css/dinghe.css": "2026-12-31.2144-9cec39f1",
@@ -11,10 +11,10 @@ const FILEV = {
   "css/panels.css": "2026-12-31.1719-a2f761d5",
   "css/parking.css": "2026-12-31.9999-a34b064a",
   "css/style.css": "2027-01-01.1157-17f63c83",
-  "css/timeline.css": "2027-01-02.0910-5d4aaee5",
+  "css/timeline.css": "2027-01-02.0957-341ed1a6",
   "css/years.css": "2026-12-31.1856-268f1f0e",
   "data/canals.js": "2026-12-31.2027-b3abe6f4",
-  "data/changelog.js": "2027-01-02.0927-1104b8b0",
+  "data/changelog.js": "2027-01-02.0957-3a8b248e",
   "data/city.js": "2026-12-31.9999-95e5330c",
   "data/citybq.js": "2027-01-01.1308-b4b5514e",
   "data/cityfar.js": "2027-01-01.1308-a7a410ec",
@@ -187,7 +187,7 @@ const FILEV = {
   "js/river.js": "2026-12-31.9999-9f524abc",
   "js/roofs.js": "2026-12-31.9999-2eb4239f",
   "js/share-boot.js": "2026-12-31.9999-ab4f2518",
-  "js/share.js": "2027-01-01.1157-141b1c3e",
+  "js/share.js": "2027-01-02.0957-d794b072",
   "js/shops.js": "2026-12-31.9999-f21d97f5",
   "js/site.js": "2026-12-31.9999-ed6a85de",
   "js/skycalc.js": "2026-12-31.9999-b1a6f575",
@@ -205,7 +205,7 @@ const FILEV = {
   "js/timeline-out.js": "2026-12-31.9999-f513974e",
   "js/timeline-rec.js": "2026-12-31.1952-248c3117",
   "js/timeline-shot.js": "2026-12-31.9999-3da9acde",
-  "js/timeline.js": "2027-01-02.0927-630c4a6e",
+  "js/timeline.js": "2027-01-02.0957-a1aae923",
   "js/tower.js": "2026-12-31.9999-46080345",
   "js/tpelm.js": "2027-01-01.1124-5738719b",
   "js/traffic.js": "2026-12-31.9999-71e2ce5f",
