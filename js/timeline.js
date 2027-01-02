@@ -130,7 +130,7 @@ const TL = (() => {
   const vName = (p, v) => { for (const g of GRP) for (const q of g[1]) if (q[0] === p && q[1] === v) return q[2] || PLS[p].VW[v][0]; return '' };
   pan.innerHTML = `<div class="tl-pop" id="tl-gp" role="group" aria-label="地點" hidden>${GRP.map(g => `<div class="tl-g"><b>${g[0]}</b><div>${g[1].map(([p, v]) => `<button type="button" data-g="${p}" data-v="${v}">${vName(p, v)}</button>`).join('')}</div></div>`).join('')}</div>
 <div class="tl-pop" id="tl-op" role="group" aria-label="更多選項" hidden><div class="tl-ch"><button type="button" data-t="lab">🏷 標籤</button><button type="button" data-l="1" id="tl-lt">☀️ 上午</button><button type="button" data-cn="1" id="tl-cn">💧 舊水圳</button><button type="button" data-t="ghost">👻 未到地標</button><button type="button" data-fw="1" id="tl-fw" title="台北 101、大稻埕煙火（示意）" hidden>🎆 煙火</button><button type="button" data-lt="1" id="tl-l101" title="在台北 101 點亮自己輸入的字（模擬）" hidden>✨ 101 點燈</button></div></div>
-<div class="tl-hd"><span class="tl-go1"></span><b id="tl-y"></b><span id="tl-ev"></span><button type="button" data-ev="1" id="tl-ev-go" hidden></button><button id="tl-min" type="button" aria-label="收合控制列">▾</button></div><div class="tl-ax"><div class="tl-rw"><div id="tl-ticks" aria-hidden="true"></div><input id="tl-r" type="range" min="0" max="5" step="0.01" aria-label="年代滑桿"></div><div class="tl-ys" role="group" aria-label="年代"></div></div><div class="tl-bar"><button type="button" data-o="tl-gp" aria-expanded="false"><span id="tl-at"></span></button><span class="tl-sp1"></span><button type="button" data-o="tl-op" aria-expanded="false">⋯ 更多</button></div>`;
+<div class="tl-hd"><span class="tl-go1"></span><b id="tl-y"></b><span id="tl-ev"></span><button type="button" data-ev="1" id="tl-ev-go" hidden></button><button id="tl-min" type="button" aria-label="收合控制列">▾</button></div><div class="tl-ax"><div class="tl-rw"><div id="tl-ticks" aria-hidden="true"></div><input id="tl-r" type="range" min="0" max="5" step="0.01" aria-label="年代滑桿"></div><div class="tl-ys" role="group" aria-label="年代"></div></div><div class="tl-bar"><button type="button" data-o="tl-gp" aria-expanded="false"><span id="tl-at"></span></button><span class="tl-sp1"></span><button type="button" id="tl-share" title="分享當下景點、鏡頭、時間點與所有設定">🔗 分享</button><button type="button" data-o="tl-op" aria-expanded="false">⋯ 更多</button></div>`;
   /* 兩個選單：一次只開一個，點選單外面就收起來 */
   const pop = id => { let o = false; pan.querySelectorAll('.tl-pop').forEach(p => { p.hidden = p.id !== id || !p.hidden; o = o || !p.hidden }); pan.querySelectorAll('[data-o]').forEach(b => { const v = !document.getElementById(b.dataset.o).hidden; b.classList.toggle('on', v); b.setAttribute('aria-expanded', v) }); document.body.classList.toggle('tlpop', o) };
   document.addEventListener('pointerdown', e => { if (document.body.classList.contains('tlpop') && !e.target.closest('.tl-pop,[data-o]')) pop() }, true); addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('tlpop')) pop() });
@@ -276,7 +276,24 @@ const TL = (() => {
   function to(e, ms = 1800) { st.tw = ms ? { a: st.e, b: e, t0: performance.now(), ms } : null; if (!ms) st.e = e }
   const pose = k => { const v = X.VW[k] || X.VW.all, nw = v[3] && (st.tw ? st.tw.b : st.e) > 3.7, p = V3(v[nw ? 3 : 1]), t = V3(v[nw ? 4 : 2]); if (view.clientWidth < view.clientHeight && X.far[k]) p.sub(t).multiplyScalar(X.far[k]).add(t); const o = V3([X.G.OX, 0, X.G.OZ]); return { p: p.add(o), t: t.add(o) } };
   function look(k, ms = 1800) { const w = pose(k), pf = st.focus; st.lmSel = null; st.view = k; st.focus = X.VW[k] && FOC[k] ? k : ''; if (ms) st.cam = { t0: performance.now(), p0: cam.position.clone(), g0: ctl.target.clone(), p1: w.p, g1: w.t, ms }; else { st.cam = null; cam.position.copy(w.p); ctl.target.copy(w.t) } face(); sync(); flags() }
-  ui.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.id === 'tl-go') pop(); else if (b.dataset.o) pop(b.dataset.o); else if (b.dataset.e) to(+b.dataset.e); else if (b.dataset.v) { pop(); if (b.dataset.g !== X.k) swap(b.dataset.g, true); look(b.dataset.v, 2000) } else if (b.dataset.l) { light(LK[(LK.indexOf(TLSUN.k) + 1) % 3]); flags() } else if (b.dataset.fw) toggleFw(); else if (b.dataset.lt) { pop(); LIGHT101.ask() } else if (b.dataset.ev) TLEV.play(); else if (b.dataset.cn) { st.canalGhost = !st.canalGhost; put('canal-ghost', st.canalGhost ? '1' : '0'); flags() } else if (b.dataset.t) { st[b.dataset.t] = !st[b.dataset.t]; put(b.dataset.t, st[b.dataset.t] ? '1' : '0'); flags() } else if (b.id === 'tl-min') { pop(); st.min = !st.min; pan.classList.toggle('min', st.min); b.textContent = st.min ? '▴' : '▾'; b.setAttribute('aria-label', st.min ? '展開控制列' : '收合控制列') } });
+  const shareNow = async () => {
+    const vs = document.getElementById('v-share');
+    if (vs && window.__share && __share.raw && __share.raw()) { vs.click(); return }
+    const P = cam.position, G = ctl.target, d = G.clone().sub(P), L = d.length() || 1, R2D = 180 / Math.PI, f = n => (+n.toFixed(1));
+    const q = new URLSearchParams();
+    q.set('gy', pack());
+    if (X.k !== 'gy') q.set('gp', X.k);
+    if (st.lmSel && st.lmSel.key) q.set('gl', st.lmSel.key);
+    const spd = document.querySelector('.tl-sp1 select.ap-sp');
+    if (spd && spd.value && spd.value !== '5') q.set('gs', spd.value);
+    q.set('c', [f(P.x), f(P.y), f(P.z), (+(Math.atan2(d.x, -d.z) * R2D).toFixed(2)), (+(Math.asin(d.y / L) * R2D).toFixed(2)), Math.round(L)].join(','));
+    const url = location.href.split('#')[0].split('?')[0] + '?' + q.toString();
+    const title = api.title();
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title, text: title, url }); return } catch (e) { if (e && e.name === 'AbortError') return } }
+    let ok = false; try { await navigator.clipboard.writeText(url); ok = true } catch (_) { }
+    if (window.__share && __share.toast) __share.toast(ok ? '已複製分享連結（含景點、角度、時間與所有設定）' : '無法自動複製，請複製網址列');
+  };
+  ui.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.id === 'tl-go') pop(); else if (b.id === 'tl-share') { pop(); shareNow() } else if (b.dataset.o) pop(b.dataset.o); else if (b.dataset.e) to(+b.dataset.e); else if (b.dataset.v) { pop(); if (b.dataset.g !== X.k) swap(b.dataset.g, true); look(b.dataset.v, 2000) } else if (b.dataset.l) { light(LK[(LK.indexOf(TLSUN.k) + 1) % 3]); flags() } else if (b.dataset.fw) toggleFw(); else if (b.dataset.lt) { pop(); LIGHT101.ask() } else if (b.dataset.ev) TLEV.play(); else if (b.dataset.cn) { st.canalGhost = !st.canalGhost; put('canal-ghost', st.canalGhost ? '1' : '0'); flags() } else if (b.dataset.t) { st[b.dataset.t] = !st[b.dataset.t]; put(b.dataset.t, st[b.dataset.t] ? '1' : '0'); flags() } else if (b.id === 'tl-min') { pop(); st.min = !st.min; pan.classList.toggle('min', st.min); b.textContent = st.min ? '▴' : '▾'; b.setAttribute('aria-label', st.min ? '展開控制列' : '收合控制列') } });
   rng.addEventListener('input', () => {
     st.tw = null;
     const raw = +rng.value;
@@ -512,15 +529,31 @@ const TL = (() => {
       if (ok) { l.px = x; l.py = py; l.anc = 'b'; l.stem = stem; l.sx = l.w / 2; l.d.classList.toggle('pin', stem >= 6); if (stem >= 6) { l.d.style.setProperty('--stem', stem.toFixed(1) + 'px'); l.d.style.setProperty('--sx', (l.w / 2).toFixed(1) + 'px') } used.push([x, py - l.h / 2, l.w, l.h]); l.d.style.transform = `translate(${(x - l.w / 2).toFixed(1)}px,${(py - l.h).toFixed(1)}px)` } if (l.on !== ok) { l.on = ok; l.d.style.opacity = ok ? 1 : 0 }
     }
   }
-  /* ---------- 分享：gy＝年代×100.旗標（1 標籤、2 半透明量體、4 黃昏、8 夜間、16 煙火） ---------- */
-  const pack = () => Math.round((st.tw ? st.tw.b : st.e) * 100) + '.' + ((st.lab ? 1 : 0) + (st.ghost ? 2 : 0) + 4 * LK.indexOf(TLSUN.k) + (TLFW.want ? 16 : 0)) + TREC.pack();
-  function code(s) { const m = String(s).match(/^(\d{1,3})(?:\.(\d{1,3}))?/); if (!m) return; st.tw = null; st.e = Math.min(5, +m[1] / 100); if (m[2]) { st.lab = !!(+m[2] & 1); st.ghost = !!(+m[2] & 2); light(LK[+m[2] >> 2 & 3] || 'am'); if (+m[2] & 16 && TLSUN.k === 'night') TLFW.set(true) } st.view = ''; flags() }
+  /* ---------- 分享：gy＝年代×100.旗標（1 標籤、2 未到地標、4 黃昏、8 夜間、16 煙火、32 舊水圳、64 日照流動、128 收合控制列、256 倒退播放） ---------- */
+  const pack = () => Math.round((st.tw ? st.tw.b : st.e) * 100) + '.' + ((st.lab ? 1 : 0) + (st.ghost ? 2 : 0) + 4 * LK.indexOf(TLSUN.k) + (TLFW.want ? 16 : 0) + (st.canalGhost ? 32 : 0) + (st.sunFlow ? 64 : 0) + (st.min ? 128 : 0) + (play && play.dir < 0 ? 256 : 0)) + TREC.pack();
+  function code(s) {
+    const m = String(s).match(/^(\d{1,3})(?:\.(\d{1,4}))?/); if (!m) return;
+    st.tw = null; st.e = Math.min(5, +m[1] / 100);
+    if (m[2]) {
+      const f = +m[2];
+      st.lab = !!(f & 1); st.ghost = !!(f & 2);
+      st.canalGhost = !!(f & 32); st.sunFlow = !!(f & 64);
+      st.min = !!(f & 128); pan.classList.toggle('min', st.min);
+      const mb = q('#tl-min'); if (mb) { mb.textContent = st.min ? '▴' : '▾'; mb.setAttribute('aria-label', st.min ? '展開控制列' : '收合控制列') }
+      if (play && play.setDir) play.setDir(f & 256 ? -1 : 1);
+      light(LK[f >> 2 & 3] || 'am');
+      if (st.sunFlow && TLSUN.k === 'am' && typeof TLSUN !== 'undefined') TLSUN.flow(st.e, two());
+      if (f & 16 && TLSUN.k === 'night') TLFW.set(true);
+    }
+    st.view = ''; face(); sync(); flags()
+  }
   function at(c) { const a = String(c).split(',').map(Number), D = Math.PI / 180; if (a.length !== 6 || !a.every(Number.isFinite) || Math.abs(a[0]) > 9000 || Math.abs(a[2]) > 9000 || a[5] <= 0) return look('all', 0); const y = a[3] * D, p = a[4] * D, h = Math.cos(p) * a[5]; st.cam = null; st.view = ''; cam.position.set(a[0], a[1], a[2]); ctl.target.set(a[0] + Math.sin(y) * h, a[1] + Math.sin(p) * a[5], a[2] - Math.cos(y) * h); flags() }
   /* 看貴陽街一帶的地點時，上方的模式列是收起來的，另外放一顆入口（Sean 2026/12/28：從貴陽街二段連結進去找不到時間軸） */
   const gate = $('button', { type: 'button', id: 'tl-gate', hidden: '', on: () => enter({ place: gate.dataset.k }) }); view.appendChild(gate);
   setInterval(() => { if (!hm && !st.on && !st.ent && Math.hypot(cam.position.x - 3685, cam.position.z + 792) < 2600) home(); const P = document.body.classList.contains('other') && !st.on && Object.values(PLS).find(p => Math.hypot(ctl.target.x - p.c[0], ctl.target.z - p.c[1]) < p.c[2]); if (P && gate.dataset.k !== P.k) { gate.dataset.k = P.k; gate.textContent = P.gate } if (gate.hidden !== !P) gate.hidden = !P }, 300);
   const setYear = y => { if (!st.on || !X) return; st.tw = null; st.e = Math.max(0, Math.min(5, X.G.e(y))) };
-  const api = { st, get on() { return st.on }, get busy() { return !!(st.tw || st.cam) || (typeof TREC !== 'undefined' && TREC.busy) }, enter, leave, to, look, swap, loadRec, loadCanals, openMainRec, loadHome: () => hm ? Promise.resolve() : home(), setYear, toggleFlag, toggleSunFlow, toggleFw, locate, get place() { return X.k }, get G() { return X.G }, year: () => st.on ? X.G.year(st.e) : (typeof YRS !== 'undefined' && YRS.st.Y != null ? YRS.st.Y : 2026), flags, sync, frame, draw, places: PLS, addLab: l => { LABS.push(l); lay.appendChild(l.d); return l }, get allLabs() { return LABS }, labs: () => typeof SHOT !== 'undefined' && SHOT.labs.length ? LABS.concat(SHOT.labs) : LABS, step, pack, light, pose, ui, code, title: () => `${X.t}・${now(st.e) ? '今天' : Math.round(X.G.year(st.e)) + ' 年'}`, end: () => st.cam && { p: st.cam.p1, t: st.cam.g1 } };
+  const setLm = k => { st.lmSel = k ? findLmEv(k) : null; face(); sync(); flags() };
+  const api = { st, get on() { return st.on }, get busy() { return !!(st.tw || st.cam) || (typeof TREC !== 'undefined' && TREC.busy) }, enter, leave, to, look, swap, loadRec, loadCanals, openMainRec, loadHome: () => hm ? Promise.resolve() : home(), setYear, setLm, toggleFlag, toggleSunFlow, toggleFw, locate, get place() { return X.k }, get G() { return X.G }, year: () => st.on ? X.G.year(st.e) : (typeof YRS !== 'undefined' && YRS.st.Y != null ? YRS.st.Y : 2026), flags, sync, frame, draw, places: PLS, addLab: l => { LABS.push(l); lay.appendChild(l.d); return l }, get allLabs() { return LABS }, labs: () => typeof SHOT !== 'undefined' && SHOT.labs.length ? LABS.concat(SHOT.labs) : LABS, step, pack, light, pose, ui, code, title: () => `${X.t}${st.lmSel ? '・' + st.lmSel.key : ''}・${now(st.e) ? '現況' : Math.round(X.G.year(st.e)) + ' 年'}`, end: () => st.cam && { p: st.cam.p1, t: st.cam.g1 } };
   /* 網址 ?mode=time 或 ?director=（app.js 開頁後會把不認得的 mode 清掉，所以這裡先記下來）；有分享連結時由 share.js 處理 */
   if (/[?&]mode=time\b/.test(location.search) || SHARE.q && SHARE.q.get('gy')) { document.body.classList.add('tlload'); ui.hidden = wait.hidden = false; setTimeout(() => { if (!st.on && !st.ent) { document.body.classList.remove('tlload'); ui.hidden = true } }, 30000) }
   if (/[?&]mode=time\b/.test(location.search) && !(SHARE.q && SHARE.q.get('gy'))) { const u = new URLSearchParams(location.search), y = +u.get('y'); const w = setInterval(() => { if (!window.__share || !__share.ready) return; clearInterval(w); enter({ place: u.get('place') || 'gy' }).then(() => { if (y && st.on) st.e = Math.max(0, X.G.e(y)) }) }, 200) }   /* 等其他程式都載入、起始畫面放好 */
