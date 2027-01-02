@@ -1,5 +1,5 @@
 // 由 tools/bump_version.js 產生，請勿手動修改。每個檔案最後修改的版本號和內容指紋
-const SITE_VER = '2027-01-02.0910';
+const SITE_VER = '2027-01-02.0927';
 const FILEV = {
   "css/camera-grammar.css": "2027-01-01.2307-6490a628",
   "css/dinghe.css": "2026-12-31.2144-9cec39f1",
@@ -14,7 +14,7 @@ const FILEV = {
   "css/timeline.css": "2027-01-02.0910-5d4aaee5",
   "css/years.css": "2026-12-31.1856-268f1f0e",
   "data/canals.js": "2026-12-31.2027-b3abe6f4",
-  "data/changelog.js": "2027-01-02.0910-32b2bcbb",
+  "data/changelog.js": "2027-01-02.0927-1104b8b0",
   "data/city.js": "2026-12-31.9999-95e5330c",
   "data/citybq.js": "2027-01-01.1308-b4b5514e",
   "data/cityfar.js": "2027-01-01.1308-a7a410ec",
@@ -198,14 +198,14 @@ const FILEV = {
   "js/streetside.js": "2027-01-02.0822-05622b09",
   "js/sunset.js": "2026-12-31.9999-52b5fdb6",
   "js/surroundings.js": "2027-01-01.2255-ca8b7b9c",
-  "js/terrain.js": "2026-12-31.2148-17a78bf8",
+  "js/terrain.js": "2027-01-02.0927-1a50ca6f",
   "js/timeline-evt.js": "2027-01-01.0549-a8fc0dde",
   "js/timeline-fly.js": "2026-12-31.1952-9bdf8aaa",
   "js/timeline-fw.js": "2026-12-31.9999-3c4775b9",
   "js/timeline-out.js": "2026-12-31.9999-f513974e",
   "js/timeline-rec.js": "2026-12-31.1952-248c3117",
   "js/timeline-shot.js": "2026-12-31.9999-3da9acde",
-  "js/timeline.js": "2027-01-02.0910-e2bc675c",
+  "js/timeline.js": "2027-01-02.0927-630c4a6e",
   "js/tower.js": "2026-12-31.9999-46080345",
   "js/tpelm.js": "2027-01-01.1124-5738719b",
   "js/traffic.js": "2026-12-31.9999-71e2ce5f",
