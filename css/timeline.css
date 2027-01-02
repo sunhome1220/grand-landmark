@@ -27,7 +27,9 @@ body.timeline{overflow:hidden}body.timeline #view{height:100vh!important;height:
 @keyframes raidPulse{0%,100%{opacity:.55}35%{opacity:1}65%{opacity:.38}}
 #tl-raid-cap{position:fixed;left:50%;top:calc(68px + env(safe-area-inset-top,0px));transform:translateX(-50%);pointer-events:none;z-index:15;padding:7px 14px;border-radius:9px;background:rgba(92,28,18,.9);border:1px solid rgba(255,186,120,.55);color:#fff2de;font:700 13.5px/1.35 "Noto Sans TC",sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.45);white-space:nowrap;opacity:0;transition:opacity .3s ease}
 #tl-raid-cap.on{opacity:1}
-#tl-y{font:700 24px/1.1 "Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums;min-width:58px;color:#ffd9a8}
+#tl-y{position:absolute;left:10px;bottom:calc(100% + 8px);padding:3px 12px;border-radius:999px;background:rgba(20,17,15,.82);border:1px solid rgba(255,217,168,.42);box-shadow:0 2px 10px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:700 20px/1.15 "Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums;color:#ffd9a8;pointer-events:none;white-space:nowrap}
+#tlp #tl-ev-go{position:absolute;right:10px;bottom:calc(100% + 8px);z-index:2;height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,186,120,.65);background:rgba(92,36,20,.94);color:#fff0d8;font:700 13px "Noto Sans TC",sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap}
+#tlp #tl-ev-go.on{background:rgba(224,138,85,.95);color:#1b0f08}
 /* 說明固定佔兩行：一行的字留白，換年份時面板才不會跳 */
 #tl-ev{flex:1;min-width:0;font-size:14px;line-height:20px;max-height:40px;overflow:hidden}
 #tl-min{align-self:flex-start;flex:none;width:44px;height:44px;margin:-6px -8px -6px -4px;border:0;background:none;color:#cfc6b8;font-size:20px;cursor:pointer}
