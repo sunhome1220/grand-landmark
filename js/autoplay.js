@@ -5,14 +5,21 @@
    o.box2＝速度鈕另外放的地方；o.icon＝播放鈕只畫圖示。
    播到最後一年就停，再按一次從頭播。播放中手動換了年份，就從新的年份接著播。 */
 const AUTOP = (() => {
-  const SPD = [2, 5, 10, 20], KEY = 'qiaolian-play-spd', all = []; let sp = 5;
+  const SPD = [0.5, 1, 2, 5, 10, 20], KEY = 'qiaolian-play-spd', all = []; let sp = 5;
+  const spdLbl = v => v < 1 ? `每 ${Math.round(1 / v)} 秒 1 年` : `每秒 ${v} 年`;
   try { const n = +localStorage.getItem(KEY); if (SPD.includes(n)) sp = n } catch (_) { }
   const mk = (box, c, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = c; b.addEventListener('click', f); box.appendChild(b); return b };
+  const mkSel = (box, c, f) => {
+    const s = document.createElement('select'); s.className = c; s.setAttribute('aria-label', '播放速度');
+    for (const v of SPD) { const op = document.createElement('option'); op.value = v; op.textContent = spdLbl(v); s.appendChild(op) }
+    s.addEventListener('change', () => f(+s.value));
+    box.appendChild(s); return s;
+  };
   function add(box, o) {
     let raf = 0, last = 0, acc = 0, y = 0, seen = NaN, dir = 1;
     const bp = mk(box, 'ap-go', () => raf ? stop() : go());
     const br = mk(box, 'ap-dir', () => { dir = -dir; sync(); if (!raf) go() });
-    const bs = mk(o.box2 || box, 'ap-sp', () => { sp = SPD[(SPD.indexOf(sp) + 1) % SPD.length]; try { localStorage.setItem(KEY, sp) } catch (_) { } all.forEach(a => a.sync()) });
+    const bs = mkSel(o.box2 || box, 'ap-sp', v => { if (SPD.includes(v)) { sp = v; try { localStorage.setItem(KEY, sp) } catch (_) { } all.forEach(a => a.sync()) } });
     const sync = () => {
       if (o.icon) bp.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="${raf ? 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z' : dir < 0 ? 'M16 4.8v14.4L4.5 12z' : 'M8 4.8v14.4L19.5 12z'}"/></svg>`;
       else bp.textContent = raf ? '⏸ 暫停' : dir < 0 ? '◀ 倒退' : '▶ 播放';
@@ -21,7 +28,8 @@ const AUTOP = (() => {
       br.classList.toggle('on', dir < 0);
       br.title = dir < 0 ? '目前：倒退播放（點擊切回正向）' : '目前：正向播放（點擊改為倒退）';
       br.setAttribute('aria-label', br.title);
-      bs.textContent = `每秒 ${sp} 年`; bs.setAttribute('aria-label', `播放速度：每秒 ${sp} 年，按一下換速度`)
+      bs.value = String(sp);
+      bs.title = `播放速度：${spdLbl(sp)}`;
     };
     const stop = () => { if (!raf) return; cancelAnimationFrame(raf); raf = 0; sync() };
     const put = v => { y = v; o.set(v); seen = o.get() };

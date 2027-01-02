@@ -20,6 +20,13 @@ body.timeline{overflow:hidden}body.timeline #view{height:100vh!important;height:
 .tl-go1 .ap-dir{width:30px;height:30px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(255,255,255,.08);color:#e8dfd2;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
 .tl-go1 .ap-dir svg{width:14px;height:14px}
 .tl-go1 .ap-dir.on{background:rgba(224,138,85,.28);border-color:#ffd9a8;color:#ffd9a8}
+.tl-sp1 select.ap-sp{appearance:none;-webkit-appearance:none;background:rgba(255,255,255,.08);color:#f4eee4;border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:0 10px;height:36px;width:100%;text-align:center;text-align-last:center;font:600 13px "Noto Sans TC",sans-serif;cursor:pointer}
+.tl-sp1 select.ap-sp option{background:#1b1815;color:#f4eee4}
+#tl-raid-fx{position:fixed;inset:0;pointer-events:none;z-index:11;opacity:0;background:radial-gradient(circle at 50% 45%,rgba(255,140,60,.18),rgba(180,42,24,.32) 70%,rgba(28,12,8,.42));transition:opacity .45s ease}
+#tl-raid-fx.on{opacity:1;animation:raidPulse 1.25s ease-in-out 2}
+@keyframes raidPulse{0%,100%{opacity:.55}35%{opacity:1}65%{opacity:.38}}
+#tl-raid-cap{position:fixed;left:50%;top:calc(68px + env(safe-area-inset-top,0px));transform:translateX(-50%);pointer-events:none;z-index:15;padding:7px 14px;border-radius:9px;background:rgba(92,28,18,.9);border:1px solid rgba(255,186,120,.55);color:#fff2de;font:700 13.5px/1.35 "Noto Sans TC",sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.45);white-space:nowrap;opacity:0;transition:opacity .3s ease}
+#tl-raid-cap.on{opacity:1}
 #tl-y{font:700 24px/1.1 "Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums;min-width:58px;color:#ffd9a8}
 /* 說明固定佔兩行：一行的字留白，換年份時面板才不會跳 */
 #tl-ev{flex:1;min-width:0;font-size:14px;line-height:20px;max-height:40px;overflow:hidden}
