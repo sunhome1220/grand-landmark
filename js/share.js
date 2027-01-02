@@ -16,7 +16,7 @@
     const b = FIND.code(); if (b) { a('b', b[0]); a('w', b[1]) }
     if (curK === 'home') a('hv', MYHOME.state.view); if (moon && !MOON.state.x) a('mo', MOON.state.t + '.' + MOON.state.spot);
     const yr = YRS.code(); if (yr) a('yr', yr);   /* 年份；沒有這一項＝全部完工 */
-    if (TL.on) { a('gy', TL.pack()); if (TL.place !== 'gy') a('gp', TL.place) }   /* 時間軸模式；舊連結沒有這一項，行為不變 */
+    if (TL.on) { a('gy', TL.pack()); if (TL.place !== 'gy') a('gp', TL.place); if (TL.st && TL.st.lmSel) a('gl', encodeURIComponent(TL.st.lmSel.key)); const spd = document.querySelector('.tl-sp1 select.ap-sp'); if (spd && spd.value && spd.value !== '5') a('gs', spd.value) }   /* 時間軸模式（含景點焦點與播放速度）；舊連結沒有這些項，行為不變 */
     const s = SHARE.pack(inside()); if (s) a('s', s); return p.join('&')
   }
   const pack = () => SHARE.wrap(raw());
@@ -39,7 +39,7 @@
     }
     if (/^([1-9]|1[0-3])$/.test(g('tm'))) STREETT.month(+g('tm'), true);
     if (g('lt')) LIGHT101.restore(g('lt'));   /* 時間軸連結也帶 101 點燈的字 */
-    if (g('gy')) { TL.enter({ code: g('gy'), cam: g('c'), place: g('gp') || 'gy' }); return }
+    if (g('gy')) { const lm = g('gl'), gs = g('gs'); TL.enter({ code: g('gy'), cam: g('c'), place: g('gp') || 'gy' }).then(() => { if (lm && TL.setLm) TL.setLm(decodeURIComponent(lm)); if (gs) { const spd = document.querySelector('.tl-sp1 select.ap-sp'); if (spd) { spd.value = gs; spd.dispatchEvent(new Event('change')) } } }); return }
     const mo = g('mo').match(/^(\d{4})\.(roof|a7)$/); if (mo && +mo[1] >= 1050 && +mo[1] <= 1320) { MOON.state.t = +mo[1]; MOON.state.spot = mo[2]; $('v-moon').click() }
     if (g('fw') === '1' && !FW.on) fwBtn.click();
     const put = () => { const z = +g('z') || 1; cam.zoom = Math.max(.3, Math.min(8, z)); cam.updateProjectionMatrix(); setCam(g('c')) };
