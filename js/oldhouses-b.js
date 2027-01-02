@@ -419,3 +419,159 @@ OLDH.SITE.kdshop = {
     });
   }
 };
+
+/* ---------- 西門紅樓（原新起街市場八角堂＆十字樓，成都路 10 號，臺北市定古蹟） ----------
+   依據：1908 年近藤十郎設計落成（八角紅磚洋樓＋後方十字形市場主體）；戰後轉型「紅樓劇場／戲院」（1997 熄燈並指定古蹟）；
+   2000/7/22 大火燒毀後方十字樓；2002 紙風車接手再造；2015 十字樓修復為「16 工房」；2016–2018 八角堂大規模整修後全面重啟。 */
+OLDH.SITE.rh = {
+  c: [3030, -866],
+  lmk: { name: '西門紅樓', x: 3040, z: -866, top: 17, y0: .01, r: 44, a: '新起街市場 八角堂 十字樓 16 工房 紅樓劇場 紅樓戲院 成都路 10 號 西門町 萬華 市定古蹟', va: 2.2, vd: 78, ch: 6 },
+  draw(D) {
+    const { B, Q, era } = D, q = OLDH.hx({
+      red: '#a33c30', red2: '#8e3228', band: '#dfd5c3', plinth: '#7c7870',
+      roof: '#3f4448', roof2: '#50565c', spire: '#6b7075', win: '#2a3238',
+      wood: '#5e3c28', char: '#2f2b29', rubble: '#59504a', plaza: '#c9c2b5',
+      plaza2: '#a65743', green: '#4e7844', lamp: '#ffe2a6'
+    });
+    const OX = 3040, OZ = -866;   /* 八角堂中心 */
+    const octPts = (r, rot = Math.PI / 8) => Array.from({ length: 8 }, (_, i) => {
+      const a = rot + i * Math.PI / 4;
+      return [OX + Math.cos(a) * r, OZ + Math.sin(a) * r];
+    });
+    const oBase = octPts(11.4), oBody = octPts(10.8), oRoof = octPts(11.5);
+    const crossEW = [[2990, -872], [3032, -872], [3032, -860], [2990, -860]];
+    const crossNS = [[3006, -886], [3018, -886], [3018, -846], [3006, -846]];
+    const plaza = [[3036, -890], [3058, -890], [3058, -842], [3036, -842]];
+
+    /* 十字樓繪製函式（1908–2000 舊版與 2015+ 修復版共用） */
+    const drawCross = (wallCol, roofCol, roofCol2, lit = 0) => {
+      const H = 6.2, RISE = 2.8;
+      for (const pts of [crossEW, crossNS]) {
+        D.prism(pts, 0, .7, q.plinth, wallCol);
+        D.prism(pts, .7, H, wallCol, roofCol);
+        const g = D.patch(pts[0], pts[1], pts[2], pts[3]);
+        if (Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) > Math.hypot(pts[3][0] - pts[0][0], pts[3][1] - pts[0][1]))
+          D.gable(g, H, H + RISE, roofCol, roofCol2, wallCol, { ov: .2, os: .02, k: 10 });
+        else { const gR = D.patch(pts[1], pts[2], pts[3], pts[0]); D.gable(gR, H, H + RISE, roofCol, roofCol2, wallCol, { ov: .2, os: .02, k: 8 }); }
+      }
+      /* 水平白洗石子腰帶與拱窗（東西翼、南北翼與外端山牆） */
+      const ewN = D.wall([2990, -872], [3032, -872], [3010, -866]);
+      const ewS = D.wall([3032, -860], [2990, -860], [3010, -866]);
+      const nsW = D.wall([3006, -886], [3006, -846], [3012, -866]);
+      const nsE = D.wall([3018, -846], [3018, -886], [3012, -866]);
+      for (const w of [ewN, ewS, nsW, nsE]) {
+        B.box(w, w.L / 2, .06, 3.3, w.L, .18, .22, q.band);
+        B.box(w, w.L / 2, .08, 5.95, w.L + .1, .24, .22, q.band);
+        for (let t = 3.5; t < w.L - 2; t += 4.5) {
+          if (w === ewN && t > 15 && t < 29) continue;
+          if (w === ewS && t > 13 && t < 27) continue;
+          if ((w === nsW || w === nsE) && t > 13 && t < 27) continue;
+          D.win(w, t, 1.35, 1.5, 2.1, { arch: 1, fr: q.band, mu: q.wood, gl: q.win, nx: 1, ny: 1, g: lit, fw: .1 });
+        }
+      }
+      /* 三面外端山牆（北、南、西）腰帶與拱窗 */
+      const ends = [
+        D.wall([3006, -886], [3018, -886], [3012, -866]),
+        D.wall([3018, -846], [3006, -846], [3012, -866]),
+        D.wall([2990, -860], [2990, -872], [3012, -866])
+      ];
+      for (const w of ends) {
+        const m = w.L / 2;
+        B.box(w, m, .06, 3.3, w.L, .18, .22, q.band);
+        B.box(w, m, .08, 5.95, w.L + .1, .24, .22, q.band);
+        D.win(w, m - 2.6, 1.35, 1.4, 2.1, { arch: 1, fr: q.band, mu: q.wood, gl: q.win, nx: 1, ny: 1, g: lit, fw: .1 });
+        D.win(w, m + 2.6, 1.35, 1.4, 2.1, { arch: 1, fr: q.band, mu: q.wood, gl: q.win, nx: 1, ny: 1, g: lit, fw: .1 });
+        D.disc(w, m, 7.2, .12, .55, q.win, 0, Math.PI * 2, 10);
+      }
+    };
+
+    /* 1908 年至今：八角堂紅磚主體（百年屹立） */
+    era(1908, 0, () => {
+      /* 花崗岩基座＋八角紅磚牆身＋辰野式白洗石子橫飾帶 */
+      D.prism(oBase, 0, .8, q.plinth, q.band);
+      D.prism(oBody, .8, 10.6, q.red, q.roof);
+      for (const [y, h, r] of [[.8, .26, 10.95], [4.4, .32, 10.98], [5.8, .24, 10.95], [9.4, .34, 11.02], [10.35, .28, 11.15]]) {
+        D.prism(octPts(r), y, y + h, q.band, q.band);
+      }
+      /* 八面拱窗與立面壁柱 */
+      for (let i = 0; i < 8; i++) {
+        const w = D.wall(oBody[i], oBody[(i + 1) % 8], [OX, OZ]);
+        const m = w.L / 2;
+        D.win(w, m, 1.6, 1.9, 2.35, { arch: 1, fr: q.band, mu: q.wood, gl: q.win, nx: 1, ny: 2, g: i % 2 ? .45 : 0, fw: .12 });
+        D.win(w, m, 6.2, 1.8, 2.6, { arch: 1, fr: q.band, mu: q.wood, gl: q.win, nx: 1, ny: 2, g: .35, fw: .12, hood: 1 });
+        B.box(w, .28, .08, .8, .56, .24, 9.6, q.red2);
+      }
+      /* 實心八角斜瓦屋頂＋中央採光氣窗小塔＋尖頂 */
+      const topY = 14.9, peak = D.P(OX, topY, OZ);
+      for (let i = 0; i < 8; i++) {
+        const a = oRoof[i], b = oRoof[(i + 1) % 8];
+        B.tri(D.P(a[0], 10.55, a[1]), D.P(b[0], 10.55, b[1]), peak, i & 1 ? q.roof : q.roof2);
+      }
+      D.poly(oRoof, 10.55, q.roof);
+      const cup = D.wall([OX - 1.5, OZ], [OX + 1.5, OZ], [OX, OZ - 2]);
+      D.cyl(cup, 1.5, 0, 14.1, 1.6, 1.45, 1.8, q.band, 8);
+      D.cyl(cup, 1.5, 0, 15.9, 1.7, .12, 1.6, q.spire, 8);
+      /* 朝東入口山牆門廊（面向成都路與西門圓環） */
+      const ew = D.wall([OX + 10.0, OZ - 3.8], [OX + 10.0, OZ + 3.8], [OX, OZ]);
+      const em = ew.L / 2;
+      B.box(ew, em, .7, 0, 6.6, 1.8, 10.6, q.red);
+      B.box(ew, em, .75, 4.4, 6.9, 2.0, .34, q.band);
+      B.box(ew, em, .75, 9.4, 7.0, 2.0, .34, q.band);
+      for (const v of [1.6, -.1]) B.tri(ew(em - 3.3, 10.6, v), ew(em + 3.3, 10.6, v), ew(em, 12.9, v), q.band);
+      D.disc(ew, em, 11.45, 1.66, .62, q.win, 0, Math.PI * 2, 12);
+      B.box(ew, em, 1.48, .1, 3.0, .28, 3.4, q.win);
+      D.disc(ew, em, 3.5, 1.62, 1.5, q.win, 0, Math.PI, 10);
+    });
+
+    /* 1908–2000.56：初代十字樓市場主體 */
+    era(1908, 2000.56, () => drawCross(q.red, q.roof, q.roof2, .25));
+
+    /* 1945–1997：紅樓劇場／戲院時期看板與雨庇 */
+    era(1945, 1997, () => {
+      const ew = D.wall([OX + 11.7, OZ - 3.6], [OX + 11.7, OZ + 3.6], [OX, OZ]);
+      D.sign('紅樓戲院', ew, 1.2, 6.0, 4.5, 5.65, .28, '#b82a22', '#ffe8a8', { lit: .75 });
+      B.box(ew, 3.6, .65, 3.9, 6.6, 1.6, .22, q.roof2);
+    });
+
+    /* 2000.56–2015：2000/7/22 大火焚毀十字樓後的殘牆遺跡 */
+    era(2000.56, 2015, () => {
+      const crossOutline = [
+        [2990, -872], [3006, -872], [3006, -886], [3018, -886],
+        [3018, -872], [3032, -872], [3032, -860], [3018, -860],
+        [3018, -846], [3006, -846], [3006, -860], [2990, -860]
+      ];
+      for (const pts of [crossEW, crossNS]) D.prism(pts, 0, .55, q.rubble, q.rubble);
+      for (let i = 0; i < crossOutline.length; i++) {
+        const a = crossOutline[i], b = crossOutline[(i + 1) % crossOutline.length];
+        const w = D.wall(a, b, [3012, -866]);
+        B.box(w, w.L / 2, 0, .55, w.L * .88, .48, 1.4 + (i % 3) * .55, q.char);
+      }
+    });
+
+    /* 2015 至今：十字樓修復重啟（「16 工房」文創空間） */
+    era(2015, 0, () => drawCross(q.red, q.roof, q.roof2, .55));
+
+    /* 2016–2018：八角堂百年大整修鷹架 */
+    era(2016.2, 2018.2, () => {
+      for (let i = 0; i < 8; i++) {
+        const w = D.wall(oBody[i], oBody[(i + 1) % 8], [OX, OZ]);
+        D.scaffold(w, 10.2, { skip: 3 });
+      }
+    });
+
+    /* 2018 至今：百年重啟「西門紅樓」前廣場（西區接待客廳）與招牌 */
+    era(2018.2, 0, () => {
+      D.poly(plaza, .08, q.plaza);
+      D.poly([[3038, -876], [3056, -876], [3056, -856], [3038, -856]], .11, q.plaza2);
+      const ew = D.wall([OX + 11.7, OZ - 3.6], [OX + 11.7, OZ + 3.6], [OX, OZ]);
+      D.sign('西門紅樓', ew, 1.4, 5.8, 4.55, 5.6, .3, '#3a221c', '#f5dca8', { lit: .7, kai: 1 });
+      /* 廣場兩側低矮綠植花圃與復古燈柱 */
+      for (const pz of [-884, -848]) {
+        const pf = D.wall([3040, pz], [3054, pz], [3047, -866]);
+        B.box(pf, 7, 0, .08, 13, 3.2, .45, q.plinth);
+        B.box(pf, 7, 0, .53, 12.2, 2.5, .28, q.green);
+        D.glow(.85, () => { D.bar(D.P(3042, .08, pz + (pz < -866 ? 2.5 : -2.5)), D.P(3042, 3.6, pz + (pz < -866 ? 2.5 : -2.5)), .06, q.char); D.ball(pf, 2, (pz < -866 ? -2.5 : 2.5), 3.65, .2, q.lamp) });
+      }
+    });
+  }
+};
